@@ -1,2 +1,3 @@
-# smart-quiz
-Smart Quiz monorepo for frontend, backend, and shared logic
+# Smart Quiz starter
+
+Minimal monorepo containing apps/web and apps/server starter code.
