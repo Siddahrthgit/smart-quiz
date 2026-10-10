@@ -42,6 +42,7 @@ export type UploadedDocument = {
   size: number;
   url: string;
   uploadedAt: string;
+  extractedText?: string;
 };
 
 type StoreSnapshot = {
@@ -172,6 +173,7 @@ export function createUploadedDocument(data: {
   mimeType: string;
   size: number;
   url: string;
+  extractedText?: string;
 }) {
   const document: UploadedDocument = {
     id: randomUUID(),
@@ -181,6 +183,7 @@ export function createUploadedDocument(data: {
     size: data.size,
     url: data.url,
     uploadedAt: new Date().toISOString(),
+    extractedText: data.extractedText,
   };
   uploadedDocuments.push(document);
   saveStore();
