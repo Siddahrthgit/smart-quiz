@@ -350,3 +350,87 @@ input {
     width: 100%;
   }
 }
+
+
+/* IIA chat composer attachment controls */
+.iia-chat-input-actions {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 2px;
+}
+
+.iia-chat-upload-button {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0.8rem 1.15rem;
+  border: 1px solid rgba(168, 180, 255, 0.28);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.045);
+  color: #e5eaff;
+  font-size: 0.94rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.iia-chat-upload-button:hover {
+  background: rgba(132, 153, 255, 0.12);
+  border-color: rgba(168, 180, 255, 0.55);
+}
+
+.iia-chat-upload-button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.iia-send-button {
+  min-width: 160px;
+}
+
+.iia-chat-file {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid rgba(74, 211, 182, 0.24);
+  border-radius: 12px;
+  background: rgba(74, 211, 182, 0.07);
+  color: #dffcf3;
+  font-size: 0.9rem;
+}
+
+.iia-chat-file-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.iia-remove-file {
+  border: 0;
+  background: transparent;
+  color: #b9c6ff;
+  text-decoration: underline;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.82rem;
+}
+
+@media (max-width: 640px) {
+  .iia-chat-input-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .iia-chat-upload-button,
+  .iia-send-button {
+    width: 100%;
+  }
+}
