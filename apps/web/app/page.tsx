@@ -26,6 +26,7 @@ type UploadedDocument = {
   url: string;
   uploadedAt: string;
   textCharacters?: number;
+  pagesIndexed?: number;
   textTruncated?: boolean;
 };
 
@@ -46,6 +47,8 @@ export default function HomePage() {
   const [document, setDocument] = useState<UploadedDocument | null>(null);
   const [chatMessage, setChatMessage] = useState('');
   const [chatAnswer, setChatAnswer] = useState('');
+  const [webSearch, setWebSearch] = useState(false);
+  const [webSources, setWebSources] = useState<{ url: string; title: string }[]>([]);
   const [isChatting, setIsChatting] = useState(false);
   const [chatError, setChatError] = useState('');
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -118,6 +121,7 @@ export default function HomePage() {
     setAuthUser(null);
     setDocument(null);
     setChatAnswer('');
+    setWebSources([]);
     setChatError('');
   };
 
@@ -176,15 +180,17 @@ export default function HomePage() {
     setIsChatting(true);
     setChatError('');
     setChatAnswer('');
+    setWebSources([]);
     try {
       const response = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
-        body: JSON.stringify({ message, ...(document ? { documentId: document.id } : {}) }),
+        body: JSON.stringify({ message, ...(document ? { documentId: document.id } : {}), webSearch: webSearch && !document }),
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.message || 'IIA could not answer right now.');
       setChatAnswer(typeof payload.answer === 'string' ? payload.answer : 'IIA returned an empty response.');
+      setWebSources(Array.isArray(payload.webSearch?.sources) ? payload.webSearch.sources : []);
     } catch (chatFailure) {
       setChatError(chatFailure instanceof Error ? chatFailure.message : 'IIA could not answer right now.');
     } finally {
@@ -312,7 +318,7 @@ export default function HomePage() {
 
         <section className="iia-chat-panel" aria-labelledby="iia-chat-heading">
           <h2 id="iia-chat-heading">Chat with IIA</h2>
-          <p>Ask a question or get help planning your next task. Uploaded PDFs are private to your signed-in account. Web research is not connected yet.</p>
+          <p>Ask a question, research the web, or get answers grounded in your uploaded PDF. PDF answers include page references when available.</p>
           <form onSubmit={handleChatSubmit}>
             <label htmlFor="iia-chat-message">Your message</label>
             <textarea
@@ -325,6 +331,10 @@ export default function HomePage() {
               placeholder={document ? `Ask a question about ${document.originalName}…` : suggestions[currentSuggestion]}
               required
             />
+            <label className="iia-web-search-toggle">
+              <input type="checkbox" checked={webSearch} onChange={(event) => setWebSearch(event.target.checked)} disabled={!token || Boolean(document) || isChatting} />
+              Search the web for this answer
+            </label>
             {document ? (
               <div className="iia-chat-file" role="status">
                 <span aria-hidden="true">📄</span>
@@ -356,7 +366,7 @@ export default function HomePage() {
             {isUploading ? <p className="iia-status" role="status">Uploading and extracting PDF text…</p> : null}
           </form>
           {chatError ? <p className="iia-status iia-status-error" role="alert">{chatError}</p> : null}
-          {chatAnswer ? <div className="iia-document-card iia-chat-answer" aria-live="polite"><h3>IIA's response</h3><p>{chatAnswer}</p></div> : null}
+          {chatAnswer ? <div className="iia-document-card iia-chat-answer" aria-live="polite"><h3>IIA's response</h3><p>{chatAnswer}</p>{webSources.length ? <div className="iia-web-sources"><h4>Web sources</h4><ul>{webSources.map((source) => <li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a></li>)}</ul></div> : null}</div> : null}
         </section>
 
         {document ? (
@@ -378,7 +388,7 @@ export default function HomePage() {
               </div>
               <div>
                 <dt>Extracted text</dt>
-                <dd>{typeof document.textCharacters === 'number' ? `${document.textCharacters.toLocaleString()} characters${document.textTruncated ? ' (truncated)' : ''}` : 'Not available'}</dd>
+                <dd>{typeof document.textCharacters === 'number' ? `${document.textCharacters.toLocaleString()} characters${document.textTruncated ? ' (truncated)' : ''}` : 'Not available'}{typeof document.pagesIndexed === 'number' ? ` · ${document.pagesIndexed} pages indexed` : ''}</dd>
               </div>
               <div>
                 <dt>Upload date</dt>
