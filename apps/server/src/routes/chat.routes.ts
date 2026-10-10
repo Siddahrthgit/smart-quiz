@@ -1,6 +1,7 @@
 import { Router } from "express";
 import rateLimit from "express-rate-limit";
 import { chatWithIIA } from "../controllers/chat.controller";
+import { requireAuth } from "../middleware/auth.middleware";
 
 const router = Router();
 const chatLimiter = rateLimit({
@@ -11,6 +12,6 @@ const chatLimiter = rateLimit({
   message: { message: "IIA chat request limit reached. Please wait before trying again." },
 });
 
-router.post("/", chatLimiter, chatWithIIA);
+router.post("/", requireAuth, chatLimiter, chatWithIIA);
 
 export default router;
