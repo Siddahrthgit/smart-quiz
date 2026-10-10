@@ -19,6 +19,9 @@ jobs:
           node-version: "22"
       - name: Install dependencies
         run: npm install
+      - name: Export generated lockfile for one-time bootstrap
+        run: |
+          node -e "const fs=require('node:fs'); if(!fs.existsSync('package-lock.json')) throw new Error('npm did not generate package-lock.json'); console.log('LOCKFILE_BASE64_BEGIN'); console.log(fs.readFileSync('package-lock.json').toString('base64')); console.log('LOCKFILE_BASE64_END')"
       - name: Test backend persistence and build backend
         run: npm --workspace @smart-quiz/server run test
       - name: Build frontend
