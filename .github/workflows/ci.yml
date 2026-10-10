@@ -20,3 +20,30 @@ jobs:
         run: npm --workspace @smart-quiz/server run build
       - name: Build frontend
         run: npm --workspace @smart-quiz/web run build
+      - name: Build single-container image
+        run: docker build -t iia-ci .
+      - name: Smoke-test container and API proxy
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run -d --name iia-ci -p 3000:3000 \
+            -e NODE_ENV=production \
+            -e JWT_SECRET="ci-only-secret-not-for-production-0123456789abcdef" \
+            -e UPLOADS_DIR=/tmp/iia-uploads \
+            -e DATA_FILE=/tmp/iia-data/store.json \
+            iia-ci
+          cleanup() {
+            docker logs iia-ci || true
+            docker rm -f iia-ci >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+          for attempt in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:3000/api/health >/tmp/iia-health.json; then
+              break
+            fi
+            sleep 2
+          done
+          cat /tmp/iia-health.json
+          grep -q '"ok":true' /tmp/iia-health.json
+          curl --fail --silent http://127.0.0.1:3000/ >/tmp/iia-home.html
+          grep -q 'Chat with IIA' /tmp/iia-home.html
