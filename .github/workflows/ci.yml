@@ -48,6 +48,7 @@ jobs:
           done
           cat /tmp/iia-health.json
           grep -q '"ok":true' /tmp/iia-health.json
+          docker exec iia-ci sh -lc 'command -v pdftoppm && command -v tesseract'
           curl --fail --silent http://127.0.0.1:3000/ >/tmp/iia-home.html
           grep -q 'Chat with IIA' /tmp/iia-home.html
 
@@ -59,6 +60,12 @@ jobs:
           curl --fail --silent http://127.0.0.1:3000/api/auth/me \
             -H "authorization: Bearer $TOKEN" >/tmp/iia-me.json
           grep -q 'ci-user@example.test' /tmp/iia-me.json
+
+          NO_KEY_CHAT_STATUS=$(curl --silent --show-error -o /tmp/iia-no-key-chat.json -w "%{http_code}" \\
+            -X POST http://127.0.0.1:3000/api/chat \\
+            -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' \\
+            --data '{"message":"check missing provider configuration","taskMode":true}')
+          test "$NO_KEY_CHAT_STATUS" = "503"
 
           UNAUTH_CHAT_STATUS=$(curl --silent --show-error -o /tmp/iia-unauth-chat.json -w "%{http_code}" \
             -X POST http://127.0.0.1:3000/api/chat \
