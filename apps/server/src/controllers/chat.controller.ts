@@ -60,7 +60,7 @@ async function callGeminiText(endpoint: string, apiKey: string, prompt: string, 
   return text;
 }
 
-function parseBoundedPlan(raw: string): string[] {
+export function parseBoundedPlan(raw: string): string[] {
   const parsed = JSON.parse(raw) as { steps?: unknown };
   if (!Array.isArray(parsed.steps)) throw new Error("The task planner returned an invalid plan.");
   const steps = parsed.steps
