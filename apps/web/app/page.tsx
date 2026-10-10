@@ -27,6 +27,10 @@ export default function HomePage() {
   const [isUploading, setIsUploading] = useState(false);
   const [error, setError] = useState('');
   const [document, setDocument] = useState<UploadedDocument | null>(null);
+  const [chatMessage, setChatMessage] = useState('');
+  const [chatAnswer, setChatAnswer] = useState('');
+  const [isChatting, setIsChatting] = useState(false);
+  const [chatError, setChatError] = useState('');
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const prefersReducedMotion = useMemo(() => {
@@ -59,8 +63,7 @@ export default function HomePage() {
       const formData = new FormData();
       formData.append('file', file);
 
-      const apiBaseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
-      const response = await fetch(`${apiBaseUrl}/api/uploads`, {
+      const response = await fetch('/api/uploads', {
         method: 'POST',
         body: formData,
       });
@@ -77,6 +80,30 @@ export default function HomePage() {
       setDocument(null);
     } finally {
       setIsUploading(false);
+    }
+  };
+
+  const handleChatSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const message = chatMessage.trim();
+    if (!message || isChatting) return;
+
+    setIsChatting(true);
+    setChatError('');
+    setChatAnswer('');
+    try {
+      const response = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ message }),
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.message || 'IIA could not answer right now.');
+      setChatAnswer(typeof payload.answer === 'string' ? payload.answer : 'IIA returned an empty response.');
+    } catch (chatFailure) {
+      setChatError(chatFailure instanceof Error ? chatFailure.message : 'IIA could not answer right now.');
+    } finally {
+      setIsChatting(false);
     }
   };
 
@@ -168,6 +195,28 @@ export default function HomePage() {
             {isUploading ? 'Preparing your document…' : 'PDFs up to 10 MB are supported.'}
           </p>
         )}
+
+        <section className="iia-chat-panel" aria-labelledby="iia-chat-heading">
+          <h2 id="iia-chat-heading">Chat with IIA</h2>
+          <p>Ask a question or get help planning your next task. PDF-grounded answers and web research are not connected yet.</p>
+          <form onSubmit={handleChatSubmit}>
+            <label htmlFor="iia-chat-message">Your message</label>
+            <textarea
+              id="iia-chat-message"
+              value={chatMessage}
+              onChange={(event) => setChatMessage(event.target.value)}
+              maxLength={8000}
+              rows={3}
+              placeholder="What can you help me with?"
+              required
+            />
+            <button type="submit" className="iia-upload-button" disabled={isChatting || !chatMessage.trim()}>
+              {isChatting ? 'IIA is thinking…' : 'Send to IIA'}
+            </button>
+          </form>
+          {chatError ? <p className="iia-status iia-status-error" role="alert">{chatError}</p> : null}
+          {chatAnswer ? <div className="iia-document-card iia-chat-answer" aria-live="polite"><h3>IIA's response</h3><p>{chatAnswer}</p></div> : null}
+        </section>
 
         {document ? (
           <div className="iia-document-card" aria-live="polite">
