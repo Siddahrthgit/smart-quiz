@@ -140,7 +140,7 @@ export const chatWithIIA = async (req: Request, res: Response) => {
       citedPages = selected.map((page) => page.page);
       pdfContext = selected.map((page) => `[PDF PAGE ${page.page}]\n${page.text}`).join("\n\n");
     } else {
-      pdfContext = sourceDocument.extractedText.slice(0, MAX_CONTEXT_CHARS);
+      pdfContext = (sourceDocument.extractedText || "").slice(0, MAX_CONTEXT_CHARS);
     }
   }
   const userPrompt = pdfContext
