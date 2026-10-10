@@ -23,20 +23,24 @@ const storage = multer.diskStorage({
     callback(null, uploadsDir);
   },
   filename: (_req, file, callback) => {
-    const fileName = `${randomUUID()}.pdf`;
-    callback(null, fileName);
+    callback(null, `${randomUUID()}.pdf`);
   },
 });
 
 const upload = multer({
   storage,
-  limits: { fileSize: 10 * 1024 * 1024 },
+  limits: { fileSize: 10 * 1024 * 1024, files: 1 },
   fileFilter: (_req, file, callback) => {
-    if (file.mimetype === "application/pdf" && file.originalname.toLowerCase().endsWith(".pdf")) {
+    // Some mobile browsers and file providers send an empty or generic MIME type.
+    // The PDF signature is checked after saving, so permit those types only when
+    // the filename has a .pdf extension; reject clearly non-PDF uploads here.
+    const hasPdfExtension = file.originalname.toLowerCase().endsWith(".pdf");
+    const allowedMime = !file.mimetype || file.mimetype === "application/pdf" || file.mimetype === "application/octet-stream";
+    if (hasPdfExtension && allowedMime) {
       callback(null, true);
       return;
     }
-    callback(new Error("Only PDF files are allowed"));
+    callback(new Error("Choose a PDF file with a .pdf extension."));
   },
 });
 

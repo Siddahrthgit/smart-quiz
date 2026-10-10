@@ -17,6 +17,9 @@ const suggestions = [
 
 type AuthUser = { id: string; name: string; email: string };
 
+type GeneratedQuiz = { id: string; title: string; description: string; questions: { id: string; text: string; options: string[]; correctOptionIndex: number; explanation?: string }[] };
+type QuizResult = { score: number; totalQuestions: number; percentage: number; passed: boolean };
+
 type UploadedDocument = {
   id: string;
   filename: string;
@@ -46,6 +49,11 @@ export default function HomePage() {
   const [isUploading, setIsUploading] = useState(false);
   const [error, setError] = useState('');
   const [document, setDocument] = useState<UploadedDocument | null>(null);
+  const [generatedQuiz, setGeneratedQuiz] = useState<GeneratedQuiz | null>(null);
+  const [quizAnswers, setQuizAnswers] = useState<Record<number, number>>({});
+  const [quizResult, setQuizResult] = useState<QuizResult | null>(null);
+  const [isGeneratingQuiz, setIsGeneratingQuiz] = useState(false);
+  const [quizError, setQuizError] = useState('');
   const [chatMessage, setChatMessage] = useState('');
   const [chatAnswer, setChatAnswer] = useState('');
   const [webSearch, setWebSearch] = useState(false);
@@ -123,6 +131,10 @@ export default function HomePage() {
     setToken('');
     setAuthUser(null);
     setDocument(null);
+    setGeneratedQuiz(null);
+    setQuizAnswers({});
+    setQuizResult(null);
+    setQuizError('');
     setChatAnswer('');
     setWebSources([]);
     setTaskSteps([]);
@@ -168,11 +180,61 @@ export default function HomePage() {
       }
 
       setDocument(payload as UploadedDocument);
+      setGeneratedQuiz(null);
+      setQuizAnswers({});
+      setQuizResult(null);
+      setQuizError('');
     } catch (uploadError) {
       setError(uploadError instanceof Error ? uploadError.message : 'Upload failed. Please try again.');
       setDocument(null);
     } finally {
       setIsUploading(false);
+    }
+  };
+
+  const handleGenerateQuiz = async () => {
+    if (!token || !document || isGeneratingQuiz) return;
+    setIsGeneratingQuiz(true);
+    setQuizError('');
+    setGeneratedQuiz(null);
+    setQuizAnswers({});
+    setQuizResult(null);
+    try {
+      const response = await fetch('/api/quiz/generate', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
+        body: JSON.stringify({ documentId: document.id, questionCount: 10 }),
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok || !payload.quiz?.id || !Array.isArray(payload.quiz.questions)) {
+        throw new Error(payload.message || 'Quiz generation failed. Please try again.');
+      }
+      setGeneratedQuiz(payload.quiz as GeneratedQuiz);
+    } catch (failure) {
+      setQuizError(failure instanceof Error ? failure.message : 'Quiz generation failed. Please try again.');
+    } finally {
+      setIsGeneratingQuiz(false);
+    }
+  };
+
+  const handleSubmitGeneratedQuiz = async () => {
+    if (!token || !generatedQuiz || quizResult) return;
+    if (Object.keys(quizAnswers).length < generatedQuiz.questions.length) {
+      setQuizError('Please answer every question before submitting.');
+      return;
+    }
+    setQuizError('');
+    try {
+      const response = await fetch(`/api/quiz/${encodeURIComponent(generatedQuiz.id)}/submit`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
+        body: JSON.stringify({ answers: generatedQuiz.questions.map((_, index) => quizAnswers[index]) }),
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.message || 'Could not submit your quiz.');
+      setQuizResult(payload as QuizResult);
+    } catch (failure) {
+      setQuizError(failure instanceof Error ? failure.message : 'Could not submit your quiz.');
     }
   };
 
@@ -406,6 +468,51 @@ export default function HomePage() {
               </div>
             </dl>
           </div>
+        ) : null}
+
+        {document ? (
+          <section className="iia-document-card iia-generated-quiz" aria-labelledby="iia-quiz-heading">
+            <h2 id="iia-quiz-heading">Generate a quiz from this PDF</h2>
+            <p>IIA will create 10 multiple-choice questions using the extracted text from your document.</p>
+            <button type="button" className="iia-upload-button" onClick={handleGenerateQuiz} disabled={isGeneratingQuiz || !token}>
+              {isGeneratingQuiz ? 'Generating questions…' : generatedQuiz ? 'Generate a new quiz' : 'Generate quiz'}
+            </button>
+            {isGeneratingQuiz ? <p className="iia-status" role="status">Reading your document and preparing questions. This can take up to a minute.</p> : null}
+            {quizError ? <p className="iia-status iia-status-error" role="alert">{quizError}</p> : null}
+            {generatedQuiz ? (
+              <div className="iia-quiz-content">
+                <h3>{generatedQuiz.title}</h3>
+                <p>{generatedQuiz.description}</p>
+                {generatedQuiz.questions.map((question, questionIndex) => (
+                  <fieldset className="iia-question" key={question.id}>
+                    <legend>{questionIndex + 1}. {question.text}</legend>
+                    {question.options.map((option, optionIndex) => (
+                      <label className={quizResult && optionIndex === question.correctOptionIndex ? 'iia-quiz-option is-correct' : quizResult && quizAnswers[questionIndex] === optionIndex && optionIndex !== question.correctOptionIndex ? 'iia-quiz-option is-wrong' : 'iia-quiz-option'} key={optionIndex}>
+                        <input
+                          type="radio"
+                          name={`question-${question.id}`}
+                          value={optionIndex}
+                          checked={quizAnswers[questionIndex] === optionIndex}
+                          disabled={Boolean(quizResult)}
+                          onChange={() => setQuizAnswers((previous) => ({ ...previous, [questionIndex]: optionIndex }))}
+                        />
+                        <span>{option}</span>
+                      </label>
+                    ))}
+                    {quizResult && question.explanation ? <p className="iia-quiz-explanation">Explanation: {question.explanation}</p> : null}
+                  </fieldset>
+                ))}
+                {quizResult ? (
+                  <div className="iia-quiz-result" role="status">
+                    <h3>Your score: {quizResult.score}/{quizResult.totalQuestions} ({quizResult.percentage}%)</h3>
+                    <p>{quizResult.passed ? 'Well done — you passed this quiz.' : 'Review the correct answers and explanations, then try another quiz.'}</p>
+                  </div>
+                ) : (
+                  <button type="button" className="iia-upload-button" onClick={handleSubmitGeneratedQuiz}>Submit answers</button>
+                )}
+              </div>
+            ) : null}
+          </section>
         ) : null}
 
         {document ? (

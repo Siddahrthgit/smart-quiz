@@ -3,8 +3,8 @@ import path from "node:path";
 import { randomUUID } from "node:crypto";
 
 export type User = { id: string; name: string; email: string; password: string };
-export type Question = { id: string; text: string; options: string[]; correctOptionIndex: number };
-export type Quiz = { id: string; title: string; description: string; questions: Question[] };
+export type Question = { id: string; text: string; options: string[]; correctOptionIndex: number; explanation?: string };
+export type Quiz = { id: string; title: string; description: string; questions: Question[]; ownerUserId?: string; sourceDocumentId?: string; createdAt?: string };
 export type Attempt = {
   id: string; userId: string; quizId: string; score: number; totalQuestions: number;
   percentage: number; passed: boolean; createdAt: string;
@@ -64,6 +64,10 @@ export function createUser(data: { name: string; email: string; password: string
   users.push(user); saveStore(); return user;
 }
 export function getQuizById(id: string) { return quizzes.find((quiz) => quiz.id === id); }
+export function createQuiz(data: { title: string; description: string; questions: Question[]; ownerUserId: string; sourceDocumentId: string }) {
+  const quiz: Quiz = { id: randomUUID(), title: data.title, description: data.description, questions: data.questions, ownerUserId: data.ownerUserId, sourceDocumentId: data.sourceDocumentId, createdAt: new Date().toISOString() };
+  quizzes.unshift(quiz); saveStore(); return quiz;
+}
 export function createAttempt(data: { userId: string; quizId: string; score: number; totalQuestions: number; percentage: number; passed: boolean }) {
   const attempt: Attempt = { id: randomUUID(), userId: data.userId, quizId: data.quizId, score: data.score, totalQuestions: data.totalQuestions, percentage: data.percentage, passed: data.passed, createdAt: new Date().toISOString() };
   attempts.push(attempt); saveStore(); return attempt;
