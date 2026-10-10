@@ -1,8 +1,10 @@
 import { Request, Response } from "express";
 import fs from "node:fs";
 import path from "node:path";
+import { PDFParse } from "pdf-parse";
 import { createUploadedDocument } from "../data/store";
 
+const MAX_EXTRACTED_CHARACTERS = 120_000;
 const uploadsDir = () => path.resolve(process.env.UPLOADS_DIR || path.join(process.cwd(), "uploads"));
 
 export const uploadDocument = async (req: Request, res: Response) => {
@@ -15,13 +17,57 @@ export const uploadDocument = async (req: Request, res: Response) => {
     return res.status(400).json({ message: "Uploaded file was not saved correctly" });
   }
 
+  const buffer = fs.readFileSync(filePath);
+  if (buffer.length < 5 || buffer.subarray(0, 5).toString("ascii") !== "%PDF-") {
+    fs.unlinkSync(filePath);
+    return res.status(400).json({ message: "The uploaded file is not a valid PDF." });
+  }
+
+  let parser: PDFParse | undefined;
+  let extractedText = "";
+  try {
+    parser = new PDFParse({ data: new Uint8Array(buffer) });
+    const parsed = await parser.getText();
+    extractedText = (parsed.text || "").trim();
+  } catch (error) {
+    console.warn("PDF text extraction failed", error instanceof Error ? error.message : "unknown error");
+    fs.unlinkSync(filePath);
+    return res.status(422).json({
+      message: "IIA could not read this PDF. It may be damaged or scanned; scanned-PDF OCR is not supported yet.",
+    });
+  } finally {
+    if (parser) await parser.destroy().catch(() => undefined);
+  }
+
+  if (!extractedText) {
+    fs.unlinkSync(filePath);
+    return res.status(422).json({
+      message: "No selectable text was found. Scanned-PDF OCR is not supported yet.",
+    });
+  }
+
+  const truncated = extractedText.length > MAX_EXTRACTED_CHARACTERS;
+  extractedText = extractedText.slice(0, MAX_EXTRACTED_CHARACTERS);
+
   const document = createUploadedDocument({
     filename: req.file.filename,
-    originalName: req.file.originalname,
-    mimeType: req.file.mimetype,
+    originalName: req.file.originalname.slice(0, 255),
+    mimeType: "application/pdf",
     size: req.file.size,
-    url: `/uploads/${req.file.filename}`,
+    url: "",
+    extractedText,
   });
 
-  return res.status(201).json(document);
+  // Never send extracted document text back in the upload response.
+  return res.status(201).json({
+    id: document.id,
+    filename: document.filename,
+    originalName: document.originalName,
+    mimeType: document.mimeType,
+    size: document.size,
+    url: "",
+    uploadedAt: document.uploadedAt,
+    textCharacters: extractedText.length,
+    textTruncated: truncated,
+  });
 };
