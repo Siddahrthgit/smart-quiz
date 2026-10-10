@@ -45,4 +45,4 @@ curl -fsS http://127.0.0.1:3000/api/health
 - `PORT=5000`, `WEB_PORT=3000`, `UPLOADS_DIR=/app/uploads`, and `DATA_FILE=/app/data/store.json` are set in Compose.
 - `GEMINI_API_KEY`: required to use IIA chat; keep it server-side and never commit the real key. `GEMINI_MODEL` defaults to `gemini-2.5-flash`.
 
-The Docker build and CI currently use `npm install` because no root lockfile was present at inspection. Generate and validate a root `package-lock.json` locally, then commit it to this branch before treating builds as reproducible. The Docker base image and CI use Node.js 22 LTS.
+The Docker build and CI currently use `npm install` because no root `package-lock.json` is committed yet. Builds and smoke tests pass, but dependency resolution is not fully reproducible until a root lockfile is generated and validated. The Docker base image and CI use Node.js 22 LTS.
