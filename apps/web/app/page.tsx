@@ -59,7 +59,8 @@ export default function HomePage() {
       const formData = new FormData();
       formData.append('file', file);
 
-      const response = await fetch('http://localhost:5000/api/uploads', {
+      const apiBaseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
+      const response = await fetch(`${apiBaseUrl}/api/uploads`, {
         method: 'POST',
         body: formData,
       });
@@ -159,7 +160,7 @@ export default function HomePage() {
         </div>
 
         {error ? (
-          <p className="iia-status ii a-status-error" role="alert">
+          <p className="iia-status iia-status-error" role="alert">
             {error}
           </p>
         ) : (
