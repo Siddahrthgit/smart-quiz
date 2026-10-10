@@ -1,6 +1,7 @@
 import { Router } from "express";
 import fs from "node:fs";
 import path from "node:path";
+import { randomUUID } from "node:crypto";
 import multer from "multer";
 import rateLimit from "express-rate-limit";
 import { uploadDocument } from "../controllers/upload.controller";
@@ -21,8 +22,7 @@ const storage = multer.diskStorage({
     callback(null, uploadsDir);
   },
   filename: (_req, file, callback) => {
-    const safeName = file.originalname.replace(/\s+/g, "-").replace(/[^a-zA-Z0-9._-]/g, "");
-    const fileName = `${Date.now()}-${safeName}`;
+    const fileName = `${randomUUID()}.pdf`;
     callback(null, fileName);
   },
 });
