@@ -47,3 +47,21 @@ jobs:
           grep -q '"ok":true' /tmp/iia-health.json
           curl --fail --silent http://127.0.0.1:3000/ >/tmp/iia-home.html
           grep -q 'Chat with IIA' /tmp/iia-home.html
+
+          AUTH_RESPONSE=$(curl --fail --silent -X POST http://127.0.0.1:3000/api/auth/signup \
+            -H 'content-type: application/json' \
+            --data '{"name":"CI User","email":"ci-user@example.test","password":"ci-only-password-123"}')
+          TOKEN=$(printf '%s' "$AUTH_RESPONSE" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>process.stdout.write(JSON.parse(s).token || ""))')
+          test -n "$TOKEN"
+          curl --fail --silent http://127.0.0.1:3000/api/auth/me \
+            -H "authorization: Bearer $TOKEN" >/tmp/iia-me.json
+          grep -q 'ci-user@example.test' /tmp/iia-me.json
+
+          UNAUTH_CHAT_STATUS=$(curl --silent --show-error -o /tmp/iia-unauth-chat.json -w "%{http_code}" \
+            -X POST http://127.0.0.1:3000/api/chat \
+            -H 'content-type: application/json' --data '{"message":"this should be blocked"}')
+          test "$UNAUTH_CHAT_STATUS" = "401"
+
+          UNAUTH_UPLOAD_STATUS=$(curl --silent --show-error -o /tmp/iia-unauth-upload.json -w "%{http_code}" \
+            -X POST http://127.0.0.1:3000/api/uploads)
+          test "$UNAUTH_UPLOAD_STATUS" = "401"
