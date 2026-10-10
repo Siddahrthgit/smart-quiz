@@ -56,13 +56,31 @@ export default function HomePage() {
   }, []);
 
   useEffect(() => {
-    const savedToken = window.sessionStorage.getItem('iia_token') || '';
-    const savedUser = window.sessionStorage.getItem('iia_user');
-    if (savedToken) setToken(savedToken);
-    if (savedUser) {
-      try { setAuthUser(JSON.parse(savedUser) as AuthUser); } catch { window.sessionStorage.removeItem('iia_user'); }
-    }
-    setAuthReady(true);
+    let active = true;
+    const restoreSession = async () => {
+      const savedToken = window.sessionStorage.getItem('iia_token') || '';
+      if (!savedToken) {
+        if (active) setAuthReady(true);
+        return;
+      }
+      try {
+        const response = await fetch('/api/auth/me', { headers: { authorization: `Bearer ${savedToken}` } });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok || !payload.user?.id) throw new Error('Session expired');
+        if (active) {
+          setToken(savedToken);
+          setAuthUser({ id: payload.user.id, name: payload.user.name || '', email: payload.user.email || '' });
+          window.sessionStorage.setItem('iia_user', JSON.stringify(payload.user));
+        }
+      } catch {
+        window.sessionStorage.removeItem('iia_token');
+        window.sessionStorage.removeItem('iia_user');
+      } finally {
+        if (active) setAuthReady(true);
+      }
+    };
+    void restoreSession();
+    return () => { active = false; };
   }, []);
 
   const handleAuthSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -331,7 +349,7 @@ export default function HomePage() {
               >
                 {isUploading ? 'Uploading PDF…' : '＋ Upload PDF'}
               </button>
-              <button type="submit" className="iia-upload-button iia-send-button" disabled={isChatting || isUploading || !chatMessage.trim()}>
+              <button type="submit" className="iia-upload-button iia-send-button" disabled={!token || isChatting || isUploading || !chatMessage.trim()}>
                 {isChatting ? 'IIA is thinking…' : 'Send to IIA'}
               </button>
             </div>
