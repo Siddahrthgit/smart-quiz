@@ -61,9 +61,9 @@ jobs:
             -H "authorization: Bearer $TOKEN" >/tmp/iia-me.json
           grep -q 'ci-user@example.test' /tmp/iia-me.json
 
-          NO_KEY_CHAT_STATUS=$(curl --silent --show-error -o /tmp/iia-no-key-chat.json -w "%{http_code}" \\
-            -X POST http://127.0.0.1:3000/api/chat \\
-            -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' \\
+          NO_KEY_CHAT_STATUS=$(curl --silent --show-error -o /tmp/iia-no-key-chat.json -w "%{http_code}" \
+            -X POST http://127.0.0.1:3000/api/chat \
+            -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' \
             --data '{"message":"check missing provider configuration","taskMode":true}')
           test "$NO_KEY_CHAT_STATUS" = "503"
 
