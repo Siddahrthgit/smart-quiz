@@ -27,6 +27,7 @@ type UploadedDocument = {
   uploadedAt: string;
   textCharacters?: number;
   pagesIndexed?: number;
+  ocrUsed?: boolean;
   textTruncated?: boolean;
 };
 
@@ -388,7 +389,7 @@ export default function HomePage() {
               </div>
               <div>
                 <dt>Extracted text</dt>
-                <dd>{typeof document.textCharacters === 'number' ? `${document.textCharacters.toLocaleString()} characters${document.textTruncated ? ' (truncated)' : ''}` : 'Not available'}{typeof document.pagesIndexed === 'number' ? ` · ${document.pagesIndexed} pages indexed` : ''}</dd>
+                <dd>{typeof document.textCharacters === 'number' ? `${document.textCharacters.toLocaleString()} characters${document.textTruncated ? ' (truncated)' : ''}` : 'Not available'}{typeof document.pagesIndexed === 'number' ? ` · ${document.pagesIndexed} pages indexed` : ''}{document.ocrUsed ? ' · OCR used' : ''}</dd>
               </div>
               <div>
                 <dt>Upload date</dt>
