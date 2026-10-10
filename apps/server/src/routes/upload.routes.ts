@@ -2,10 +2,19 @@ import { Router } from "express";
 import fs from "node:fs";
 import path from "node:path";
 import multer from "multer";
+import rateLimit from "express-rate-limit";
 import { uploadDocument } from "../controllers/upload.controller";
 
 const uploadsDir = path.resolve(process.env.UPLOADS_DIR || path.join(process.cwd(), "uploads"));
 fs.mkdirSync(uploadsDir, { recursive: true });
+
+const uploadLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: { message: "Upload request limit reached. Please wait before uploading again." },
+});
 
 const storage = multer.diskStorage({
   destination: (_req, _file, callback) => {
@@ -31,6 +40,6 @@ const upload = multer({
 });
 
 const router = Router();
-router.post("/", upload.single("file"), uploadDocument);
+router.post("/", uploadLimiter, upload.single("file"), uploadDocument);
 
 export default router;
