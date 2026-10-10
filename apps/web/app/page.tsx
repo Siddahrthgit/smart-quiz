@@ -19,6 +19,8 @@ type UploadedDocument = {
   size: number;
   url: string;
   uploadedAt: string;
+  textCharacters?: number;
+  textTruncated?: boolean;
 };
 
 export default function HomePage() {
@@ -95,7 +97,7 @@ export default function HomePage() {
       const response = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ message }),
+        body: JSON.stringify({ message, ...(document ? { documentId: document.id } : {}) }),
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.message || 'IIA could not answer right now.');
@@ -198,7 +200,7 @@ export default function HomePage() {
 
         <section className="iia-chat-panel" aria-labelledby="iia-chat-heading">
           <h2 id="iia-chat-heading">Chat with IIA</h2>
-          <p>Ask a question or get help planning your next task. PDF-grounded answers and web research are not connected yet.</p>
+          <p>Ask a question or get help planning your next task. When a PDF is uploaded, IIA can use its extracted text as context. Web research is not connected yet.</p>
           <form onSubmit={handleChatSubmit}>
             <label htmlFor="iia-chat-message">Your message</label>
             <textarea
@@ -207,7 +209,7 @@ export default function HomePage() {
               onChange={(event) => setChatMessage(event.target.value)}
               maxLength={8000}
               rows={3}
-              placeholder="What can you help me with?"
+              placeholder={document ? `Ask a question about ${document.originalName}…` : 'What can you help me with?'}
               required
             />
             <button type="submit" className="iia-upload-button" disabled={isChatting || !chatMessage.trim()}>
@@ -234,6 +236,10 @@ export default function HomePage() {
               <div>
                 <dt>Size</dt>
                 <dd>{formatBytes(document.size)}</dd>
+              </div>
+              <div>
+                <dt>Extracted text</dt>
+                <dd>{typeof document.textCharacters === 'number' ? `${document.textCharacters.toLocaleString()} characters${document.textTruncated ? ' (truncated)' : ''}` : 'Not available'}</dd>
               </div>
               <div>
                 <dt>Upload date</dt>
