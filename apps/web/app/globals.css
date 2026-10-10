@@ -434,3 +434,100 @@ input {
     width: 100%;
   }
 }
+
+
+/* Account controls for private PDF sessions */
+.iia-auth-panel {
+  width: min(760px, 100%);
+  margin-top: 28px;
+  padding: 22px 24px;
+  border: 1px solid rgba(132, 153, 255, 0.25);
+  border-radius: 20px;
+  background: rgba(11, 17, 32, 0.88);
+  text-align: left;
+}
+
+.iia-auth-heading-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.iia-auth-panel h2 {
+  margin: 0 0 6px;
+  font-size: 1.2rem;
+}
+
+.iia-auth-panel p {
+  margin: 0 0 14px;
+  color: rgba(223, 228, 255, 0.7);
+  line-height: 1.5;
+}
+
+.iia-auth-panel form {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 9px;
+}
+
+.iia-auth-panel label {
+  margin-top: 5px;
+  color: rgba(175, 185, 255, 0.85);
+  font-size: 0.85rem;
+}
+
+.iia-auth-panel input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid rgba(168, 180, 255, 0.25);
+  border-radius: 10px;
+  background: rgba(4, 8, 20, 0.8);
+  color: #f3f6ff;
+}
+
+.iia-auth-panel input:focus-visible,
+.iia-auth-switch:focus-visible {
+  outline: 2px solid #8c9bff;
+  outline-offset: 2px;
+}
+
+.iia-auth-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 10px;
+}
+
+.iia-auth-actions .iia-upload-button {
+  min-width: 170px;
+}
+
+.iia-auth-switch {
+  border: 0;
+  padding: 8px 0;
+  background: transparent;
+  color: #b9c6ff;
+  text-decoration: underline;
+  cursor: pointer;
+  font: inherit;
+}
+
+@media (max-width: 640px) {
+  .iia-auth-panel {
+    padding: 18px;
+  }
+
+  .iia-auth-heading-row,
+  .iia-auth-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .iia-auth-actions .iia-upload-button {
+    width: 100%;
+  }
+}
