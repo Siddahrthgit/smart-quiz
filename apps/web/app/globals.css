@@ -547,3 +547,8 @@ input {
 .iia-web-sources ul { margin: 0; padding-left: 1.25rem; }
 .iia-web-sources li { margin: 0.35rem 0; overflow-wrap: anywhere; }
 .iia-web-sources a { text-decoration: underline; }
+
+.iia-task-steps { margin: 0 0 1rem; padding: 0.8rem 1rem; border-radius: 12px; background: rgba(132,153,255,0.08); }
+.iia-task-steps h4 { margin: 0 0 0.45rem; }
+.iia-task-steps ol { margin: 0; padding-left: 1.35rem; }
+.iia-task-steps li { margin: 0.3rem 0; line-height: 1.45; }
