@@ -42,6 +42,8 @@ test("application records survive reloading the store module", (t) => {
   assert.equal(reloaded.attempts.find((item) => item.id === attempt.id)?.percentage, 100);
   assert.equal(reloaded.getUploadedDocumentById(document.id)?.originalName, "fixture.pdf");
   assert.equal(reloaded.getUploadedDocumentById(document.id)?.ownerUserId, user.id);
+  assert.equal(reloaded.getUploadedDocumentByIdForUser(document.id, user.id)?.id, document.id);
+  assert.equal(reloaded.getUploadedDocumentByIdForUser(document.id, "another-user"), undefined);
 
   delete require.cache[modulePath];
   delete process.env.DATA_FILE;
