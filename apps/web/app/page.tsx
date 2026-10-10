@@ -15,6 +15,8 @@ const suggestions = [
   'Help me solve a problem or debug code…',
 ];
 
+type AuthUser = { id: string; name: string; email: string };
+
 type UploadedDocument = {
   id: string;
   filename: string;
@@ -29,6 +31,15 @@ type UploadedDocument = {
 
 export default function HomePage() {
   const [currentSuggestion, setCurrentSuggestion] = useState(0);
+  const [token, setToken] = useState('');
+  const [authReady, setAuthReady] = useState(false);
+  const [authMode, setAuthMode] = useState<'signup' | 'login'>('signup');
+  const [authName, setAuthName] = useState('');
+  const [authEmail, setAuthEmail] = useState('');
+  const [authPassword, setAuthPassword] = useState('');
+  const [authUser, setAuthUser] = useState<AuthUser | null>(null);
+  const [authError, setAuthError] = useState('');
+  const [isAuthenticating, setIsAuthenticating] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [error, setError] = useState('');
@@ -45,6 +56,54 @@ export default function HomePage() {
   }, []);
 
   useEffect(() => {
+    const savedToken = window.sessionStorage.getItem('iia_token') || '';
+    const savedUser = window.sessionStorage.getItem('iia_user');
+    if (savedToken) setToken(savedToken);
+    if (savedUser) {
+      try { setAuthUser(JSON.parse(savedUser) as AuthUser); } catch { window.sessionStorage.removeItem('iia_user'); }
+    }
+    setAuthReady(true);
+  }, []);
+
+  const handleAuthSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setIsAuthenticating(true);
+    setAuthError('');
+    try {
+      const response = await fetch(authMode === 'signup' ? '/api/auth/signup' : '/api/auth/login', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(authMode === 'signup'
+          ? { name: authName, email: authEmail, password: authPassword }
+          : { email: authEmail, password: authPassword }),
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok || typeof payload.token !== 'string' || !payload.user) {
+        throw new Error(payload.message || 'Could not sign in. Please try again.');
+      }
+      window.sessionStorage.setItem('iia_token', payload.token);
+      window.sessionStorage.setItem('iia_user', JSON.stringify(payload.user));
+      setToken(payload.token);
+      setAuthUser(payload.user as AuthUser);
+      setAuthPassword('');
+    } catch (failure) {
+      setAuthError(failure instanceof Error ? failure.message : 'Authentication failed.');
+    } finally {
+      setIsAuthenticating(false);
+    }
+  };
+
+  const handleLogout = () => {
+    window.sessionStorage.removeItem('iia_token');
+    window.sessionStorage.removeItem('iia_user');
+    setToken('');
+    setAuthUser(null);
+    setDocument(null);
+    setChatAnswer('');
+    setChatError('');
+  };
+
+  useEffect(() => {
     if (prefersReducedMotion) return;
 
     const timer = window.setInterval(() => {
@@ -56,6 +115,7 @@ export default function HomePage() {
 
   const handleFile = async (file: File | undefined) => {
     if (!file) return;
+    if (!token) { setError('Create an account or sign in before uploading a PDF.'); return; }
 
     if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
       setError('Please upload a valid PDF file.');
@@ -71,6 +131,7 @@ export default function HomePage() {
 
       const response = await fetch('/api/uploads', {
         method: 'POST',
+        headers: { authorization: `Bearer ${token}` },
         body: formData,
       });
 
@@ -92,7 +153,7 @@ export default function HomePage() {
   const handleChatSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const message = chatMessage.trim();
-    if (!message || isChatting) return;
+    if (!message || isChatting || !token) return;
 
     setIsChatting(true);
     setChatError('');
@@ -100,7 +161,7 @@ export default function HomePage() {
     try {
       const response = await fetch('/api/chat', {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
         body: JSON.stringify({ message, ...(document ? { documentId: document.id } : {}) }),
       });
       const payload = await response.json().catch(() => ({}));
@@ -142,6 +203,35 @@ export default function HomePage() {
         <p className="iia-subtitle">
           Upload a PDF, review the document details, and continue into the study workflow already supported by the app.
         </p>
+
+        <section className="iia-auth-panel" aria-labelledby="iia-auth-heading">
+          <div className="iia-auth-heading-row">
+            <div>
+              <h2 id="iia-auth-heading">{token ? `Signed in as ${authUser?.name || authUser?.email || 'user'}` : authMode === 'signup' ? 'Create your IIA account' : 'Welcome back'}</h2>
+              <p>{token ? 'Your PDFs and questions are tied to this account.' : 'Sign in is required so uploaded PDFs stay private to your account.'}</p>
+            </div>
+            {token ? <button type="button" className="iia-auth-switch" onClick={handleLogout}>Sign out</button> : null}
+          </div>
+          {!token ? (
+            <form onSubmit={handleAuthSubmit}>
+              {authMode === 'signup' ? (
+                <>
+                  <label htmlFor="iia-auth-name">Name</label>
+                  <input id="iia-auth-name" autoComplete="name" value={authName} onChange={(event) => setAuthName(event.target.value)} maxLength={100} required />
+                </>
+              ) : null}
+              <label htmlFor="iia-auth-email">Email</label>
+              <input id="iia-auth-email" type="email" autoComplete="email" value={authEmail} onChange={(event) => setAuthEmail(event.target.value)} maxLength={254} required />
+              <label htmlFor="iia-auth-password">Password</label>
+              <input id="iia-auth-password" type="password" autoComplete={authMode === 'signup' ? 'new-password' : 'current-password'} value={authPassword} onChange={(event) => setAuthPassword(event.target.value)} minLength={8} maxLength={128} required />
+              <div className="iia-auth-actions">
+                <button type="submit" className="iia-upload-button" disabled={isAuthenticating || !authReady}>{isAuthenticating ? 'Please wait…' : authMode === 'signup' ? 'Create account' : 'Sign in'}</button>
+                <button type="button" className="iia-auth-switch" onClick={() => { setAuthMode(authMode === 'signup' ? 'login' : 'signup'); setAuthError(''); }}>{authMode === 'signup' ? 'Already registered? Sign in' : 'New here? Create an account'}</button>
+              </div>
+              {authError ? <p className="iia-status iia-status-error" role="alert">{authError}</p> : null}
+            </form>
+          ) : null}
+        </section>
 
         <div
           className={`iia-composer ${isDragging ? 'is-dragging' : ''}`}
@@ -186,7 +276,7 @@ export default function HomePage() {
             type="button"
             className="iia-upload-button"
             onClick={() => fileInputRef.current?.click()}
-            disabled={isUploading}
+            disabled={isUploading || !token}
           >
             {uploadLabel}
           </button>
@@ -204,11 +294,12 @@ export default function HomePage() {
 
         <section className="iia-chat-panel" aria-labelledby="iia-chat-heading">
           <h2 id="iia-chat-heading">Chat with IIA</h2>
-          <p>Ask a question or get help planning your next task. When a PDF is uploaded, IIA can use its extracted text as context. Web research is not connected yet.</p>
+          <p>Ask a question or get help planning your next task. Uploaded PDFs are private to your signed-in account. Web research is not connected yet.</p>
           <form onSubmit={handleChatSubmit}>
             <label htmlFor="iia-chat-message">Your message</label>
             <textarea
               id="iia-chat-message"
+              disabled={!token}
               value={chatMessage}
               onChange={(event) => setChatMessage(event.target.value)}
               maxLength={8000}
@@ -235,7 +326,7 @@ export default function HomePage() {
                 type="button"
                 className="iia-chat-upload-button"
                 onClick={() => fileInputRef.current?.click()}
-                disabled={isUploading || isChatting}
+                disabled={!token || isUploading || isChatting}
                 aria-label="Upload a PDF to ask IIA about it"
               >
                 {isUploading ? 'Uploading PDF…' : '＋ Upload PDF'}
