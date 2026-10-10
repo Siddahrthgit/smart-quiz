@@ -209,12 +209,38 @@ export default function HomePage() {
               onChange={(event) => setChatMessage(event.target.value)}
               maxLength={8000}
               rows={3}
-              placeholder={document ? `Ask a question about ${document.originalName}…` : 'What can you help me with?'}
+              placeholder={document ? `Ask a question about ${document.originalName}…` : 'Ask IIA anything…'}
               required
             />
-            <button type="submit" className="iia-upload-button" disabled={isChatting || !chatMessage.trim()}>
-              {isChatting ? 'IIA is thinking…' : 'Send to IIA'}
-            </button>
+            {document ? (
+              <div className="iia-chat-file" role="status">
+                <span aria-hidden="true">📄</span>
+                <span className="iia-chat-file-name">{document.originalName}</span>
+                <button
+                  type="button"
+                  className="iia-remove-file"
+                  onClick={() => setDocument(null)}
+                  aria-label="Remove uploaded PDF from chat"
+                >
+                  Remove
+                </button>
+              </div>
+            ) : null}
+            <div className="iia-chat-input-actions">
+              <button
+                type="button"
+                className="iia-chat-upload-button"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={isUploading || isChatting}
+                aria-label="Upload a PDF to ask IIA about it"
+              >
+                {isUploading ? 'Uploading PDF…' : '＋ Upload PDF'}
+              </button>
+              <button type="submit" className="iia-upload-button iia-send-button" disabled={isChatting || isUploading || !chatMessage.trim()}>
+                {isChatting ? 'IIA is thinking…' : 'Send to IIA'}
+              </button>
+            </div>
+            {isUploading ? <p className="iia-status" role="status">Uploading and extracting PDF text…</p> : null}
           </form>
           {chatError ? <p className="iia-status iia-status-error" role="alert">{chatError}</p> : null}
           {chatAnswer ? <div className="iia-document-card iia-chat-answer" aria-live="polite"><h3>IIA's response</h3><p>{chatAnswer}</p></div> : null}
