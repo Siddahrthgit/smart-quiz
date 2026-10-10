@@ -32,6 +32,7 @@ test("application records survive reloading the store module", (t) => {
     mimeType: "application/pdf",
     size: 123,
     url: "/uploads/fixture.pdf",
+    ownerUserId: user.id,
   });
 
   delete require.cache[modulePath];
@@ -40,6 +41,7 @@ test("application records survive reloading the store module", (t) => {
   assert.equal(reloaded.findUserByEmail("PERSIST@example.test")?.id, user.id);
   assert.equal(reloaded.attempts.find((item) => item.id === attempt.id)?.percentage, 100);
   assert.equal(reloaded.getUploadedDocumentById(document.id)?.originalName, "fixture.pdf");
+  assert.equal(reloaded.getUploadedDocumentById(document.id)?.ownerUserId, user.id);
 
   delete require.cache[modulePath];
   delete process.env.DATA_FILE;
