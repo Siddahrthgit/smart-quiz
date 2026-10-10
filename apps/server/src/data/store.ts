@@ -1,3 +1,7 @@
+import fs from "node:fs";
+import path from "node:path";
+import { randomUUID } from "node:crypto";
+
 export type User = {
   id: string;
   name: string;
@@ -40,51 +44,98 @@ export type UploadedDocument = {
   uploadedAt: string;
 };
 
-export const users: User[] = [
-  {
+type StoreSnapshot = {
+  users: User[];
+  quizzes: Quiz[];
+  attempts: Attempt[];
+  uploadedDocuments: UploadedDocument[];
+};
+
+const seed: StoreSnapshot = {
+  users: [{
     id: "user_1",
     name: "Demo User",
     email: "demo@example.com",
     password: "$2a$10$7J6s1XVH2d9QhJXlYh07vO3QcNfQ5l9zPkCz7H0CDJk4GJ0mdOgLe",
-  },
-];
-
-export const quizzes: Quiz[] = [
-  {
+  }],
+  quizzes: [{
     id: "quiz_1",
     title: "Frontend Fundamentals",
     description: "Sample quiz",
-    questions: [
-      {
-        id: "q1",
-        text: "What does JWT stand for?",
-        options: [
-          "Java Web Token",
-          "JSON Web Token",
-          "JavaScript Web Text",
-        ],
-        correctOptionIndex: 1,
-      },
-    ],
-  },
-];
+    questions: [{
+      id: "q1",
+      text: "What does JWT stand for?",
+      options: ["Java Web Token", "JSON Web Token", "JavaScript Web Text"],
+      correctOptionIndex: 1,
+    }],
+  }],
+  attempts: [],
+  uploadedDocuments: [],
+};
 
-export const attempts: Attempt[] = [];
-export const uploadedDocuments: UploadedDocument[] = [];
+const dataFile = path.resolve(
+  process.env.DATA_FILE || path.join(process.cwd(), "data", "store.json"),
+);
+
+function ensureDataDirectory() {
+  fs.mkdirSync(path.dirname(dataFile), { recursive: true });
+}
+
+function persist(snapshot: StoreSnapshot) {
+  ensureDataDirectory();
+  const temporaryFile = `${dataFile}.${process.pid}.tmp`;
+  fs.writeFileSync(temporaryFile, JSON.stringify(snapshot, null, 2), { mode: 0o600 });
+  fs.renameSync(temporaryFile, dataFile);
+}
+
+function loadSnapshot(): StoreSnapshot {
+  ensureDataDirectory();
+  if (!fs.existsSync(dataFile)) {
+    persist(seed);
+    return structuredClone(seed);
+  }
+
+  try {
+    const parsed = JSON.parse(fs.readFileSync(dataFile, "utf8")) as Partial<StoreSnapshot>;
+    if (
+      !Array.isArray(parsed.users) ||
+      !Array.isArray(parsed.quizzes) ||
+      !Array.isArray(parsed.attempts) ||
+      !Array.isArray(parsed.uploadedDocuments)
+    ) {
+      throw new Error("Persisted store has an invalid shape");
+    }
+    return parsed as StoreSnapshot;
+  } catch (error) {
+    // Do not overwrite a damaged data file with seed data: that could destroy user records.
+    throw new Error(`Cannot load persistent IIA data from ${dataFile}: ${error instanceof Error ? error.message : "invalid JSON"}`);
+  }
+}
+
+const initial = loadSnapshot();
+export const users: User[] = initial.users;
+export const quizzes: Quiz[] = initial.quizzes;
+export const attempts: Attempt[] = initial.attempts;
+export const uploadedDocuments: UploadedDocument[] = initial.uploadedDocuments;
+
+function saveStore() {
+  persist({ users, quizzes, attempts, uploadedDocuments });
+}
 
 export function findUserByEmail(email: string) {
-  return users.find((user) => user.email.toLowerCase() === email.toLowerCase());
+  const normalizedEmail = email.trim().toLowerCase();
+  return users.find((user) => user.email.toLowerCase() === normalizedEmail);
 }
 
 export function createUser(data: { name: string; email: string; password: string }) {
   const user: User = {
-    id: `user_${Date.now()}`,
-    name: data.name,
-    email: data.email,
+    id: randomUUID(),
+    name: data.name.trim(),
+    email: data.email.trim().toLowerCase(),
     password: data.password,
   };
-
   users.push(user);
+  saveStore();
   return user;
 }
 
@@ -101,7 +152,7 @@ export function createAttempt(data: {
   passed: boolean;
 }) {
   const attempt: Attempt = {
-    id: `attempt_${Date.now()}`,
+    id: randomUUID(),
     userId: data.userId,
     quizId: data.quizId,
     score: data.score,
@@ -110,8 +161,8 @@ export function createAttempt(data: {
     passed: data.passed,
     createdAt: new Date().toISOString(),
   };
-
   attempts.push(attempt);
+  saveStore();
   return attempt;
 }
 
@@ -123,7 +174,7 @@ export function createUploadedDocument(data: {
   url: string;
 }) {
   const document: UploadedDocument = {
-    id: `doc_${Date.now()}`,
+    id: randomUUID(),
     filename: data.filename,
     originalName: data.originalName,
     mimeType: data.mimeType,
@@ -131,8 +182,8 @@ export function createUploadedDocument(data: {
     url: data.url,
     uploadedAt: new Date().toISOString(),
   };
-
   uploadedDocuments.push(document);
+  saveStore();
   return document;
 }
 
