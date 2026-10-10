@@ -3,7 +3,11 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { findUserByEmail, createUser } from "../data/store";
 
-const JWT_SECRET = process.env.JWT_SECRET as string;
+const getJwtSecret = (): string => {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) throw new Error("JWT_SECRET is not configured");
+  return secret;
+};
 
 export const signup = async (req: Request, res: Response) => {
   const { name, email, password } = req.body;
@@ -14,7 +18,7 @@ export const signup = async (req: Request, res: Response) => {
 
   const hash = await bcrypt.hash(password, 10);
   const user = createUser({ name, email, password: hash });
-  const token = jwt.sign({ id: user.id, name: user.name, email: user.email }, JWT_SECRET, { expiresIn: "7d" });
+  const token = jwt.sign({ id: user.id, name: user.name, email: user.email }, getJwtSecret(), { expiresIn: "7d" });
   return res.status(201).json({ token, user: { id: user.id, name: user.name, email: user.email } });
 };
 
@@ -28,7 +32,7 @@ export const login = async (req: Request, res: Response) => {
   const ok = await bcrypt.compare(password, user.password);
   if (!ok) return res.status(401).json({ message: "Invalid credentials" });
 
-  const token = jwt.sign({ id: user.id, name: user.name, email: user.email }, JWT_SECRET, { expiresIn: "7d" });
+  const token = jwt.sign({ id: user.id, name: user.name, email: user.email }, getJwtSecret(), { expiresIn: "7d" });
   return res.json({ token, user: { id: user.id, name: user.name, email: user.email } });
 };
 
