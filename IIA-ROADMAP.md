@@ -9,7 +9,7 @@ Turn this repository into one self-hostable AI assistant named **IIA**, with one
 This branch currently contains a minimal Next.js + Express starter, not a complete AI agent yet.
 
 - The API data store in `apps/server/src/data/store.ts` is in-memory. Users, quizzes, attempts, and upload metadata are lost on restart.
-- The upload endpoint stores PDF files but does not extract their text or answer questions from them.
+- PDF uploads now validate the `%PDF-` signature, extract selectable text, and can pass that text into Gemini answers. OCR for scanned PDFs, chunking/retrieval, and page-level citations remain future work.
 - The app has no verified agent orchestrator, tool registry, durable conversation history, or working Gemini request path in the inspected files.
 - The Docker upload volume can persist file bytes, but it does not make application records persistent.
 - `GEMINI_API_KEY` must never be treated as proof that Gemini integration exists. It should be wired into a tested provider adapter.
