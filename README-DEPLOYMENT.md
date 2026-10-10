@@ -8,8 +8,8 @@ This branch is deployment scaffolding for the existing Next.js frontend and Expr
 - User, quiz, attempt, and upload metadata are now stored in a JSON file at `DATA_FILE` (default `/app/data/store.json`) and are persisted across restarts when the `iia_data` Docker volume is mounted. This is a small single-instance store, not a substitute for a transactional database under concurrent/high-volume production load.
 - Uploaded PDF file bytes persist in the `uploads_data` Docker volume.
 - A basic server-side Gemini text chat endpoint is implemented at `POST /api/chat`. Configure `GEMINI_API_KEY` and optionally `GEMINI_MODEL` on the server.
-- PDF text extraction/RAG, web research, and controlled agent tools are not implemented yet.
-- Uploads are still publicly served from `/uploads`; the upload filter checks MIME type and filename extension but does not inspect PDF magic bytes or scan files. Do not upload confidential files until private, authenticated document access is implemented.
+- PDF uploads are now checked for a `%PDF-` signature, text-extracted, and used as context for IIA chat. Scanned-PDF OCR, chunking/retrieval, page-level citations, web research, and controlled agent tools are not implemented yet.
+- Uploaded PDFs are no longer served from a public static `/uploads` URL. However, uploads and the document-question endpoint are not yet bound to authenticated user ownership, so this is not yet suitable for confidential documents or a public multi-user service.
 - The current authentication and demo data model need a security review before public production use.
 
 ## Configure and run
