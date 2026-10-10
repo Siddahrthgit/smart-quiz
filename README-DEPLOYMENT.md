@@ -4,13 +4,12 @@ This branch is deployment scaffolding for the existing Next.js frontend and Expr
 
 ## Known limitations
 
-- A root npm lockfile is still missing, so dependency installs are not yet fully reproducible.
-- User, quiz, attempt, and upload metadata are now stored in a JSON file at `DATA_FILE` (default `/app/data/store.json`) and are persisted across restarts when the `iia_data` Docker volume is mounted. This is a small single-instance store, not a substitute for a transactional database under concurrent/high-volume production load.
+- A root `package-lock.json` is committed; CI and Docker use `npm ci` for reproducible dependency installs.
+- User, quiz, attempt, and upload metadata are stored in a JSON file at `DATA_FILE` (default `/app/data/store.json`) and persist across restarts when the `iia_data` Docker volume is mounted. This is a small single-instance store, not a substitute for a transactional database under concurrent/high-volume production load.
 - Uploaded PDF file bytes persist in the `uploads_data` Docker volume.
 - A basic server-side Gemini text chat endpoint is implemented at `POST /api/chat`. Configure `GEMINI_API_KEY` and optionally `GEMINI_MODEL` on the server.
-- PDF uploads are now checked for a `%PDF-` signature, text-extracted, and used as context for IIA chat. Scanned-PDF OCR, chunking/retrieval, page-level citations, web research, and controlled agent tools are not implemented yet.
-- Uploaded PDFs are no longer served from a public static `/uploads` URL. However, uploads and the document-question endpoint are not yet bound to authenticated user ownership, so this is not yet suitable for confidential documents or a public multi-user service.
-- The current authentication and demo data model need a security review before public production use.
+- PDF uploads require authentication, and each uploaded document is tagged with its owning account. IIA chat only retrieves PDF context for that same account. PDFs must contain selectable text; scanned-PDF OCR, chunking/retrieval, page-level citations, web research, and controlled agent tools are not implemented yet.
+- Uploaded PDFs are not served from a public static `/uploads` URL. This is still an MVP rather than a security-audited production service: bearer tokens and in-memory rate limits are used, and the JSON-file store is single-instance only. Do not use it for highly sensitive documents or high-volume multi-instance deployment before a security review and transactional database migration.
 
 ## Configure and run
 
