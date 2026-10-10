@@ -196,3 +196,7 @@ export function createUploadedDocument(data: {
 export function getUploadedDocumentById(id: string) {
   return uploadedDocuments.find((document) => document.id === id);
 }
+
+export function getUploadedDocumentByIdForUser(id: string, userId: string) {
+  return uploadedDocuments.find((document) => document.id === id && document.ownerUserId === userId);
+}
