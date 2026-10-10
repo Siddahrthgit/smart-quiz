@@ -12,6 +12,12 @@ export const uploadDocument = async (req: Request, res: Response) => {
     return res.status(400).json({ message: "No PDF uploaded" });
   }
 
+  const ownerUserId = (req as Request & { user?: { id?: string } }).user?.id;
+  if (!ownerUserId) {
+    fs.unlinkSync(path.join(uploadsDir(), req.file.filename));
+    return res.status(401).json({ message: "Sign in to upload a PDF." });
+  }
+
   const filePath = path.join(uploadsDir(), req.file.filename);
   if (!fs.existsSync(filePath)) {
     return res.status(400).json({ message: "Uploaded file was not saved correctly" });
@@ -56,6 +62,7 @@ export const uploadDocument = async (req: Request, res: Response) => {
     size: req.file.size,
     url: "",
     extractedText,
+    ownerUserId,
   });
 
   // Never send extracted document text back in the upload response.
