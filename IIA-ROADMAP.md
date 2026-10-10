@@ -63,7 +63,7 @@ Do not vendor a large public app wholesale. Reuse well-maintained packages and s
 - Do not expose uploaded private PDFs through an unrestricted static URL.
 
 ### P1 — Durable core
-- Replace in-memory state with a durable database behind repository interfaces.
+- Replace the current JSON-file prototype store with a transactional database (SQLite for a small single-instance deployment, or PostgreSQL for multi-instance growth) behind repository interfaces.
 - Add migrations, password/auth tests, per-user authorization, request rate limits, and secure upload ownership.
 - Ensure uploaded files and database metadata can be backed up and restored.
 
