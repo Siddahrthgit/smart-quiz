@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { getUploadedDocumentById } from "../data/store";
+import { getUploadedDocumentByIdForUser } from "../data/store";
 
 const MAX_MESSAGE_CHARS = 8_000;
 const MAX_CONTEXT_CHARS = 60_000;
@@ -26,10 +26,10 @@ export const chatWithIIA = async (req: Request, res: Response) => {
     return res.status(413).json({ message: `Message must be ${MAX_MESSAGE_CHARS} characters or fewer.` });
   }
 
-  let sourceDocument: ReturnType<typeof getUploadedDocumentById>;
+  let sourceDocument: ReturnType<typeof getUploadedDocumentByIdForUser>;
   if (documentId) {
-    sourceDocument = getUploadedDocumentById(documentId);
-    if (!sourceDocument || sourceDocument.ownerUserId !== userId) return res.status(404).json({ message: "That PDF was not found. Upload it again and retry." });
+    sourceDocument = getUploadedDocumentByIdForUser(documentId, userId);
+    if (!sourceDocument) return res.status(404).json({ message: "That PDF was not found. Upload it again and retry." });
     if (!sourceDocument.extractedText) {
       return res.status(422).json({ message: "No extracted text is available for this PDF." });
     }
