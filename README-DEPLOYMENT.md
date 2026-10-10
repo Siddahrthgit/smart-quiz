@@ -17,7 +17,7 @@ This branch packages the existing Next.js frontend and Express API into one Dock
 - Scanned-PDF OCR fallback is available in the Docker image using Poppler + Tesseract (English). It is bounded to the first 10 pages and has per-process timeouts; set `ENABLE_PDF_OCR=false` to disable it. OCR quality varies, and other languages are not installed by default.
 - PDF retrieval is a small keyword-based page ranker, not semantic embeddings/vector search; long pages can be truncated. Page citations are model-generated and should be checked against the source. OCR text can contain recognition errors.
 - Web research depends on the configured Gemini model/API and its available Google Search grounding support. The UI only displays source URLs returned by provider grounding metadata; it does not guarantee that every statement has a citation.
-- No general-purpose multi-step agent planner or arbitrary tool execution is implemented. IIA currently supports chat, PDF-grounded answers, and opt-in web search.
+- Optional multi-step task mode plans 2–3 bounded analysis steps, runs each step through Gemini, then synthesizes a final response. It can make up to five provider calls per request and does not execute arbitrary tools or external actions. Web search and task mode are separate modes.
 - User/quiz/upload metadata use a JSON file, not a transactional database. It is suitable only for a small single-instance MVP, not concurrent/high-volume production use.
 - This remains an MVP rather than a security-audited production service. Bearer tokens and in-memory rate limits are used. Do not use it for highly sensitive documents or high-volume multi-instance deployment before a security review and database migration.
 
