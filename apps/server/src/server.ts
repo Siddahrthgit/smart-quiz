@@ -28,7 +28,6 @@ if (!isProduction && process.env.CORS_ORIGIN) {
   app.use(cors({ origin: process.env.CORS_ORIGIN.split(",").map((origin) => origin.trim()) }));
 }
 app.use(express.json({ limit: "1mb" }));
-app.use("/uploads", express.static(uploadsDir));
 app.use("/api/auth", authRoutes);
 app.use("/api/quiz", quizRoutes);
 app.use("/api/results", resultRoutes);
