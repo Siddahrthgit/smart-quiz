@@ -54,3 +54,32 @@ test("application records survive reloading the store module", (t) => {
     fs.rmSync(directory, { recursive: true, force: true });
   });
 });
+
+
+test("multi-step planner accepts only a bounded non-empty string plan", (t) => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "iia-plan-test-"));
+  const previousDataFile = process.env.DATA_FILE;
+  process.env.DATA_FILE = path.join(directory, "store.json");
+  const controllerPath = require.resolve("../dist/controllers/chat.controller.js");
+  delete require.cache[controllerPath];
+  const { parseBoundedPlan } = require(controllerPath);
+
+  assert.deepEqual(
+    parseBoundedPlan(JSON.stringify({ steps: ["  Understand the request ", "Compare options", "Summarize", "Ignore the step limit"] })),
+    ["Understand the request", "Compare options", "Summarize"],
+  );
+  assert.throws(() => parseBoundedPlan(JSON.stringify({ steps: ["only one"] })), /multi-step plan/);
+  assert.throws(() => parseBoundedPlan(JSON.stringify({ steps: [1, null] })), /multi-step plan/);
+  assert.throws(() => parseBoundedPlan("not json"));
+
+  delete require.cache[controllerPath];
+  if (previousDataFile === undefined) delete process.env.DATA_FILE;
+  else process.env.DATA_FILE = previousDataFile;
+  fs.rmSync(directory, { recursive: true, force: true });
+  t.after(() => {
+    delete require.cache[controllerPath];
+    if (previousDataFile === undefined) delete process.env.DATA_FILE;
+    else process.env.DATA_FILE = previousDataFile;
+    fs.rmSync(directory, { recursive: true, force: true });
+  });
+});
