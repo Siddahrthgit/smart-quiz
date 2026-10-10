@@ -272,6 +272,64 @@ input {
   border: 1px solid rgba(175, 185, 255, 0.22);
 }
 
+
+.iia-chat-panel {
+  width: min(760px, 100%);
+  margin-top: 36px;
+  padding: 24px;
+  text-align: left;
+  border: 1px solid rgba(132, 153, 255, 0.25);
+  border-radius: 24px;
+  background: rgba(11, 17, 32, 0.88);
+  box-shadow: 0 25px 60px rgba(5, 7, 22, 0.35);
+}
+
+.iia-chat-panel h2 {
+  margin: 0 0 8px;
+  font-size: 1.4rem;
+}
+
+.iia-chat-panel > p {
+  color: rgba(223, 228, 255, 0.7);
+  line-height: 1.5;
+}
+
+.iia-chat-panel form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.iia-chat-panel label {
+  font-size: 0.85rem;
+  color: rgba(175, 185, 255, 0.85);
+}
+
+.iia-chat-panel textarea {
+  width: 100%;
+  resize: vertical;
+  min-height: 88px;
+  border: 1px solid rgba(168, 180, 255, 0.25);
+  border-radius: 14px;
+  padding: 14px;
+  background: rgba(4, 8, 20, 0.8);
+  color: #f3f6ff;
+  font: inherit;
+  line-height: 1.5;
+}
+
+.iia-chat-panel textarea:focus-visible {
+  outline: 2px solid #8c9bff;
+  outline-offset: 2px;
+}
+
+.iia-chat-answer p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.65;
+}
+
 @media (max-width: 640px) {
   .iia-page {
     padding: 24px 16px;
@@ -292,3 +350,205 @@ input {
     width: 100%;
   }
 }
+
+
+/* IIA chat composer attachment controls */
+.iia-chat-input-actions {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 2px;
+}
+
+.iia-chat-upload-button {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0.8rem 1.15rem;
+  border: 1px solid rgba(168, 180, 255, 0.28);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.045);
+  color: #e5eaff;
+  font-size: 0.94rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.iia-chat-upload-button:hover {
+  background: rgba(132, 153, 255, 0.12);
+  border-color: rgba(168, 180, 255, 0.55);
+}
+
+.iia-chat-upload-button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.iia-send-button {
+  min-width: 160px;
+}
+
+.iia-chat-file {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid rgba(74, 211, 182, 0.24);
+  border-radius: 12px;
+  background: rgba(74, 211, 182, 0.07);
+  color: #dffcf3;
+  font-size: 0.9rem;
+}
+
+.iia-chat-file-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.iia-remove-file {
+  border: 0;
+  background: transparent;
+  color: #b9c6ff;
+  text-decoration: underline;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.82rem;
+}
+
+@media (max-width: 640px) {
+  .iia-chat-input-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .iia-chat-upload-button,
+  .iia-send-button {
+    width: 100%;
+  }
+}
+
+
+/* Account controls for private PDF sessions */
+.iia-auth-panel {
+  width: min(760px, 100%);
+  margin-top: 28px;
+  padding: 22px 24px;
+  border: 1px solid rgba(132, 153, 255, 0.25);
+  border-radius: 20px;
+  background: rgba(11, 17, 32, 0.88);
+  text-align: left;
+}
+
+.iia-auth-heading-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.iia-auth-panel h2 {
+  margin: 0 0 6px;
+  font-size: 1.2rem;
+}
+
+.iia-auth-panel p {
+  margin: 0 0 14px;
+  color: rgba(223, 228, 255, 0.7);
+  line-height: 1.5;
+}
+
+.iia-auth-panel form {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 9px;
+}
+
+.iia-auth-panel label {
+  margin-top: 5px;
+  color: rgba(175, 185, 255, 0.85);
+  font-size: 0.85rem;
+}
+
+.iia-auth-panel input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid rgba(168, 180, 255, 0.25);
+  border-radius: 10px;
+  background: rgba(4, 8, 20, 0.8);
+  color: #f3f6ff;
+}
+
+.iia-auth-panel input:focus-visible,
+.iia-auth-switch:focus-visible {
+  outline: 2px solid #8c9bff;
+  outline-offset: 2px;
+}
+
+.iia-auth-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 10px;
+}
+
+.iia-auth-actions .iia-upload-button {
+  min-width: 170px;
+}
+
+.iia-auth-switch {
+  border: 0;
+  padding: 8px 0;
+  background: transparent;
+  color: #b9c6ff;
+  text-decoration: underline;
+  cursor: pointer;
+  font: inherit;
+}
+
+@media (max-width: 640px) {
+  .iia-auth-panel {
+    padding: 18px;
+  }
+
+  .iia-auth-heading-row,
+  .iia-auth-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .iia-auth-actions .iia-upload-button {
+    width: 100%;
+  }
+}
+
+
+.iia-web-search-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0.75rem 0;
+  color: var(--iia-muted, #64748b);
+  font-size: 0.92rem;
+}
+.iia-web-search-toggle input { width: 1rem; height: 1rem; accent-color: var(--iia-accent, #6366f1); }
+.iia-web-sources { margin-top: 1rem; border-top: 1px solid rgba(148, 163, 184, 0.25); padding-top: 0.75rem; }
+.iia-web-sources h4 { margin: 0 0 0.5rem; }
+.iia-web-sources ul { margin: 0; padding-left: 1.25rem; }
+.iia-web-sources li { margin: 0.35rem 0; overflow-wrap: anywhere; }
+.iia-web-sources a { text-decoration: underline; }
+
+.iia-task-steps { margin: 0 0 1rem; padding: 0.8rem 1rem; border-radius: 12px; background: rgba(132,153,255,0.08); }
+.iia-task-steps h4 { margin: 0 0 0.45rem; }
+.iia-task-steps ol { margin: 0; padding-left: 1.35rem; }
+.iia-task-steps li { margin: 0.3rem 0; line-height: 1.45; }
