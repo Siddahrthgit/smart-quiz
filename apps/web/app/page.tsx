@@ -1,6 +1,6 @@
 'use client';
 
-import { ChangeEvent, DragEvent, useEffect, useMemo, useRef, useState } from 'react';
+import { ChangeEvent, DragEvent, FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 
 const suggestions = [
   'Make notes on this topic',
@@ -83,7 +83,7 @@ export default function HomePage() {
     }
   };
 
-  const handleChatSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+  const handleChatSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const message = chatMessage.trim();
     if (!message || isChatting) return;
