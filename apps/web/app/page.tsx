@@ -3,12 +3,16 @@
 import { ChangeEvent, DragEvent, FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 
 const suggestions = [
-  'Make notes on this topic',
-  'Create an exam session',
-  'Find the most repeated questions',
-  'Explain the logic behind a topic',
-  'Identify my weak topics',
-  'Generate practice questions',
+  'Ask anything…',
+  'Explain a difficult topic in simple words…',
+  'Upload a PDF and ask me about it…',
+  'Make notes from my study material…',
+  'Generate exam questions from my PDF…',
+  'Find the most repeated questions…',
+  'Help me understand this concept…',
+  'Identify my weak topics and help me improve…',
+  'Summarize or translate this document…',
+  'Help me solve a problem or debug code…',
 ];
 
 type UploadedDocument = {
@@ -45,7 +49,7 @@ export default function HomePage() {
 
     const timer = window.setInterval(() => {
       setCurrentSuggestion((previous) => (previous + 1) % suggestions.length);
-    }, 2200);
+    }, 3200);
 
     return () => window.clearInterval(timer);
   }, [prefersReducedMotion]);
@@ -209,7 +213,7 @@ export default function HomePage() {
               onChange={(event) => setChatMessage(event.target.value)}
               maxLength={8000}
               rows={3}
-              placeholder={document ? `Ask a question about ${document.originalName}…` : 'Ask IIA anything…'}
+              placeholder={document ? `Ask a question about ${document.originalName}…` : suggestions[currentSuggestion]}
               required
             />
             {document ? (
