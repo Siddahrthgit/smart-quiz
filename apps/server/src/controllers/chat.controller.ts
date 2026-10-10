@@ -73,10 +73,11 @@ export function parseBoundedPlan(raw: string): string[] {
 }
 
 async function runMultiStepTask(endpoint: string, apiKey: string, prompt: string) {
+  const boundedPrompt = prompt.slice(0, 12_000);
   const planText = await callGeminiText(
     endpoint,
     apiKey,
-    "Break the request into 2 or 3 concrete, ordered analysis steps. Do not execute external actions or propose unsafe actions. Return a JSON object with a steps array containing 2 or 3 short strings. Keep each step short. Request:\n" + prompt,
+    "Break the request into 2 or 3 concrete, ordered analysis steps. Do not execute external actions or propose unsafe actions. Return a JSON object with a steps array containing 2 or 3 short strings. Keep each step short. Request:\n" + boundedPrompt,
     500,
     true,
   );
@@ -86,7 +87,7 @@ async function runMultiStepTask(endpoint: string, apiKey: string, prompt: string
     const result = await callGeminiText(
       endpoint,
       apiKey,
-      "Complete only this step of the user's request. Provide concise findings that can be combined later. Do not repeat the plan or claim actions you did not perform.\nUser request and available context:\n" + prompt + "\nCurrent step: " + step,
+      "Complete only this step of the user's request. Provide concise findings that can be combined later. Do not repeat the plan or claim actions you did not perform.\nUser request and available context:\n" + boundedPrompt + "\nCurrent step: " + step,
       900,
     );
     results.push({ step, result });
@@ -94,7 +95,7 @@ async function runMultiStepTask(endpoint: string, apiKey: string, prompt: string
   const answer = await callGeminiText(
     endpoint,
     apiKey,
-    "Synthesize the step findings into one clear, useful final answer. Resolve contradictions, mention uncertainty, and do not claim external tools/actions were used.\nOriginal request:\n" + prompt + "\nStep findings:\n" + results.map((item, index) => (index + 1) + ". " + item.step + "\n" + item.result).join("\n\n"),
+    "Synthesize the step findings into one clear, useful final answer. Resolve contradictions, mention uncertainty, and do not claim external tools/actions were used.\nOriginal request:\n" + boundedPrompt + "\nStep findings:\n" + results.map((item, index) => (index + 1) + ". " + item.step + "\n" + item.result).join("\n\n"),
     1800,
   );
   return { answer, steps: results.map((item) => ({ title: item.step, completed: true })) };
