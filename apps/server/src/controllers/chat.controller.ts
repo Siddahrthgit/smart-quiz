@@ -16,6 +16,8 @@ type GeminiResponse = {
 export const chatWithIIA = async (req: Request, res: Response) => {
   const message = typeof req.body?.message === "string" ? req.body.message.trim() : "";
   const documentId = typeof req.body?.documentId === "string" ? req.body.documentId : undefined;
+  const userId = (req as Request & { user?: { id?: string } }).user?.id;
+  if (!userId) return res.status(401).json({ message: "Sign in to chat with IIA." });
 
   if (!message) {
     return res.status(400).json({ message: "Enter a message to chat with IIA." });
@@ -27,7 +29,7 @@ export const chatWithIIA = async (req: Request, res: Response) => {
   let sourceDocument: ReturnType<typeof getUploadedDocumentById>;
   if (documentId) {
     sourceDocument = getUploadedDocumentById(documentId);
-    if (!sourceDocument) return res.status(404).json({ message: "That PDF was not found. Upload it again and retry." });
+    if (!sourceDocument || sourceDocument.ownerUserId !== userId) return res.status(404).json({ message: "That PDF was not found. Upload it again and retry." });
     if (!sourceDocument.extractedText) {
       return res.status(422).json({ message: "No extracted text is available for this PDF." });
     }
