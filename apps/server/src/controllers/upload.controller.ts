@@ -19,7 +19,7 @@ async function extractScannedPdf(filePath: string): Promise<DocumentPage[]> {
       timeout: 45_000, maxBuffer: 2 * 1024 * 1024,
     });
     const images = (await fs.promises.readdir(temporaryDirectory))
-      .filter((name) => /^page-\\d+\\.png$/i.test(name))
+      .filter((name) => /^page-\d+\.png$/i.test(name))
       .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
       .slice(0, 10);
     const pages: DocumentPage[] = [];
@@ -72,7 +72,7 @@ export const uploadDocument = async (req: Request, res: Response) => {
   if (!extractedText) {
     try {
       pages = await extractScannedPdf(filePath);
-      extractedText = pages.map((page) => page.text).join("\\n\\n").trim();
+      extractedText = pages.map((page) => page.text).join("\n\n").trim();
       ocrUsed = pages.length > 0;
     } catch (error) {
       console.warn("Scanned PDF OCR failed", error instanceof Error ? error.message : "unknown error");
