@@ -1,15 +1,25 @@
 # Single-container deployment
 
-This branch is deployment scaffolding for the existing Next.js frontend and Express API. No public deployment or infrastructure changes are performed automatically.
+This branch packages the existing Next.js frontend and Express API into one Docker container. No public deployment or infrastructure changes are performed automatically.
+
+## Implemented
+
+- Root `package-lock.json`; CI and Docker use `npm ci` for reproducible dependency installs.
+- Account signup/sign-in, JWT-protected chat and uploads, and per-account PDF ownership checks.
+- User, quiz, attempt, and upload metadata stored in a JSON file at `DATA_FILE` (default `/app/data/store.json`); uploaded bytes persist in the `uploads_data` Docker volume.
+- Gemini chat endpoint at `POST /api/chat`; configure `GEMINI_API_KEY` and optionally `GEMINI_MODEL`.
+- Selectable-text PDF extraction, page-indexed text, lightweight keyword-based page retrieval, and requested page citations in PDF answers. Existing documents without page-indexed data fall back to text without reliable page citations.
+- Optional web research toggle uses Gemini's Google Search grounding tool and displays source links returned in grounding metadata. It is disabled while a PDF is attached so document-only answers stay source-grounded.
+- CI builds backend and frontend, builds the Docker image, and smoke-tests the container/API proxy.
 
 ## Known limitations
 
-- A root `package-lock.json` is committed; CI and Docker use `npm ci` for reproducible dependency installs.
-- User, quiz, attempt, and upload metadata are stored in a JSON file at `DATA_FILE` (default `/app/data/store.json`) and persist across restarts when the `iia_data` Docker volume is mounted. This is a small single-instance store, not a substitute for a transactional database under concurrent/high-volume production load.
-- Uploaded PDF file bytes persist in the `uploads_data` Docker volume.
-- A basic server-side Gemini text chat endpoint is implemented at `POST /api/chat`. Configure `GEMINI_API_KEY` and optionally `GEMINI_MODEL` on the server.
-- PDF uploads require authentication, and each uploaded document is tagged with its owning account. IIA chat only retrieves PDF context for that same account. PDFs must contain selectable text; scanned-PDF OCR, chunking/retrieval, page-level citations, web research, and controlled agent tools are not implemented yet.
-- Uploaded PDFs are not served from a public static `/uploads` URL. This is still an MVP rather than a security-audited production service: bearer tokens and in-memory rate limits are used, and the JSON-file store is single-instance only. Do not use it for highly sensitive documents or high-volume multi-instance deployment before a security review and transactional database migration.
+- Scanned-PDF OCR is not implemented. PDFs must contain selectable text.
+- PDF retrieval is a small keyword-based page ranker, not semantic embeddings/vector search; long pages can be truncated. Citations are model-generated and should be checked against the source.
+- Web research depends on the configured Gemini model/API and its available Google Search grounding support. The UI only displays source URLs returned by provider grounding metadata; it does not guarantee that every statement has a citation.
+- No general-purpose multi-step agent planner or arbitrary tool execution is implemented. IIA currently supports chat, PDF-grounded answers, and opt-in web search.
+- User/quiz/upload metadata use a JSON file, not a transactional database. It is suitable only for a small single-instance MVP, not concurrent/high-volume production use.
+- This remains an MVP rather than a security-audited production service. Bearer tokens and in-memory rate limits are used. Do not use it for highly sensitive documents or high-volume multi-instance deployment before a security review and database migration.
 
 ## Configure and run
 
@@ -42,6 +52,6 @@ curl -fsS http://127.0.0.1:3000/api/health
 - `NODE_ENV=production`.
 - `API_PROXY_TARGET=http://127.0.0.1:5000`: internal Next.js rewrite target, not a browser setting.
 - `PORT=5000`, `WEB_PORT=3000`, `UPLOADS_DIR=/app/uploads`, and `DATA_FILE=/app/data/store.json` are set in Compose.
-- `GEMINI_API_KEY`: required to use IIA chat; keep it server-side and never commit the real key. `GEMINI_MODEL` defaults to `gemini-2.5-flash`.
+- `GEMINI_API_KEY`: required for chat, PDF Q&A, and optional web research; keep it server-side and never commit the real key. `GEMINI_MODEL` defaults to `gemini-2.5-flash`.
 
-A root `package-lock.json` is committed. CI and Docker use `npm ci` so they install the dependency tree recorded in the lockfile. The Docker base image and CI use Node.js 22 LTS.
+CI and Docker use `npm ci` with the committed lockfile. The Docker base image and CI use Node.js 22 LTS.
