@@ -13,6 +13,8 @@ const suggestions = [
   'Identify my weak topics and help me improve…',
   'Summarize or translate this document…',
   'Help me solve a problem or debug code…',
+  'Review my CV and suggest specific improvements…',
+  'Give me interview preparation topics and practice questions…',
 ];
 
 type AuthUser = { id: string; name: string; email: string };
@@ -252,7 +254,7 @@ export default function HomePage() {
       const response = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
-        body: JSON.stringify({ message, ...(document ? { documentId: document.id } : {}), webSearch: webSearch && !document && !taskMode, taskMode }),
+        body: JSON.stringify({ message, ...(document ? { documentId: document.id } : {}), webSearch, taskMode }),
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.message || 'IIA could not answer right now.');
@@ -404,7 +406,7 @@ export default function HomePage() {
               Multi-step task mode (plan, work through steps, synthesize)
             </label>
             <label className="iia-web-search-toggle">
-              <input type="checkbox" checked={webSearch} onChange={(event) => setWebSearch(event.target.checked)} disabled={!token || Boolean(document) || taskMode || isChatting} />
+              <input type="checkbox" checked={webSearch} onChange={(event) => setWebSearch(event.target.checked)} disabled={!token || isChatting} />
               Search the web for this answer
             </label>
             {document ? (
