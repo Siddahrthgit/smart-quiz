@@ -60,6 +60,9 @@ async function callGeminiText(
   // every model available to the same API key.
   const models = [...new Set([
     configuredModel,
+    // Prefer another model with an independent free-tier quota before retrying
+    // aliases that may route to the same overloaded model family.
+    "gemini-3.5-flash-lite",
     "gemini-flash-lite-latest",
     "gemini-3.1-flash-lite",
   ])];
