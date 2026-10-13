@@ -1,6 +1,6 @@
 'use client';
 
-import { ChangeEvent, DragEvent, FormEvent, useEffect, useMemo, useRef, useState } from 'react';
+import { ChangeEvent, DragEvent, FormEvent, useEffect, useRef, useState } from 'react';
 
 const suggestions = [
   'Ask anything…',
@@ -19,9 +19,6 @@ const suggestions = [
 
 type AuthUser = { id: string; name: string; email: string };
 
-type GeneratedQuiz = { id: string; title: string; description: string; questions: { id: string; text: string; options: string[]; correctOptionIndex: number; explanation?: string }[] };
-type QuizResult = { score: number; totalQuestions: number; percentage: number; passed: boolean };
-
 type UploadedDocument = {
   id: string;
   filename: string;
@@ -37,7 +34,6 @@ type UploadedDocument = {
 };
 
 export default function HomePage() {
-  const [currentSuggestion, setCurrentSuggestion] = useState(0);
   const [token, setToken] = useState('');
   const [authReady, setAuthReady] = useState(false);
   const [authMode, setAuthMode] = useState<'signup' | 'login'>('signup');
@@ -51,11 +47,6 @@ export default function HomePage() {
   const [isUploading, setIsUploading] = useState(false);
   const [error, setError] = useState('');
   const [document, setDocument] = useState<UploadedDocument | null>(null);
-  const [generatedQuiz, setGeneratedQuiz] = useState<GeneratedQuiz | null>(null);
-  const [quizAnswers, setQuizAnswers] = useState<Record<number, number>>({});
-  const [quizResult, setQuizResult] = useState<QuizResult | null>(null);
-  const [isGeneratingQuiz, setIsGeneratingQuiz] = useState(false);
-  const [quizError, setQuizError] = useState('');
   const [chatMessage, setChatMessage] = useState('');
   const [chatAnswer, setChatAnswer] = useState('');
   const [webSearch, setWebSearch] = useState(false);
@@ -65,11 +56,6 @@ export default function HomePage() {
   const [isChatting, setIsChatting] = useState(false);
   const [chatError, setChatError] = useState('');
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-
-  const prefersReducedMotion = useMemo(() => {
-    if (typeof window === 'undefined') return false;
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  }, []);
 
   useEffect(() => {
     let active = true;
@@ -133,25 +119,11 @@ export default function HomePage() {
     setToken('');
     setAuthUser(null);
     setDocument(null);
-    setGeneratedQuiz(null);
-    setQuizAnswers({});
-    setQuizResult(null);
-    setQuizError('');
     setChatAnswer('');
     setWebSources([]);
     setTaskSteps([]);
     setChatError('');
   };
-
-  useEffect(() => {
-    if (prefersReducedMotion) return;
-
-    const timer = window.setInterval(() => {
-      setCurrentSuggestion((previous) => (previous + 1) % suggestions.length);
-    }, 3200);
-
-    return () => window.clearInterval(timer);
-  }, [prefersReducedMotion]);
 
   const handleFile = async (file: File | undefined) => {
     if (!file) return;
@@ -191,52 +163,6 @@ export default function HomePage() {
       setDocument(null);
     } finally {
       setIsUploading(false);
-    }
-  };
-
-  const handleGenerateQuiz = async () => {
-    if (!token || !document || isGeneratingQuiz) return;
-    setIsGeneratingQuiz(true);
-    setQuizError('');
-    setGeneratedQuiz(null);
-    setQuizAnswers({});
-    setQuizResult(null);
-    try {
-      const response = await fetch('/api/quiz/generate', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
-        body: JSON.stringify({ documentId: document.id, questionCount: 10 }),
-      });
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok || !payload.quiz?.id || !Array.isArray(payload.quiz.questions)) {
-        throw new Error(payload.message || 'Quiz generation failed. Please try again.');
-      }
-      setGeneratedQuiz(payload.quiz as GeneratedQuiz);
-    } catch (failure) {
-      setQuizError(failure instanceof Error ? failure.message : 'Quiz generation failed. Please try again.');
-    } finally {
-      setIsGeneratingQuiz(false);
-    }
-  };
-
-  const handleSubmitGeneratedQuiz = async () => {
-    if (!token || !generatedQuiz || quizResult) return;
-    if (Object.keys(quizAnswers).length < generatedQuiz.questions.length) {
-      setQuizError('Please answer every question before submitting.');
-      return;
-    }
-    setQuizError('');
-    try {
-      const response = await fetch(`/api/quiz/${encodeURIComponent(generatedQuiz.id)}/submit`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
-        body: JSON.stringify({ answers: generatedQuiz.questions.map((_, index) => quizAnswers[index]) }),
-      });
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.message || 'Could not submit your quiz.');
-      setQuizResult(payload as QuizResult);
-    } catch (failure) {
-      setQuizError(failure instanceof Error ? failure.message : 'Could not submit your quiz.');
     }
   };
 
@@ -327,36 +253,35 @@ export default function HomePage() {
           ) : null}
         </section>
 
-        <div
-          className={`iia-composer ${isDragging ? 'is-dragging' : ''}`}
-          onDragOver={(event) => {
-            event.preventDefault();
-            setIsDragging(true);
-          }}
+        <section
+          className={`iia-composer iia-ask-workspace ${isDragging ? 'is-dragging' : ''}`}
+          onDragOver={(event) => { event.preventDefault(); setIsDragging(true); }}
           onDragLeave={() => setIsDragging(false)}
           onDrop={onDrop}
-          role="button"
-          tabIndex={0}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter' || event.key === ' ') {
-              event.preventDefault();
-              fileInputRef.current?.click();
-            }
-          }}
-          aria-label="Upload a PDF document"
+          aria-label="Ask IIA workspace"
         >
-          <div className="iia-suggestion-shell" aria-live="polite" aria-atomic="true">
-            <span className="iia-suggestion-label">Try:</span>
-            <span
-              className={`iia-suggestion ${prefersReducedMotion ? 'no-animation' : ''}`}
-              key={currentSuggestion}
-            >
-              {suggestions[currentSuggestion]}
-            </span>
-          </div>
-        </div>
+          {!chatAnswer && !isChatting ? (
+            <div className="iia-suggestion-shell" aria-live="polite" aria-atomic="true">
+              <span className="iia-suggestion-label">Try:</span>
+              <span className="iia-suggestion">{suggestions[currentSuggestion]}</span>
+            </div>
+          ) : null}
+          {isChatting ? (
+            <div className="iia-answer-workspace" role="status" aria-live="polite">
+              <span className="iia-suggestion-label">IIA is thinking</span>
+              <p className="iia-loading-answer">Preparing your answer…</p>
+              <div className="iia-loading-bar" aria-hidden="true"><span /></div>
+            </div>
+          ) : null}
+          {chatAnswer ? (
+            <div className="iia-answer-workspace" aria-live="polite">
+              <h2>IIA's response</h2>
+              {taskSteps.length ? <div className="iia-task-steps"><h4>Task steps completed</h4><ol>{taskSteps.map((step, index) => <li key={`${index}-${step.title}`}>{step.title}</li>)}</ol></div> : null}
+              <p className="iia-answer-text">{chatAnswer}</p>
+              {webSources.length ? <div className="iia-web-sources"><h4>Web sources</h4><ul>{webSources.map((source) => <li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a></li>)}</ul></div> : null}
+            </div>
+          ) : null}
 
-        <div className="iia-upload-wrap">
           <input
             ref={fileInputRef}
             type="file"
@@ -366,44 +291,21 @@ export default function HomePage() {
             aria-label="Choose a PDF to upload"
           />
 
-          <button
-            type="button"
-            className="iia-upload-button"
-            onClick={() => fileInputRef.current?.click()}
-            disabled={isUploading || !token}
-          >
-            {uploadLabel}
-          </button>
-        </div>
-
-        {error ? (
-          <p className="iia-status iia-status-error" role="alert">
-            {error}
-          </p>
-        ) : (
-          <p className="iia-status" aria-live="polite">
-            {isUploading ? 'Preparing your document…' : 'PDFs up to 10 MB are supported.'}
-          </p>
-        )}
-
-        <section className="iia-chat-panel" aria-labelledby="iia-chat-heading">
-          <h2 id="iia-chat-heading">Chat with IIA</h2>
-          <p>Ask a question, research the web, or get answers grounded in your uploaded PDF. PDF answers include page references when available.</p>
-          <form onSubmit={handleChatSubmit}>
-            <label htmlFor="iia-chat-message">Your message</label>
+          <form className="iia-ask-form" onSubmit={handleChatSubmit}>
+            <label className="iia-sr-only" htmlFor="iia-chat-message">Ask IIA a question</label>
             <textarea
               id="iia-chat-message"
-              disabled={!token}
+              disabled={!token || isChatting}
               value={chatMessage}
               onChange={(event) => setChatMessage(event.target.value)}
               maxLength={8000}
               rows={3}
-              placeholder={document ? `Ask a question about ${document.originalName}…` : suggestions[currentSuggestion]}
+              placeholder={document ? `Ask a question about ${document.originalName}…` : 'Ask anything…'}
               required
             />
             <label className="iia-web-search-toggle">
               <input type="checkbox" checked={taskMode} onChange={(event) => setTaskMode(event.target.checked)} disabled={!token || isChatting} />
-              Multi-step task mode (plan, work through steps, synthesize)
+              Multi-step task mode
             </label>
             <label className="iia-web-search-toggle">
               <input type="checkbox" checked={webSearch} onChange={(event) => setWebSearch(event.target.checked)} disabled={!token || isChatting} />
@@ -413,24 +315,11 @@ export default function HomePage() {
               <div className="iia-chat-file" role="status">
                 <span aria-hidden="true">📄</span>
                 <span className="iia-chat-file-name">{document.originalName}</span>
-                <button
-                  type="button"
-                  className="iia-remove-file"
-                  onClick={() => setDocument(null)}
-                  aria-label="Remove uploaded PDF from chat"
-                >
-                  Remove
-                </button>
+                <button type="button" className="iia-remove-file" onClick={() => setDocument(null)} aria-label="Remove uploaded PDF from chat">Remove</button>
               </div>
             ) : null}
             <div className="iia-chat-input-actions">
-              <button
-                type="button"
-                className="iia-chat-upload-button"
-                onClick={() => fileInputRef.current?.click()}
-                disabled={!token || isUploading || isChatting}
-                aria-label="Upload a PDF to ask IIA about it"
-              >
+              <button type="button" className="iia-chat-upload-button" onClick={() => fileInputRef.current?.click()} disabled={!token || isUploading || isChatting}>
                 {isUploading ? 'Uploading PDF…' : '＋ Upload PDF'}
               </button>
               <button type="submit" className="iia-upload-button iia-send-button" disabled={!token || isChatting || isUploading || !chatMessage.trim()}>
@@ -438,9 +327,9 @@ export default function HomePage() {
               </button>
             </div>
             {isUploading ? <p className="iia-status" role="status">Uploading and extracting PDF text…</p> : null}
+            {error ? <p className="iia-status iia-status-error" role="alert">{error}</p> : null}
+            {chatError ? <p className="iia-status iia-status-error" role="alert">{chatError}</p> : null}
           </form>
-          {chatError ? <p className="iia-status iia-status-error" role="alert">{chatError}</p> : null}
-          {chatAnswer ? <div className="iia-document-card iia-chat-answer" aria-live="polite"><h3>IIA's response</h3>{taskSteps.length ? <div className="iia-task-steps"><h4>Task steps completed</h4><ol>{taskSteps.map((step, index) => <li key={`${index}-${step.title}`}>{step.title}</li>)}</ol></div> : null}<p>{chatAnswer}</p>{webSources.length ? <div className="iia-web-sources"><h4>Web sources</h4><ul>{webSources.map((source) => <li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a></li>)}</ul></div> : null}</div> : null}
         </section>
 
         {document ? (
@@ -472,70 +361,6 @@ export default function HomePage() {
           </div>
         ) : null}
 
-        {document ? (
-          <section className="iia-document-card iia-generated-quiz" aria-labelledby="iia-quiz-heading">
-            <h2 id="iia-quiz-heading">Generate a quiz from this PDF</h2>
-            <p>IIA will create 10 multiple-choice questions using the extracted text from your document.</p>
-            <button type="button" className="iia-upload-button" onClick={handleGenerateQuiz} disabled={isGeneratingQuiz || !token}>
-              {isGeneratingQuiz ? 'Generating questions…' : generatedQuiz ? 'Generate a new quiz' : 'Generate quiz'}
-            </button>
-            {isGeneratingQuiz ? <p className="iia-status" role="status">Reading your document and preparing questions. This can take up to a minute.</p> : null}
-            {quizError ? <p className="iia-status iia-status-error" role="alert">{quizError}</p> : null}
-            {generatedQuiz ? (
-              <div className="iia-quiz-content">
-                <h3>{generatedQuiz.title}</h3>
-                <p>{generatedQuiz.description}</p>
-                {generatedQuiz.questions.map((question, questionIndex) => (
-                  <fieldset className="iia-question" key={question.id}>
-                    <legend>{questionIndex + 1}. {question.text}</legend>
-                    {question.options.map((option, optionIndex) => (
-                      <label className={quizResult && optionIndex === question.correctOptionIndex ? 'iia-quiz-option is-correct' : quizResult && quizAnswers[questionIndex] === optionIndex && optionIndex !== question.correctOptionIndex ? 'iia-quiz-option is-wrong' : 'iia-quiz-option'} key={optionIndex}>
-                        <input
-                          type="radio"
-                          name={`question-${question.id}`}
-                          value={optionIndex}
-                          checked={quizAnswers[questionIndex] === optionIndex}
-                          disabled={Boolean(quizResult)}
-                          onChange={() => setQuizAnswers((previous) => ({ ...previous, [questionIndex]: optionIndex }))}
-                        />
-                        <span>{option}</span>
-                      </label>
-                    ))}
-                    {quizResult && question.explanation ? <p className="iia-quiz-explanation">Explanation: {question.explanation}</p> : null}
-                  </fieldset>
-                ))}
-                {quizResult ? (
-                  <div className="iia-quiz-result" role="status">
-                    <h3>Your score: {quizResult.score}/{quizResult.totalQuestions} ({quizResult.percentage}%)</h3>
-                    <p>{quizResult.passed ? 'Well done — you passed this quiz.' : 'Review the correct answers and explanations, then try another quiz.'}</p>
-                  </div>
-                ) : (
-                  <button type="button" className="iia-upload-button" onClick={handleSubmitGeneratedQuiz}>Submit answers</button>
-                )}
-              </div>
-            ) : null}
-          </section>
-        ) : null}
-
-        {document ? (
-          <div className="iia-action-row" aria-label="Study actions">
-            <a href="/dashboard" className="iia-link-button primary">
-              Open dashboard
-            </a>
-            <a href="/quiz/quiz_1" className="iia-link-button secondary">
-              Start quiz
-            </a>
-          </div>
-        ) : (
-          <div className="iia-action-row" aria-label="Study actions preview">
-            <a href="/dashboard" className="iia-link-button primary">
-              Open dashboard
-            </a>
-            <a href="/quiz/quiz_1" className="iia-link-button secondary">
-              Start sample quiz
-            </a>
-          </div>
-        )}
       </section>
     </main>
   );
