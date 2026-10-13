@@ -53,40 +53,82 @@ async function callGeminiText(
     generationConfig: { temperature: 0.2, maxOutputTokens, ...(jsonMode ? { responseMimeType: "application/json" } : {}) },
   };
   if (enableWebSearch && !jsonMode) requestBody.tools = [{ google_search: {} }];
-  const response = await fetch(endpoint, {
-    method: "POST",
-    headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
-    body: JSON.stringify(requestBody),
-    signal: AbortSignal.timeout(30_000),
-  });
-  const payload = (await response.json().catch(() => ({}))) as GeminiResponse;
-  if (!response.ok) {
-    // Log the provider's actual diagnostic without exposing the API key or request prompt.
+  const configuredModel = decodeURIComponent(
+    endpoint.split("/models/")[1]?.split(":")[0] || "unknown",
+  );
+  // Keep fallback attempts bounded. A model-specific 429/503 may not affect
+  // every model available to the same API key.
+  const models = [...new Set([
+    configuredModel,
+    "gemini-flash-lite-latest",
+    "gemini-3.1-flash-lite",
+  ])];
+  let response: Response | undefined;
+  let payload: GeminiResponse = {};
+  let usedModel = configuredModel;
+
+  for (const model of models) {
+    usedModel = model;
+    const modelEndpoint =
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+    try {
+      response = await fetch(modelEndpoint, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
+        body: JSON.stringify(requestBody),
+        signal: AbortSignal.timeout(30_000),
+      });
+    } catch (requestError) {
+      console.error("Gemini task-step network request failed", {
+        endpointModel: model,
+        error: requestError instanceof Error ? requestError.message : "Unknown network error",
+      });
+      response = undefined;
+      // Network/time-out failures may be transient; try the next model.
+      continue;
+    }
+
+    payload = (await response.json().catch(() => ({}))) as GeminiResponse;
+    if (response.ok) break;
+
     console.error("Gemini task-step request failed", {
       status: response.status,
-      endpointModel: endpoint.split("/models/")[1]?.split(":")[0] || "unknown",
-      providerStatus: payload.error?.message ? String(payload.error.message).slice(0, 500) : "No provider error message",
+      endpointModel: model,
+      providerStatus: payload.error?.message
+        ? String(payload.error.message).slice(0, 500)
+        : "No provider error message",
     });
+
+    // Don't retry invalid credentials, missing models, or malformed requests.
+    // Try another configured/known available model for transient errors and 429.
+    if (![429, 500, 502, 503, 504].includes(response.status)) break;
+  }
+
+  if (!response) {
+    throw new Error("Gemini could not be reached after trying the configured model and fallback models.");
+  }
+  if (!response.ok) {
     const message =
       response.status === 429
-        ? "IIA has reached the AI provider's current quota."
+        ? "All available Gemini model attempts reached a rate or quota limit. Check your Google AI Studio usage and retry after the quota window resets."
         : response.status === 401 || response.status === 403
           ? "IIA could not authenticate with its AI provider. Check the server API key and permissions."
           : response.status === 404
             ? "The configured Gemini model was not found. Check GEMINI_MODEL."
             : response.status >= 500
-              ? "Gemini is temporarily unavailable. Please retry the task."
+              ? "Gemini is temporarily unavailable across the attempted models. Please retry later."
               : "Gemini rejected a task step. Check the server logs for the provider error.";
     const error = new Error(message);
     (error as Error & { status?: number }).status = response.status;
     throw error;
   }
+
   const candidate = payload.candidates?.[0];
   const text = candidate?.content?.parts?.map((part) => part.text || "").join("").trim();
   if (!text) {
     console.error("Gemini task-step returned no text", {
       finishReason: candidate?.finishReason || "unknown",
-      model: endpoint.split("/models/")[1]?.split(":")[0] || "unknown",
+      model: usedModel,
     });
     throw new Error("Gemini returned no text for a task step. Check the server logs for the finish reason.");
   }
