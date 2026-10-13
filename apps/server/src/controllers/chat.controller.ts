@@ -61,13 +61,35 @@ async function callGeminiText(
   });
   const payload = (await response.json().catch(() => ({}))) as GeminiResponse;
   if (!response.ok) {
-    const error = new Error(response.status === 429 ? "IIA has reached the AI provider's current quota." : "The AI provider could not complete a task step.");
+    // Log the provider's actual diagnostic without exposing the API key or request prompt.
+    console.error("Gemini task-step request failed", {
+      status: response.status,
+      endpointModel: endpoint.split("/models/")[1]?.split(":")[0] || "unknown",
+      providerStatus: payload.error?.message ? String(payload.error.message).slice(0, 500) : "No provider error message",
+    });
+    const message =
+      response.status === 429
+        ? "IIA has reached the AI provider's current quota."
+        : response.status === 401 || response.status === 403
+          ? "IIA could not authenticate with its AI provider. Check the server API key and permissions."
+          : response.status === 404
+            ? "The configured Gemini model was not found. Check GEMINI_MODEL."
+            : response.status >= 500
+              ? "Gemini is temporarily unavailable. Please retry the task."
+              : "Gemini rejected a task step. Check the server logs for the provider error.";
+    const error = new Error(message);
     (error as Error & { status?: number }).status = response.status;
     throw error;
   }
   const candidate = payload.candidates?.[0];
   const text = candidate?.content?.parts?.map((part) => part.text || "").join("").trim();
-  if (!text) throw new Error("The AI provider returned no text for a task step.");
+  if (!text) {
+    console.error("Gemini task-step returned no text", {
+      finishReason: candidate?.finishReason || "unknown",
+      model: endpoint.split("/models/")[1]?.split(":")[0] || "unknown",
+    });
+    throw new Error("Gemini returned no text for a task step. Check the server logs for the finish reason.");
+  }
   const sources = (candidate?.groundingMetadata?.groundingChunks || [])
     .map((chunk) => chunk.web)
     .filter((web): web is { uri: string; title?: string } => typeof web?.uri === "string" && /^https?:\/\//i.test(web.uri))
