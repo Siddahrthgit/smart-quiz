@@ -160,10 +160,6 @@ export default function HomePage() {
       }
 
       setDocument(payload as UploadedDocument);
-      setGeneratedQuiz(null);
-      setQuizAnswers({});
-      setQuizResult(null);
-      setQuizError('');
     } catch (uploadError) {
       setError(uploadError instanceof Error ? uploadError.message : 'Upload failed. Please try again.');
       setDocument(null);
