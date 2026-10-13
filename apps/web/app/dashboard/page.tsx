@@ -7,7 +7,7 @@ type Quiz = {
   id: string;
   title: string;
   description?: string;
-  questions?: unknown[];
+  questionCount?: number;
   createdAt?: string;
 };
 
@@ -20,7 +20,11 @@ export default function DashboardPage() {
     let active = true;
     const loadQuizzes = async () => {
       try {
-        const response = await fetch("/api/quiz", { cache: "no-store" });
+        const token = window.sessionStorage.getItem("iia_token") || "";
+        const response = await fetch("/api/quiz", {
+          cache: "no-store",
+          headers: token ? { authorization: `Bearer ${token}` } : {},
+        });
         const payload = await response.json().catch(() => []);
         if (!response.ok) {
           throw new Error(payload?.message || "Could not load quizzes.");
@@ -48,7 +52,7 @@ export default function DashboardPage() {
     <main style={{ fontFamily: "Arial, sans-serif", padding: 24, maxWidth: 960, margin: "0 auto", color: "#172033" }}>
       <p><Link href="/">← Back to IIA</Link></p>
       <h1>Study dashboard</h1>
-      <p>Your sample quiz and quizzes generated from your uploaded PDFs appear here.</p>
+      <p>Browse the public sample quiz. Sign in to also see quizzes generated from your own uploaded PDFs.</p>
       <div style={{ display: "flex", gap: 12, flexWrap: "wrap", margin: "20px 0" }}>
         <Link href="/quiz/quiz_1" style={{ display: "inline-block", padding: "10px 14px", borderRadius: 8, background: "#172033", color: "#fff", textDecoration: "none" }}>
           Start sample quiz
@@ -65,7 +69,7 @@ export default function DashboardPage() {
           <article key={quiz.id} style={{ border: "1px solid #dbe2ea", borderRadius: 12, padding: 18 }}>
             <h2 style={{ margin: "0 0 8px" }}>{quiz.title}</h2>
             <p style={{ margin: "0 0 12px", color: "#526071" }}>{quiz.description || "Practice quiz"}</p>
-            <p style={{ fontSize: 14, color: "#526071" }}>{quiz.questions?.length ?? 0} questions{quiz.createdAt ? ` · Created ${new Date(quiz.createdAt).toLocaleDateString()}` : ""}</p>
+            <p style={{ fontSize: 14, color: "#526071" }}>{quiz.questionCount ?? 0} questions{quiz.createdAt ? ` · Created ${new Date(quiz.createdAt).toLocaleDateString()}` : ""}</p>
             <Link href={`/quiz/${encodeURIComponent(quiz.id)}`}>Open quiz →</Link>
           </article>
         ))}
