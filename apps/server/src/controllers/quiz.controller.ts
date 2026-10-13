@@ -1,14 +1,34 @@
 import { Request, Response } from "express";
 import { quizzes, getQuizById as findQuizById, createAttempt, createQuiz, getUploadedDocumentByIdForUser, Question } from "../data/store";
 
-export const listQuizzes = async (_req: Request, res: Response) => {
-  return res.json(quizzes);
+export const listQuizzes = async (req: Request, res: Response) => {
+  const userId = (req as Request & { user?: { id?: string } }).user?.id;
+  // Public visitors can see public quizzes; signed-in users can also see their own.
+  // Never expose another user's PDF-generated quizzes through the listing endpoint.
+  const visible = quizzes.filter((quiz) => !quiz.ownerUserId || quiz.ownerUserId === userId);
+  return res.json(visible.map((quiz) => ({
+    id: quiz.id,
+    title: quiz.title,
+    description: quiz.description,
+    questionCount: quiz.questions.length,
+    createdAt: quiz.createdAt,
+  })));
 };
 
 export const getQuizById = async (req: Request, res: Response) => {
   const quiz = findQuizById(req.params.id);
-  if (!quiz) return res.status(404).json({ message: "Quiz not found" });
-  return res.json(quiz);
+  const userId = (req as Request & { user?: { id?: string } }).user?.id;
+  if (!quiz || (quiz.ownerUserId && quiz.ownerUserId !== userId)) {
+    return res.status(404).json({ message: "Quiz not found" });
+  }
+  // Keep answer keys on the server; the browser only needs the questions and options.
+  const safeQuiz = {
+    id: quiz.id,
+    title: quiz.title,
+    description: quiz.description,
+    questions: quiz.questions.map(({ correctOptionIndex: _answer, ...question }) => question),
+  };
+  return res.json(safeQuiz);
 };
 
 type GeminiQuizResponse = {
@@ -105,7 +125,9 @@ export const submitQuiz = async (req: Request, res: Response) => {
   const user = (req as Request & { user?: { id?: string } }).user;
   const { answers } = req.body;
   const quiz = findQuizById(req.params.id);
-  if (!quiz) return res.status(404).json({ message: "Quiz not found" });
+  if (!quiz || (quiz.ownerUserId && quiz.ownerUserId !== user?.id)) {
+    return res.status(404).json({ message: "Quiz not found" });
+  }
   if (!Array.isArray(answers)) return res.status(400).json({ message: "Answers array required" });
 
   let score = 0;
