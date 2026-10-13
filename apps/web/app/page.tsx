@@ -34,6 +34,7 @@ type UploadedDocument = {
 };
 
 export default function HomePage() {
+  const [currentSuggestion, setCurrentSuggestion] = useState(0);
   const [token, setToken] = useState('');
   const [authReady, setAuthReady] = useState(false);
   const [authMode, setAuthMode] = useState<'signup' | 'login'>('signup');
@@ -56,6 +57,11 @@ export default function HomePage() {
   const [isChatting, setIsChatting] = useState(false);
   const [chatError, setChatError] = useState('');
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setCurrentSuggestion((previous) => (previous + 1) % suggestions.length), 3200);
+    return () => window.clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     let active = true;
