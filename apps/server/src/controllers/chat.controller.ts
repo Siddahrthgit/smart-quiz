@@ -322,7 +322,7 @@ export const chatWithIIA = async (req: Request, res: Response) => {
       .slice(0, 8)
       .map((web) => ({ url: web.uri, title: web.title || web.uri }));
     return res.json({
-      answer, model, provider: "google-gemini",
+      answer, model: usedModel, provider: "google-gemini",
       source: sourceDocument ? { documentId: sourceDocument.id, filename: sourceDocument.originalName, citationPagesAvailable: citedPages } : null,
       webSearch: useWebSearch ? { performed: true, queries: candidate?.groundingMetadata?.webSearchQueries || [], sources } : { performed: false, sources: [] },
     });
