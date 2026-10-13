@@ -50,7 +50,7 @@ jobs:
           grep -q '"ok":true' /tmp/iia-health.json
           docker exec iia-ci sh -lc 'command -v pdftoppm && command -v tesseract'
           curl --fail --silent http://127.0.0.1:3000/ >/tmp/iia-home.html
-          grep -q 'Chat with IIA' /tmp/iia-home.html
+          grep -q 'IIA study workspace' /tmp/iia-home.html
 
           AUTH_RESPONSE=$(curl --fail --silent -X POST http://127.0.0.1:3000/api/auth/signup \
             -H 'content-type: application/json' \
