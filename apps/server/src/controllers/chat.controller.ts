@@ -63,7 +63,7 @@ async function callGeminiText(
     "gemini-flash-lite-latest",
     "gemini-3.1-flash-lite",
   ])];
-  let response: Response | undefined;
+  let response: globalThis.Response | undefined;
   let payload: GeminiResponse = {};
   let usedModel = configuredModel;
 
