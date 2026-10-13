@@ -44,7 +44,14 @@ function loadSnapshot(): StoreSnapshot {
         !Array.isArray(parsed.attempts) || !Array.isArray(parsed.uploadedDocuments)) {
       throw new Error("Persisted store has an invalid shape");
     }
-    return parsed as StoreSnapshot;
+    const snapshot = parsed as StoreSnapshot;
+    // Keep the public sample quiz available even when an older persistent store
+    // was created before the sample quiz was seeded.
+    if (!snapshot.quizzes.some((quiz) => quiz.id === "quiz_1")) {
+      snapshot.quizzes.unshift(structuredClone(seed.quizzes[0]));
+      persist(snapshot);
+    }
+    return snapshot;
   } catch (error) {
     throw new Error(`Cannot load persistent IIA data from ${dataFile}: ${error instanceof Error ? error.message : "invalid JSON"}`);
   }
