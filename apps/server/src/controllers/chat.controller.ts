@@ -269,18 +269,48 @@ export const chatWithIIA = async (req: Request, res: Response) => {
     };
     if (useWebSearch) requestBody.tools = [{ google_search: {} }];
 
-    const upstream = await fetch(endpoint, {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
-      body: JSON.stringify(requestBody),
-      signal: AbortSignal.timeout(30_000),
-    });
-    const payload = (await upstream.json().catch(() => ({}))) as GeminiResponse;
+    // Normal chat must have the same bounded model fallback as multi-step chat.
+    // Fallback only for transient quota/service/network failures; do not mask auth/config errors.
+    const configuredModel = model;
+    const chatModels = [...new Set([configuredModel, "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"])];
+    let upstream: globalThis.Response | undefined;
+    let payload: GeminiResponse = {};
+    let usedModel = configuredModel;
+    for (const attemptModel of chatModels) {
+      usedModel = attemptModel;
+      const attemptEndpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(attemptModel)}:generateContent`;
+      try {
+        upstream = await fetch(attemptEndpoint, {
+          method: "POST",
+          headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
+          body: JSON.stringify(requestBody),
+          signal: AbortSignal.timeout(30_000),
+        });
+      } catch (requestError) {
+        console.error("Gemini chat network request failed", {
+          model: attemptModel,
+          error: requestError instanceof Error ? requestError.message : "Unknown network error",
+        });
+        upstream = undefined;
+        continue;
+      }
+      payload = (await upstream.json().catch(() => ({}))) as GeminiResponse;
+      if (upstream.ok) break;
+      console.error("Gemini chat request failed", {
+        status: upstream.status,
+        model: attemptModel,
+        providerMessage: payload.error?.message ? String(payload.error.message).slice(0, 400) : "No provider message",
+      });
+      if (![429, 500, 502, 503, 504].includes(upstream.status)) break;
+    }
+    if (!upstream) {
+      return res.status(502).json({ message: "IIA could not reach Gemini after trying its available models. Please retry shortly." });
+    }
     if (!upstream.ok) {
-      console.error("Gemini request failed", { status: upstream.status, model });
-      if (upstream.status === 429) return res.status(429).json({ message: "IIA has reached the AI provider's current quota. Please try again later." });
+      if (upstream.status === 429) return res.status(429).json({ message: "All available Gemini models are currently rate-limited. Please retry after the quota window resets." });
       if (upstream.status === 401 || upstream.status === 403) return res.status(502).json({ message: "IIA could not authenticate with its AI provider. Check the server API key." });
-      return res.status(502).json({ message: "The AI provider could not complete this request. Please try again later." });
+      if (upstream.status === 404) return res.status(502).json({ message: "The configured Gemini model was not found. Check GEMINI_MODEL." });
+      return res.status(502).json({ message: "Gemini is temporarily unavailable across the attempted models. Please try again later." });
     }
     const candidate = payload.candidates?.[0];
     const answer = candidate?.content?.parts?.map((part) => part.text || "").join("").trim();
