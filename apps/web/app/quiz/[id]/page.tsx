@@ -6,7 +6,6 @@ type Question = {
   id: string;
   text: string;
   options: string[];
-  correctOptionIndex: number;
   explanation?: string;
 };
 
@@ -44,7 +43,10 @@ export default function QuizPage({ params }: { params: { id: string } }) {
 
     const loadQuiz = async () => {
       try {
-        const response = await fetch(`/api/quiz/${encodeURIComponent(params.id)}`);
+        const response = await fetch(`/api/quiz/${encodeURIComponent(params.id)}`, {
+          headers: token ? { authorization: `Bearer ${token}` } : {},
+          cache: "no-store",
+        });
         const payload = await response.json().catch(() => ({}));
 
         if (!response.ok || !payload?.id || !Array.isArray(payload.questions)) {
