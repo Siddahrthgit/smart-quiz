@@ -69,14 +69,18 @@ async function callGeminiText(
   );
   // Keep fallback attempts bounded. A model-specific 429/503 may not affect
   // every model available to the same API key.
-  const models = [...new Set([
-    configuredModel,
-    // Prefer another model with an independent free-tier quota before retrying
-    // aliases that may route to the same overloaded model family.
-    "gemini-3.5-flash-lite",
-    "gemini-flash-lite-latest",
-    "gemini-3.1-flash-lite",
-  ])];
+  const models = [...new Set(enableWebSearch
+    // Google Search grounding is available on the Gemini 2.5 free tier.
+    // Gemini 3.x grounding requires paid-tier access; don't retry the same
+    // unsupported search request against models that cannot serve free-tier grounding.
+    ? [configuredModel, "gemini-2.5-flash"]
+    : [
+        configuredModel,
+        "gemini-3.5-flash-lite",
+        "gemini-flash-lite-latest",
+        "gemini-3.1-flash-lite",
+        "gemini-2.5-flash-lite",
+      ])];
   let response: globalThis.Response | undefined;
   let payload: GeminiResponse = {};
   let usedModel = configuredModel;
@@ -226,7 +230,12 @@ export const chatWithIIA = async (req: Request, res: Response) => {
   if (!apiKey) return res.status(503).json({ message: "IIA's AI provider is not configured yet. Set GEMINI_API_KEY on the server, then restart IIA." });
 
   const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+  // Keep Search grounding on Gemini 2.5, whose Search grounding is available
+  // on the free tier. Gemini 3.x Search grounding requires paid-tier access.
+  const requestModel = useWebSearch
+    ? (process.env.GEMINI_WEB_SEARCH_MODEL || "gemini-2.5-flash-lite")
+    : model;
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(requestModel)}:generateContent`;
   let pdfContext: string | undefined;
   let citedPages: number[] = [];
   if (sourceDocument) {
@@ -274,7 +283,7 @@ export const chatWithIIA = async (req: Request, res: Response) => {
         const task = await runMultiStepTask(endpoint, apiKey, userPrompt, useWebSearch);
         return res.json({
           answer: task.answer,
-          model,
+          model: requestModel,
           provider: "google-gemini",
           taskMode: { performed: true, steps: task.steps },
           source: sourceDocument ? { documentId: sourceDocument.id, filename: sourceDocument.originalName, citationPagesAvailable: citedPages } : null,
@@ -296,8 +305,10 @@ export const chatWithIIA = async (req: Request, res: Response) => {
 
     // Normal chat must have the same bounded model fallback as multi-step chat.
     // Fallback only for transient quota/service/network failures; do not mask auth/config errors.
-    const configuredModel = model;
-    const chatModels = [...new Set([configuredModel, "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"])];
+    const configuredModel = requestModel;
+    const chatModels = [...new Set(useWebSearch
+      ? [configuredModel, "gemini-2.5-flash"]
+      : [configuredModel, "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash-lite"])];
     let upstream: globalThis.Response | undefined;
     let payload: GeminiResponse = {};
     let usedModel = configuredModel;
