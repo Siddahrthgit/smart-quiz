@@ -263,7 +263,7 @@ export const chatWithIIA = async (req: Request, res: Response) => {
           sharedContext,
           "</shared_context>",
           useWebSearch ? "Search the web as needed and cite grounded sources." : "Answer from the provided context and your general knowledge.",
-        ].join("\\n")
+        ].join("\n")
       : useWebSearch
         ? `Research this question using web search and provide a concise, evidence-based answer. Cite sources using the available web-grounding information and clearly distinguish verified facts from uncertainty. Question: ${message}`
         : message;
