@@ -79,6 +79,7 @@ async function callGeminiText(
         "gemini-3.5-flash-lite",
         "gemini-flash-lite-latest",
         "gemini-3.1-flash-lite",
+        "gemini-2.5-flash-lite",
       ])];
   let response: globalThis.Response | undefined;
   let payload: GeminiResponse = {};
@@ -307,7 +308,7 @@ export const chatWithIIA = async (req: Request, res: Response) => {
     const configuredModel = requestModel;
     const chatModels = [...new Set(useWebSearch
       ? [configuredModel, "gemini-2.5-flash"]
-      : [configuredModel, "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"])];
+      : [configuredModel, "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash-lite"])];
     let upstream: globalThis.Response | undefined;
     let payload: GeminiResponse = {};
     let usedModel = configuredModel;
