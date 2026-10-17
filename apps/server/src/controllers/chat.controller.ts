@@ -44,9 +44,9 @@ export function shouldUseTaskMode(message: string, requested = false): boolean {
   if (requested) return true;
   const value = message.trim().toLowerCase();
   if (!value) return false;
-  return /\\b(step[- ]by[- ]step|multi[- ]step|multitask|comprehensive plan|research and (?:summari[sz]e|compare|recommend)|compare .{0,100} and .{0,100}|first .{0,80} then|then .{0,80} and|analy[sz]e .{0,100} and .{0,100}|create a plan|build a roadmap|investigate .{0,100} and)\\b/i.test(value)
+  return /\b(step[- ]by[- ]step|multi[- ]step|multitask|comprehensive plan|research and (?:summari[sz]e|compare|recommend)|compare .{0,100} and .{0,100}|first .{0,80} then|then .{0,80} and|analy[sz]e .{0,100} and .{0,100}|create a plan|build a roadmap|investigate .{0,100} and)\b/i.test(value)
     || (value.match(/[?]/g) || []).length >= 3
-    || value.split(/\\s+/).length > 100;
+    || value.split(/\s+/).length > 100;
 }
 
 
