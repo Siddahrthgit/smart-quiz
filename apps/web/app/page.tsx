@@ -50,7 +50,7 @@ export default function HomePage() {
   const [document, setDocument] = useState<UploadedDocument | null>(null);
   const [chatMessage, setChatMessage] = useState('');
   const [chatAnswer, setChatAnswer] = useState('');
-  const [webSearch, setWebSearch] = useState(false);
+  const [webSearch, setWebSearch] = useState(true);
   const [taskMode, setTaskMode] = useState(false);
   const [taskSteps, setTaskSteps] = useState<{ title: string; completed: boolean }[]>([]);
   const [webSources, setWebSources] = useState<{ url: string; title: string }[]>([]);
@@ -311,7 +311,7 @@ export default function HomePage() {
             />
             <label className="iia-web-search-toggle">
               <input type="checkbox" checked={taskMode} onChange={(event) => setTaskMode(event.target.checked)} disabled={!token || isChatting} />
-              Multi-step task mode
+              Multi-step task mode (auto-detected for complex requests)
             </label>
             <label className="iia-web-search-toggle">
               <input type="checkbox" checked={webSearch} onChange={(event) => setWebSearch(event.target.checked)} disabled={!token || isChatting} />
@@ -368,6 +368,27 @@ export default function HomePage() {
         ) : null}
 
       </section>
+      <button
+        type="button"
+        onClick={() => document.getElementById('iia-auth-heading')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
+        aria-label={token ? 'Open account controls' : 'Go to login or sign up'}
+        style={{
+          position: 'fixed',
+          right: '20px',
+          bottom: '20px',
+          zIndex: 1000,
+          border: '1px solid rgba(255,255,255,.25)',
+          borderRadius: '999px',
+          padding: '13px 18px',
+          background: '#172033',
+          color: '#ffffff',
+          boxShadow: '0 8px 28px rgba(0,0,0,.22)',
+          fontWeight: 650,
+          cursor: 'pointer',
+        }}
+      >
+        {token ? 'Account' : 'Log in / Sign up'}
+      </button>
     </main>
   );
 }
