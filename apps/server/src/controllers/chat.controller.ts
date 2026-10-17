@@ -39,6 +39,17 @@ function retrieveRelevantPages(pages: DocumentPage[], question: string): Documen
 
 type ChatSource = { url: string; title: string };
 
+// Route complex requests through the bounded multi-step workflow automatically.
+export function shouldUseTaskMode(message: string, requested = false): boolean {
+  if (requested) return true;
+  const value = message.trim().toLowerCase();
+  if (!value) return false;
+  return /\\b(step[- ]by[- ]step|multi[- ]step|multitask|comprehensive plan|research and (?:summari[sz]e|compare|recommend)|compare .{0,100} and .{0,100}|first .{0,80} then|then .{0,80} and|analy[sz]e .{0,100} and .{0,100}|create a plan|build a roadmap|investigate .{0,100} and)\\b/i.test(value)
+    || (value.match(/[?]/g) || []).length >= 3
+    || value.split(/\\s+/).length > 100;
+}
+
+
 async function callGeminiText(
   endpoint: string,
   apiKey: string,
@@ -194,7 +205,7 @@ export const chatWithIIA = async (req: Request, res: Response) => {
   const message = typeof req.body?.message === "string" ? req.body.message.trim() : "";
   const documentId = typeof req.body?.documentId === "string" ? req.body.documentId : undefined;
   const webSearchRequested = req.body?.webSearch === true;
-  const taskMode = req.body?.taskMode === true;
+  const taskMode = shouldUseTaskMode(message, req.body?.taskMode === true);
   const userId = (req as Request & { user?: { id?: string } }).user?.id;
   if (!userId) return res.status(401).json({ message: "Sign in to chat with IIA." });
   if (!message) return res.status(400).json({ message: "Enter a message to chat with IIA." });
