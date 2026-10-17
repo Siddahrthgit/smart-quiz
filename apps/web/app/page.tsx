@@ -370,7 +370,7 @@ export default function HomePage() {
       </section>
       <button
         type="button"
-        onClick={() => document.getElementById('iia-auth-heading')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
+        onClick={() => window.document.getElementById('iia-auth-heading')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
         aria-label={token ? 'Open account controls' : 'Go to login or sign up'}
         style={{
           position: 'fixed',
