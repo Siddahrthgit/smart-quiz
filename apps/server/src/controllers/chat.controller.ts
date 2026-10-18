@@ -228,7 +228,7 @@ export const chatWithIIA = async (req: Request, res: Response) => {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) return res.status(503).json({ message: "IIA's AI provider is not configured yet. Set GEMINI_API_KEY on the server, then restart IIA." });
 
-  const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+  const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
   // Keep Search grounding on Gemini 2.5, whose Search grounding is available
   // on the free tier. Gemini 3.x Search grounding requires paid-tier access.
   const requestModel = useWebSearch
