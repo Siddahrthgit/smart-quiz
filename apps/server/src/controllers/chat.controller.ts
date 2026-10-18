@@ -173,6 +173,8 @@ export function parseBoundedPlan(raw: string): string[] {
 
 async function runMultiStepTask(endpoint: string, apiKey: string, prompt: string, enableWebSearch = false) {
   const boundedPrompt = prompt.slice(0, 12_000);
+  // Planning is one inexpensive call; execution completes all planned steps in
+  // one response rather than spending 3 separate calls plus a synthesis call.
   const planResponse = await callGeminiText(
     endpoint,
     apiKey,
@@ -181,28 +183,25 @@ async function runMultiStepTask(endpoint: string, apiKey: string, prompt: string
     true,
   );
   const steps = parseBoundedPlan(planResponse.text);
-  const results: { step: string; result: string }[] = [];
-  const sources: ChatSource[] = [];
-  for (const step of steps) {
-    const stepResponse = await callGeminiText(
-      endpoint,
-      apiKey,
-      "Complete only this step of the user's request. Provide concise findings that can be combined later. Do not repeat the plan or claim actions you did not perform. If web search is enabled, use it for current or factual claims and rely on grounded sources.\nUser request and available context:\n" + boundedPrompt + "\nCurrent step: " + step,
-      900,
-      false,
-      enableWebSearch,
-    );
-    results.push({ step, result: stepResponse.text });
-    sources.push(...stepResponse.sources);
-  }
-  const synthesis = await callGeminiText(
+  const execution = await callGeminiText(
     endpoint,
     apiKey,
-    "Synthesize the step findings into one clear, useful final answer. Resolve contradictions, mention uncertainty, and do not claim external tools/actions were used unless the findings document them. When web sources are supplied, cite their titles or URLs and distinguish external evidence from uploaded-PDF evidence.\nOriginal request:\n" + boundedPrompt + "\nStep findings:\n" + results.map((item, index) => (index + 1) + ". " + item.step + "\n" + item.result).join("\n\n") + "\nWeb sources:\n" + sources.map((source) => source.title + " — " + source.url).join("\n"),
-    1800,
+    "Complete the user's entire request by working through each of these steps in order, then provide one cohesive final answer. Address every step explicitly, combine the findings, resolve contradictions, mention uncertainty, and do not claim external actions were performed. If web search is enabled, use Google Search grounding for current or factual claims and cite grounded sources.\nOriginal request:\n" +
+      boundedPrompt +
+      "\nRequired steps:\n" +
+      steps.map((step, index) => (index + 1) + ". " + step).join("\n"),
+    2200,
+    false,
+    enableWebSearch,
   );
-  const uniqueSources = sources.filter((source, index, all) => all.findIndex((item) => item.url === source.url) === index).slice(0, 8);
-  return { answer: synthesis.text, steps: results.map((item) => ({ title: item.step, completed: true })), sources: uniqueSources };
+  const uniqueSources = execution.sources
+    .filter((source, index, all) => all.findIndex((item) => item.url === source.url) === index)
+    .slice(0, 8);
+  return {
+    answer: execution.text,
+    steps: steps.map((step) => ({ title: step, completed: true })),
+    sources: uniqueSources,
+  };
 }
 
 export const chatWithIIA = async (req: Request, res: Response) => {
