@@ -44,6 +44,7 @@ export default function HomePage() {
   const [isAuthenticating, setIsAuthenticating] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+  const [isGeneratingQuiz, setIsGeneratingQuiz] = useState(false);
   const [error, setError] = useState('');
   const [document, setDocument] = useState<UploadedDocument | null>(null);
   const [chatMessage, setChatMessage] = useState('');
@@ -173,6 +174,25 @@ export default function HomePage() {
       setDocument(null);
     } finally {
       setIsUploading(false);
+    }
+  };
+
+  const handleGenerateQuiz = async () => {
+    if (!document || !token || isGeneratingQuiz) return;
+    setIsGeneratingQuiz(true);
+    setError('');
+    try {
+      const response = await fetch(`/api/uploads/${encodeURIComponent(document.id)}/generate-quiz`, {
+        method: 'POST',
+        headers: { authorization: `Bearer ${token}` },
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok || typeof payload.id !== 'string') throw new Error(payload.message || 'Could not generate an exam from this PDF.');
+      window.location.href = `/quiz/${encodeURIComponent(payload.id)}`;
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : 'Could not generate an exam from this PDF.');
+    } finally {
+      setIsGeneratingQuiz(false);
     }
   };
 
