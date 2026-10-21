@@ -62,3 +62,8 @@ CI and Docker use `npm ci` with the committed lockfile. The Docker base image an
 The `deploy/single-container` branch has an optional GitHub Actions deploy workflow. It deploys only when all four repository secrets are configured: `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY`, and `VPS_KNOWN_HOSTS`. Use the verified SSH host-key line in `VPS_KNOWN_HOSTS`; do not disable host-key checking.
 
 The workflow refuses to deploy if the working tree has tracked local changes, the environment file is missing, or the host has less than 3 GB free after pruning Docker build cache only. It does not delete Docker volumes or uploaded documents. It builds and restarts the `app` service, checks the API and shared-assistant route locally, then verifies the public health endpoint. If deployment secrets are absent, the workflow records that deployment was skipped; code merging alone does not mean production was updated.
+
+
+## IIA Business checkout
+
+The `/business` page and `/api/business/checkout` endpoint support three fixed-price Stripe Checkout offers. Configure `STRIPE_SECRET_KEY` and `IIA_PUBLIC_URL` on the server to enable checkout. Use a Stripe test-mode key first. Do not expose the secret to browser code. The current checkout is for service packages; it does not automatically grant in-app entitlements. Payment must be verified in Stripe before onboarding or delivery.
