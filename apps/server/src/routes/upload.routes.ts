@@ -4,7 +4,7 @@ import path from "node:path";
 import { randomUUID } from "node:crypto";
 import multer from "multer";
 import rateLimit from "express-rate-limit";
-import { uploadDocument } from "../controllers/upload.controller";
+import { uploadDocument, generateQuizFromDocument } from "../controllers/upload.controller";
 import { requireAuth } from "../middleware/auth.middleware";
 
 const uploadsDir = path.resolve(process.env.UPLOADS_DIR || path.join(process.cwd(), "uploads"));
@@ -42,5 +42,6 @@ const upload = multer({
 
 const router = Router();
 router.post("/", requireAuth, uploadLimiter, upload.single("file"), uploadDocument);
+router.post("/:id/generate-quiz", requireAuth, uploadLimiter, generateQuizFromDocument);
 
 export default router;
