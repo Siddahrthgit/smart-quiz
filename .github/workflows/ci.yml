@@ -52,6 +52,15 @@ jobs:
           curl --fail --silent http://127.0.0.1:3000/ >/tmp/iia-home.html
           grep -q 'Chat with IIA' /tmp/iia-home.html
 
+          curl --fail --silent http://127.0.0.1:3000/business >/tmp/iia-business.html
+          grep -q 'Make AI useful in your business' /tmp/iia-business.html
+
+          INVALID_BUSINESS_CHECKOUT_STATUS=$(curl --silent --show-error -o /tmp/iia-business-invalid.json -w "%{http_code}" \
+            -X POST http://127.0.0.1:3000/api/business/checkout \
+            -H 'content-type: application/json' --data '{"productKey":"not-a-plan"}')
+          test "$INVALID_BUSINESS_CHECKOUT_STATUS" = "400"
+
+
           AUTH_RESPONSE=$(curl --fail --silent -X POST http://127.0.0.1:3000/api/auth/signup \
             -H 'content-type: application/json' \
             --data '{"name":"CI User","email":"ci-user@example.test","password":"ci-only-password-123"}')
@@ -71,6 +80,12 @@ jobs:
             -X POST http://127.0.0.1:3000/api/chat \
             -H 'content-type: application/json' --data '{"message":"this should be blocked"}')
           test "$UNAUTH_CHAT_STATUS" = "401"
+
+          SHARED_ASSISTANT_STATUS=$(curl --silent --show-error -o /tmp/iia-shared-assistant.json -w "%{http_code}" \
+            -X POST http://127.0.0.1:3000/api/assistant/ask \
+            -H 'content-type: application/json' --data '{"message":"check shared endpoint availability"}')
+          test "$SHARED_ASSISTANT_STATUS" = "503"
+          grep -q 'not configured on IIA' /tmp/iia-shared-assistant.json
 
           UNAUTH_UPLOAD_STATUS=$(curl --silent --show-error -o /tmp/iia-unauth-upload.json -w "%{http_code}" \
             -X POST http://127.0.0.1:3000/api/uploads)
