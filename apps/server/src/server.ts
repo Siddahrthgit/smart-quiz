@@ -82,7 +82,7 @@ app.post("/api/business/checkout", businessCheckoutLimiter, async (req, res) => 
     });
   }
 
-  const publicUrl = (process.env.IIA_PUBLIC_URL || "https://integratedia.duckdns.org").replace(/\\/+$/, "");
+  const publicUrl = (process.env.IIA_PUBLIC_URL || "https://integratedia.duckdns.org").replace(/\/+$/, "");
   let parsedUrl: URL;
   try {
     parsedUrl = new URL(publicUrl);
