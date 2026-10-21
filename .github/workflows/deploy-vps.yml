@@ -13,10 +13,9 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  check-secrets:
+  deploy:
     runs-on: ubuntu-latest
-    outputs:
-      ready: ${{ steps.check.outputs.ready }}
+    timeout-minutes: 20
     steps:
       - id: check
         name: Check deployment credentials without exposing them
@@ -39,13 +38,8 @@ jobs:
             echo "All required deployment secrets are present; secret values were not printed."
           fi
 
-  deploy:
-    needs: check-secrets
-    if: needs.check-secrets.outputs.ready == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - name: Connect and deploy without deleting persistent volumes
+      - name: Deploy to VPS without deleting persistent volumes
+        if: steps.check.outputs.ready == 'true'
         shell: bash
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
