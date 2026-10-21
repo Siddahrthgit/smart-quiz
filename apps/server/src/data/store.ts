@@ -63,6 +63,17 @@ export function createUser(data: { name: string; email: string; password: string
   const user: User = { id: randomUUID(), name: data.name.trim(), email: data.email.trim().toLowerCase(), password: data.password };
   users.push(user); saveStore(); return user;
 }
+export function createQuiz(data: { title: string; description: string; questions: Array<{ text: string; options: string[]; correctOptionIndex: number }> }) {
+  const quiz: Quiz = {
+    id: randomUUID(),
+    title: data.title.slice(0, 180),
+    description: data.description.slice(0, 500),
+    questions: data.questions.map((question) => ({ id: randomUUID(), ...question })),
+  };
+  quizzes.push(quiz);
+  saveStore();
+  return quiz;
+}
 export function getQuizById(id: string) { return quizzes.find((quiz) => quiz.id === id); }
 export function createAttempt(data: { userId: string; quizId: string; score: number; totalQuestions: number; percentage: number; passed: boolean }) {
   const attempt: Attempt = { id: randomUUID(), userId: data.userId, quizId: data.quizId, score: data.score, totalQuestions: data.totalQuestions, percentage: data.percentage, passed: data.passed, createdAt: new Date().toISOString() };
