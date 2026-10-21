@@ -74,7 +74,7 @@ app.post("/api/business/checkout", businessCheckoutLimiter, async (req, res) => 
   }
 
   const stripeSecret = process.env.STRIPE_SECRET_KEY;
-  if (!stripeSecret) {
+  if (!stripeSecret || stripeSecret.includes("replace_with")) {
     return res.status(503).json({
       message: "Secure checkout is not configured yet. Contact IIA to arrange onboarding.",
       contactUrl: "https://www.instagram.com/integratediaa/",
