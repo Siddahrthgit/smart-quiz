@@ -433,9 +433,9 @@ export default function HomePage() {
             <a href="/dashboard" className="iia-link-button primary">
               Open dashboard
             </a>
-            <a href="/quiz/quiz_1" className="iia-link-button secondary">
-              Start quiz
-            </a>
+            <button type="button" className="iia-link-button secondary" onClick={handleGenerateQuiz} disabled={isGeneratingQuiz}>
+              {isGeneratingQuiz ? 'Generating exam…' : 'Generate exam from this PDF'}
+            </button>
           </div>
         ) : (
           <div className="iia-action-row" aria-label="Study actions preview">
