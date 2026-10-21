@@ -15,7 +15,7 @@ const sharedAssistantLimiter = rateLimit({
 function requireSharedKey(req: Request, res: Response, next: NextFunction) {
   const expected = process.env.IIA_SHARED_ASSISTANT_KEY;
   const supplied = req.header("x-iia-shared-key") || "";
-  if (!expected || Buffer.byteLength(expected, "utf8") < 32) {
+  if (!expected || expected.includes("replace_with") || Buffer.byteLength(expected, "utf8") < 32) {
     return res.status(503).json({ message: "The shared assistant endpoint is not configured on IIA." });
   }
   const expectedBytes = Buffer.from(expected, "utf8");
