@@ -10,7 +10,6 @@ import quizRoutes from "./routes/quiz.routes";
 import resultRoutes from "./routes/result.routes";
 import uploadRoutes from "./routes/upload.routes";
 import chatRoutes from "./routes/chat.routes";
-import sharedAssistantRoutes from "./routes/assistant.shared.routes";
 
 dotenv.config();
 
@@ -35,7 +34,8 @@ app.use("/api/quiz", quizRoutes);
 app.use("/api/results", resultRoutes);
 app.use("/api/uploads", uploadRoutes);
 app.use("/api/chat", chatRoutes);
-app.use("/api/assistant", sharedAssistantRoutes);
+// IIA serves its own authenticated assistant API. StudyPDF has a separate backend.
+app.use("/api/assistant/ask", chatRoutes);
 
 const businessCheckoutLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
