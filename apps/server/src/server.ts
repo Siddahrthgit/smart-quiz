@@ -1,4 +1,5 @@
 import express from "express";
+import rateLimit from "express-rate-limit";
 import cors from "cors";
 import dotenv from "dotenv";
 import fs from "node:fs";
@@ -35,6 +36,102 @@ app.use("/api/results", resultRoutes);
 app.use("/api/uploads", uploadRoutes);
 app.use("/api/chat", chatRoutes);
 app.use("/api/assistant", sharedAssistantRoutes);
+
+
+const businessCheckoutLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 12,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: { message: "Too many checkout attempts. Please wait a few minutes and try again." },
+});
+
+const businessOffers = {
+  workflow_audit: {
+    name: "IIA AI Workflow Audit",
+    description: "A focused review of one business workflow, integration options, risks, and a practical next-step plan.",
+    amount: 4900,
+    mode: "payment" as const,
+  },
+  pilot_sprint: {
+    name: "IIA Business Pilot Sprint",
+    description: "A scoped pilot plan for one AI workflow, including success measures, human review points, and integration guidance.",
+    amount: 19900,
+    mode: "payment" as const,
+  },
+  business_support: {
+    name: "IIA Business Support",
+    description: "Monthly AI workflow advisory and implementation support. Scope and response times are agreed before work begins.",
+    amount: 9900,
+    mode: "subscription" as const,
+  },
+};
+
+app.post("/api/business/checkout", businessCheckoutLimiter, async (req, res) => {
+  const productKey = req.body?.productKey as keyof typeof businessOffers | undefined;
+  const offer = productKey ? businessOffers[productKey] : undefined;
+  if (!offer) {
+    return res.status(400).json({ message: "Choose a valid IIA Business plan." });
+  }
+
+  const stripeSecret = process.env.STRIPE_SECRET_KEY;
+  if (!stripeSecret) {
+    return res.status(503).json({
+      message: "Secure checkout is not configured yet. Contact IIA to arrange onboarding.",
+      contactUrl: "https://www.instagram.com/integratediaa/",
+    });
+  }
+
+  const publicUrl = (process.env.IIA_PUBLIC_URL || "https://integratedia.duckdns.org").replace(/\/+$/, "");
+  let parsedUrl: URL;
+  try {
+    parsedUrl = new URL(publicUrl);
+    if (parsedUrl.protocol !== "https:" && parsedUrl.hostname !== "localhost") throw new Error("HTTPS required");
+  } catch {
+    return res.status(500).json({ message: "The checkout return URL is not configured safely." });
+  }
+
+  const form = new URLSearchParams();
+  form.set("mode", offer.mode);
+  form.set("success_url", `${publicUrl}/business?checkout=success&session_id={CHECKOUT_SESSION_ID}`);
+  form.set("cancel_url", `${publicUrl}/business?checkout=cancelled`);
+  form.set("billing_address_collection", "auto");
+  form.set("allow_promotion_codes", "true");
+  form.set("line_items[0][quantity]", "1");
+  form.set("line_items[0][price_data][currency]", "usd");
+  form.set("line_items[0][price_data][unit_amount]", String(offer.amount));
+  form.set("line_items[0][price_data][product_data][name]", offer.name);
+  form.set("line_items[0][price_data][product_data][description]", offer.description);
+  if (offer.mode === "subscription") {
+    form.set("line_items[0][price_data][recurring][interval]", "month");
+  }
+  form.set("metadata[product_key]", String(productKey));
+  form.set("metadata[service]", "iia_business");
+
+  try {
+    const stripeResponse = await fetch("https://api.stripe.com/v1/checkout/sessions", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${stripeSecret}`,
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      body: form,
+      signal: AbortSignal.timeout(12000),
+    });
+    const stripePayload = await stripeResponse.json() as {
+      url?: string;
+      error?: { message?: string };
+    };
+    if (!stripeResponse.ok || !stripePayload.url) {
+      console.error("Stripe Checkout session creation failed:", stripePayload.error?.message || stripeResponse.status);
+      return res.status(502).json({ message: "Stripe could not start checkout. Please retry or contact IIA." });
+    }
+    return res.json({ url: stripePayload.url });
+  } catch (error) {
+    console.error("Stripe Checkout request failed:", error instanceof Error ? error.message : "unknown error");
+    return res.status(502).json({ message: "Secure checkout is temporarily unavailable. Please retry shortly." });
+  }
+});
 
 app.get("/api/health", (_req, res) => {
   res.json({ ok: true, message: "Smart Quiz API is running" });
