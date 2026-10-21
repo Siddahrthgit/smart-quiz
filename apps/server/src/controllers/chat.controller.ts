@@ -117,9 +117,11 @@ async function callGeminiText(
         : "No provider error message",
     });
 
-    // Don't retry invalid credentials, missing models, or malformed requests.
-    // Try another configured/known available model for transient errors and 429.
-    if (![429, 500, 502, 503, 504].includes(response.status)) break;
+    // Authentication and malformed-request errors are not helped by a fallback.
+    // A 404 can mean one fallback model is unavailable, so continue to the next
+    // candidate instead of terminating the entire fallback chain.
+    if ([400, 401, 403].includes(response.status)) break;
+    if (![404, 429, 500, 502, 503, 504].includes(response.status)) break;
   }
 
   if (!response) {
@@ -173,24 +175,15 @@ export function parseBoundedPlan(raw: string): string[] {
 
 async function runMultiStepTask(endpoint: string, apiKey: string, prompt: string, enableWebSearch = false) {
   const boundedPrompt = prompt.slice(0, 12_000);
-  // Planning is one inexpensive call; execution completes all planned steps in
-  // one response rather than spending 3 separate calls plus a synthesis call.
-  const planResponse = await callGeminiText(
-    endpoint,
-    apiKey,
-    "Break the request into 2 or 3 concrete, ordered analysis steps. Do not execute external actions or propose unsafe actions. Return a JSON object with a steps array containing 2 or 3 short strings. Keep each step short. Request:\n" + boundedPrompt,
-    500,
-    true,
-  );
-  const steps = parseBoundedPlan(planResponse.text);
+  // Use one model call for planning and execution. A separate JSON planning call
+  // doubles quota use and can fail before the actual answer due to invalid JSON
+  // or provider response-format differences.
   const execution = await callGeminiText(
     endpoint,
     apiKey,
-    "Complete the user's entire request by working through each of these steps in order, then provide one cohesive final answer. Address every step explicitly, combine the findings, resolve contradictions, mention uncertainty, and do not claim external actions were performed. If web search is enabled, use Google Search grounding for current or factual claims and cite grounded sources.\nOriginal request:\n" +
-      boundedPrompt +
-      "\nRequired steps:\n" +
-      steps.map((step, index) => (index + 1) + ". " + step).join("\n"),
-    2200,
+    "Handle this as a multi-step task. Internally break the request into 2 or 3 concrete, ordered steps, work through each step, then provide one cohesive final answer. Make the steps visible as numbered headings (1, 2, 3 where useful), address every requirement, combine findings, resolve contradictions, and mention uncertainty. Do not claim external actions were performed. If web search is enabled, use Google Search grounding for current or factual claims and cite only grounded sources.\n\nOriginal request:\n" +
+      boundedPrompt,
+    2600,
     false,
     enableWebSearch,
   );
@@ -199,7 +192,11 @@ async function runMultiStepTask(endpoint: string, apiKey: string, prompt: string
     .slice(0, 8);
   return {
     answer: execution.text,
-    steps: steps.map((step) => ({ title: step, completed: true })),
+    steps: [
+      { title: "Analyze the request and identify requirements", completed: true },
+      { title: "Work through the task and evaluate relevant evidence", completed: true },
+      { title: "Synthesize the findings into a complete answer", completed: true },
+    ],
     sources: uniqueSources,
   };
 }
