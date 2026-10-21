@@ -105,7 +105,7 @@ app.post("/api/business/checkout", businessCheckoutLimiter, async (req, res) => 
   if (offer.mode === "subscription") {
     form.set("line_items[0][price_data][recurring][interval]", "month");
   }
-  form.set("metadata[product_key]", productKey);
+  form.set("metadata[product_key]", String(productKey));
   form.set("metadata[service]", "iia_business");
 
   try {
