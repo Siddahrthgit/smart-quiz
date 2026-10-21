@@ -53,6 +53,7 @@ export default function BusinessPage() {
   const [goal, setGoal] = useState('Save staff time');
   const [integration, setIntegration] = useState('Connect to tools we already use');
   const [briefCopied, setBriefCopied] = useState(false);
+  const [briefText, setBriefText] = useState('');
   const [checkoutLoading, setCheckoutLoading] = useState<OfferKey | null>(null);
   const [checkoutError, setCheckoutError] = useState('');
   const [checkoutNotice, setCheckoutNotice] = useState('');
@@ -106,6 +107,7 @@ export default function BusinessPage() {
 
   function submitBrief(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setBriefText(briefing);
     void copyBrief();
   }
 
@@ -203,6 +205,7 @@ export default function BusinessPage() {
             <a className="business-button business-button-secondary" href={instagramUrl} target="_blank" rel="noreferrer">Contact IIA on Instagram</a>
           </div>
           {briefCopied && <p className="business-inline-success" role="status">Brief copied. Send it to IIA on Instagram to start the discussion.</p>}
+          {briefText && <label>Your integration brief<textarea className="business-brief-output" readOnly rows={7} value={briefText} onFocus={event => event.currentTarget.select()} /></label>}
           <p className="business-form-note">This form creates a local briefing only; it does not transmit your information to IIA. Copy the brief, then send it yourself.</p>
         </form>
       </section>
