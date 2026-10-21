@@ -899,3 +899,5 @@ input {
   .business-form-actions .business-button { width: 100%; }
   .business-footer { align-items: flex-start; flex-direction: column; }
 }
+
+.business-brief-output { width: 100%; resize: vertical; border: 1px solid #313a59; border-radius: 10px; padding: 12px; background: #080d1a; color: #e7eaff; font: inherit; font-size: .86rem; line-height: 1.55; }
