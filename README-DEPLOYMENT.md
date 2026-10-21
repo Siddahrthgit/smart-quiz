@@ -29,10 +29,10 @@ Create `.env` from `.env.example` on the host. Generate a unique secret locally 
 docker compose build
 docker compose up -d
 docker compose logs -f app
-curl -fsS http://127.0.0.1:3000/api/health
+curl -fsS http://127.0.0.1:3001/api/health
 ```
 
-Compose binds the web app only to `127.0.0.1:3000`. Configure HTTPS at the host reverse proxy before public exposure. The named volumes `uploads_data` and `iia_data` retain uploaded bytes and application records. Avoid `docker compose down -v` because it deletes both volumes.
+Compose binds the web app only to `127.0.0.1:3001` on the host (container port 3000). Configure HTTPS at the host reverse proxy before public exposure. The named volumes `uploads_data` and `iia_data` retain uploaded bytes and application records. Avoid `docker compose down -v` because it deletes both volumes.
 
 ## Update on VPS
 
@@ -55,3 +55,10 @@ curl -fsS http://127.0.0.1:3000/api/health
 - `GEMINI_API_KEY`: required for chat, PDF Q&A, and optional web research; keep it server-side and never commit the real key. `GEMINI_MODEL` defaults to `gemini-2.5-flash`.
 
 CI and Docker use `npm ci` with the committed lockfile. The Docker base image and CI use Node.js 22 LTS.
+
+
+## Automated VPS deployment
+
+The `deploy/single-container` branch has an optional GitHub Actions deploy workflow. It deploys only when all four repository secrets are configured: `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY`, and `VPS_KNOWN_HOSTS`. Use the verified SSH host-key line in `VPS_KNOWN_HOSTS`; do not disable host-key checking.
+
+The workflow refuses to deploy if the working tree has tracked local changes, the environment file is missing, or the host has less than 3 GB free after pruning Docker build cache only. It does not delete Docker volumes or uploaded documents. It builds and restarts the `app` service, checks the API and shared-assistant route locally, then verifies the public health endpoint. If deployment secrets are absent, the workflow records that deployment was skipped; code merging alone does not mean production was updated.
