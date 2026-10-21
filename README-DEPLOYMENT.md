@@ -43,7 +43,7 @@ git pull --ff-only origin deploy/single-container
 docker compose build
 docker compose up -d
 docker compose logs --tail=200 app
-curl -fsS http://127.0.0.1:3000/api/health
+curl -fsS http://127.0.0.1:3001/api/health
 ```
 
 ## Runtime variables
