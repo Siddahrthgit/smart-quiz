@@ -1,7 +1,7 @@
 import { Router, type Request, type Response, type NextFunction } from "express";
 import jwt from "jsonwebtoken";
 import { attempts, quizzes, uploadedDocuments, users } from "../data/store";
-import { analyticsMiddleware, readAnalyticsEvents } from "../analytics/analytics.middleware";
+import { readAnalyticsEvents } from "../analytics/analytics.middleware";
 
 const router = Router();
 
@@ -41,6 +41,7 @@ router.get("/", requireAnalyticsAdmin, async (_req, res) => {
     if (dayCounts.has(day)) dayCounts.set(day, (dayCounts.get(day) || 0) + 1);
   }
 
+  let stripeReachable = false;
   let payments: { configured: boolean; paidSessions: number; revenueMinor: number; currency: string; recent: Array<{ created: number; amount_total: number | null; currency: string; payment_status: string | null; mode: string }> } = {
     configured: false, paidSessions: 0, revenueMinor: 0, currency: "usd", recent: [],
   };
@@ -52,6 +53,7 @@ router.get("/", requireAnalyticsAdmin, async (_req, res) => {
         signal: AbortSignal.timeout(8000),
       });
       if (response.ok) {
+        stripeReachable = true;
         const payload = await response.json() as { data?: Array<{ created: number; amount_total: number | null; currency: string; payment_status: string | null; mode: string }> };
         const sessions = payload.data || [];
         const paid = sessions.filter((session) => session.payment_status === "paid");
@@ -105,7 +107,7 @@ router.get("/", requireAnalyticsAdmin, async (_req, res) => {
       revenueMinor: payments.revenueMinor,
       currency: payments.currency,
       stripeConfigured: Boolean(stripeSecret),
-      stripeReachable: payments.configured && (Boolean(stripeSecret) && payments.recent.length >= 0),
+      stripeReachable,
       recentPayments: payments.recent,
     },
     technical: {
