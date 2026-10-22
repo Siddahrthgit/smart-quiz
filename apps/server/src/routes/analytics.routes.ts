@@ -42,8 +42,8 @@ router.get("/", requireAnalyticsAdmin, async (_req, res) => {
   }
 
   let stripeReachable = false;
-  let payments: { configured: boolean; paidSessions: number; revenueMinor: number; currency: string; recent: Array<{ created: number; amount_total: number | null; currency: string; payment_status: string | null; mode: string }> } = {
-    configured: false, paidSessions: 0, revenueMinor: 0, currency: "usd", recent: [],
+  let payments: { configured: boolean; paidSessions: number; revenueMinor: number; currency: string; revenueByCurrency: Array<{ currency: string; amountMinor: number; paidSessions: number }>; recent: Array<{ created: number; amount_total: number | null; currency: string; payment_status: string | null; mode: string }> } = {
+    configured: false, paidSessions: 0, revenueMinor: 0, currency: "usd", revenueByCurrency: [], recent: [],
   };
   const stripeSecret = process.env.STRIPE_SECRET_KEY;
   if (stripeSecret) {
@@ -57,11 +57,20 @@ router.get("/", requireAnalyticsAdmin, async (_req, res) => {
         const payload = await response.json() as { data?: Array<{ created: number; amount_total: number | null; currency: string; payment_status: string | null; mode: string }> };
         const sessions = payload.data || [];
         const paid = sessions.filter((session) => session.payment_status === "paid");
+        const byCurrency = new Map<string, { amountMinor: number; paidSessions: number }>();
+        for (const session of paid) {
+          const currency = session.currency.toLowerCase();
+          const current = byCurrency.get(currency) || { amountMinor: 0, paidSessions: 0 };
+          current.amountMinor += session.amount_total || 0;
+          current.paidSessions += 1;
+          byCurrency.set(currency, current);
+        }
         payments = {
           configured: true,
           paidSessions: paid.length,
-          revenueMinor: paid.reduce((sum, session) => sum + (session.amount_total || 0), 0),
+          revenueMinor: byCurrency.get(paid[0]?.currency.toLowerCase() || "usd")?.amountMinor || 0,
           currency: paid[0]?.currency || sessions[0]?.currency || "usd",
+          revenueByCurrency: [...byCurrency.entries()].map(([currency, values]) => ({ currency, ...values })),
           recent: sessions.slice(0, 10).map((session) => ({
             created: session.created, amount_total: session.amount_total, currency: session.currency,
             payment_status: session.payment_status, mode: session.mode,
@@ -106,6 +115,7 @@ router.get("/", requireAnalyticsAdmin, async (_req, res) => {
       paidSessions: payments.paidSessions,
       revenueMinor: payments.revenueMinor,
       currency: payments.currency,
+      revenueByCurrency: payments.revenueByCurrency,
       stripeConfigured: Boolean(stripeSecret),
       stripeReachable,
       recentPayments: payments.recent,
