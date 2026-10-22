@@ -46,6 +46,8 @@ export default function HomePage() {
   const [isAuthenticating, setIsAuthenticating] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+  const [isGeneratingQuiz, setIsGeneratingQuiz] = useState(false);
+  const [quizError, setQuizError] = useState('');
   const [error, setError] = useState('');
   const [document, setDocument] = useState<UploadedDocument | null>(null);
   const [chatMessage, setChatMessage] = useState('');
@@ -197,6 +199,43 @@ export default function HomePage() {
       setChatError(chatFailure instanceof Error ? chatFailure.message : 'IIA could not answer right now.');
     } finally {
       setIsChatting(false);
+    }
+  };
+
+  const handleGenerateQuiz = async () => {
+    if (!token) {
+      setQuizError('Sign in before generating a quiz.');
+      return;
+    }
+    if (!document?.id) {
+      setQuizError('Upload a PDF before generating a quiz.');
+      return;
+    }
+
+    setIsGeneratingQuiz(true);
+    setQuizError('');
+    try {
+      const response = await fetch('/api/quiz/generate', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ documentId: document.id, questionCount: 10 }),
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(payload?.message || 'Could not generate a quiz from this PDF.');
+      }
+      const quizId = payload?.quiz?.id;
+      if (typeof quizId !== 'string' || !quizId) {
+        throw new Error('The server response did not include a valid quiz. Please try again.');
+      }
+      window.location.assign(`/quiz/${encodeURIComponent(quizId)}`);
+    } catch (failure) {
+      setQuizError(failure instanceof Error ? failure.message : 'Quiz generation failed. Please try again.');
+    } finally {
+      setIsGeneratingQuiz(false);
     }
   };
 
@@ -364,6 +403,18 @@ export default function HomePage() {
                 <dd>{new Date(document.uploadedAt).toLocaleString()}</dd>
               </div>
             </dl>
+            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 16 }}>
+              <button
+                type="button"
+                className="iia-upload-button"
+                onClick={handleGenerateQuiz}
+                disabled={!token || isGeneratingQuiz || isUploading}
+              >
+                {isGeneratingQuiz ? 'Generating exam questions…' : 'Generate exam from this PDF'}
+              </button>
+              <a href="/dashboard" style={{ alignSelf: 'center' }}>View all quizzes</a>
+            </div>
+            {quizError ? <p className="iia-status iia-status-error" role="alert">{quizError}</p> : null}
           </div>
         ) : null}
 
