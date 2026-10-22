@@ -1,0 +1,34 @@
+name: IIA uptime monitor
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: iia-uptime-monitor
+  cancel-in-progress: true
+
+jobs:
+  health-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check public IIA health endpoint
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          url="https://integratedia.duckdns.org/api/health"
+          body="$(mktemp)"
+          trap 'rm -f "$body"' EXIT
+          status="$(curl --location --silent --show-error --max-time 20 \
+            --output "$body" --write-out '%{http_code}' "$url")"
+          cat "$body"
+          if [[ "$status" != "200" ]] || ! grep -q '"ok":true' "$body"; then
+            echo "::error title=IIA health check failed::Expected HTTP 200 and ok=true from $url; got HTTP $status"
+            exit 1
+          fi
+          echo "IIA health endpoint is responding correctly."
