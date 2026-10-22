@@ -11,6 +11,8 @@ import resultRoutes from "./routes/result.routes";
 import uploadRoutes from "./routes/upload.routes";
 import chatRoutes from "./routes/chat.routes";
 import sharedAssistantRoutes from "./routes/assistant.shared.routes";
+import analyticsRoutes from "./routes/analytics.routes";
+import { analyticsMiddleware } from "./analytics/analytics.middleware";
 
 dotenv.config();
 
@@ -30,6 +32,9 @@ if (!isProduction && process.env.CORS_ORIGIN) {
   app.use(cors({ origin: process.env.CORS_ORIGIN.split(",").map((origin) => origin.trim()) }));
 }
 app.use(express.json({ limit: "1mb" }));
+// Record privacy-conscious request metrics without storing request bodies or IP addresses.
+app.use(analyticsMiddleware);
+app.use("/api/analytics", analyticsRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/quiz", quizRoutes);
 app.use("/api/results", resultRoutes);

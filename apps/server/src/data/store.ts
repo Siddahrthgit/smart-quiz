@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 
-export type User = { id: string; name: string; email: string; password: string };
+export type User = { id: string; name: string; email: string; password: string; createdAt?: string };
 export type Question = { id: string; text: string; options: string[]; correctOptionIndex: number; explanation?: string };
 export type Quiz = { id: string; title: string; description: string; questions: Question[]; ownerUserId?: string; sourceDocumentId?: string; createdAt?: string };
 export type Attempt = {
@@ -67,7 +67,7 @@ export function findUserByEmail(email: string) {
   return users.find((user) => user.email.toLowerCase() === normalizedEmail);
 }
 export function createUser(data: { name: string; email: string; password: string }) {
-  const user: User = { id: randomUUID(), name: data.name.trim(), email: data.email.trim().toLowerCase(), password: data.password };
+  const user: User = { id: randomUUID(), name: data.name.trim(), email: data.email.trim().toLowerCase(), password: data.password, createdAt: new Date().toISOString() };
   users.push(user); saveStore(); return user;
 }
 export function getQuizById(id: string) { return quizzes.find((quiz) => quiz.id === id); }
