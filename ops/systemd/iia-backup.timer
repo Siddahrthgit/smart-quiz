@@ -1,0 +1,11 @@
+[Unit]
+Description=Run the IIA backup daily
+
+[Timer]
+OnCalendar=*-*-* 02:20:00 UTC
+Persistent=true
+RandomizedDelaySec=10m
+Unit=iia-backup.service
+
+[Install]
+WantedBy=timers.target
