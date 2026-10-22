@@ -1,0 +1,14 @@
+[Unit]
+Description=Create a validated IIA persistent-data backup
+Wants=docker.service
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+User=deploy
+Group=deploy
+WorkingDirectory=/home/deploy/iia
+Environment=BACKUP_DIR=/home/deploy/iia/backups
+Environment=RETENTION_DAYS=14
+ExecStart=/bin/bash /home/deploy/iia/ops/backup-iia.sh
