@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import type { CSSProperties } from "react";
 
 type Analytics = {
   generatedAt: string;
@@ -13,8 +14,8 @@ type Analytics = {
   privacy: string;
 };
 
-const panel: React.CSSProperties = { background: "#fff", border: "1px solid #e2e8f0", borderRadius: 14, padding: 18 };
-const muted: React.CSSProperties = { color: "#64748b", fontSize: 13 };
+const panel: CSSProperties = { background: "#fff", border: "1px solid #e2e8f0", borderRadius: 14, padding: 18 };
+const muted: CSSProperties = { color: "#64748b", fontSize: 13 };
 
 function Metric({ label, value, detail }: { label: string; value: string | number; detail?: string }) {
   return <article style={panel}><p style={{ ...muted, margin: 0 }}>{label}</p><strong style={{ display: "block", fontSize: 28, marginTop: 8, color: "#0f172a" }}>{value}</strong>{detail ? <p style={{ ...muted, marginBottom: 0 }}>{detail}</p> : null}</article>;
@@ -65,7 +66,7 @@ export default function AdminAnalyticsPage() {
           <Metric label="AI requests · 7 days" value={data.ai.requests7d} /><Metric label="AI requests · 30 days" value={data.ai.requests30d} /><Metric label="AI HTTP failures · 30 days" value={data.ai.failures30d} /><Metric label="Average response time" value={`${data.ai.averageLatencyMs30d} ms`} detail="30-day window" />
         </section>
         <h2 style={{ fontSize: 19 }}>IIA Business and payments</h2><section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(190px,1fr))", gap: 12, margin: "12px 0 12px" }}>
-          <Metric label="Paid checkout sessions" value={data.business.paidSessions} detail="Latest 100 Stripe sessions" /><Metric label="Recorded Stripe revenue" value={money(data.business.revenueMinor, data.business.currency)} detail={data.business.stripeConfigured ? "Paid sessions returned by Stripe" : "Add STRIPE_SECRET_KEY on server"} /><Metric label="Stripe connection" value={data.business.stripeConfigured ? (data.business.stripeReachable ? "Configured" : "Check logs") : "Not configured"} detail="Secret key remains server-side" />
+          <Metric label="Paid checkout sessions" value={data.business.paidSessions} detail="Latest 100 Stripe sessions" /><Metric label="Recorded Stripe revenue" value={data.business.revenueByCurrency.length > 1 ? "Multiple currencies" : money(data.business.revenueMinor, data.business.currency)} detail={data.business.stripeConfigured ? "Paid sessions returned by Stripe" : "Add STRIPE_SECRET_KEY on server"} /><Metric label="Stripe connection" value={data.business.stripeConfigured ? (data.business.stripeReachable ? "Configured" : "Check logs") : "Not configured"} detail="Secret key remains server-side" />
         </section>
         {data.business.revenueByCurrency.length > 1 ? <article style={{ ...panel, marginTop: 12 }}>{data.business.revenueByCurrency.map((item) => <p key={item.currency} style={{ display: "flex", justifyContent: "space-between", gap: 12 }}><span>{item.currency.toUpperCase()} · {item.paidSessions} paid sessions</span><strong>{money(item.amountMinor, item.currency)}</strong></p>)}</article> : null}
         <article style={{ ...panel, overflowX: "auto", marginTop: 12, marginBottom: 12 }}><h3 style={{ marginTop: 0 }}>Recent Stripe checkout sessions</h3><table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", fontSize: 13 }}><thead><tr>{["Created","Amount","Status","Type"].map((label) => <th key={label} style={{ padding: 9, borderBottom: "1px solid #e2e8f0" }}>{label}</th>)}</tr></thead><tbody>{data.business.recentPayments.map((payment,index) => <tr key={`${payment.created}-${index}`}>{[new Date(payment.created * 1000).toLocaleString(), payment.amount_total == null ? "—" : money(payment.amount_total, payment.currency), payment.payment_status || "unknown", payment.mode].map((value,i) => <td key={i} style={{ padding: 9, borderBottom: "1px solid #f1f5f9", whiteSpace: "nowrap" }}>{value}</td>)}</tr>)}</tbody></table>{data.business.recentPayments.length === 0 ? <p style={muted}>No Stripe sessions returned, or Stripe is not configured/reachable.</p> : null}</article>
