@@ -6,6 +6,7 @@ node_modules/
 .DS_Store
 .next/
 uploads/
+backups/
 dist/
 coverage/
 *.log
