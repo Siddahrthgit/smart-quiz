@@ -60,7 +60,7 @@ export default function AdminAnalyticsPage() {
       {error ? <div role="alert" style={{ ...panel, borderColor: "#fca5a5", color: "#991b1b", marginBottom: 20 }}>{error}<p><Link href="/login">Go to sign in</Link>. Analytics access requires an admin email configured on the server.</p></div> : null}
       {data ? <>
         <h2 style={{ fontSize: 19 }}>Users</h2><section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(190px,1fr))", gap: 12, margin: "12px 0 28px" }}>
-          <Metric label="Registered accounts" value={data.users.total} detail={`+${data.users.new7d} created in 7 days`} /><Metric label="Active users · 7 days" value={data.users.active7d} /><Metric label="Active users · 30 days" value={data.users.active30d} />
+          <Metric label="Registered accounts" value={data.users.total} detail={`+${data.users.new7d} created in 7 days`} /><Metric label="Authenticated active users · 7 days" value={data.users.active7d} /><Metric label="Authenticated active users · 30 days" value={data.users.active30d} />
         </section>
         <h2 style={{ fontSize: 19 }}>AI usage</h2><section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(190px,1fr))", gap: 12, margin: "12px 0 28px" }}>
           <Metric label="AI requests · 7 days" value={data.ai.requests7d} /><Metric label="AI requests · 30 days" value={data.ai.requests30d} /><Metric label="AI HTTP failures · 30 days" value={data.ai.failures30d} /><Metric label="Average response time" value={`${data.ai.averageLatencyMs30d} ms`} detail="30-day window" />
