@@ -100,8 +100,8 @@ router.get("/", requireAnalyticsAdmin, async (_req, res) => {
   return res.set("Cache-Control", "no-store").json({
     generatedAt: new Date().toISOString(),
     users: {
-      total: users.length,
-      new7d: users.filter((user) => Date.parse((user as typeof user & { createdAt?: string }).createdAt || "") >= since7d).length,
+      total: users.filter((user) => user.email.toLowerCase() !== "demo@example.com").length,
+      new7d: users.filter((user) => user.email.toLowerCase() !== "demo@example.com" && Date.parse(user.createdAt || "") >= since7d).length,
       active7d: userIds7.size,
       active30d: userIds30.size,
     },
@@ -130,7 +130,7 @@ router.get("/", requireAnalyticsAdmin, async (_req, res) => {
       dailyRequests: dayLabels.map((day) => ({ day, count: dayCounts.get(day) || 0 })),
       lastEvents: events.slice(-20).reverse().map(({ at, category, method, status, durationMs }) => ({ at, category, method, status, durationMs })),
     },
-    product: { quizzes: quizzes.length, attempts: attempts.length, uploadedDocuments: uploadedDocuments.length },
+    product: { quizzes: quizzes.filter((quiz) => quiz.id !== "quiz_1").length, attempts: attempts.length, uploadedDocuments: uploadedDocuments.length },
     privacy: "Request analytics store route category, method, status, latency, timestamp, and verified user ID when available. Request bodies, prompts, file contents, passwords, tokens, and IP addresses are not stored.",
   });
 });
