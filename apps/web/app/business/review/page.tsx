@@ -96,6 +96,11 @@ export default function BusinessReviewPage() {
       <p style={{ color: '#a9b6ff', letterSpacing: '.16em', fontSize: 12, fontWeight: 700 }}>IIA BUSINESS WORKSPACE</p>
       <h1 style={{ fontSize: 'clamp(2rem,5vw,3.4rem)', letterSpacing: '-.045em', margin: '8px 0 12px' }}>Review it. Improve it. Make it clear.</h1>
       <p style={{ color: '#b9c3e4', lineHeight: 1.65, maxWidth: 760 }}>Review business content and rewrite drafts with a clear brief. Use evidence-led feedback, preserve source meaning, and flag anything that needs human verification.</p>
+      <section aria-label="Review and Rewrite subscription price" style={{ margin: '24px 0', padding: 20, borderRadius: 18, border: '1px solid rgba(168,180,255,.28)', background: 'linear-gradient(120deg,rgba(117,104,255,.16),rgba(58,157,248,.08))', maxWidth: 520 }}>
+        <p style={{ color: '#aebcff', fontSize: 12, fontWeight: 700, letterSpacing: '.12em', margin: '0 0 8px' }}>IIA BUSINESS REVIEW &amp; REWRITE</p>
+        <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}><strong style={{ fontSize: 34 }}>NPR 1,200</strong><span style={{ color: '#b9c3e4' }}>/ month</span></div>
+        <p style={{ color: '#b9c3e4', marginBottom: 0, lineHeight: 1.6 }}>Monthly subscription price. Usage limits and supported file formats will be shown clearly before checkout. Payment activation is not connected by this page yet.</p>
+      </section>
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', margin: '24px 0' }}>
         {(['review', 'rewrite'] as Mode[]).map(item => <button key={item} type="button" onClick={() => { setMode(item); setAnswer(''); }} aria-pressed={mode === item} style={{ ...button, background: mode === item ? 'linear-gradient(135deg,#7568ff,#3a9df8)' : 'rgba(255,255,255,.04)' }}>{item === 'review' ? 'Review mode' : 'Rewrite mode'}</button>)}
       </div>
