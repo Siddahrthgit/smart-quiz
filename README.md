@@ -49,3 +49,7 @@ Important operating notes:
 - Verify payments and subscription status in Stripe before delivering paid work. This implementation does not yet include an automated Stripe webhook, account entitlement provisioning, refunds, tax calculation, or subscription self-service.
 - Treat the published prices as launch prices that the business owner must confirm before enabling live checkout. Third-party software, model usage, hosting, and larger custom integrations are not included unless agreed in writing.
 - Use Stripe test mode first. Do not switch to live payments until business details, service terms, privacy handling, cancellation/refund terms, and customer support processes are ready.
+
+## IIA Business cost and profitability plan
+
+The internal planning model is documented in [IIA-BUSINESS-COST-AND-PROFITABILITY.md](docs/IIA-BUSINESS-COST-AND-PROFITABILITY.md). It separates IIA Unlimited subscription economics from IIA Business implementation revenue, includes cost and payment-fee sensitivity scenarios, and lists items that must be verified against real usage and invoices. This is an internal planning estimate, not audited financial data; do not publish internal margin assumptions on customer-facing pages.
