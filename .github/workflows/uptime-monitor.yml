@@ -15,20 +15,56 @@ concurrency:
 jobs:
   health-check:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 4
     steps:
-      - name: Check public IIA health endpoint
+      - name: Check public IIA health, homepage, business page, and protected upload route
         shell: bash
         run: |
           set -Eeuo pipefail
-          url="https://integratedia.duckdns.org/api/health"
+
+          check_get() {
+            local url="$1"
+            local expected="$2"
+            local marker="$3"
+            local body status
+            body="$(mktemp)"
+            status="$(curl --location --silent --show-error --max-time 20 \
+              --output "$body" --write-out '%{http_code}' "$url")" || {
+                cat "$body" || true
+                rm -f "$body"
+                echo "::error title=IIA request failed::Could not reach $url"
+                return 1
+              }
+            if [[ "$status" != "$expected" ]] || ! grep -Fq "$marker" "$body"; then
+              cat "$body"
+              rm -f "$body"
+              echo "::error title=IIA check failed::Expected HTTP $expected and marker '$marker' from $url; got HTTP $status"
+              return 1
+            fi
+            echo "PASS $url (HTTP $status)"
+            rm -f "$body"
+          }
+
+          check_get "https://integratedia.duckdns.org/api/health" "200" '"ok":true'
+          check_get "https://integratedia.duckdns.org/" "200" "IIA study workspace"
+          check_get "https://integratedia.duckdns.org/business" "200" "Make AI useful in your business"
+
+          # A missing login must be rejected. This verifies the upload route is
+          # mounted and protected, without creating files or needing credentials.
           body="$(mktemp)"
-          trap 'rm -f "$body"' EXIT
           status="$(curl --location --silent --show-error --max-time 20 \
-            --output "$body" --write-out '%{http_code}' "$url")"
-          cat "$body"
-          if [[ "$status" != "200" ]] || ! grep -q '"ok":true' "$body"; then
-            echo "::error title=IIA health check failed::Expected HTTP 200 and ok=true from $url; got HTTP $status"
+            --output "$body" --write-out '%{http_code}' \
+            -X POST "https://integratedia.duckdns.org/api/uploads")" || {
+              cat "$body" || true
+              rm -f "$body"
+              echo "::error title=IIA upload route unreachable::Could not reach the public upload API"
+              exit 1
+            }
+          if [[ "$status" != "401" ]]; then
+            cat "$body"
+            rm -f "$body"
+            echo "::error title=IIA upload route check failed::Expected HTTP 401 for unauthenticated upload; got HTTP $status"
             exit 1
           fi
-          echo "IIA health endpoint is responding correctly."
+          rm -f "$body"
+          echo "PASS unauthenticated upload is correctly rejected (HTTP 401)"
