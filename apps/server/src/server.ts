@@ -70,6 +70,13 @@ const businessOffers = {
     amount: 9900,
     mode: "subscription" as const,
   },
+  iia_unlimited: {
+    name: "IIA Unlimited Access",
+    description: "Monthly access to IIA chat, multitasking, and Review & Rewrite tools. Unlimited use is subject to fair-use, safety, and provider availability safeguards; no AI service can guarantee infinite compute.",
+    amount: 120000,
+    mode: "subscription" as const,
+    currency: "npr",
+  },
 };
 
 app.post("/api/business/checkout", businessCheckoutLimiter, async (req, res) => {
@@ -98,12 +105,14 @@ app.post("/api/business/checkout", businessCheckoutLimiter, async (req, res) => 
 
   const form = new URLSearchParams();
   form.set("mode", offer.mode);
-  form.set("success_url", `${publicUrl}/business?checkout=success&session_id={CHECKOUT_SESSION_ID}`);
+  const successPath = productKey === "iia_unlimited" ? "/business/review" : "/business";
+  form.set("success_url", `${publicUrl}${successPath}?checkout=success&session_id={CHECKOUT_SESSION_ID}`);
   form.set("cancel_url", `${publicUrl}/business?checkout=cancelled`);
   form.set("billing_address_collection", "auto");
   form.set("allow_promotion_codes", "true");
   form.set("line_items[0][quantity]", "1");
-  form.set("line_items[0][price_data][currency]", "usd");
+  const currency = "currency" in offer ? offer.currency : "usd";
+  form.set("line_items[0][price_data][currency]", currency);
   form.set("line_items[0][price_data][unit_amount]", String(offer.amount));
   form.set("line_items[0][price_data][product_data][name]", offer.name);
   form.set("line_items[0][price_data][product_data][description]", offer.description);
