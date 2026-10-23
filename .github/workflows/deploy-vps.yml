@@ -1,0 +1,106 @@
+name: Deploy IIA to VPS
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: iia-vps-deployment
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - id: check
+        name: Check deployment credentials without exposing them
+        shell: bash
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          if [ -z "$VPS_HOST" ] || [ -z "$VPS_USER" ] || [ -z "$VPS_SSH_KEY" ] || [ -z "$VPS_KNOWN_HOSTS" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "## VPS deployment skipped"
+              echo "Configure repository secrets VPS_HOST, VPS_USER, VPS_SSH_KEY, and VPS_KNOWN_HOSTS before retrying."
+              echo "No SSH connection was attempted."
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+            echo "Required deployment secrets are present; secret values were not printed."
+          fi
+
+      - name: Deploy latest main to VPS while preserving persistent volumes
+        if: steps.check.outputs.ready == 'true'
+        shell: bash
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          install -d -m 700 "$HOME/.ssh"
+          printf '%s\n' "$VPS_SSH_KEY" > "$HOME/.ssh/id_ed25519"
+          chmod 600 "$HOME/.ssh/id_ed25519"
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/known_hosts"
+          ssh -i "$HOME/.ssh/id_ed25519" -o BatchMode=yes -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes -o ConnectTimeout=15 "$VPS_USER@$VPS_HOST" 'bash -s' <<'REMOTE'
+          set -euo pipefail
+          cd /home/deploy/iia
+          test -f .env || { echo "Missing /home/deploy/iia/.env; refusing deployment."; exit 1; }
+          if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
+            echo "Tracked local changes exist in /home/deploy/iia; refusing to overwrite them."
+            git status --short
+            exit 1
+          fi
+          git fetch origin
+          git switch main
+          git pull --ff-only origin main
+          echo "Disk before build:"
+          df -h /
+          docker system df
+          free_kb=$(df -Pk / | awk 'NR==2 {print $4}')
+          if [ "$free_kb" -lt 3000000 ]; then
+            echo "Free space is below 3 GB; pruning unused build cache only."
+            docker builder prune -af
+            free_kb=$(df -Pk / | awk 'NR==2 {print $4}')
+          fi
+          if [ "$free_kb" -lt 3000000 ]; then
+            echo "Not enough free disk space to build safely. No running container was replaced."
+            exit 1
+          fi
+          docker compose config -q
+          docker compose build app
+          docker compose up -d app
+          docker compose ps
+          healthy=false
+          for attempt in $(seq 1 30); do
+            if docker compose exec -T app node -e "fetch('http://127.0.0.1:5000/api/health').then(async r=>{const t=await r.text(); console.log(t); if(!r.ok) process.exitCode=1}).catch(e=>{console.error(e);process.exit(1)})"; then
+              healthy=true
+              break
+            fi
+            sleep 2
+          done
+          test "$healthy" = true
+          docker compose exec -T app node -e "fetch('http://127.0.0.1:5000/api/assistant/ask',{method:'POST',headers:{'content-type':'application/json'},body:'{}'}).then(async r=>{const t=await r.text(); console.log('Shared assistant smoke status:',r.status,t); if(![400,401,503].includes(r.status)) process.exitCode=1}).catch(e=>{console.error(e);process.exit(1)})"
+          echo "Disk after deployment:"
+          df -h /
+          docker compose logs --tail=80 app
+          REMOTE
+          echo "VPS deployment command completed."
+          curl --fail --silent --show-error --retry 4 --retry-all-errors --retry-delay 3 --max-time 30 https://integratedia.duckdns.org/api/health
+          status=$(curl --silent --show-error --retry 2 --retry-all-errors --max-time 30 -o /tmp/iia-shared.json -w '%{http_code}' -H 'content-type: application/json' -X POST --data '{}' https://integratedia.duckdns.org/api/assistant/ask)
+          if [ "$status" != "400" ] && [ "$status" != "401" ] && [ "$status" != "503" ]; then
+            echo "Shared assistant route returned HTTP $status instead of expected validation/auth/config response."
+            cat /tmp/iia-shared.json
+            exit 1
+          fi
+          echo "Public shared assistant route responds with HTTP $status."
