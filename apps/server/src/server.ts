@@ -111,7 +111,7 @@ app.post("/api/business/checkout", businessCheckoutLimiter, async (req, res) => 
   form.set("billing_address_collection", "auto");
   form.set("allow_promotion_codes", "true");
   form.set("line_items[0][quantity]", "1");
-  const currency = "currency" in offer ? offer.currency : "usd";
+  const currency: string = "currency" in offer && typeof offer.currency === "string" ? offer.currency : "usd";
   form.set("line_items[0][price_data][currency]", currency);
   form.set("line_items[0][price_data][unit_amount]", String(offer.amount));
   form.set("line_items[0][price_data][product_data][name]", offer.name);
