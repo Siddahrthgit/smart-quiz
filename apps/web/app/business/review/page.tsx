@@ -23,10 +23,36 @@ export default function BusinessReviewPage() {
   const [error, setError] = useState('');
   const [answer, setAnswer] = useState('');
   const [sources, setSources] = useState<{ title: string; url: string }[]>([]);
+  const [checkoutBusy, setCheckoutBusy] = useState(false);
+  const [checkoutError, setCheckoutError] = useState('');
+  const [checkoutNotice, setCheckoutNotice] = useState('');
 
   useEffect(() => {
     setToken(window.sessionStorage.getItem('iia_token') || '');
   }, []);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('checkout') === 'success') setCheckoutNotice('Stripe returned from checkout. Your payment may have completed; subscription access is not enabled until IIA confirms the subscription entitlement.');
+    if (params.get('checkout') === 'cancelled') setCheckoutNotice('Checkout was cancelled. No subscription payment was completed through this checkout session.');
+  }, []);
+
+  async function startSubscription() {
+    setCheckoutBusy(true);
+    setCheckoutError('');
+    try {
+      const response = await fetch('/api/business/checkout', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ productKey: 'iia_unlimited' }),
+      });
+      const payload = await response.json();
+      if (!response.ok || typeof payload.url !== 'string') throw new Error(payload.message || 'Subscription checkout could not be started.');
+      window.location.assign(payload.url);
+    } catch (e) {
+      setCheckoutError(e instanceof Error ? e.message : 'Subscription checkout failed.');
+    } finally { setCheckoutBusy(false); }
+  }
 
   async function uploadPdf(file?: File) {
     if (!file) return;
@@ -99,7 +125,11 @@ export default function BusinessReviewPage() {
       <section aria-label="Review and Rewrite subscription price" style={{ margin: '24px 0', padding: 20, borderRadius: 18, border: '1px solid rgba(168,180,255,.28)', background: 'linear-gradient(120deg,rgba(117,104,255,.16),rgba(58,157,248,.08))', maxWidth: 520 }}>
         <p style={{ color: '#aebcff', fontSize: 12, fontWeight: 700, letterSpacing: '.12em', margin: '0 0 8px' }}>IIA BUSINESS REVIEW &amp; REWRITE</p>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}><strong style={{ fontSize: 34 }}>NPR 1,200</strong><span style={{ color: '#b9c3e4' }}>/ month</span></div>
-        <p style={{ color: '#b9c3e4', marginBottom: 0, lineHeight: 1.6 }}>Monthly subscription price. Usage limits and supported file formats will be shown clearly before checkout. Payment activation is not connected by this page yet.</p>
+        <p style={{ color: '#b9c3e4', lineHeight: 1.6 }}>One monthly subscription for IIA chat, multitasking, and the same Review &amp; Rewrite workspace. Unlimited access is subject to fair-use, safety, and provider-availability safeguards.</p>
+        <button type="button" onClick={() => void startSubscription()} disabled={checkoutBusy} style={{ padding: '12px 16px', borderRadius: 12, border: 0, background: 'linear-gradient(135deg,#7568ff,#3a9df8)', color: '#fff', fontWeight: 700, cursor: checkoutBusy ? 'wait' : 'pointer', opacity: checkoutBusy ? .65 : 1 }}>{checkoutBusy ? 'Opening secure checkout…' : 'Subscribe for NPR 1,200 / month'}</button>
+        {checkoutError && <p role="alert" style={{ color: '#ff9cac' }}>{checkoutError}</p>}
+        {checkoutNotice && <p role="status" style={{ color: '#ffd69b' }}>{checkoutNotice}</p>}
+        <p style={{ color: '#9ca9ce', fontSize: 12, lineHeight: 1.5, marginBottom: 0 }}>Checkout starts a recurring Stripe subscription. Account-level access activation and cancellation handling still require a verified subscription webhook before launch.</p>
       </section>
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', margin: '24px 0' }}>
         {(['review', 'rewrite'] as Mode[]).map(item => <button key={item} type="button" onClick={() => { setMode(item); setAnswer(''); }} aria-pressed={mode === item} style={{ ...button, background: mode === item ? 'linear-gradient(135deg,#7568ff,#3a9df8)' : 'rgba(255,255,255,.04)' }}>{item === 'review' ? 'Review mode' : 'Rewrite mode'}</button>)}
