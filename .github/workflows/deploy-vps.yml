@@ -22,35 +22,51 @@ jobs:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
           VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
-          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
         run: |
-          if [ -z "$VPS_HOST" ] || [ -z "$VPS_USER" ] || [ -z "$VPS_SSH_KEY" ] || [ -z "$VPS_KNOWN_HOSTS" ]; then
+          if [ -z "$VPS_HOST" ] || [ -z "$VPS_USER" ] || [ -z "$VPS_SSH_KEY" ]; then
             echo "ready=false" >> "$GITHUB_OUTPUT"
             {
               echo "## VPS deployment skipped"
-              echo "Configure repository secrets VPS_HOST, VPS_USER, VPS_SSH_KEY, and VPS_KNOWN_HOSTS before retrying."
+              echo "Configure repository secrets VPS_HOST, VPS_USER, and VPS_SSH_KEY before retrying."
               echo "No SSH connection was attempted."
             } >> "$GITHUB_STEP_SUMMARY"
           else
             echo "ready=true" >> "$GITHUB_OUTPUT"
-            echo "Required deployment secrets are present; secret values were not printed."
+            echo "Required client credentials are present; secret values were not printed."
           fi
 
-      - name: Deploy latest main to VPS while preserving persistent volumes
+      - name: Verify pinned VPS host key and deploy latest main
         if: steps.check.outputs.ready == 'true'
         shell: bash
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
           VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
-          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
         run: |
           set -euo pipefail
+          # This fingerprint was read directly from the VPS using:
+          # sudo ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+          # Refuse the connection if the key differs. Never trust ssh-keyscan alone.
+          expected_fingerprint="SHA256:k5vLgntSyYma1iJgEeLn9mdA7dDiuG8C2i7s8LUGFJ0"
           install -d -m 700 "$HOME/.ssh"
           printf '%s\n' "$VPS_SSH_KEY" > "$HOME/.ssh/id_ed25519"
           chmod 600 "$HOME/.ssh/id_ed25519"
-          printf '%s\n' "$VPS_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
-          chmod 600 "$HOME/.ssh/known_hosts"
+
+          scanned="$(mktemp)"
+          trap 'rm -f "$scanned"' EXIT
+          ssh-keyscan -T 10 -t ed25519 "$VPS_HOST" > "$scanned" 2>/dev/null
+          if [ ! -s "$scanned" ]; then
+            echo "::error title=VPS host key unavailable::Could not retrieve the VPS ED25519 host key."
+            exit 1
+          fi
+          actual_fingerprint="$(ssh-keygen -lf "$scanned" -E sha256 | awk 'NR==1 {print $2}')"
+          if [ "$actual_fingerprint" != "$expected_fingerprint" ]; then
+            echo "::error title=VPS host key mismatch::The VPS host key fingerprint did not match the pinned, independently verified fingerprint. Connection refused."
+            exit 1
+          fi
+          install -m 600 "$scanned" "$HOME/.ssh/known_hosts"
+          echo "Verified VPS host key fingerprint: $actual_fingerprint"
+
           ssh -i "$HOME/.ssh/id_ed25519" -o BatchMode=yes -o IdentitiesOnly=yes \
             -o StrictHostKeyChecking=yes -o ConnectTimeout=15 "$VPS_USER@$VPS_HOST" 'bash -s' <<'REMOTE'
           set -euo pipefail
