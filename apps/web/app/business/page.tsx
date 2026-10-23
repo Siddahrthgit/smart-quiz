@@ -117,6 +117,7 @@ export default function BusinessPage() {
         <a className="business-brand" href="/">IIA <span>BUSINESS</span></a>
         <div className="business-nav-links">
           <a href="#how-it-works">How it works</a>
+          <a href="/business/review">Review &amp; Rewrite</a>
           <a href="#plans">Plans</a>
           <a href={instagramUrl} target="_blank" rel="noreferrer">Talk to IIA</a>
         </div>
@@ -129,7 +130,8 @@ export default function BusinessPage() {
         <h1>Make AI useful in your business — not another tool to manage.</h1>
         <p className="business-lead">IIA helps you identify a valuable workflow, connect the right AI capability to the tools you already use, and test the result against clear success measures before expanding.</p>
         <div className="business-actions">
-          <a className="business-button business-button-primary" href="#integration">Plan an integration</a>
+          <a className="business-button business-button-primary" href="/business/review">Try Review &amp; Rewrite</a>
+          <a className="business-button business-button-secondary" href="#integration">Plan an integration</a>
           <a className="business-button business-button-secondary" href="#plans">See transparent pricing</a>
         </div>
         <p className="business-trust-note">Start small. Keep human control. Measure before you scale.</p>
