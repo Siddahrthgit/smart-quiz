@@ -1,6 +1,6 @@
 # Single-container deployment
 
-This branch packages the existing Next.js frontend and Express API into one Docker container. No public deployment or infrastructure changes are performed automatically.
+This branch packages the existing Next.js frontend and Express API into one Docker container. IIA and StudyPDF must remain separate services with separate data volumes and host ports.
 
 ## Implemented
 
@@ -8,42 +8,50 @@ This branch packages the existing Next.js frontend and Express API into one Dock
 - Account signup/sign-in, JWT-protected chat and uploads, and per-account PDF ownership checks.
 - User, quiz, attempt, and upload metadata stored in a JSON file at `DATA_FILE` (default `/app/data/store.json`); uploaded bytes persist in the `uploads_data` Docker volume.
 - Gemini chat endpoint at `POST /api/chat`; configure `GEMINI_API_KEY` and optionally `GEMINI_MODEL`.
-- Selectable-text PDF extraction, page-indexed text, lightweight keyword-based page retrieval, and requested page citations in PDF answers. Existing documents without page-indexed data fall back to text without reliable page citations.
-- Optional web research toggle uses Gemini's Google Search grounding tool and displays source links returned in grounding metadata. It is disabled while a PDF is attached so document-only answers stay source-grounded.
+- Trusted server-to-server companion endpoint at `POST /api/assistant/ask`, guarded by `IIA_SHARED_ASSISTANT_KEY`.
+- Selectable-text PDF extraction, page-indexed text, lightweight keyword-based page retrieval, and requested page citations in PDF answers.
+- Optional web research via Gemini Google Search grounding.
 - CI builds backend and frontend, builds the Docker image, and smoke-tests the container/API proxy.
+
+## Shared VPS port separation
+
+StudyPDF uses host port `3000`; IIA uses host port `3001`. Compose maps the IIA container's internal port 3000 to `127.0.0.1:3001` by default. This prevents an IIA deploy from trying to bind StudyPDF's port. Do not change IIA back to host port 3000 on the shared VPS.
+
+The reverse proxy should route `integratedia.duckdns.org` to `127.0.0.1:3001` and `studypdf.duckdns.org` to `127.0.0.1:3000`. Confirm these upstreams on the VPS before deployment; this repository does not edit the host reverse-proxy configuration.
 
 ## Known limitations
 
-- Scanned-PDF OCR fallback is available in the Docker image using Poppler + Tesseract (English). It is bounded to the first 10 pages and has per-process timeouts; set `ENABLE_PDF_OCR=false` to disable it. OCR quality varies, and other languages are not installed by default.
-- PDF retrieval is a small keyword-based page ranker, not semantic embeddings/vector search; long pages can be truncated. Page citations are model-generated and should be checked against the source. OCR text can contain recognition errors.
-- Web research depends on the configured Gemini model/API and its available Google Search grounding support. The UI only displays source URLs returned by provider grounding metadata; it does not guarantee that every statement has a citation.
-- Multi-step task mode can be selected explicitly or auto-detected for complex requests; it plans 2–3 bounded analysis steps, runs each step through Gemini, then synthesizes a final response. It can make up to five provider calls per request and does not execute arbitrary tools or external actions. Web research is enabled by default in the IIA UI.
-- User/quiz/upload metadata use a JSON file, not a transactional database. It is suitable only for a small single-instance MVP, not concurrent/high-volume production use.
-- This remains an MVP rather than a security-audited production service. Bearer tokens and in-memory rate limits are used. Do not use it for highly sensitive documents or high-volume multi-instance deployment before a security review and database migration.
+- Scanned-PDF OCR fallback uses Poppler + Tesseract (English), bounded to the first 10 pages. OCR quality varies.
+- PDF retrieval is keyword-based, not semantic search; long pages can be truncated. Model-generated citations should be checked against the source.
+- Multi-step task mode can make up to five provider calls per request and does not execute arbitrary tools or external actions.
+- User, quiz, and upload metadata use a JSON file, not a transactional database. It is suitable only for a small single-instance MVP.
+- This remains an MVP, not a security-audited production service.
 
 ## Configure and run
 
-Create `.env` from `.env.example` on the host. Generate a unique secret locally with `openssl rand -base64 48`; put it in the environment file and do not share or commit it.
+Create `.env` from `.env.example` on the host. Generate unique secrets locally with `openssl rand -base64 48`; do not share or commit them.
 
 ```sh
+docker compose config -q
 docker compose build
 docker compose up -d
 docker compose logs -f app
-curl -fsS http://127.0.0.1:3000/api/health
+curl -fsS http://127.0.0.1:3001/api/health
 ```
 
-Compose binds the web app only to `127.0.0.1:3000`. Configure HTTPS at the host reverse proxy before public exposure. The named volumes `uploads_data` and `iia_data` retain uploaded bytes and application records. Avoid `docker compose down -v` because it deletes both volumes.
+Compose binds IIA only to `127.0.0.1:3001` by default. The named volumes `uploads_data` and `iia_data` retain IIA uploaded bytes and records. Avoid `docker compose down -v` because it deletes both volumes.
 
 ## Update on VPS
 
 ```sh
 git fetch origin
-git switch deploy/single-container
-git pull --ff-only origin deploy/single-container
+git switch main
+git pull --ff-only origin main
+docker compose config -q
 docker compose build
 docker compose up -d
 docker compose logs --tail=200 app
-curl -fsS http://127.0.0.1:3000/api/health
+curl -fsS http://127.0.0.1:3001/api/health
 ```
 
 ## Runtime variables
@@ -52,7 +60,8 @@ curl -fsS http://127.0.0.1:3000/api/health
 - `NODE_ENV=production`.
 - `API_PROXY_TARGET=http://127.0.0.1:5000`: internal Next.js rewrite target, not a browser setting.
 - `PORT=5000`, `WEB_PORT=3000`, `UPLOADS_DIR=/app/uploads`, and `DATA_FILE=/app/data/store.json` are set in Compose.
-- `GEMINI_API_KEY`: required for chat, PDF Q&A, and web research; keep it server-side and never commit the real key. `GEMINI_MODEL` defaults to `gemini-2.5-flash`.
-- `IIA_SHARED_ASSISTANT_KEY`: optional secret for the trusted server-to-server `POST /api/assistant/ask` endpoint used by companion websites. Generate a random secret of at least 32 bytes and configure the same value only in the IIA and companion backend environments. Never expose it in browser code.
+- `IIA_HOST_PORT`: optional host-side IIA port override; defaults to `3001`. Do not set to `3000` while StudyPDF is running on that port.
+- `GEMINI_API_KEY`: required for chat, PDF Q&A, and web research; keep it server-side and never commit the real key.
+- `IIA_SHARED_ASSISTANT_KEY`: random secret of at least 32 bytes for trusted companion backends. Configure the same value only on the IIA and companion server environments. Never expose it in browser code.
 
 CI and Docker use `npm ci` with the committed lockfile. The Docker base image and CI use Node.js 22 LTS.
