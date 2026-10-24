@@ -47,8 +47,14 @@ jobs:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
           VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_SSH_PORT: ${{ secrets.VPS_SSH_PORT }}
         run: |
           set -euo pipefail
+          ssh_port="${VPS_SSH_PORT:-22}"
+          if ! [[ "$ssh_port" =~ ^[0-9]+$ ]] || (( ssh_port < 1 || ssh_port > 65535 )); then
+            echo "::error title=Invalid SSH port::VPS_SSH_PORT must be a valid TCP port number."
+            exit 1
+          fi
           # This fingerprint was read directly from the VPS using:
           # sudo ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
           # Refuse the connection if the key differs. Never trust ssh-keyscan alone.
@@ -59,9 +65,12 @@ jobs:
 
           scanned="$(mktemp)"
           trap 'rm -f "$scanned"' EXIT
-          ssh-keyscan -T 10 -t ed25519 "$VPS_HOST" > "$scanned" 2>/dev/null
+          if ! ssh-keyscan -T 10 -p "$ssh_port" -t ed25519 "$VPS_HOST" > "$scanned" 2>/dev/null && [ ! -s "$scanned" ]; then
+            echo "::error title=VPS host key unavailable::Could not reach the configured SSH host/port to retrieve its ED25519 host key. Check VPS_HOST, VPS_SSH_PORT (defaults to 22), the firewall, and the SSH service. No deployment was attempted."
+            exit 1
+          fi
           if [ ! -s "$scanned" ]; then
-            echo "::error title=VPS host key unavailable::Could not retrieve the VPS ED25519 host key."
+            echo "::error title=VPS host key unavailable::No ED25519 host key was returned. No deployment was attempted."
             exit 1
           fi
           actual_fingerprint="$(ssh-keygen -lf "$scanned" -E sha256 | awk 'NR==1 {print $2}')"
@@ -72,7 +81,7 @@ jobs:
           install -m 600 "$scanned" "$HOME/.ssh/known_hosts"
           echo "Verified VPS host key fingerprint: $actual_fingerprint"
 
-          ssh -i "$HOME/.ssh/id_ed25519" -o BatchMode=yes -o IdentitiesOnly=yes \
+          ssh -p "$ssh_port" -i "$HOME/.ssh/id_ed25519" -o BatchMode=yes -o IdentitiesOnly=yes \
             -o StrictHostKeyChecking=yes -o ConnectTimeout=15 "$VPS_USER@$VPS_HOST" 'bash -s' <<'REMOTE'
           set -euo pipefail
           cd /home/deploy/iia

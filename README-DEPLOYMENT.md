@@ -29,7 +29,7 @@ The reverse proxy should route `integratedia.duckdns.org` to `127.0.0.1:3001` an
 
 ## Configure and run
 
-Create `.env` from `.env.example` on the host. Generate unique secrets locally with `openssl rand -base64 48`; do not share or commit them.
+Create `.env` from `.env.example` on the host. Generate unique secrets locally with `openssl rand -base64 48`; do not share or commit them. For VPS deployment, configure GitHub Actions secrets `VPS_HOST` (hostname/IP only, no `https://`), `VPS_USER`, and `VPS_SSH_KEY` (the complete private SSH key). `VPS_SSH_PORT` is optional and defaults to `22` if your SSH service uses a different port.
 
 ```sh
 docker compose config -q
