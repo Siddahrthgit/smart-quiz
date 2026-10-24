@@ -50,36 +50,44 @@ jobs:
           VPS_SSH_PORT: ${{ secrets.VPS_SSH_PORT }}
         run: |
           set -euo pipefail
-          ssh_port="${VPS_SSH_PORT:-22}"
-          if ! [[ "$ssh_port" =~ ^[0-9]+$ ]] || (( ssh_port < 1 || ssh_port > 65535 )); then
-            echo "::error title=Invalid SSH port::VPS_SSH_PORT must be a valid TCP port number."
-            exit 1
-          fi
           # This fingerprint was read directly from the VPS using:
           # sudo ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
-          # Refuse the connection if the key differs. Never trust ssh-keyscan alone.
+          # Refuse every unrecognized host key. Never trust ssh-keyscan alone.
           expected_fingerprint="SHA256:k5vLgntSyYma1iJgEeLn9mdA7dDiuG8C2i7s8LUGFJ0"
           install -d -m 700 "$HOME/.ssh"
-          printf '%s\n' "$VPS_SSH_KEY" > "$HOME/.ssh/id_ed25519"
+          printf '%s\\n' "$VPS_SSH_KEY" > "$HOME/.ssh/id_ed25519"
           chmod 600 "$HOME/.ssh/id_ed25519"
 
+          # If no port is configured, try common SSH ports. A port is accepted
+          # ONLY if its host key matches the independently pinned fingerprint.
+          if [ -n "${VPS_SSH_PORT:-}" ]; then
+            if ! [[ "$VPS_SSH_PORT" =~ ^[0-9]+$ ]] || (( VPS_SSH_PORT < 1 || VPS_SSH_PORT > 65535 )); then
+              echo "::error title=Invalid SSH port::VPS_SSH_PORT must be a valid TCP port number."
+              exit 1
+            fi
+            candidate_ports=("$VPS_SSH_PORT")
+          else
+            candidate_ports=(22 2222 2022 22022)
+          fi
+          ssh_port=""
           scanned="$(mktemp)"
           trap 'rm -f "$scanned"' EXIT
-          if ! ssh-keyscan -T 10 -p "$ssh_port" -t ed25519 "$VPS_HOST" > "$scanned" 2>/dev/null && [ ! -s "$scanned" ]; then
-            echo "::error title=VPS host key unavailable::Could not reach the configured SSH host/port to retrieve its ED25519 host key. Check VPS_HOST, VPS_SSH_PORT (defaults to 22), the firewall, and the SSH service. No deployment was attempted."
-            exit 1
-          fi
-          if [ ! -s "$scanned" ]; then
-            echo "::error title=VPS host key unavailable::No ED25519 host key was returned. No deployment was attempted."
-            exit 1
-          fi
-          actual_fingerprint="$(ssh-keygen -lf "$scanned" -E sha256 | awk 'NR==1 {print $2}')"
-          if [ "$actual_fingerprint" != "$expected_fingerprint" ]; then
-            echo "::error title=VPS host key mismatch::The VPS host key fingerprint did not match the pinned, independently verified fingerprint. Connection refused."
+          for candidate_port in "${candidate_ports[@]}"; do
+            : > "$scanned"
+            ssh-keyscan -T 4 -p "$candidate_port" -t ed25519 "$VPS_HOST" > "$scanned" 2>/dev/null || true
+            [ -s "$scanned" ] || continue
+            actual_fingerprint="$(ssh-keygen -lf "$scanned" -E sha256 | awk 'NR==1 {print $2}')"
+            if [ "$actual_fingerprint" = "$expected_fingerprint" ]; then
+              ssh_port="$candidate_port"
+              break
+            fi
+          done
+          if [ -z "$ssh_port" ]; then
+            echo "::error title=VPS SSH unavailable::No tested SSH port returned the independently pinned ED25519 fingerprint. Check VPS_HOST, SSH service/firewall, and VPS_SSH_PORT if nonstandard. No deployment was attempted."
             exit 1
           fi
           install -m 600 "$scanned" "$HOME/.ssh/known_hosts"
-          echo "Verified VPS host key fingerprint: $actual_fingerprint"
+          echo "Verified pinned VPS host key on SSH port $ssh_port"
 
           ssh -p "$ssh_port" -i "$HOME/.ssh/id_ed25519" -o BatchMode=yes -o IdentitiesOnly=yes \
             -o StrictHostKeyChecking=yes -o ConnectTimeout=15 "$VPS_USER@$VPS_HOST" 'bash -s' <<'REMOTE'
