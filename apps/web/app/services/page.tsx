@@ -162,7 +162,34 @@ export default function ServicesCataloguePage() {
         </div>
       </header>
 
-      <section className="service-catalogue-content">
+      <section className="service-catalogue-plans" aria-labelledby="service-catalogue-plans-title">
+        <div className="service-catalogue-plans-heading">
+          <p className="service-catalogue-eyebrow">CHOOSE HOW YOU PAY</p>
+          <h2 id="service-catalogue-plans-title">Pay per task or choose annual access.</h2>
+          <p>Choose the pricing model that fits how often you use IIA.</p>
+        </div>
+        <div className="service-catalogue-plans-grid">
+          <article className="service-catalogue-plan">
+            <span className="service-catalogue-plan-label">FLEXIBLE</span>
+            <h3>Pay per use</h3>
+            <div className="service-catalogue-plan-price">NPR 150 <span>/ use</span></div>
+            <p>Pay for each available, clearly defined task.</p>
+            <ul><li>No annual commitment</li><li>Choose individual services</li><li>See the task scope before payment</li></ul>
+            <a href="#service-list">Browse individual services</a>
+          </article>
+          <article className="service-catalogue-plan service-catalogue-plan-featured">
+            <span className="service-catalogue-plan-label">ANNUAL OPTION</span>
+            <h3>IIA Full Services</h3>
+            <div className="service-catalogue-plan-price">NPR 5,000 <span>/ year</span></div>
+            <p>One annual plan intended to cover all eligible IIA service categories as they become available.</p>
+            <ul><li>One year of eligible service access</li><li>Use available categories without paying NPR 150 for each task</li><li>Subject to fair-use limits and service availability</li></ul>
+            <a href="https://wa.me/9779844430032?text=Hello%20IIA%2C%20I%27m%20interested%20in%20the%20proposed%20NPR%205000%20annual%20Full%20Services%20plan.%20Please%20confirm%20availability%2C%20limits%2C%20and%20terms." target="_blank" rel="noreferrer">Ask about annual access ↗</a>
+            <small>This is a proposed plan, not an active subscription. Checkout, annual entitlements, and service coverage must be implemented and tested before sales begin.</small>
+          </article>
+        </div>
+      </section>
+
+      <section className="service-catalogue-content" id="service-list">
         <div className="service-catalogue-notice" role="note">
           <strong>Availability and payment notice</strong>
           <p>The 1,000 listings are a roadmap, not 1,000 verified live tools. They are marked Coming Soon until the corresponding workflow is implemented and tested. Do not pay for a service marked Coming Soon. Online pay-per-use checkout and automatic credit delivery are not enabled by this catalogue.</p>
