@@ -165,7 +165,7 @@ export default function ServicesCataloguePage() {
       <section className="service-catalogue-plans" aria-labelledby="service-catalogue-plans-title">
         <div className="service-catalogue-plans-heading">
           <p className="service-catalogue-eyebrow">CHOOSE HOW YOU PAY</p>
-          <h2 id="service-catalogue-plans-title">Pay per task or choose annual access.</h2>
+          <h2 id="service-catalogue-plans-title">Pay per task or choose monthly or annual access.</h2>
           <p>Choose the pricing model that fits how often you use IIA.</p>
         </div>
         <div className="service-catalogue-plans-grid">
@@ -176,6 +176,16 @@ export default function ServicesCataloguePage() {
             <p>Pay for each available, clearly defined task.</p>
             <ul><li>No annual commitment</li><li>Choose individual services</li><li>See the task scope before payment</li></ul>
             <a href="#service-list">Browse individual services</a>
+          </article>
+          <article className="service-catalogue-plan">
+            <span className="service-catalogue-plan-label">MONTHLY OPTION</span>
+            <h3>IIA Full Services</h3>
+            <div className="service-catalogue-plan-price">NPR 1,000 <span>/ month</span></div>
+            <p className="service-catalogue-usd">About US$7.14 per month</p>
+            <p>A monthly plan intended to cover eligible IIA service categories as they become available.</p>
+            <ul><li>One month of eligible service access</li><li>No NPR 150 charge per eligible task while active</li><li>Subject to fair-use limits and service availability</li></ul>
+            <a href="https://wa.me/9779844430032?text=Hello%20IIA%2C%20I%27m%20interested%20in%20the%20proposed%20NPR%201000%20monthly%20Full%20Services%20plan.%20Please%20confirm%20availability%2C%20limits%2C%20and%20terms." target="_blank" rel="noreferrer">Ask about monthly access ↗</a>
+            <small>This is a proposed plan, not an active subscription. Checkout, monthly entitlements, renewals, and service coverage must be implemented and tested before sales begin.</small>
           </article>
           <article className="service-catalogue-plan service-catalogue-plan-featured">
             <span className="service-catalogue-plan-label">ANNUAL OPTION</span>
