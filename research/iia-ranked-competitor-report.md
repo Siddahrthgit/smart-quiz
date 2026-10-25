@@ -128,3 +128,12 @@ The 1,000-row longlist is a deduplicated market-discovery file, not a claim that
 - [1,000-record market longlist CSV](https://github.com/Siddahrthgit/smart-quiz/blob/research/iia-competitor-database-2026-10/research/iia-competitor-database-1000.csv)
 - [Ranked competitor shortlist CSV (corrected field labels)](https://github.com/Siddahrthgit/smart-quiz/blob/research/iia-competitor-database-2026-10/research/iia-ranked-competitor-shortlist.csv)
 - [Implementation service pricing benchmark CSV](https://github.com/Siddahrthgit/smart-quiz/blob/research/iia-competitor-database-2026-10/research/iia-ai-implementation-pricing-benchmarks.csv)
+
+
+## Quality audit and row-level flags
+The companion audit found material limits: 393 rows have no official website/product URL in the URL field; 607 URLs are explicitly not independently live-checked; 993 prices are unknown/not checked; 85 capability-evidence fields are blank; the score scale is undocumented and 156 supplied values fall outside a conventional 0–10 scale. Only one row is categorized explicitly as AI implementation/services, although 183 are tagged direct/close. A further 77 entries are flagged by title-pattern heuristics as possible articles, news, research, educational resources or directories rather than businesses/products. Those 77 are candidates for manual entity-type review, not a claim that all are invalid.
+
+- [Row-level audited 1,000-record CSV](https://github.com/Siddahrthgit/smart-quiz/blob/research/iia-competitor-database-2026-10/research/iia-competitor-database-audited-1000.csv)
+- [Full quality audit report](https://github.com/Siddahrthgit/smart-quiz/blob/research/iia-competitor-database-2026-10/research/iia-competitor-quality-audit.md)
+
+The score values and source descriptions are retained for traceability, not silently rewritten. The audited file adds flags so reviewers can filter records by risk and prioritize direct/close entries.
