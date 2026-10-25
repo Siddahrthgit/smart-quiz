@@ -12,6 +12,7 @@ import uploadRoutes from "./routes/upload.routes";
 import chatRoutes from "./routes/chat.routes";
 import sharedAssistantRoutes from "./routes/assistant.shared.routes";
 import analyticsRoutes from "./routes/analytics.routes";
+import competitorsRoutes from "./routes/competitors.routes";
 import { analyticsMiddleware } from "./analytics/analytics.middleware";
 
 dotenv.config();
@@ -35,6 +36,7 @@ app.use(express.json({ limit: "1mb" }));
 // Record privacy-conscious request metrics without storing request bodies or IP addresses.
 app.use(analyticsMiddleware);
 app.use("/api/analytics", analyticsRoutes);
+app.use("/api/competitors", competitorsRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/quiz", quizRoutes);
 app.use("/api/results", resultRoutes);
