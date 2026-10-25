@@ -5,8 +5,8 @@ import './globals.css';
 const GA_MEASUREMENT_ID = 'G-VDS9W3BRB7';
 
 export const metadata: Metadata = {
-  title: 'IIA Study Platform',
-  description: 'Study smarter with AI-powered flashcards and PDFs.',
+  title: 'Integrated Intelligence Agent | IIA',
+  description: 'Explore IIA AI assistance, IIA Business implementation services, and StudyPDF exam preparation. Ask Dia to find the right tool for you.',
 };
 
 export default function RootLayout({

@@ -1,445 +1,119 @@
 'use client';
 
-import { ChangeEvent, DragEvent, FormEvent, useEffect, useRef, useState } from 'react';
+import { FormEvent, useState } from 'react';
 
-const suggestions = [
-  'Ask anything…',
-  'Explain a difficult topic in simple words…',
-  'Upload a PDF and ask me about it…',
-  'Make notes from my study material…',
-  'Generate exam questions from my PDF…',
-  'Find the most repeated questions…',
-  'Help me understand this concept…',
-  'Identify my weak topics and help me improve…',
-  'Summarize or translate this document…',
-  'Help me solve a problem or debug code…',
-  'Review my CV and suggest specific improvements…',
-  'Give me interview preparation topics and practice questions…',
+type Message = { role: 'dia' | 'you'; text: string };
+const products = [
+  { name: 'IIA AI Workspace', tag: 'AI assistant', description: 'Ask questions, work with documents, get explanations, and turn complex tasks into manageable steps.', href: 'https://iia.duckdns.org', action: 'Open IIA', icon: '✦' },
+  { name: 'IIA Business', tag: 'For teams & companies', description: 'Practical AI implementation: workflow audits, review and rewrite, integration planning, and measurable business pilots.', href: 'https://iia.duckdns.org/business', action: 'Explore IIA Business', icon: '▦' },
+  { name: 'StudyPDF', tag: 'Study & exam practice', description: 'Use your own study material to create practice questions, take quizzes, and review your results.', href: 'https://studypdf.duckdns.org', action: 'Open StudyPDF', icon: '▤' },
 ];
 
-type AuthUser = { id: string; name: string; email: string };
+const catalogue = [
+  { category: 'For Students', description: 'Learn, revise, and prepare for exams.', items: [
+    { name: 'StudyPDF', features: 'Study from PDFs, generate practice questions, take quizzes, and review results.', price: 'Visit StudyPDF for current options', status: 'Existing product', href: 'https://studypdf.duckdns.org' },
+    { name: 'AI Notes & Essay Writing', features: 'Draft essays, summaries, revision notes, outlines, and study explanations.', price: 'Included subject to IIA usage limits; confirm current plan', status: 'AI assistance available; verify each workflow', href: 'https://iia.duckdns.org' },
+    { name: 'PDF Question Packs', features: 'Practice-question packs for independent revision and exam preparation.', price: 'Proposed from NPR 100 per pack', status: 'Confirm availability before purchase', href: 'https://studypdf.duckdns.org' },
+  ]},
+  { category: 'Creative AI', description: 'Create visual content for learning, social media, and products.', items: [
+    { name: 'AI Image Studio', features: 'Generate illustrations, posters, product concepts, and educational visuals from prompts.', price: 'Planned: credit-based pricing to be confirmed', status: 'Coming soon — generation provider not yet verified', href: 'https://wa.me/9779844430032?text=I%27m%20interested%20in%20IIA%20AI%20Image%20Studio' },
+    { name: 'AI Video Studio', features: 'Planned text-to-video, image animation, short educational videos, marketing clips, captions, and storyboards.', price: 'Planned: credit packs; price not set', status: 'Coming soon — video API not yet connected', href: 'https://wa.me/9779844430032?text=I%27m%20interested%20in%20IIA%20AI%20Video%20Studio' },
+    { name: 'Document & Presentation Studio', features: 'Create structured reports, proposals, letters, and presentation content; DOCX/PDF export depends on implementation.', price: 'Proposed from NPR 250 per document', status: 'Requires workflow/export verification', href: 'https://wa.me/9779844430032?text=I%27m%20interested%20in%20IIA%20Document%20Studio' },
+  ]},
+  { category: 'For Engineers & Designers', description: 'Engineering assistance with human review for safety-critical work.', items: [
+    { name: 'Drawing & PDF Analysis', features: 'Summarize specifications, extract visible text, review drawings, and flag items for human checking.', price: 'Custom quote after scope review', status: 'Capability depends on file/vision support; verify before sale', href: 'https://wa.me/9779844430032?text=I%27m%20interested%20in%20IIA%20Drawing%20Analysis' },
+    { name: 'CAD & Sketch Assistant', features: 'Planned sketch interpretation and assistance creating simple compatible 2D CAD files.', price: 'Coming soon; pricing not set', status: 'Coming soon — not a replacement for AutoCAD or SketchUp', href: 'https://wa.me/9779844430032?text=I%27m%20interested%20in%20IIA%20CAD%20Assistant' },
+    { name: 'Structural Analysis Assistant', features: 'Planned preliminary calculations, load-path explanations, and help interpreting analysis results.', price: 'Coming soon; pricing not set', status: 'Requires validated calculation tools and qualified engineer review', href: 'https://wa.me/9779844430032?text=I%27m%20interested%20in%20IIA%20Structural%20Analysis' },
+    { name: 'AI Project Analysis', features: 'Planned analysis of project scope, BOQs, budgets, schedules, risks, progress reports, specifications, and drawing packages, with findings organized into an actionable review.', price: 'Custom quote after project scope review', status: 'Planned — project workflow and document checks must be validated before sale', href: 'https://wa.me/9779844430032?text=I%27m%20interested%20in%20IIA%20AI%20Project%20Analysis' },
+  ]},
+  { category: 'For Businesses', description: 'Practical AI services and tools for teams and organizations.', items: [
+    { name: 'IIA Business', features: 'Workflow audits, document review and rewrite, AI implementation planning, and custom business pilots.', price: 'Custom quote; subscription proposal needs confirmation', status: 'Service offering; scope and terms confirmed before payment', href: 'https://iia.duckdns.org/business' },
+    { name: 'AI API & Automation', features: 'Plan integrations, automate repetitive workflows, and scope custom API solutions.', price: 'Proposed API credit packs from NPR 500; custom work quoted separately', status: 'Depends on configured API, access, and operating costs', href: 'https://wa.me/9779844430032?text=I%27m%20interested%20in%20IIA%20Business%20API%20and%20Automation' },
+    { name: 'IIA Workspace', features: 'AI chat and assistance for questions, explanations, and supported document tasks.', price: 'Proposed NPR 1,200/month; verify active plan before purchase', status: 'Existing product; live capabilities and plan limits need audit', href: 'https://iia.duckdns.org' },
+  ]},
+];
 
-type UploadedDocument = {
-  id: string;
-  filename: string;
-  originalName: string;
-  mimeType: string;
-  size: number;
-  url: string;
-  uploadedAt: string;
-  textCharacters?: number;
-  pagesIndexed?: number;
-  ocrUsed?: boolean;
-  textTruncated?: boolean;
+const answer = (raw: string) => {
+  const q = raw.toLowerCase();
+  if (/business|company|team|workflow|integrat|customer support|automation/.test(q)) return 'IIA Business helps organizations identify a real workflow to improve, plan an AI implementation, and test a measurable pilot before scaling. You can explore workflow audits, business pilot sprints, and ongoing AI support on the IIA Business page.';
+  if (/pdf|study|quiz|exam|student|question|school|learn/.test(q)) return 'StudyPDF is for learning from your own material. Open StudyPDF, upload a PDF, generate practice questions, take the quiz, and review your performance. It is a separate product from IIA.';
+  if (/price|cost|pay|subscription|free/.test(q)) return 'You can start exploring IIA and StudyPDF without confusing them with the business implementation services. IIA Business lists service options and prices on its own page. Check each product page for its current features and availability.';
+  if (/video|image|cad|autocad|sketch|structur|drawing|engineer/.test(q)) return 'The catalogue includes planned Image Studio, Video Studio, CAD and Structural Analysis tools. They are labelled Coming Soon until the required specialist providers and engineering validation are connected. Ask about a current product or contact IIA for availability.';
+  if (/document|upload|file|rewrite|review/.test(q)) return 'IIA is designed to help with AI-assisted work and document tasks. IIA Business also offers a Review & Rewrite flow for business materials. StudyPDF focuses specifically on turning study PDFs into quizzes.';
+  if (/iia|assistant|what can|what is|help/.test(q)) return 'IIA means Integrated Intelligence Agent. It brings AI assistance to everyday tasks, while IIA Business focuses on practical AI implementation for organizations. StudyPDF is the separate learning and exam-practice product. Choose a product card above to open it.';
+  return 'I can explain the products and help you choose where to go. Ask me about IIA, IIA Business, StudyPDF, PDF quizzes, document review, workflow automation, or pricing. For account-specific help or a task that needs the live product, open that product using the cards above.';
 };
 
 export default function HomePage() {
-  const [currentSuggestion, setCurrentSuggestion] = useState(0);
-  const [token, setToken] = useState('');
-  const [authReady, setAuthReady] = useState(false);
-  const [authMode, setAuthMode] = useState<'signup' | 'login'>('signup');
-  const [authName, setAuthName] = useState('');
-  const [authEmail, setAuthEmail] = useState('');
-  const [authPassword, setAuthPassword] = useState('');
-  const [authUser, setAuthUser] = useState<AuthUser | null>(null);
-  const [authError, setAuthError] = useState('');
-  const [isAuthenticating, setIsAuthenticating] = useState(false);
-  const [isDragging, setIsDragging] = useState(false);
-  const [isUploading, setIsUploading] = useState(false);
-  const [isGeneratingQuiz, setIsGeneratingQuiz] = useState(false);
-  const [quizError, setQuizError] = useState('');
-  const [error, setError] = useState('');
-  const [document, setDocument] = useState<UploadedDocument | null>(null);
-  const [chatMessage, setChatMessage] = useState('');
-  const [chatAnswer, setChatAnswer] = useState('');
-  const [webSearch, setWebSearch] = useState(true);
-  const [taskMode, setTaskMode] = useState(false);
-  const [taskSteps, setTaskSteps] = useState<{ title: string; completed: boolean }[]>([]);
-  const [webSources, setWebSources] = useState<{ url: string; title: string }[]>([]);
-  const [isChatting, setIsChatting] = useState(false);
-  const [chatError, setChatError] = useState('');
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
-
-  useEffect(() => {
-    const timer = window.setInterval(() => setCurrentSuggestion((previous) => (previous + 1) % suggestions.length), 3200);
-    return () => window.clearInterval(timer);
-  }, []);
-
-  useEffect(() => {
-    let active = true;
-    const restoreSession = async () => {
-      const savedToken = window.sessionStorage.getItem('iia_token') || '';
-      if (!savedToken) {
-        if (active) setAuthReady(true);
-        return;
-      }
-      try {
-        const response = await fetch('/api/auth/me', { headers: { authorization: `Bearer ${savedToken}` } });
-        const payload = await response.json().catch(() => ({}));
-        if (!response.ok || !payload.user?.id) throw new Error('Session expired');
-        if (active) {
-          setToken(savedToken);
-          setAuthUser({ id: payload.user.id, name: payload.user.name || '', email: payload.user.email || '' });
-          window.sessionStorage.setItem('iia_user', JSON.stringify(payload.user));
-        }
-      } catch {
-        window.sessionStorage.removeItem('iia_token');
-        window.sessionStorage.removeItem('iia_user');
-      } finally {
-        if (active) setAuthReady(true);
-      }
-    };
-    void restoreSession();
-    return () => { active = false; };
-  }, []);
-
-  const handleAuthSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const [question, setQuestion] = useState('');
+  const [messages, setMessages] = useState<Message[]>([
+    { role: 'dia', text: 'Hi, I’m Dia, your guide to Integrated Intelligence Agent. I can explain what each product does and help you choose the right place to start. What would you like to know?' },
+  ]);
+  const [busy, setBusy] = useState(false);
+  function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setIsAuthenticating(true);
-    setAuthError('');
-    try {
-      const response = await fetch(authMode === 'signup' ? '/api/auth/signup' : '/api/auth/login', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(authMode === 'signup'
-          ? { name: authName, email: authEmail, password: authPassword }
-          : { email: authEmail, password: authPassword }),
-      });
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok || typeof payload.token !== 'string' || !payload.user) {
-        throw new Error(payload.message || 'Could not sign in. Please try again.');
-      }
-      window.sessionStorage.setItem('iia_token', payload.token);
-      window.sessionStorage.setItem('iia_user', JSON.stringify(payload.user));
-      setToken(payload.token);
-      setAuthUser(payload.user as AuthUser);
-      setAuthPassword('');
-    } catch (failure) {
-      setAuthError(failure instanceof Error ? failure.message : 'Authentication failed.');
-    } finally {
-      setIsAuthenticating(false);
-    }
-  };
-
-  const handleLogout = () => {
-    window.sessionStorage.removeItem('iia_token');
-    window.sessionStorage.removeItem('iia_user');
-    setToken('');
-    setAuthUser(null);
-    setDocument(null);
-    setChatAnswer('');
-    setWebSources([]);
-    setTaskSteps([]);
-    setChatError('');
-  };
-
-  const handleFile = async (file: File | undefined) => {
-    if (!file) return;
-    if (!token) { setError('Create an account or sign in before uploading a PDF.'); return; }
-
-    if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
-      setError('Please upload a valid PDF file.');
-      return;
-    }
-
-    setIsUploading(true);
-    setError('');
-
-    try {
-      const formData = new FormData();
-      formData.append('file', file);
-
-      const response = await fetch('/api/uploads', {
-        method: 'POST',
-        headers: { authorization: `Bearer ${token}` },
-        body: formData,
-      });
-
-      const payload = await response.json().catch(() => ({}));
-
-      if (!response.ok) {
-        throw new Error(payload.message || 'Upload failed. Please try again.');
-      }
-
-      setDocument(payload as UploadedDocument);
-      setChatAnswer('');
-      setWebSources([]);
-      setTaskSteps([]);
-      setChatError('');
-    } catch (uploadError) {
-      setError(uploadError instanceof Error ? uploadError.message : 'Upload failed. Please try again.');
-      setDocument(null);
-    } finally {
-      setIsUploading(false);
-    }
-  };
-
-  const handleChatSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const message = chatMessage.trim();
-    if (!message || isChatting || !token) return;
-
-    setIsChatting(true);
-    setChatError('');
-    setChatAnswer('');
-    setWebSources([]);
-    setTaskSteps([]);
-    try {
-      const response = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
-        body: JSON.stringify({ message, ...(document ? { documentId: document.id } : {}), webSearch, taskMode }),
-      });
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.message || 'IIA could not answer right now.');
-      setChatAnswer(typeof payload.answer === 'string' ? payload.answer : 'IIA returned an empty response.');
-      setWebSources(Array.isArray(payload.webSearch?.sources) ? payload.webSearch.sources : []);
-      setTaskSteps(Array.isArray(payload.taskMode?.steps) ? payload.taskMode.steps : []);
-    } catch (chatFailure) {
-      setChatError(chatFailure instanceof Error ? chatFailure.message : 'IIA could not answer right now.');
-    } finally {
-      setIsChatting(false);
-    }
-  };
-
-  const handleGenerateQuiz = async () => {
-    if (!token) {
-      setQuizError('Sign in before generating a quiz.');
-      return;
-    }
-    if (!document?.id) {
-      setQuizError('Upload a PDF before generating a quiz.');
-      return;
-    }
-
-    setIsGeneratingQuiz(true);
-    setQuizError('');
-    try {
-      const response = await fetch('/api/quiz/generate', {
-        method: 'POST',
-        headers: {
-          'content-type': 'application/json',
-          authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ documentId: document.id, questionCount: 10 }),
-      });
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        throw new Error(payload?.message || 'Could not generate a quiz from this PDF.');
-      }
-      const quizId = payload?.quiz?.id;
-      if (typeof quizId !== 'string' || !quizId) {
-        throw new Error('The server response did not include a valid quiz. Please try again.');
-      }
-      window.location.assign(`/quiz/${encodeURIComponent(quizId)}`);
-    } catch (failure) {
-      setQuizError(failure instanceof Error ? failure.message : 'Quiz generation failed. Please try again.');
-    } finally {
-      setIsGeneratingQuiz(false);
-    }
-  };
-
-  const handleInputChange = async (event: ChangeEvent<HTMLInputElement>) => {
-    await handleFile(event.target.files?.[0]);
-    event.target.value = '';
-  };
-
-  const onDrop = async (event: DragEvent<HTMLDivElement>) => {
-    event.preventDefault();
-    setIsDragging(false);
-    await handleFile(event.dataTransfer.files?.[0]);
-  };
-
-  const formatBytes = (bytes: number) => {
-    if (bytes < 1024) return `${bytes} B`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-  };
-
-  const uploadLabel = isUploading ? 'Uploading your PDF…' : 'Upload PDF';
-
+    const text = question.trim();
+    if (!text || busy) return;
+    setMessages((items) => [...items, { role: 'you', text }]);
+    setQuestion('');
+    setBusy(true);
+    window.setTimeout(() => {
+      setMessages((items) => [...items, { role: 'dia', text: answer(text) }]);
+      setBusy(false);
+    }, 250);
+  }
   return (
-    <main className="iia-page">
-      <div className="iia-background" aria-hidden="true" />
+    <main className="portal-page">
+      <header className="portal-nav">
+        <a className="portal-brand" href="/" aria-label="Integrated Intelligence Agent home"><span className="portal-brand-mark">i</span><span>integrated<span className="portal-brand-accent">ia</span></span></a>
+        <nav><a href="#products">Products</a><a href="#catalogue">Full catalogue</a><a href="#business">For Business</a><a href="#dia">Ask Dia</a><a className="portal-nav-cta" href="https://iia.duckdns.org">Open IIA <span>↗</span></a></nav>
+      </header>
 
-      <section className="iia-hero" aria-label="Integrated Intelligence Agent home screen">
-        <p className="iia-kicker">IIA study workspace</p>
-        <h1>Study smarter with your own material.</h1>
-        <p className="iia-subtitle">
-          Upload a PDF, review the document details, and continue into the study workflow already supported by the app.
-        </p>
-
-        <section className="iia-auth-panel" aria-labelledby="iia-auth-heading">
-          <div className="iia-auth-heading-row">
-            <div>
-              <h2 id="iia-auth-heading">{token ? `Signed in as ${authUser?.name || authUser?.email || 'user'}` : authMode === 'signup' ? 'Create your IIA account' : 'Welcome back'}</h2>
-              <p>{token ? 'Your PDFs and questions are tied to this account.' : 'Sign in is required so uploaded PDFs stay private to your account.'}</p>
-            </div>
-            {token ? <button type="button" className="iia-auth-switch" onClick={handleLogout}>Sign out</button> : null}
-          </div>
-          {!token ? (
-            <form onSubmit={handleAuthSubmit}>
-              {authMode === 'signup' ? (
-                <>
-                  <label htmlFor="iia-auth-name">Name</label>
-                  <input id="iia-auth-name" autoComplete="name" value={authName} onChange={(event) => setAuthName(event.target.value)} maxLength={100} required />
-                </>
-              ) : null}
-              <label htmlFor="iia-auth-email">Email</label>
-              <input id="iia-auth-email" type="email" autoComplete="email" value={authEmail} onChange={(event) => setAuthEmail(event.target.value)} maxLength={254} required />
-              <label htmlFor="iia-auth-password">Password</label>
-              <input id="iia-auth-password" type="password" autoComplete={authMode === 'signup' ? 'new-password' : 'current-password'} value={authPassword} onChange={(event) => setAuthPassword(event.target.value)} minLength={8} maxLength={128} required />
-              <div className="iia-auth-actions">
-                <button type="submit" className="iia-upload-button" disabled={isAuthenticating || !authReady}>{isAuthenticating ? 'Please wait…' : authMode === 'signup' ? 'Create account' : 'Sign in'}</button>
-                <button type="button" className="iia-auth-switch" onClick={() => { setAuthMode(authMode === 'signup' ? 'login' : 'signup'); setAuthError(''); }}>{authMode === 'signup' ? 'Already registered? Sign in' : 'New here? Create an account'}</button>
-              </div>
-              {authError ? <p className="iia-status iia-status-error" role="alert">{authError}</p> : null}
-            </form>
-          ) : null}
-        </section>
-
-        <section
-          className={`iia-composer iia-ask-workspace ${isDragging ? 'is-dragging' : ''}`}
-          onDragOver={(event) => { event.preventDefault(); setIsDragging(true); }}
-          onDragLeave={() => setIsDragging(false)}
-          onDrop={onDrop}
-          aria-label="Ask IIA workspace"
-        >
-          {!chatAnswer && !isChatting ? (
-            <div className="iia-suggestion-shell" aria-live="polite" aria-atomic="true">
-              <span className="iia-suggestion-label">Try:</span>
-              <span className="iia-suggestion">{suggestions[currentSuggestion]}</span>
-            </div>
-          ) : null}
-          {isChatting ? (
-            <div className="iia-answer-workspace" role="status" aria-live="polite">
-              <span className="iia-suggestion-label">IIA is thinking</span>
-              <p className="iia-loading-answer">Preparing your answer…</p>
-              <div className="iia-loading-bar" aria-hidden="true"><span /></div>
-            </div>
-          ) : null}
-          {chatAnswer ? (
-            <div className="iia-answer-workspace" aria-live="polite">
-              <h2>IIA's response</h2>
-              {taskSteps.length ? <div className="iia-task-steps"><h4>Task steps completed</h4><ol>{taskSteps.map((step, index) => <li key={`${index}-${step.title}`}>{step.title}</li>)}</ol></div> : null}
-              <p className="iia-answer-text">{chatAnswer}</p>
-              {webSources.length ? <div className="iia-web-sources"><h4>Web sources</h4><ul>{webSources.map((source) => <li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a></li>)}</ul></div> : null}
-            </div>
-          ) : null}
-
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="application/pdf,.pdf"
-            onChange={handleInputChange}
-            className="iia-file-input"
-            aria-label="Choose a PDF to upload"
-          />
-
-          <form className="iia-ask-form" onSubmit={handleChatSubmit}>
-            <label className="iia-sr-only" htmlFor="iia-chat-message">Ask IIA a question</label>
-            <textarea
-              id="iia-chat-message"
-              disabled={!token || isChatting}
-              value={chatMessage}
-              onChange={(event) => setChatMessage(event.target.value)}
-              maxLength={8000}
-              rows={3}
-              placeholder={document ? `Ask a question about ${document.originalName}…` : 'Ask anything…'}
-              required
-            />
-            <label className="iia-web-search-toggle">
-              <input type="checkbox" checked={taskMode} onChange={(event) => setTaskMode(event.target.checked)} disabled={!token || isChatting} />
-              Multi-step task mode (auto-detected for complex requests)
-            </label>
-            <label className="iia-web-search-toggle">
-              <input type="checkbox" checked={webSearch} onChange={(event) => setWebSearch(event.target.checked)} disabled={!token || isChatting} />
-              Search the web for this answer
-            </label>
-            {document ? (
-              <div className="iia-chat-file" role="status">
-                <span aria-hidden="true">📄</span>
-                <span className="iia-chat-file-name">{document.originalName}</span>
-                <button type="button" className="iia-remove-file" onClick={() => setDocument(null)} aria-label="Remove uploaded PDF from chat">Remove</button>
-              </div>
-            ) : null}
-            <div className="iia-chat-input-actions">
-              <button type="button" className="iia-chat-upload-button" onClick={() => fileInputRef.current?.click()} disabled={!token || isUploading || isChatting}>
-                {isUploading ? 'Uploading PDF…' : '＋ Upload PDF'}
-              </button>
-              <button type="submit" className="iia-upload-button iia-send-button" disabled={!token || isChatting || isUploading || !chatMessage.trim()}>
-                {isChatting ? 'IIA is thinking…' : 'Send to IIA'}
-              </button>
-            </div>
-            {isUploading ? <p className="iia-status" role="status">Uploading and extracting PDF text…</p> : null}
-            {error ? <p className="iia-status iia-status-error" role="alert">{error}</p> : null}
-            {chatError ? <p className="iia-status iia-status-error" role="alert">{chatError}</p> : null}
-          </form>
-        </section>
-
-        {document ? (
-          <div className="iia-document-card" aria-live="polite">
-            <div className="iia-file-pill">PDF uploaded</div>
-            <h2>{document.originalName}</h2>
-            <dl className="iia-doc-metadata">
-              <div>
-                <dt>File name</dt>
-                <dd>{document.originalName}</dd>
-              </div>
-              <div>
-                <dt>Type</dt>
-                <dd>{document.mimeType}</dd>
-              </div>
-              <div>
-                <dt>Size</dt>
-                <dd>{formatBytes(document.size)}</dd>
-              </div>
-              <div>
-                <dt>Extracted text</dt>
-                <dd>{typeof document.textCharacters === 'number' ? `${document.textCharacters.toLocaleString()} characters${document.textTruncated ? ' (truncated)' : ''}` : 'Not available'}{typeof document.pagesIndexed === 'number' ? ` · ${document.pagesIndexed} pages indexed` : ''}{document.ocrUsed ? ' · OCR used' : ''}</dd>
-              </div>
-              <div>
-                <dt>Upload date</dt>
-                <dd>{new Date(document.uploadedAt).toLocaleString()}</dd>
-              </div>
-            </dl>
-            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 16 }}>
-              <button
-                type="button"
-                className="iia-upload-button"
-                onClick={handleGenerateQuiz}
-                disabled={!token || isGeneratingQuiz || isUploading}
-              >
-                {isGeneratingQuiz ? 'Generating exam questions…' : 'Generate exam from this PDF'}
-              </button>
-              <a href="/dashboard" style={{ alignSelf: 'center' }}>View all quizzes</a>
-            </div>
-            {quizError ? <p className="iia-status iia-status-error" role="alert">{quizError}</p> : null}
-          </div>
-        ) : null}
-
+      <section className="portal-hero">
+        <div className="portal-orb portal-orb-one" /><div className="portal-orb portal-orb-two" />
+        <div className="portal-hero-copy">
+          <div className="portal-eyebrow"><span className="portal-live-dot" /> INTEGRATED INTELLIGENCE AGENT</div>
+          <h1>Make intelligence<br /><span>work for you.</span></h1>
+          <p>AI tools for learning, thinking, and getting real work done. Explore the products, understand the benefits, and choose the right place to begin.</p>
+          <div className="portal-hero-actions"><a className="portal-button portal-button-primary" href="#products">Explore products <span>↓</span></a><a className="portal-button portal-button-quiet" href="#dia">Talk to Dia <span>✦</span></a></div>
+          <div className="portal-proof"><span>✦</span> One place to understand your AI tools</div>
+        </div>
+        <div className="portal-hero-visual" aria-label="AI workspace illustration">
+          <div className="portal-glow" />
+          <div className="portal-window"><div className="portal-window-top"><span/><span/><span/><b>IIA / workspace</b></div><div className="portal-window-body"><div className="portal-mini-mark">✦</div><div className="portal-window-label">YOUR AI WORKSPACE</div><div className="portal-window-title">What can we solve<br/>together today?</div><div className="portal-window-line long"/><div className="portal-window-line short"/><div className="portal-window-prompt"><span>Ask IIA anything...</span><b>↑</b></div></div></div>
+          <div className="portal-float portal-float-top"><span>✦</span><div><b>Think clearly</b><small>Understand complex ideas</small></div></div>
+          <div className="portal-float portal-float-bottom"><span>↗</span><div><b>Do meaningful work</b><small>Turn ideas into next steps</small></div></div>
+        </div>
       </section>
-      <button
-        type="button"
-        onClick={() => window.document.getElementById('iia-auth-heading')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
-        aria-label={token ? 'Open account controls' : 'Go to login or sign up'}
-        style={{
-          position: 'fixed',
-          right: '20px',
-          bottom: '20px',
-          zIndex: 1000,
-          border: '1px solid rgba(255,255,255,.25)',
-          borderRadius: '999px',
-          padding: '13px 18px',
-          background: '#172033',
-          color: '#ffffff',
-          boxShadow: '0 8px 28px rgba(0,0,0,.22)',
-          fontWeight: 650,
-          cursor: 'pointer',
-        }}
-      >
-        {token ? 'Account' : 'Log in / Sign up'}
-      </button>
+
+      <section className="portal-value-strip"><div><b>Learn</b><span>Understand concepts and study smarter</span></div><div><b>Create</b><span>Work with ideas and documents</span></div><div><b>Implement</b><span>Make AI useful in your business</span></div></section>
+
+      <section className="portal-products" id="products">
+        <div className="portal-section-heading"><div className="portal-eyebrow">THE IIA ECOSYSTEM</div><h2>One mission. <span>Purpose-built tools.</span></h2><p>Choose the experience that matches what you want to do.</p></div>
+        <div className="portal-product-grid">
+          {products.map((product, index) => <article className={`portal-product-card ${index === 1 ? 'portal-product-featured' : ''}`} key={product.name}><div className="portal-card-top"><span className="portal-product-icon">{product.icon}</span><span className="portal-product-tag">{product.tag}</span></div><h3>{product.name}</h3><p>{product.description}</p><a href={product.href}>{product.action} <span>↗</span></a></article>)}
+        </div>
+      </section>
+
+      <section className="portal-products portal-catalogue" id="catalogue">
+        <div className="portal-section-heading"><div className="portal-eyebrow">EXPLORE THE FULL CATALOGUE</div><h2>Tools for every kind of work.</h2><p>Browse by audience. Prices marked proposed are estimates, not confirmed checkout prices. Features marked Coming Soon are not available yet.</p></div>
+        {catalogue.map((group) => <div className="portal-catalogue-group" key={group.category}>
+          <div className="portal-catalogue-heading"><h3>{group.category}</h3><p>{group.description}</p></div>
+          <div className="portal-product-grid">{group.items.map((item) => <article className="portal-product-card portal-catalogue-card" key={item.name}>
+            <div className="portal-card-top"><span className="portal-product-icon">✦</span><span className="portal-product-tag">{item.status}</span></div>
+            <h3>{item.name}</h3><p>{item.features}</p><p className="portal-product-price">{item.price}</p>
+            <a href={item.href} target={item.href.startsWith('https://wa.me/') ? '_blank' : undefined} rel={item.href.startsWith('https://wa.me/') ? 'noreferrer' : undefined}>{item.status.startsWith('Coming soon') ? 'Ask about availability' : 'Explore / enquire'} <span>↗</span></a>
+          </article>)}</div>
+        </div>)}
+        <div className="portal-catalogue-contact"><div><b>Want to buy or discuss a custom solution?</b><p>Message IntegratedIA on WhatsApp. We’ll confirm current availability, scope, and final price before payment.</p></div><a className="portal-button portal-button-primary" href="https://wa.me/9779844430032?text=Hello%20IntegratedIA%2C%20I%27d%20like%20to%20ask%20about%20your%20products%20and%20pricing." target="_blank" rel="noreferrer">Enquire on WhatsApp ↗</a></div>
+      </section>
+
+      <section className="portal-business" id="business"><div className="portal-business-art"><div className="portal-business-ring"/><div className="portal-business-center">IIA<span>BUSINESS</span></div><div className="portal-business-node node-a">Workflow</div><div className="portal-business-node node-b">AI tools</div><div className="portal-business-node node-c">Outcomes</div></div><div className="portal-business-copy"><div className="portal-eyebrow">BUILT FOR REAL-WORLD RESULTS</div><h2>Your business doesn’t need more AI hype. <span>It needs useful outcomes.</span></h2><p>IIA Business helps teams identify repetitive work, review and improve business materials, plan integrations, and test practical AI solutions with clear success measures.</p><ul><li>Start with one real business problem</li><li>Plan around tools and data you already use</li><li>Keep people in control and measure results</li></ul><a className="portal-button portal-button-primary" href="https://iia.duckdns.org/business">Explore IIA Business <span>↗</span></a></div></section>
+
+      <section className="portal-dia-section" id="dia"><div className="portal-dia-intro"><div className="portal-dia-avatar">d<span>✦</span></div><div className="portal-eyebrow">YOUR PRODUCT GUIDE</div><h2>Meet Dia.</h2><p>Not sure where to start? Ask Dia to explain the IIA products, compare use cases, and point you to the right tool.</p><div className="portal-suggested"><span>Try asking</span><button type="button" onClick={() => setQuestion('How can IIA Business help a small company?')}>How can IIA help a business?</button><button type="button" onClick={() => setQuestion('What can I do with StudyPDF?')}>What is StudyPDF?</button><button type="button" onClick={() => setQuestion('Which product should I start with?')}>Which product is right for me?</button></div></div>
+        <div className="portal-chat"><div className="portal-chat-head"><div className="portal-chat-avatar">d</div><div><b>Dia</b><span><i/> Product guide · Ready to help</span></div><span className="portal-chat-spark">✦</span></div><div className="portal-chat-messages" aria-live="polite">{messages.map((message, index) => <div className={`portal-message portal-message-${message.role}`} key={index}><span>{message.role === 'dia' ? 'd' : 'you'}</span><p>{message.text}</p></div>)}{busy && <div className="portal-message portal-message-dia"><span>d</span><p>Let me think…</p></div>}</div><form className="portal-chat-form" onSubmit={send}><input value={question} onChange={(event) => setQuestion(event.target.value)} placeholder="Ask Dia about IIA..." aria-label="Ask Dia a question" maxLength={500}/><button type="submit" disabled={!question.trim() || busy} aria-label="Send question">↑</button></form><div className="portal-chat-note">Dia provides product guidance. Open a product for its full features.</div></div>
+      </section>
+      <footer className="portal-footer"><a className="portal-brand" href="/"><span className="portal-brand-mark">i</span><span>integrated<span className="portal-brand-accent">ia</span></span></a><p>Useful AI for learning, thinking, and real work.</p><div><a href="https://iia.duckdns.org">IIA</a><a href="https://iia.duckdns.org/business">IIA Business</a><a href="https://studypdf.duckdns.org">StudyPDF</a></div><small>© {new Date().getFullYear()} Integrated Intelligence Agent</small></footer>
     </main>
   );
 }
