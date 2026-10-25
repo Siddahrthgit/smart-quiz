@@ -66,7 +66,7 @@ export default function HomePage() {
     <main className="portal-page">
       <header className="portal-nav">
         <a className="portal-brand" href="/" aria-label="Integrated Intelligence Agent home"><span className="portal-brand-mark">i</span><span>integrated<span className="portal-brand-accent">ia</span></span></a>
-        <nav><a href="#products">Products</a><a href="#catalogue">Full catalogue</a><a href="#business">For Business</a><a href="#dia">Ask Dia</a><a className="portal-nav-cta" href="https://iia.duckdns.org">Open IIA <span>↗</span></a></nav>
+        <nav><a href="#products">Products</a><a href="/services">1,000 services</a><a href="#catalogue">Products</a><a href="#business">For Business</a><a href="#dia">Ask Dia</a><a className="portal-nav-cta" href="https://iia.duckdns.org">Open IIA <span>↗</span></a></nav>
       </header>
 
       <section className="portal-hero">
@@ -75,7 +75,7 @@ export default function HomePage() {
           <div className="portal-eyebrow"><span className="portal-live-dot" /> INTEGRATED INTELLIGENCE AGENT</div>
           <h1>Make intelligence<br /><span>work for you.</span></h1>
           <p>AI tools for learning, thinking, and getting real work done. Explore the products, understand the benefits, and choose the right place to begin.</p>
-          <div className="portal-hero-actions"><a className="portal-button portal-button-primary" href="#products">Explore products <span>↓</span></a><a className="portal-button portal-button-quiet" href="#dia">Talk to Dia <span>✦</span></a></div>
+          <div className="portal-hero-actions"><a className="portal-button portal-button-primary" href="#products">Explore products <span>↓</span></a><a className="portal-button portal-button-quiet" href="/services">Browse 1,000 services <span>↗</span></a><a className="portal-button portal-button-quiet" href="#dia">Talk to Dia <span>✦</span></a></div>
           <div className="portal-proof"><span>✦</span> One place to understand your AI tools</div>
         </div>
         <div className="portal-hero-visual" aria-label="AI workspace illustration">
