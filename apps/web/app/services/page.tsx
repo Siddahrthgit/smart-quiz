@@ -1,5 +1,7 @@
 'use client';
 
+import './catalogue.css';
+
 import { useMemo, useState } from 'react';
 
 const categories = [
