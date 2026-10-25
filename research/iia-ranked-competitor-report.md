@@ -1,7 +1,7 @@
 # IIA Competitor Research — Ranked Report
 Research snapshot: 25 October 2026  
 Longlist: 1,000 deduplicated company/product records in the companion CSV.  
-Direct shortlist: 41 AI/technology consultancies, implementation firms and product/platform competitors.
+Ranked shortlist: 41 AI/technology consultancies, implementation firms and product/platform competitors (mixed competitor types; not 41 direct service competitors).
 
 ## Executive recommendation
 IIA should not position itself as another generic AI chatbot. The stronger offer is an implementation partner that identifies a business workflow, connects customer documents and systems, deploys an AI-enabled process, and measures the result.
@@ -95,3 +95,30 @@ Filter by Competitive tier, Category, URL verification status and Pricing status
 
 ## Recommended next step
 Pick one target buyer and workflow (for example, document-heavy SMEs or sales/support operations), then benchmark the 10 closest firms and platforms against IIA's actually shipped features. Publish only tested capabilities and case studies; keep high-stakes engineering calculations subject to qualified professional review.
+
+
+## Additional research update — 25 October 2026
+
+A fresh directory pass added more service-provider discovery sources and a separate implementation-pricing benchmark. These directory counts overlap and must not be summed into a unique-company total:
+
+- [The Expert Roster — AI automation agencies](https://theexpertroster.com/ai-automation-agencies): current search indexing describes 361 agency-model providers and 195 marked verified in an October 2026 snapshot; the page cache opened in this research showed an earlier July snapshot of 331 providers / 134 verified. Treat the count as time-sensitive and conflicting across snapshots. The roster provides agency descriptions, case-study/review evidence and individual profiles; it is a discovery and evidence source, not an endorsement. 
+- [AI Agency Index](https://theaiagencyindex.com/): directory says 112 agencies across 20 countries and states that each listing is human-reviewed. Featured placements are paid, so do not use placement alone as quality evidence.
+- [AI Agency Radar](https://aiagencyradar.com/): says 153 agencies reviewed across 11 categories as of October 2026. Useful for category-specific discovery; still check each agency's own evidence.
+- [AI Agency Atlas](https://aiagencyatlas.com/): says 150 listings and describes the service categories as workflow automation, agents/chatbots, AI consulting, custom AI development, and sales/marketing automation. Its methodology says the agency website is opened to confirm it is active and describes AI automation, but does not vet delivery quality.
+- [The AI Rolodex](https://theairolodex.com/): its current landing page displays a much larger directory count than earlier cached snippets. Treat it as broad discovery only; listing counts and category totals can change and do not establish that every record is a direct AI implementation competitor.
+- [AI implementation companies directory](https://aiimplementationcompanies.com/): describes a focused set of AI implementation consultancies and says listings are based on public company sites, LinkedIn and press coverage. It discloses a featured partner, which should be considered when interpreting placement.
+- [AI agencies with published prices — Gigabit](https://gigabit.agency/compare/ai-agencies-with-published-prices/): a third-party comparison says it read each listed price from the provider's own page on 22 October 2026. The companion CSV records this as a research lead, not as a substitute for reopening the vendor's official pricing page.
+
+### Service pricing benchmarks — interpretation
+
+See `iia-ai-implementation-pricing-benchmarks.csv` for a small, sourced sample of service-provider offers with published amounts. These are not apples-to-apples: a discovery sprint, one workflow, an agent build, and a production AI pod have different scopes, delivery timelines, support obligations and exclusions. Do not average them into a generic “market price.” Confirm the exact offer, currency, tax treatment, model/API usage charges, hosting, integrations, data/security requirements, support and IP ownership on the vendor's own site or proposal before making a commercial comparison.
+
+### Updated quality warning
+
+The 1,000-row longlist is a deduplicated market-discovery file, not a claim that 1,000 independently live-checked direct implementation firms have been verified. Its current audit indicates 183 records tagged direct/close, 189 product/platform, and 628 adjacent/ecosystem; 607 product URLs were not individually live-checked, 393 records lacked an exposed official website in the source, and 993 pricing fields remain unknown. The 41-row shortlist is also mixed: it contains service firms and software/platform alternatives. For decisions about IIA's positioning, prioritize firms with demonstrated client implementation, named case studies, a clear target segment, and a comparable delivery model over generic AI-tool catalogues.
+
+## Additional sources reviewed
+- [The Expert Roster — AI automation agencies](https://theexpertroster.com/ai-automation-agencies)
+- [AI Agency Radar](https://aiagencyradar.com/)
+- [The AI Rolodex](https://theairolodex.com/)
+- [AI agencies that publish their prices — Gigabit](https://gigabit.agency/compare/ai-agencies-with-published-prices/)
