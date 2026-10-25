@@ -1,77 +1,65 @@
 # IIA Competitor Research — Ranked Report
-**Research snapshot:** 25 October 2026  
-**Dataset size:** 1000 deduplicated company/product records  
-**Purpose:** competitor mapping for Integrated Intelligence Agent (IIA), with emphasis on business AI, workflow automation, AI agents, AI implementation services, and enabling platforms.
+Research snapshot: 25 October 2026  
+Longlist: 1,000 deduplicated company/product records in the companion CSV.  
+Direct shortlist: 41 AI/technology consultancies, implementation firms and product/platform competitors.
 
-## Executive view
-IIA competes in a fragmented market rather than against one single category. The most relevant competitive set is a combination of AI implementation firms (who build bespoke systems for clients), workflow/agent platforms (which let customers build automations themselves), and business AI products (which solve a narrow workflow such as sales, support, documents, or knowledge retrieval).
+## Executive recommendation
+IIA should not position itself as another generic AI chatbot. The stronger offer is an implementation partner that identifies a business workflow, connects customer documents and systems, deploys an AI-enabled process, and measures the result.
 
-Recommended strategic posture:
-1. **Sell implementation outcomes, not a generic “AI chatbot.”** Package discovery, integration, deployment, monitoring, and human hand-off as a complete service.
-2. **Choose one initial vertical.** Construction/engineering document workflows or SMB business operations are clearer wedge markets than competing broadly with all AI products.
-3. **Use existing platforms as infrastructure where practical.** Automation platforms and model APIs can be partners/substitutes as well as competitors.
-4. **Differentiate on workflow ownership and support.** Demonstrate before/after cycle time, error rates, integration fit, data handling, and ongoing maintenance.
-5. **Do not claim parity with mature platforms without tests.** Features such as voice agents, CAD analysis, structural analysis, video generation, or autonomous business execution should only be marketed as live after integration and acceptance testing.
+There are three competitive groups: implementation firms that sell custom delivery and integration; self-serve automation/agent platforms that let customers build workflows themselves; and AI products/platforms that solve narrower workflows or provide underlying models and infrastructure.
 
-## How to read the ranking
-This is an **IIA-fit prioritization score**, not a market-share ranking, investment ranking, or verified revenue ranking. It prioritizes descriptions that mention AI implementation/services, workflow automation, agents, business operations, enterprise integrations, and developer platforms. Directory position, company size, revenue, customer count, and product quality were not independently normalized. A score should guide research order, not be read as proof of superiority.
+For IIA, the closest threat is a provider that can deliver a complete working business workflow for the same customer segment and budget. Large consultancies are competitors for enterprise contracts but may be poor substitutes for an affordable SMB implementation offer; boutique providers and workflow platforms may be closer for smaller projects.
 
-## Highest-priority competitors and platforms
-| Rank | Company / product | Category | Competitor tier | IIA fit score | Public pricing signal |
-|---:|---|---|---|---:|---|
-| 1 | Tray.io | Automation & AI agents | Direct/close | 11 | Unknown / not verified |
-| 2 | Lindy | Automation & AI agents | Direct/close | 11 | Unknown / not verified |
-| 3 | Stack AI | Automation & AI agents | Direct/close | 11 | Unknown / not verified |
-| 4 | monday.com | Automation & AI agents | Direct/close | 11 | Unknown / not verified |
-| 5 | copy.ai | Business operations automation | Direct/close | 9 | Unknown / not verified |
-| 6 | Copysmith | Business operations automation | Direct/close | 9 | Unknown / not verified |
-| 7 | Talently AI | Business operations automation | Direct/close | 9 | Unknown / not verified |
-| 8 | FirmOS | Automation & AI agents | Direct/close | 9 | Unknown / not verified |
-| 9 | SalesAgent Chat | Automation & AI agents | Direct/close | 9 | Unknown / not verified |
-| 10 | Sybill | Business operations automation | Direct/close | 9 | Unknown / not verified |
-| 11 | SiteGPT | Automation & AI agents | Direct/close | 9 | Unknown / not verified |
-| 12 | GPTHelp.ai | Business operations automation | Direct/close | 9 | Unknown / not verified |
-| 13 | SiteSpeakAI | Business operations automation | Direct/close | 9 | Unknown / not verified |
-| 14 | Dear AI | Business operations automation | Direct/close | 9 | Unknown / not verified |
-| 15 | Recast Studio | Business operations automation | Direct/close | 9 | Unknown / not verified |
-| 16 | Phrasee | Business operations automation | Direct/close | 9 | Unknown / not verified |
-| 17 | AI Voice Agents | Automation & AI agents | Direct/close | 9 | Unknown / not verified |
-| 18 | Clickable | Business operations automation | Direct/close | 9 | Unknown / not verified |
-| 19 | Luthor | Business operations automation | Direct/close | 9 | Unknown / not verified |
-| 20 | MindStudio | Automation & AI agents | Direct/close | 9 | Unknown / not verified |
-| 21 | Bardeen | Automation & AI agents | Direct/close | 9 | [Basic $10/mo; Premium $50/mo; Premium annual $480/year; Enterprise custom](https://www.bardeen.ai/pricing) |
-| 22 | ThinkAutomation | Automation & AI agents | Direct/close | 9 | Unknown / not verified |
-| 23 | GoHighLevel | Automation & AI agents | Direct/close | 9 | Unknown / not verified |
-| 24 | HubSpot | Automation & AI agents | Direct/close | 9 | Unknown / not verified |
-| 25 | 104 Growth Hacking Swipe (ChatGPT) | Business operations automation | Direct/close | 9 | Unknown / not verified |
-| 26 | AI For Developers | Automation & AI agents | Direct/close | 7 | Unknown / not verified |
-| 27 | Agentset.ai | Automation & AI agents | Direct/close | 7 | Unknown / not verified |
-| 28 | BrainSoup | Automation & AI agents | Direct/close | 7 | Unknown / not verified |
-| 29 | Hexabot | Automation & AI agents | Direct/close | 7 | Unknown / not verified |
-| 30 | AgentDock | Automation & AI agents | Direct/close | 7 | Unknown / not verified |
-| 31 | Agenta | Automation & AI agents | Direct/close | 7 | Unknown / not verified |
-| 32 | Hyperbrowser | Automation & AI agents | Direct/close | 7 | Unknown / not verified |
-| 33 | n8n | Automation & AI agents | Direct/close | 7 | [Starter €20/mo; Pro €50/mo; Business €667/mo (all billed annually); Enterprise custom](https://n8n.io/pricing/) |
-| 34 | Zapier | Automation & AI agents | Direct/close | 7 | Unknown / not verified |
-| 35 | Make | Automation & AI agents | Direct/close | 7 | [Free $0; Core $12/mo; Pro $21/mo; Teams $38/mo (10,000 credits/mo configuration); Enterprise custom](https://www.make.com/en/pricing) |
-| 36 | Pabbly Connect | Automation & AI agents | Direct/close | 7 | Unknown / not verified |
-| 37 | Botpress | Automation & AI agents | Direct/close | 7 | [Free $0; Plus $150/mo; Team $750/mo (billed annually); Enterprise custom](https://botpress.com/en/pricing/) |
-| 38 | Lamatic.ai | Automation & AI agents | Direct/close | 7 | Unknown / not verified |
-| 39 | Bolt.new | Automation & AI agents | Direct/close | 7 | Unknown / not verified |
-| 40 | Google Antigravity | Automation & AI agents | Direct/close | 7 | Unknown / not verified |
-| 41 | Qodo Gen | Automation & AI agents | Direct/close | 7 | Unknown / not verified |
-| 42 | Skills.sh | Automation & AI agents | Direct/close | 7 | Unknown / not verified |
-| 43 | OpenCode | Automation & AI agents | Direct/close | 7 | Unknown / not verified |
-| 44 | Tiledesk | Business AI assistant / productivity | Product/platform | 6 | Unknown / not verified |
-| 45 | Telborg | Business AI assistant / productivity | Product/platform | 6 | Unknown / not verified |
-| 46 | GPTLocalhost | Business AI assistant / productivity | Product/platform | 6 | Unknown / not verified |
-| 47 | Pieces | Business AI assistant / productivity | Product/platform | 6 | Unknown / not verified |
-| 48 | Excelmatic | Business AI assistant / productivity | Product/platform | 6 | Unknown / not verified |
-| 49 | SinglebaseCloud | Business AI assistant / productivity | Product/platform | 6 | Unknown / not verified |
-| 50 | CodeRabbit | Business AI assistant / productivity | Product/platform | 6 | Unknown / not verified |
+## Ranking method
+The shortlist is ranked as a research priority, not by revenue, market share, company quality or customer satisfaction. It favors explicit AI implementation/consulting, ability to integrate into existing business processes, breadth of enterprise delivery, and similarity to a service-led IIA model. Use it to guide deeper research, not as an objective league table.
+
+## Ranked shortlist
+| Rank | Company | Category | IIA relevance | Pricing signal |
+|---:|---|---|---|---|
+| 1 | [Accenture](https://www.accenture.com/) | Direct service competitor | Enterprise AI implementation and consulting | Unknown / not verified |
+| 2 | [Deloitte](https://www.deloitte.com/) | Direct service competitor | Enterprise AI strategy, transformation and implementation | Unknown / not verified |
+| 3 | [McKinsey QuantumBlack](https://www.mckinsey.com/capabilities/quantumblack) | Direct service competitor | AI consulting and data science delivery | Unknown / not verified |
+| 4 | [BCG X](https://www.bcg.com/x) | Direct service competitor | AI product building and business transformation | Unknown / not verified |
+| 5 | [IBM Consulting](https://www.ibm.com/consulting) | Direct service competitor | Enterprise AI and integration services | Unknown / not verified |
+| 6 | [Slalom](https://www.slalom.com/) | Direct service competitor | AI consulting and product engineering | Unknown / not verified |
+| 7 | [Thoughtworks](https://www.thoughtworks.com/) | Direct service competitor | AI strategy, software engineering and implementation | Unknown / not verified |
+| 8 | [LeewayHertz](https://www.leewayhertz.com/) | Direct service competitor | Custom AI applications, agents and LLM systems | Unknown / not verified |
+| 9 | [Master of Code Global](https://masterofcode.com/) | Direct service competitor | Consulting-led AI engineering and custom solutions | Unknown / not verified |
+| 10 | [Cognizant](https://www.cognizant.com/) | Direct service competitor | Enterprise AI, data and business process services | Unknown / not verified |
+| 11 | [Capgemini](https://www.capgemini.com/) | Direct service competitor | Enterprise AI and process transformation | Unknown / not verified |
+| 12 | [EY](https://www.ey.com/) | Direct service competitor | AI consulting and enterprise transformation | Unknown / not verified |
+| 13 | [KPMG](https://kpmg.com/) | Direct service competitor | AI strategy, governance and implementation | Unknown / not verified |
+| 14 | [PwC](https://www.pwc.com/) | Direct service competitor | AI advisory, data and technology implementation | Unknown / not verified |
+| 15 | [Bain & Company](https://www.bain.com/) | Direct service competitor | Business and technology transformation consulting | Unknown / not verified |
+| 16 | [Tata Consultancy Services](https://www.tcs.com/) | Direct service competitor | Enterprise AI and IT implementation | Unknown / not verified |
+| 17 | [Infosys](https://www.infosys.com/) | Direct service competitor | AI, automation and enterprise delivery | Unknown / not verified |
+| 18 | [Wipro](https://www.wipro.com/) | Direct service competitor | AI, automation and technology consulting | Unknown / not verified |
+| 19 | [HCLTech](https://www.hcltech.com/) | Direct service competitor | Enterprise AI engineering and automation | Unknown / not verified |
+| 20 | [Tech Mahindra](https://www.techmahindra.com/) | Direct service competitor | AI, data and business process implementation | Unknown / not verified |
+| 21 | [Tredence](https://www.tredence.com/) | Direct service competitor | AI and analytics consulting | Unknown / not verified |
+| 22 | [Artefact](https://www.artefact.com/) | Direct service competitor | Data and AI consulting | Unknown / not verified |
+| 23 | [Genpact](https://www.genpact.com/) | Direct service competitor | Business process transformation and AI services | Unknown / not verified |
+| 24 | [10Clouds](https://10clouds.com/) | Direct service competitor | AI and software product development | Unknown / not verified |
+| 25 | [Dataiku](https://www.dataiku.com/) | Product/platform competitor | Enterprise AI platform and deployment ecosystem | Unknown / not verified |
+| 26 | [DataRobot](https://www.datarobot.com/) | Product/platform competitor | Enterprise AI platform and AI lifecycle services | Unknown / not verified |
+| 27 | [n8n](https://n8n.io/) | Product/platform competitor | Workflow automation and AI agent platform | Starter €20/mo; Pro €50/mo; Business €667/mo, billed annually; Enterprise custom |
+| 28 | [Make](https://www.make.com/) | Product/platform competitor | Visual workflow automation and AI agents | Free $0; Core $12/mo; Pro $21/mo; Teams $38/mo at 10,000 credits/mo; Enterprise custom |
+| 29 | [Relevance AI](https://relevanceai.com/) | Product/platform competitor | AI agent and workforce automation platform | Free $0/mo; Pro $29/mo; Team $349/mo; Enterprise custom |
+| 30 | [Botpress](https://botpress.com/) | Product/platform competitor | AI agent and customer-support automation platform | Free $0; Plus $150/mo; Team $750/mo, billed annually; Enterprise custom |
+| 31 | [Clay](https://www.clay.com/) | Product/platform competitor | AI-assisted sales data enrichment and GTM workflows | Free $0; Launch $167/mo; Growth $446/mo; Enterprise custom |
+| 32 | [Bardeen](https://www.bardeen.ai/) | Product/platform competitor | Browser and go-to-market workflow automation | Basic $10/mo; Premium $50/mo; Premium annual $480/year; Enterprise custom |
+| 33 | [Voiceflow](https://www.voiceflow.com/) | Product/platform competitor | Business voice and chat agent platform | Business price by request; free trial for agencies/partners |
+| 34 | [Tray.io](https://tray.ai/) | Product/platform competitor | Enterprise integration and workflow automation | Unknown / not verified |
+| 35 | [Lindy](https://www.lindy.ai/) | Product/platform competitor | AI assistants and workflow agents | Unknown / not verified |
+| 36 | [Stack AI](https://www.stack-ai.com/) | Product/platform competitor | Enterprise AI workflow builder | Unknown / not verified |
+| 37 | [HubSpot](https://www.hubspot.com/) | Product/platform competitor | CRM with AI-assisted sales, marketing and support | Unknown / not verified |
+| 38 | [GoHighLevel](https://www.gohighlevel.com/) | Product/platform competitor | CRM and marketing automation for agencies | Unknown / not verified |
+| 39 | [Palantir](https://www.palantir.com/) | Product/platform competitor | Enterprise AI platform and deployment services | Unknown / not verified |
+| 40 | [C3 AI](https://c3.ai/) | Product/platform competitor | Enterprise AI applications and platform | Unknown / not verified |
+| 41 | [Databricks](https://www.databricks.com/) | Product/platform competitor | Data and AI platform ecosystem | Unknown / not verified |
 
 ## Verified pricing snapshot
-These prices were visible on official pricing pages during this research pass on 25 October 2026. Prices, currency, annual/monthly billing, usage allowances, and plan contents can change; confirm before quoting to customers.
+Prices were visible on official pricing pages during this research pass. Currency, billing cadence, usage allowances and plan contents can change; confirm before quoting to customers.
 
 - **Make:** Free $0; Core $12/month; Pro $21/month; Teams $38/month at the page's selected 10,000 credits/month configuration; Enterprise custom. [Official pricing](https://www.make.com/en/pricing)
 - **n8n:** Starter €20/month, Pro €50/month, Business €667/month, shown billed annually; Enterprise custom. [Official pricing](https://n8n.io/pricing/)
@@ -79,35 +67,31 @@ These prices were visible on official pricing pages during this research pass on
 - **Clay:** Free $0; Launch $167/month; Growth $446/month; Enterprise custom. [Official pricing](https://www.clay.com/pricing)
 - **Bardeen:** Basic $10/month; Premium $50/month; Premium annual $480/year; Enterprise custom. [Official pricing](https://www.bardeen.ai/pricing)
 - **Relevance AI:** Free $0/month; Pro $29/month; Team $349/month; Enterprise custom in the public monthly plan view. [Official pricing](https://relevanceai.com/pricing-new)
-- **Voiceflow:** its business pricing page asks customers to request pricing; an exact public business price was not shown in the checked page. [Official pricing](https://www.voiceflow.com/pricing)
+- **Voiceflow:** business pricing is by request; the checked official page did not show a public business amount. [Official pricing](https://www.voiceflow.com/pricing)
 
-**All other rows:** pricing is marked unknown/not verified. That means no price was asserted, not that the product is free. Some products may have usage-based, seat-based, custom, or sales-led pricing.
+All other rows are marked unknown/not verified. Unknown does not mean free. Service firms are not assigned guessed project fees.
 
-## Important data-quality limitations
-- This is a research database assembled from public curated product lists and an AI application directory. It is not a certified register of active companies.
-- For curated product links, the listed URL is included but was not individually live-tested during this pass. A few may be affiliate redirects, changed domains, discontinued products, or tools rather than standalone companies.
-- For AI Collection entries, the source often exposes a directory profile but not the product's official website. Those rows explicitly leave the official-website field blank and link the directory profile instead.
-- Names were deduplicated by normalized product name; curated direct links were also deduplicated by host. A product may be owned by a parent company also listed separately. Check parent/subsidiary relationships before treating them as separate competitors.
-- The long list includes direct competitors, product competitors, and adjacent ecosystem vendors. Use the “Competitive tier” column to narrow the shortlist before outreach or pricing comparisons.
+## How to use the 1,000-record longlist
+Filter by Competitive tier, Category, URL verification status and Pricing status. The longlist includes direct/close workflow vendors, business AI products, developer infrastructure and adjacent AI applications; it is a market map, not 1,000 equally direct competitors.
+
+## Data-quality limits
+- The longlist is assembled from public curated product lists and an AI application directory. A listing is not proof that a product is still active or a standalone legal entity.
+- Most listed product URLs were not individually live-tested. For some directory entries, the source did not expose an official website; the CSV leaves the official-website field blank and supplies the directory profile instead.
+- The implementation shortlist uses official homepages where possible. Evidence notes distinguish entries named in reviewed AI implementation/consulting sources from entries whose specific AI service line needs confirmation.
+- Prices not explicitly shown on official pricing pages remain unknown.
 
 ## Research sources
-- [mahseema/awesome-ai-tools](https://github.com/mahseema/awesome-ai-tools/blob/main/README.md)
-- [jongouveia/awesome-ai-automation](https://github.com/jongouveia/awesome-ai-automation/blob/PixelCove-main/README.md)
-- [The-Last-Founder/Build](https://github.com/The-Last-Founder/Build/blob/main/TOOLS.md)
-- [filipecalegario/awesome-vibe-coding](https://github.com/filipecalegario/awesome-vibe-coding/blob/main/README.md)
-- [bhavyashahh/nexus-ai](https://github.com/bhavyashahh/nexus-ai/blob/main/ai_tools.md)
-- [yzihan/Generative-AI](https://github.com/yzihan/Generative-AI/blob/main/List.md)
-- [imtiazrayhan/agentscamp-library](https://github.com/imtiazrayhan/agentscamp-library/blob/main/tools.md)
-- [kyrolabs/awesome-langchain](https://github.com/kyrolabs/awesome-langchain/blob/main/README.md)
-- [ai-collection/ai-collection](https://github.com/ai-collection/ai-collection/blob/main/README.md)
 - [AI implementation companies directory (64 firms)](https://aiimplementationcompanies.com/)
-- [Workflow automation AI agent companies directory](https://www.getreadyforagents.com/companies/workflow-automation/)
+- [AI consulting firm rankings and build criteria](https://www.1aym.dev/ai-consulting-firms)
+- [Agentic services provider assessment (KPMG/HFS report)](https://assets.kpmg.com/content/dam/kpmgsites/xx/pdf/2026/04/hfs-horizons-agentic-services-2026.pdf)
+- [AI-native agency directory](https://theaiagencyindex.com/)
+- [AI automation agency directory](https://aiagencyatlas.com/)
 - [AI provider directory](https://www.rankglobal.ai/providers)
 - [AI agent directory](https://agenticindex.io/best/production-ready-ai-agents)
+- [AI tools catalogue](https://github.com/mahseema/awesome-ai-tools/blob/main/README.md)
+- [AI automation catalogue](https://github.com/jongouveia/awesome-ai-automation/blob/PixelCove-main/README.md)
+- [Generative AI catalogue](https://github.com/yzihan/Generative-AI/blob/main/List.md)
+- [AI Collection](https://github.com/ai-collection/ai-collection/blob/main/README.md)
 
-## Recommended next research pass
-1. Validate official websites and active status for the top 100.
-2. Capture exact target customer, geography, delivery model, implementation services, integrations, security/compliance evidence, and case studies.
-3. Verify public pricing on official pages and date-stamp it.
-4. Separate service firms from self-serve software and API vendors.
-5. Conduct a manual head-to-head review of the 25 closest competitors to IIA's actual shipped feature set.
+## Recommended next step
+Pick one target buyer and workflow (for example, document-heavy SMEs or sales/support operations), then benchmark the 10 closest firms and platforms against IIA's actually shipped features. Publish only tested capabilities and case studies; keep high-stakes engineering calculations subject to qualified professional review.
