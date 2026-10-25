@@ -154,11 +154,11 @@ export default function ServicesCataloguePage() {
       <header className="service-catalogue-hero">
         <p className="service-catalogue-eyebrow">THE IIA SERVICE CATALOGUE</p>
         <h1>Find the right AI service for your task.</h1>
-        <p>Explore 1,000 planned service options across 20 categories. The standard target price is NPR 150 per use.</p>
+        <p>Explore 1,000 planned service options across 20 categories. The standard target price is NPR 150 (about US$1.07) per use.</p>
         <div className="service-catalogue-stats">
           <div><strong>{services.length.toLocaleString()}</strong><span>catalogue listings</span></div>
           <div><strong>20</strong><span>categories</span></div>
-          <div><strong>NPR 150</strong><span>target price per use</span></div>
+          <div><strong>NPR 150 / US$1.07</strong><span>target price per use · approximate USD</span></div>
         </div>
       </header>
 
@@ -172,7 +172,7 @@ export default function ServicesCataloguePage() {
           <article className="service-catalogue-plan">
             <span className="service-catalogue-plan-label">FLEXIBLE</span>
             <h3>Pay per use</h3>
-            <div className="service-catalogue-plan-price">NPR 150 <span>/ use</span></div>
+            <div className="service-catalogue-plan-price">NPR 150 <span>/ use</span></div><p className="service-catalogue-usd">About US$1.07 per use</p>
             <p>Pay for each available, clearly defined task.</p>
             <ul><li>No annual commitment</li><li>Choose individual services</li><li>See the task scope before payment</li></ul>
             <a href="#service-list">Browse individual services</a>
@@ -180,7 +180,7 @@ export default function ServicesCataloguePage() {
           <article className="service-catalogue-plan service-catalogue-plan-featured">
             <span className="service-catalogue-plan-label">ANNUAL OPTION</span>
             <h3>IIA Full Services</h3>
-            <div className="service-catalogue-plan-price">NPR 5,000 <span>/ year</span></div>
+            <div className="service-catalogue-plan-price">NPR 5,000 <span>/ year</span></div><p className="service-catalogue-usd">About US$35.70 per year (US$2.98/month equivalent)</p>
             <p>One annual plan intended to cover all eligible IIA service categories as they become available.</p>
             <ul><li>One year of eligible service access</li><li>Use available categories without paying NPR 150 for each task</li><li>Subject to fair-use limits and service availability</li></ul>
             <a href="https://wa.me/9779844430032?text=Hello%20IIA%2C%20I%27m%20interested%20in%20the%20proposed%20NPR%205000%20annual%20Full%20Services%20plan.%20Please%20confirm%20availability%2C%20limits%2C%20and%20terms." target="_blank" rel="noreferrer">Ask about annual access ↗</a>
@@ -218,7 +218,7 @@ export default function ServicesCataloguePage() {
             <h3>{service.name}</h3>
             <p className="service-catalogue-description">{service.description}</p>
             <div className="service-catalogue-card-bottom">
-              <div><strong>NPR 150</strong><span>per use · proposed</span></div>
+              <div><strong>NPR 150 · ~US$1.07</strong><span>per use · proposed</span></div>
               <a href={contactBase + encodeURIComponent('Hello IIA, I would like to ask about service #' + service.id + ': ' + service.name + '. Please confirm availability and pricing before any payment.')} target="_blank" rel="noreferrer">Ask about service ↗</a>
             </div>
           </article>)}
@@ -228,7 +228,7 @@ export default function ServicesCataloguePage() {
           <span>Page {Math.min(page, pageCount)} of {pageCount}</span>
           <button type="button" onClick={() => setPage((current) => Math.min(pageCount, current + 1))} disabled={page >= pageCount}>Next</button>
         </div>
-        <p className="service-catalogue-footnote">AI-generated outputs can be wrong. Engineering, financial, legal, security, and other high-impact work requires qualified human review. Actual availability and final pricing must be confirmed before launch.</p>
+        <p className="service-catalogue-footnote">AI-generated outputs can be wrong. Engineering, financial, legal, security, and other high-impact work requires qualified human review. USD equivalents are estimates using approximately NPR 140 = US$1 and may change with exchange rates and payment fees. Actual availability and final pricing must be confirmed before launch.</p>
       </section>
       <footer className="service-catalogue-footer"><a href="/">IntegratedIA</a><span>Google Gemini remains the planned AI provider. StudyPDF remains a separate product.</span></footer>
     </main>
