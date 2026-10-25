@@ -65,7 +65,7 @@ export default function HomePage() {
     <main className="portal-page">
       <header className="portal-nav">
         <a className="portal-brand" href="/" aria-label="Integrated Intelligence Agent home"><span className="portal-brand-mark">i</span><span>integrated<span className="portal-brand-accent">ia</span></span></a>
-        <nav><a href="#products">Products</a><a href="#business">For Business</a><a href="#dia">Ask Dia</a><a className="portal-nav-cta" href="https://iia.duckdns.org">Open IIA <span>↗</span></a></nav>
+        <nav><a href="#products">Products</a><a href="#catalogue">Full catalogue</a><a href="#business">For Business</a><a href="#dia">Ask Dia</a><a className="portal-nav-cta" href="https://iia.duckdns.org">Open IIA <span>↗</span></a></nav>
       </header>
 
       <section className="portal-hero">
