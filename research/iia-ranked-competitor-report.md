@@ -58,18 +58,8 @@ The shortlist is ranked as a research priority, not by revenue, market share, co
 | 40 | [C3 AI](https://c3.ai/) | Product/platform competitor | Enterprise AI applications and platform | Unknown / not verified |
 | 41 | [Databricks](https://www.databricks.com/) | Product/platform competitor | Data and AI platform ecosystem | Unknown / not verified |
 
-## Verified pricing snapshot
-Prices were visible on official pricing pages during this research pass. Currency, billing cadence, usage allowances and plan contents can change; confirm before quoting to customers.
-
-- **Make:** Free $0; Core $12/month; Pro $21/month; Teams $38/month at the page's selected 10,000 credits/month configuration; Enterprise custom. [Official pricing](https://www.make.com/en/pricing)
-- **n8n:** Starter €20/month, Pro €50/month, Business €667/month, shown billed annually; Enterprise custom. [Official pricing](https://n8n.io/pricing/)
-- **Botpress:** Free $0; Plus $150/month; Team $750/month, shown billed annually; Enterprise custom. [Official pricing](https://botpress.com/en/pricing/)
-- **Clay:** Free $0; Launch $167/month; Growth $446/month; Enterprise custom. [Official pricing](https://www.clay.com/pricing)
-- **Bardeen:** Basic $10/month; Premium $50/month; Premium annual $480/year; Enterprise custom. [Official pricing](https://www.bardeen.ai/pricing)
-- **Relevance AI:** Free $0/month; Pro $29/month; Team $349/month; Enterprise custom in the public monthly plan view. [Official pricing](https://relevanceai.com/pricing-new)
-- **Voiceflow:** business pricing is by request; the checked official page did not show a public business amount. [Official pricing](https://www.voiceflow.com/pricing)
-
-All other rows are marked unknown/not verified. Unknown does not mean free. Service firms are not assigned guessed project fees.
+## Initial pricing snapshot — superseded by the current re-check
+The original pricing notes below this heading have been replaced by the official-page re-check dated 25 October 2026. Use [the refreshed platform pricing CSV](https://github.com/Siddahrthgit/smart-quiz/blob/research/iia-competitor-database-2026-10/research/iia-official-platform-pricing-refresh.csv) for current observed amounts and caveats. Make's current price amounts could not be verified from the rendered text view; no amount should be quoted from the old snapshot as newly verified.
 
 ## How to use the 1,000-record longlist
 Filter by Competitive tier, Category, URL verification status and Pricing status. The longlist includes direct/close workflow vendors, business AI products, developer infrastructure and adjacent AI applications; it is a market map, not 1,000 equally direct competitors.
@@ -131,13 +121,16 @@ The 1,000-row longlist is a deduplicated market-discovery file, not a claim that
 
 
 ## Quality audit and row-level flags
-The companion audit found material limits: 393 rows have no official website/product URL in the URL field; 607 URLs are explicitly not independently live-checked; 993 prices are unknown/not checked; 85 capability-evidence fields are blank; the score scale is undocumented and 156 supplied values fall outside a conventional 0–10 scale. Only one row is categorized explicitly as AI implementation/services, although 183 are tagged direct/close. A further 68 entries are flagged by title-pattern heuristics as possible articles, news, research, educational resources or directories rather than businesses/products. Those 77 are candidates for manual entity-type review, not a claim that all are invalid.
+The companion audit found material limits: 393 rows have no official website/product URL in the URL field; 607 URLs are explicitly not independently live-checked; 993 prices are unknown/not checked; 85 capability-evidence fields are blank; the score scale is undocumented and 156 supplied values fall outside a conventional 0–10 scale. Only one row is categorized explicitly as AI implementation/services, although 183 are tagged direct/close. A further 68 entries are flagged by title-pattern heuristics as possible articles, news, research, educational resources or directories rather than businesses/products. Those 68 are candidates for manual entity-type review, not a claim that all are invalid.
 
 - [Row-level audited 1,000-record CSV](https://github.com/Siddahrthgit/smart-quiz/blob/research/iia-competitor-database-2026-10/research/iia-competitor-database-audited-1000.csv)
 - [Full quality audit report](https://github.com/Siddahrthgit/smart-quiz/blob/research/iia-competitor-database-2026-10/research/iia-competitor-quality-audit.md)
 
 The score values and source descriptions are retained for traceability, not silently rewritten. The audited file adds flags so reviewers can filter records by risk and prioritize direct/close entries.
 
+
+## Current verified pricing snapshot
+The current pricing snapshot is the separate [official platform pricing refresh CSV](https://github.com/Siddahrthgit/smart-quiz/blob/research/iia-competitor-database-2026-10/research/iia-official-platform-pricing-refresh.csv). It records public price and usage details only where the official page exposed them; values remain subject to change.
 
 ## Official platform pricing re-check — 25 October 2026
 The official pricing pages for seven high-priority platforms were revisited. The new [official platform pricing refresh CSV](https://github.com/Siddahrthgit/smart-quiz/blob/research/iia-competitor-database-2026-10/research/iia-official-platform-pricing-refresh.csv) records what was visible and where page rendering limited confirmation. Important changes:
