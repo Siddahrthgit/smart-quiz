@@ -122,3 +122,9 @@ The 1,000-row longlist is a deduplicated market-discovery file, not a claim that
 - [AI Agency Radar](https://aiagencyradar.com/)
 - [The AI Rolodex](https://theairolodex.com/)
 - [AI agencies that publish their prices — Gigabit](https://gigabit.agency/compare/ai-agencies-with-published-prices/)
+
+
+## Research files
+- [1,000-record market longlist CSV](https://github.com/Siddahrthgit/smart-quiz/blob/research/iia-competitor-database-2026-10/research/iia-competitor-database-1000.csv)
+- [Ranked competitor shortlist CSV (corrected field labels)](https://github.com/Siddahrthgit/smart-quiz/blob/research/iia-competitor-database-2026-10/research/iia-ranked-competitor-shortlist.csv)
+- [Implementation service pricing benchmark CSV](https://github.com/Siddahrthgit/smart-quiz/blob/research/iia-competitor-database-2026-10/research/iia-ai-implementation-pricing-benchmarks.csv)
