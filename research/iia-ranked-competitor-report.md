@@ -131,9 +131,22 @@ The 1,000-row longlist is a deduplicated market-discovery file, not a claim that
 
 
 ## Quality audit and row-level flags
-The companion audit found material limits: 393 rows have no official website/product URL in the URL field; 607 URLs are explicitly not independently live-checked; 993 prices are unknown/not checked; 85 capability-evidence fields are blank; the score scale is undocumented and 156 supplied values fall outside a conventional 0–10 scale. Only one row is categorized explicitly as AI implementation/services, although 183 are tagged direct/close. A further 77 entries are flagged by title-pattern heuristics as possible articles, news, research, educational resources or directories rather than businesses/products. Those 77 are candidates for manual entity-type review, not a claim that all are invalid.
+The companion audit found material limits: 393 rows have no official website/product URL in the URL field; 607 URLs are explicitly not independently live-checked; 993 prices are unknown/not checked; 85 capability-evidence fields are blank; the score scale is undocumented and 156 supplied values fall outside a conventional 0–10 scale. Only one row is categorized explicitly as AI implementation/services, although 183 are tagged direct/close. A further 68 entries are flagged by title-pattern heuristics as possible articles, news, research, educational resources or directories rather than businesses/products. Those 77 are candidates for manual entity-type review, not a claim that all are invalid.
 
 - [Row-level audited 1,000-record CSV](https://github.com/Siddahrthgit/smart-quiz/blob/research/iia-competitor-database-2026-10/research/iia-competitor-database-audited-1000.csv)
 - [Full quality audit report](https://github.com/Siddahrthgit/smart-quiz/blob/research/iia-competitor-database-2026-10/research/iia-competitor-quality-audit.md)
 
 The score values and source descriptions are retained for traceability, not silently rewritten. The audited file adds flags so reviewers can filter records by risk and prioritize direct/close entries.
+
+
+## Official platform pricing re-check — 25 October 2026
+The official pricing pages for seven high-priority platforms were revisited. The new [official platform pricing refresh CSV](https://github.com/Siddahrthgit/smart-quiz/blob/research/iia-competitor-database-2026-10/research/iia-official-platform-pricing-refresh.csv) records what was visible and where page rendering limited confirmation. Important changes:
+- Make's pricing page opened, but current numeric plan prices were not exposed in the text view; prior prices are not treated as re-verified.
+- n8n's official page displays Starter €20/mo, Pro €50/mo and Business €667/mo billed annually, with monthly workflow execution limits of 2.5K, 10K and 40K.
+- Botpress's official page has updated conversation quotas and its official May 2026 update also lists a $1,650/mo “Built For You” service; the earlier pricing summary omitted this service.
+- Clay displays Free, Launch $167/mo, Growth $446/mo and Enterprise custom in the monthly view.
+- Bardeen displays Basic $10/mo, Premium $50/mo and Premium annual $480/year.
+- Relevance AI displays Pro $29/mo monthly ($19/mo effective annually) and Team $349/mo monthly ($234/mo effective annually), with action quotas.
+- Voiceflow's business amount remains by request on the current public page.
+
+Use the refreshed CSV rather than the older pricing paragraph when quoting current platform prices. Always reconfirm before purchase or customer-facing price comparisons.
