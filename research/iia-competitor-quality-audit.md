@@ -16,7 +16,7 @@ The source file has 1,000 rows and no duplicate normalized company/product names
 - Scores outside 0–10: 156; source does not document a scoring scale, so all scores should be treated as uncalibrated heuristics, not a comparable market ranking.
 - Capability descriptions containing ambiguous check/cross glyphs or “Limited” annotations: 17
 - Suspected irrelevant/copied description text requiring manual review: 1
-- Records with title patterns suggesting articles, news, research, educational resources, or directories rather than a company/product: 77 candidates flagged for manual entity-type review. This is a heuristic and includes some false positives.
+- Records with title patterns suggesting articles, news, research, educational resources, or directories rather than a company/product: 68 candidates flagged for manual entity-type review. This is a heuristic and includes some false positives.
 - Rows tagged “Direct or close”: 183
 - Rows categorized explicitly as “AI implementation / services”: 1
 
@@ -46,3 +46,16 @@ Use `iia-competitor-database-audited-1000.csv` to filter by Audit flags and Audi
 - It does not claim all service lines or case studies were confirmed on official provider websites.
 - It does not claim unknown pricing is free or infer project fees.
 - It does not rank providers by revenue, customer satisfaction or market share.
+
+
+## Official platform pricing re-check — 25 October 2026
+A current official-page re-check was completed for seven high-priority platforms. The detailed results and source-by-source caveats are in `iia-official-platform-pricing-refresh.csv`. Key corrections:
+- Make's official page is reachable, but the text view did not expose the current plan amounts. Prior amounts are not treated as currently re-verified.
+- n8n currently text-displays Starter €20/mo, Pro €50/mo and Business €667/mo billed annually, with 2.5K / 10K / 40K monthly workflow executions.
+- Botpress's official page reflects a newer model: Free $0 (100 conversations), Plus $150/mo (250 conversations/mo), Team $750/mo (1,500 conversations/mo), Enterprise custom. Its official May 2026 pricing update also lists a Built For You service at $1,650/mo.
+- Clay currently shows Free, Launch $167/mo, Growth $446/mo and Enterprise custom in its monthly view.
+- Bardeen currently shows Basic $10/mo, Premium $50/mo, Premium annual $480/year, with credit allowances on each plan.
+- Relevance AI currently shows Pro $29/mo monthly ($19/mo effective on annual billing) and Team $349/mo monthly ($234/mo effective annually); action allowances are part of the comparison.
+- Voiceflow's current page offers business pricing by request and does not disclose a public business amount.
+
+These checks are page snapshots, not guarantees of future prices. Reconfirm immediately before commercial use.
