@@ -16,6 +16,7 @@ The source file has 1,000 rows and no duplicate normalized company/product names
 - Scores outside 0–10: 156; source does not document a scoring scale, so all scores should be treated as uncalibrated heuristics, not a comparable market ranking.
 - Capability descriptions containing ambiguous check/cross glyphs or “Limited” annotations: 17
 - Suspected irrelevant/copied description text requiring manual review: 1
+- Records with title patterns suggesting articles, news, research, educational resources, or directories rather than a company/product: 77 candidates flagged for manual entity-type review. This is a heuristic and includes some false positives.
 - Rows tagged “Direct or close”: 183
 - Rows categorized explicitly as “AI implementation / services”: 1
 
