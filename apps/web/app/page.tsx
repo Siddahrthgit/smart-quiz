@@ -10,26 +10,39 @@ const products = [
 ];
 
 const catalogue = [
-  { category: 'For Students', description: 'Learn, revise, and prepare for exams.', items: [
-    { name: 'StudyPDF', features: 'Study from PDFs, generate practice questions, take quizzes, and review results.', price: 'Visit StudyPDF for current options', status: 'Existing product', href: 'https://studypdf.duckdns.org' },
-    { name: 'AI Notes & Essay Writing', features: 'Draft essays, summaries, revision notes, outlines, and study explanations.', price: 'Included subject to IIA usage limits; confirm current plan', status: 'AI assistance available; verify each workflow', href: 'https://iia.duckdns.org' },
-    { name: 'PDF Question Packs', features: 'Practice-question packs for independent revision and exam preparation.', price: 'Proposed from NPR 100 per pack', status: 'Confirm availability before purchase', href: 'https://studypdf.duckdns.org' },
+  { category: 'Core Products', description: 'The main IIA ecosystem projects and where each one fits.', items: [
+    { name: 'IIA AI Workspace', features: 'AI chat and assistance for questions, explanations, planning, and supported document tasks.', price: 'Planned Full Services: NPR 150/use, NPR 1,000/month, or NPR 5,000/year; availability must be confirmed', status: 'Open product; verify live features and plans', href: 'https://iia.duckdns.org' },
+    { name: 'IIA Business', features: 'Business workflow discovery, document Review & Rewrite, implementation planning, and custom AI pilot projects.', price: 'NPR 1,200/month proposed for the product plan; custom implementation quoted separately', status: 'Business service; confirm scope and subscription availability', href: 'https://iia.duckdns.org/business' },
+    { name: 'StudyPDF', features: 'Study from PDFs, create practice questions, take quizzes, and review results. It remains separate from IIA.', price: 'Question packs previously proposed at NPR 100 / 2 sessions, NPR 500 / 10, or NPR 3,000 / 30; verify before purchase', status: 'Separate study product; confirm current domain and availability', href: 'https://iiagenerate.duckdns.org' },
+    { name: 'IIA Service Catalogue', features: 'Search 1,000 planned service listings across 20 categories, including business, study, document, engineering, and automation workflows.', price: 'Proposed: NPR 150/use, NPR 1,000/month, or NPR 5,000/year (USD estimates on the catalogue)', status: 'Catalogue only — listings are not all implemented', href: '/services' },
   ]},
-  { category: 'Creative AI', description: 'Create visual content for learning, social media, and products.', items: [
-    { name: 'AI Image Studio', features: 'Generate illustrations, posters, product concepts, and educational visuals from prompts.', price: 'Planned: credit-based pricing to be confirmed', status: 'Coming soon — generation provider not yet verified', href: 'https://wa.me/9779844430032?text=I%27m%20interested%20in%20IIA%20AI%20Image%20Studio' },
-    { name: 'AI Video Studio', features: 'Planned text-to-video, image animation, short educational videos, marketing clips, captions, and storyboards.', price: 'Planned: credit packs; price not set', status: 'Coming soon — video API not yet connected', href: 'https://wa.me/9779844430032?text=I%27m%20interested%20in%20IIA%20AI%20Video%20Studio' },
-    { name: 'Document & Presentation Studio', features: 'Create structured reports, proposals, letters, and presentation content; DOCX/PDF export depends on implementation.', price: 'Proposed from NPR 250 per document', status: 'Requires workflow/export verification', href: 'https://wa.me/9779844430032?text=I%27m%20interested%20in%20IIA%20Document%20Studio' },
+  { category: 'For Students & Learning', description: 'Study support, exam preparation, writing, and revision.', items: [
+    { name: 'PDF Question Packs', features: 'Practice-question packs for independent revision and exam preparation.', price: 'Previously proposed: NPR 100 for 2 sessions, NPR 500 for 10, or NPR 3,000 for 30; confirm availability', status: 'Proposed packs; check StudyPDF before purchase', href: 'https://iiagenerate.duckdns.org' },
+    { name: 'AI Notes & Essay Writing', features: 'Draft essays, summaries, revision notes, outlines, and study explanations.', price: 'Use limits and pricing depend on the active IIA plan', status: 'AI assistance; individual workflows need verification', href: 'https://iia.duckdns.org' },
+    { name: 'Study Planning & Exam Revision', features: 'Create study schedules, revision checklists, topic summaries, and practice plans.', price: 'Included only where supported by the active IIA plan; service catalogue target is NPR 150/use', status: 'Planning assistance; verify workflow availability', href: '/services' },
   ]},
-  { category: 'For Engineers & Designers', description: 'Engineering assistance with human review for safety-critical work.', items: [
-    { name: 'Drawing & PDF Analysis', features: 'Summarize specifications, extract visible text, review drawings, and flag items for human checking.', price: 'Custom quote after scope review', status: 'Capability depends on file/vision support; verify before sale', href: 'https://wa.me/9779844430032?text=I%27m%20interested%20in%20IIA%20Drawing%20Analysis' },
-    { name: 'CAD & Sketch Assistant', features: 'Planned sketch interpretation and assistance creating simple compatible 2D CAD files.', price: 'Coming soon; pricing not set', status: 'Coming soon — not a replacement for AutoCAD or SketchUp', href: 'https://wa.me/9779844430032?text=I%27m%20interested%20in%20IIA%20CAD%20Assistant' },
-    { name: 'Structural Analysis Assistant', features: 'Planned preliminary calculations, load-path explanations, and help interpreting analysis results.', price: 'Coming soon; pricing not set', status: 'Requires validated calculation tools and qualified engineer review', href: 'https://wa.me/9779844430032?text=I%27m%20interested%20in%20IIA%20Structural%20Analysis' },
-    { name: 'AI Project Analysis', features: 'Planned analysis of project scope, BOQs, budgets, schedules, risks, progress reports, specifications, and drawing packages, with findings organized into an actionable review.', price: 'Custom quote after project scope review', status: 'Planned — project workflow and document checks must be validated before sale', href: 'https://wa.me/9779844430032?text=I%27m%20interested%20in%20IIA%20AI%20Project%20Analysis' },
+  { category: 'Documents, Writing & Research', description: 'Work with written material, reports, and information.', items: [
+    { name: 'Document Review & Rewrite', features: 'Improve clarity, structure, tone, consistency, and professional wording in supplied text.', price: 'IIA Business proposed at NPR 1,200/month; standalone work quoted by scope', status: 'Review flow and file support must be checked in the live product', href: 'https://iia.duckdns.org/business' },
+    { name: 'Document & Presentation Studio', features: 'Create reports, proposals, letters, presentation content, and structured business documents.', price: 'Proposed from NPR 250 per document; export features need verification', status: 'Planned — confirm supported formats before ordering', href: 'https://wa.me/9779844430032?text=I%27m%20interested%20in%20IIA%20Document%20and%20Presentation%20Studio' },
+    { name: 'Research & Analysis Assistant', features: 'Organize source material, compare options, summarize evidence, and prepare structured findings.', price: 'Service catalogue target: NPR 150/use; availability not guaranteed', status: 'AI-assisted analysis; check output and sources', href: '/services' },
   ]},
-  { category: 'For Businesses', description: 'Practical AI services and tools for teams and organizations.', items: [
-    { name: 'IIA Business', features: 'Workflow audits, document review and rewrite, AI implementation planning, and custom business pilots.', price: 'Custom quote; subscription proposal needs confirmation', status: 'Service offering; scope and terms confirmed before payment', href: 'https://iia.duckdns.org/business' },
-    { name: 'AI API & Automation', features: 'Plan integrations, automate repetitive workflows, and scope custom API solutions.', price: 'Proposed API credit packs from NPR 500; custom work quoted separately', status: 'Depends on configured API, access, and operating costs', href: 'https://wa.me/9779844430032?text=I%27m%20interested%20in%20IIA%20Business%20API%20and%20Automation' },
-    { name: 'IIA Workspace', features: 'AI chat and assistance for questions, explanations, and supported document tasks.', price: 'Proposed NPR 1,200/month; verify active plan before purchase', status: 'Existing product; live capabilities and plan limits need audit', href: 'https://iia.duckdns.org' },
+  { category: 'Creative AI', description: 'Planned creative tools for learning, social media, and product work.', items: [
+    { name: 'AI Image Studio', features: 'Planned illustrations, posters, product concepts, and educational visuals from prompts.', price: 'Pricing not set; credit-based pricing may be considered', status: 'Coming soon — generation provider not yet verified', href: 'https://wa.me/9779844430032?text=I%27m%20interested%20in%20IIA%20AI%20Image%20Studio' },
+    { name: 'AI Video Studio', features: 'Planned text-to-video, image animation, short educational videos, marketing clips, captions, and storyboards.', price: 'Pricing not set; planned credit packs', status: 'Coming soon — video API not yet connected', href: 'https://wa.me/9779844430032?text=I%27m%20interested%20in%20IIA%20AI%20Video%20Studio' },
+  ]},
+  { category: 'For Engineers & Infrastructure', description: 'Engineering documentation and project support, with qualified human review.', items: [
+    { name: 'Drawing & PDF Analysis', features: 'Summarize specifications, extract visible text, and flag drawing items for human checking.', price: 'Custom quote after scope review', status: 'Depends on file/vision support; verify before sale', href: 'https://wa.me/9779844430032?text=I%27m%20interested%20in%20IIA%20Drawing%20Analysis' },
+    { name: 'CAD & Sketch Assistant', features: 'Planned sketch interpretation and help creating simple compatible 2D CAD files.', price: 'Coming soon; price not set', status: 'Coming soon — not a replacement for AutoCAD or SketchUp', href: 'https://wa.me/9779844430032?text=I%27m%20interested%20in%20IIA%20CAD%20Assistant' },
+    { name: 'Structural Analysis Assistant', features: 'Planned preliminary calculation support, load-path explanations, and help interpreting analysis results.', price: 'Coming soon; price not set', status: 'Requires validated calculation tools and qualified engineer review', href: 'https://wa.me/9779844430032?text=I%27m%20interested%20in%20IIA%20Structural%20Analysis' },
+    { name: 'AI Project Analysis', features: 'Planned review of project scope, BOQs, budgets, schedules, risks, progress reports, specifications, and drawing packages.', price: 'Custom quote after project scope review', status: 'Planned — validate project workflow before sale', href: 'https://wa.me/9779844430032?text=I%27m%20interested%20in%20IIA%20AI%20Project%20Analysis' },
+    { name: 'Quantity Surveying & Cost Control', features: 'Planned assistance with BOQ organization, quantity records, cost summaries, and commercial documentation.', price: 'Service catalogue target: NPR 150/use; custom scope quoted separately', status: 'AI support only; quantities and estimates need professional verification', href: '/services' },
+  ]},
+  { category: 'For Businesses & Teams', description: 'Practical AI adoption and operational improvement.', items: [
+    { name: 'AI Workflow Audit & Implementation', features: 'Identify repetitive tasks, map current workflows, prioritize automation, and plan a measurable pilot.', price: 'Custom quote after workflow assessment', status: 'Consulting service — scope confirmed before payment', href: 'https://iia.duckdns.org/business' },
+    { name: 'AI API & Automation', features: 'Plan integrations, automate repetitive workflows, and scope custom API solutions.', price: 'Proposed API credit packs from NPR 500; implementation quoted separately', status: 'Depends on configured APIs, permissions, and operating costs', href: 'https://wa.me/9779844430032?text=I%27m%20interested%20in%20IIA%20Business%20API%20and%20Automation' },
+    { name: 'Websites, Software & Product Design', features: 'Plan website features, user journeys, product requirements, test cases, and implementation roadmaps.', price: 'Custom quote based on project scope', status: 'Project service; delivery scope agreed in advance', href: 'https://wa.me/9779844430032?text=I%27m%20interested%20in%20IIA%20website%20and%20software%20services' },
+    { name: 'Marketing & Brand Growth', features: 'Plan brand positioning, campaign ideas, social content, and measurement frameworks.', price: 'Custom quote; no fixed public price yet', status: 'Planning service; outcomes depend on execution', href: 'https://wa.me/9779844430032?text=I%27m%20interested%20in%20IIA%20marketing%20services' },
+    { name: 'Security, Privacy & AI Governance', features: 'Plan access controls, privacy checks, risk registers, and responsible AI workflows.', price: 'Custom quote after requirements review', status: 'Advisory only; not a substitute for a formal security audit', href: 'https://wa.me/9779844430032?text=I%27m%20interested%20in%20IIA%20security%20and%20governance%20services' },
   ]},
 ];
 
@@ -66,7 +79,7 @@ export default function HomePage() {
     <main className="portal-page">
       <header className="portal-nav">
         <a className="portal-brand" href="/" aria-label="Integrated Intelligence Agent home"><span className="portal-brand-mark">i</span><span>integrated<span className="portal-brand-accent">ia</span></span></a>
-        <nav><a href="#products">Products</a><a href="/services">1,000 services</a><a href="#catalogue">Products</a><a href="#business">For Business</a><a href="#dia">Ask Dia</a><a className="portal-nav-cta" href="https://iia.duckdns.org">Open IIA <span>↗</span></a></nav>
+        <nav><a href="#products">Products</a><a href="/services">1,000 services</a><a href="#catalogue">Pricing & services</a><a href="#business">For Business</a><a href="#dia">Ask Dia</a><a className="portal-nav-cta" href="https://iia.duckdns.org">Open IIA <span>↗</span></a></nav>
       </header>
 
       <section className="portal-hero">
@@ -75,7 +88,7 @@ export default function HomePage() {
           <div className="portal-eyebrow"><span className="portal-live-dot" /> INTEGRATED INTELLIGENCE AGENT</div>
           <h1>Make intelligence<br /><span>work for you.</span></h1>
           <p>AI tools for learning, thinking, and getting real work done. Explore the products, understand the benefits, and choose the right place to begin.</p>
-          <div className="portal-hero-actions"><a className="portal-button portal-button-primary" href="#products">Explore products <span>↓</span></a><a className="portal-button portal-button-quiet" href="/services">Browse 1,000 services <span>↗</span></a><a className="portal-button portal-button-quiet" href="#dia">Talk to Dia <span>✦</span></a></div>
+          <div className="portal-hero-actions"><a className="portal-button portal-button-primary" href="#products">Explore our products <span>↓</span></a><a className="portal-button portal-button-quiet" href="/services">Browse 1,000 services <span>↗</span></a><a className="portal-button portal-button-quiet" href="#dia">Talk to Dia <span>✦</span></a></div>
           <div className="portal-proof"><span>✦</span> One place to understand your AI tools</div>
         </div>
         <div className="portal-hero-visual" aria-label="AI workspace illustration">
@@ -89,14 +102,14 @@ export default function HomePage() {
       <section className="portal-value-strip"><div><b>Learn</b><span>Understand concepts and study smarter</span></div><div><b>Create</b><span>Work with ideas and documents</span></div><div><b>Implement</b><span>Make AI useful in your business</span></div></section>
 
       <section className="portal-products" id="products">
-        <div className="portal-section-heading"><div className="portal-eyebrow">THE IIA ECOSYSTEM</div><h2>One mission. <span>Purpose-built tools.</span></h2><p>Choose the experience that matches what you want to do.</p></div>
+        <div className="portal-section-heading"><div className="portal-eyebrow">THE IIA ECOSYSTEM</div><h2>One mission. <span>Purpose-built tools.</span></h2><p>Explore every project, compare the proposed pricing, and open the product or service that fits your goal.</p></div>
         <div className="portal-product-grid">
           {products.map((product, index) => <article className={`portal-product-card ${index === 1 ? 'portal-product-featured' : ''}`} key={product.name}><div className="portal-card-top"><span className="portal-product-icon">{product.icon}</span><span className="portal-product-tag">{product.tag}</span></div><h3>{product.name}</h3><p>{product.description}</p><a href={product.href}>{product.action} <span>↗</span></a></article>)}
         </div>
       </section>
 
       <section className="portal-products portal-catalogue" id="catalogue">
-        <div className="portal-section-heading"><div className="portal-eyebrow">EXPLORE THE FULL CATALOGUE</div><h2>Tools for every kind of work.</h2><p>Browse by audience. Prices marked proposed are estimates, not confirmed checkout prices. Features marked Coming Soon are not available yet.</p></div>
+        <div className="portal-section-heading"><div className="portal-eyebrow">EXPLORE THE FULL CATALOGUE</div><h2>Tools for every kind of work.</h2><p>Browse by audience. This is the project directory and pricing guide for IIA, IIA Business, StudyPDF, and planned tools. Proposed prices are not active checkout offers; Coming Soon items are not available yet.</p></div>
         {catalogue.map((group) => <div className="portal-catalogue-group" key={group.category}>
           <div className="portal-catalogue-heading"><h3>{group.category}</h3><p>{group.description}</p></div>
           <div className="portal-product-grid">{group.items.map((item) => <article className="portal-product-card portal-catalogue-card" key={item.name}>
