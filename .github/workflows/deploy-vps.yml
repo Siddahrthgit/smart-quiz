@@ -55,7 +55,7 @@ jobs:
           # Refuse every unrecognized host key. Never trust ssh-keyscan alone.
           expected_fingerprint="SHA256:k5vLgntSyYma1iJgEeLn9mdA7dDiuG8C2i7s8LUGFJ0"
           install -d -m 700 "$HOME/.ssh"
-          printf '%s\\n' "$VPS_SSH_KEY" > "$HOME/.ssh/id_ed25519"
+          printf '%s\n' "$VPS_SSH_KEY" > "$HOME/.ssh/id_ed25519"
           chmod 600 "$HOME/.ssh/id_ed25519"
 
           # If no port is configured, try common SSH ports. A port is accepted
@@ -74,13 +74,18 @@ jobs:
           trap 'rm -f "$scanned"' EXIT
           for candidate_port in "${candidate_ports[@]}"; do
             : > "$scanned"
+            echo "Checking SSH port $candidate_port against the pinned ED25519 fingerprint."
             ssh-keyscan -T 4 -p "$candidate_port" -t ed25519 "$VPS_HOST" > "$scanned" 2>/dev/null || true
-            [ -s "$scanned" ] || continue
+            if [ ! -s "$scanned" ]; then
+              echo "No ED25519 host key was returned on port $candidate_port."
+              continue
+            fi
             actual_fingerprint="$(ssh-keygen -lf "$scanned" -E sha256 | awk 'NR==1 {print $2}')"
             if [ "$actual_fingerprint" = "$expected_fingerprint" ]; then
               ssh_port="$candidate_port"
               break
             fi
+            echo "Port $candidate_port returned an ED25519 fingerprint that does not match the independently pinned key; refusing it."
           done
           if [ -z "$ssh_port" ]; then
             echo "::error title=VPS SSH unavailable::No tested SSH port returned the independently pinned ED25519 fingerprint. Check VPS_HOST, SSH service/firewall, and VPS_SSH_PORT if nonstandard. No deployment was attempted."
