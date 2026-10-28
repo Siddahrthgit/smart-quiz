@@ -997,3 +997,64 @@ input {
     min-height: 0;
   }
 }
+
+
+/* Warm editorial dark theme and IIA Pro pricing */
+:root{--portal-ink:#100d0b;--portal-line:rgba(231,220,201,.13);--portal-text:#f1ece4;--portal-muted:#a9a096;--portal-gold:#c7b89e}
+html{scroll-behavior:smooth}
+.portal-page{background:var(--portal-ink);color:var(--portal-text)}
+.portal-nav{background:rgba(16,13,11,.9);border-bottom:1px solid var(--portal-line);backdrop-filter:blur(18px)}
+.portal-brand,.portal-nav nav a{color:var(--portal-text)}
+.portal-brand-mark{background:linear-gradient(145deg,#cbbba1,#796957);color:#171310}
+.portal-nav nav a:not(.portal-nav-cta){opacity:.8;transition:opacity .2s ease}
+.portal-nav nav a:not(.portal-nav-cta):hover{opacity:1}
+.portal-nav-cta,.portal-button{border:1px solid rgba(231,220,201,.2);border-radius:999px;background:linear-gradient(135deg,#29221b,#171310);color:#f5efe6;box-shadow:inset 0 1px rgba(255,255,255,.035),0 8px 28px rgba(0,0,0,.18)}
+.portal-nav-cta:hover,.portal-button:hover{border-color:rgba(231,220,201,.42);background:#29221b}
+.portal-button-primary{background:linear-gradient(135deg,#d9c6a5,#b29a75);color:#171310;border-color:rgba(231,220,201,.36)}
+.portal-button-primary:hover{background:#e5d4b7;color:#171310}
+.portal-button-quiet{background:rgba(255,255,255,.025)}
+.portal-hero{background:radial-gradient(ellipse at 75% 30%,rgba(170,137,91,.12),transparent 43%),radial-gradient(circle at 48% 35%,rgba(231,220,201,.07) 1px,transparent 1.5px);background-size:auto,19px 19px}
+.portal-hero h1,.portal-section-heading h2,.portal-business-copy h2,.portal-dia-intro h2{color:var(--portal-text);font-family:Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:-.05em}
+.portal-hero h1 span,.portal-section-heading h2 span,.portal-business-copy h2 span{color:#cbbba1}
+.portal-eyebrow{color:#c7b89e}
+.portal-hero-copy>p,.portal-section-heading>p,.portal-business-copy>p,.portal-dia-intro>p{color:var(--portal-muted);line-height:1.8}
+.portal-proof{color:#b9ad9b}
+.portal-window,.portal-chat{border-color:var(--portal-line);background:linear-gradient(145deg,rgba(32,26,21,.96),rgba(17,14,12,.98));box-shadow:0 28px 90px rgba(0,0,0,.34)}
+.portal-window-top,.portal-chat-head{border-color:var(--portal-line)}
+.portal-window-prompt{border-color:var(--portal-line);background:#100d0b}
+.portal-window-prompt b,.portal-chat-form button{background:#c7b89e;color:#171310}
+.portal-float{border-color:var(--portal-line);background:rgba(25,20,16,.92);color:#d6cabb;box-shadow:0 14px 42px rgba(0,0,0,.28);backdrop-filter:blur(12px)}
+.portal-value-strip{border-color:var(--portal-line);background:rgba(255,255,255,.018)}
+.portal-value-strip b{color:#eee6db}.portal-value-strip span{color:#9f968a}
+.portal-product-card{border-color:var(--portal-line);border-radius:18px;background:linear-gradient(145deg,rgba(255,255,255,.035),rgba(255,255,255,.012));box-shadow:inset 0 1px rgba(255,255,255,.025);transition:transform .25s ease,border-color .25s ease,background .25s ease}
+.portal-product-card:hover{transform:translateY(-3px);border-color:rgba(203,187,161,.35);background:linear-gradient(145deg,rgba(203,187,161,.075),rgba(255,255,255,.015))}
+.portal-product-card h3,.portal-catalogue-heading h3{color:#f1ece4}
+.portal-product-card p,.portal-catalogue-card>p{color:#aaa196}
+.portal-product-tag{border-color:rgba(203,187,161,.22);background:rgba(203,187,161,.07);color:#d3c3a9}
+.portal-product-card>a{color:#d9c6a5}
+.portal-business{border-color:var(--portal-line);background:radial-gradient(ellipse at 10% 45%,rgba(203,187,161,.07),transparent 48%),rgba(255,255,255,.018)}
+.portal-business-ring{border-color:rgba(203,187,161,.2)}
+.portal-business-center{border-color:rgba(203,187,161,.28);background:linear-gradient(145deg,#30251c,#171310);color:#e1d0b5;box-shadow:0 0 70px rgba(203,187,161,.08)}
+.portal-business-node{border-color:var(--portal-line);background:#1b1612;color:#d5c9b8}
+.portal-business-copy li{color:#d2c8bb}.portal-business-copy li:before{color:#cbbba1}
+.portal-dia-avatar,.portal-chat-avatar{background:linear-gradient(145deg,#cbbba1,#796957);color:#171310;box-shadow:0 10px 35px rgba(203,187,161,.14)}
+.portal-chat-form{border-color:var(--portal-line);background:#100d0b}
+.portal-suggested button{border-color:var(--portal-line);background:rgba(255,255,255,.025);color:#d0c6b8}
+.portal-suggested button:hover{border-color:rgba(203,187,161,.4)}
+.portal-catalogue-contact{border-color:var(--portal-line);background:rgba(255,255,255,.025)}
+.portal-catalogue-contact b{color:#f1ece4}.portal-catalogue-contact p,.portal-footer p,.portal-footer a{color:#a9a096}
+.portal-footer{border-color:var(--portal-line)}
+.portal-pricing{max-width:1180px;margin:0 auto;padding:72px 0 20px}
+.portal-pricing-card{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(240px,.7fr);gap:30px;padding:clamp(24px,4vw,42px);border:1px solid rgba(203,187,161,.3);border-radius:24px;background:radial-gradient(ellipse at 100% 0,rgba(203,187,161,.1),transparent 45%),linear-gradient(145deg,#1c1712,#100d0b);box-shadow:0 28px 80px rgba(0,0,0,.25)}
+.portal-pricing-copy h3{margin:18px 0 8px;font:400 clamp(2rem,4vw,3.1rem)/1 Georgia,serif;color:#f1ece4}
+.portal-pricing-copy>p{color:var(--portal-muted);line-height:1.75}
+.portal-pricing-copy ul{padding-left:20px;color:#d8cfc2;line-height:2}
+.portal-pricing-copy li::marker{color:#cbbba1}
+.portal-pricing-copy small{display:block;margin-top:20px;color:#a9a096;line-height:1.7}
+.portal-pricing-amount{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:24px;border:1px solid var(--portal-line);border-radius:18px;background:rgba(255,255,255,.025)}
+.portal-pricing-amount>span{color:#aaa196;font-size:.9rem}
+.portal-pricing-amount strong{margin:12px 0 2px;font:400 clamp(2.2rem,4vw,3.3rem)/1 Georgia,serif;color:#e2d0b2;white-space:nowrap}
+.portal-pricing-amount .portal-button{margin-top:24px;text-align:center}
+@media(max-width:900px){.portal-pricing{margin:0 20px}}
+@media(max-width:650px){.portal-pricing{margin:0 16px;padding-top:58px}.portal-pricing-card{grid-template-columns:1fr}.portal-pricing-amount .portal-button{width:100%}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.portal-product-card,.portal-nav nav a:not(.portal-nav-cta){transition:none}}
