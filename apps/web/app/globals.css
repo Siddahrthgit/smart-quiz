@@ -1058,3 +1058,29 @@ html{scroll-behavior:smooth}
 @media(max-width:900px){.portal-pricing{margin:0 20px}}
 @media(max-width:650px){.portal-pricing{margin:0 16px;padding-top:58px}.portal-pricing-card{grid-template-columns:1fr}.portal-pricing-amount .portal-button{width:100%}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.portal-product-card,.portal-nav nav a:not(.portal-nav-cta){transition:none}}
+
+
+/* Homepage refinements: keep the landing page focused and the catalogue on /services. */
+.portal-services-teaser{max-width:1180px;margin:18px auto 70px;padding:clamp(26px,4vw,48px);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(250px,.7fr);gap:38px;align-items:center;border:1px solid var(--portal-line);border-radius:24px;background:radial-gradient(ellipse at 0 0,rgba(203,187,161,.09),transparent 55%),linear-gradient(145deg,rgba(255,255,255,.035),rgba(255,255,255,.012));}
+.portal-services-copy h2{margin:15px 0;font:400 clamp(2rem,4vw,3rem)/1.08 Georgia,"Times New Roman",serif;letter-spacing:-.05em;color:var(--portal-text)}
+.portal-services-copy h2 span{color:#cbbba1}
+.portal-services-copy p{max-width:650px;color:var(--portal-muted);line-height:1.8}
+.portal-services-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.portal-services-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.portal-services-stats>div{min-height:100px;padding:20px;border:1px solid var(--portal-line);border-radius:16px;background:rgba(255,255,255,.025);display:flex;flex-direction:column;justify-content:center;gap:7px}
+.portal-services-stats>div:first-child{grid-column:1/-1}
+.portal-services-stats strong{font:400 clamp(1.7rem,3vw,2.4rem)/1 Georgia,"Times New Roman",serif;color:#e2d0b2}
+.portal-services-stats span{font-size:.82rem;color:#aaa196}
+.portal-services-stats small{grid-column:1/-1;color:#a9a096;line-height:1.65}
+.portal-pricing-amount{gap:18px}
+.portal-price-option{display:flex;flex-direction:column;gap:6px}
+.portal-price-option>span{color:#aaa196;font-size:.9rem}
+.portal-price-option strong{font:400 clamp(2rem,3.4vw,2.7rem)/1 Georgia,"Times New Roman",serif;color:#e2d0b2;white-space:nowrap}
+.portal-price-option-annual{width:100%;padding-top:16px;border-top:1px solid var(--portal-line)}
+.portal-pricing-amount .portal-button{margin-top:4px;width:100%}
+.portal-business-node{z-index:2;max-width:125px;white-space:nowrap}
+.portal-business-node.node-a{top:22px;left:calc(50% - 130px)}
+.portal-business-node.node-b{top:28px;right:calc(50% - 145px)}
+.portal-business-node.node-c{bottom:18px;right:calc(50% - 128px)}
+@media(max-width:900px){.portal-services-teaser{margin:18px 20px 55px;grid-template-columns:1fr;gap:24px}}
+@media(max-width:650px){.portal-services-teaser{margin:12px 16px 45px;padding:24px 19px}.portal-services-actions{flex-direction:column}.portal-services-actions .portal-button{width:100%;text-align:center}.portal-services-stats{grid-template-columns:1fr 1fr}.portal-services-stats>div{padding:15px}.portal-business-node.node-a{left:calc(50% - 125px)}.portal-business-node.node-b{right:calc(50% - 130px)}.portal-business-node.node-c{right:calc(50% - 110px)}}
