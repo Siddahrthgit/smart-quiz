@@ -6,7 +6,7 @@ const GA_MEASUREMENT_ID = 'G-VDS9W3BRB7';
 
 export const metadata: Metadata = {
   title: 'Integrated Intelligence Agent | IIA',
-  description: 'Explore IIA AI assistance, IIA Business implementation services, and StudyPDF exam preparation. Ask Dia to find the right tool for you.',
+  description: 'Explore IIA AI products, IIA Business implementation, IIA Learn Space, Pro pricing, and 1,000 service catalogue listings. Ask Dia to find the right tool for you.',
 };
 
 export default function RootLayout({
