@@ -997,3 +997,167 @@ input {
     min-height: 0;
   }
 }
+
+
+/* IIA visual direction: warm editorial dark, inspired by the supplied reference.
+   Keep existing IIA content and functionality; this layer only refines presentation. */
+:root {
+  --iia-editorial-bg: #100d0b;
+  --iia-editorial-panel: #171310;
+  --iia-editorial-line: rgba(231, 220, 201, .13);
+  --iia-editorial-text: #f1ece4;
+  --iia-editorial-muted: #a9a096;
+  --iia-editorial-accent: #c7b89e;
+}
+html { scroll-behavior: smooth; }
+body {
+  background: var(--iia-editorial-bg);
+  color: var(--iia-editorial-text);
+}
+.portal-nav {
+  background: rgba(16, 13, 11, .88);
+  border-bottom: 1px solid var(--iia-editorial-line);
+  backdrop-filter: blur(18px);
+}
+.portal-brand, .portal-nav nav a { color: var(--iia-editorial-text); }
+.portal-nav nav a:not(.portal-nav-cta) { opacity: .78; transition: opacity .2s ease; }
+.portal-nav nav a:not(.portal-nav-cta):hover { opacity: 1; }
+.portal-nav-cta, .portal-button {
+  border: 1px solid rgba(231, 220, 201, .2);
+  border-radius: 999px;
+  background: linear-gradient(135deg, #29221b, #171310);
+  color: #f5efe6;
+  box-shadow: inset 0 1px rgba(255,255,255,.035), 0 8px 28px rgba(0,0,0,.18);
+}
+.portal-nav-cta:hover, .portal-button:hover {
+  border-color: rgba(231,220,201,.42);
+  background: #29221b;
+}
+.portal-hero {
+  position: relative;
+  isolation: isolate;
+  padding-top: clamp(76px, 10vw, 140px);
+  padding-bottom: clamp(64px, 8vw, 105px);
+}
+.portal-hero:before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 5% 8% 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 30%, rgba(170, 137, 91, .09), transparent 48%),
+    radial-gradient(circle, rgba(231,220,201,.15) 1px, transparent 1.5px);
+  background-size: auto, 18px 18px;
+  mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 62%, transparent);
+  opacity: .32;
+}
+.portal-hero h1, .portal-section-heading h2, .portal-business-copy h2, .portal-dia-intro h2 {
+  color: var(--iia-editorial-text);
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  letter-spacing: -.055em;
+}
+.portal-hero h1 {
+  max-width: 850px;
+  margin-inline: auto;
+  font-size: clamp(3rem, 6.5vw, 6.2rem);
+  line-height: .99;
+}
+.portal-hero h1 em, .portal-hero h1 span {
+  color: #cbbba1;
+}
+.portal-hero-copy > p, .portal-section-heading > p,
+.portal-business-copy > p, .portal-dia-intro > p {
+  color: var(--iia-editorial-muted);
+  line-height: 1.85;
+}
+.portal-hero-copy > p { max-width: 560px; }
+.portal-hero-visual { filter: saturate(.72); }
+.portal-window, .portal-chat {
+  border-color: var(--iia-editorial-line);
+  background: linear-gradient(145deg, rgba(32,26,21,.96), rgba(17,14,12,.98));
+  box-shadow: 0 28px 90px rgba(0,0,0,.34);
+}
+.portal-window-head, .portal-chat-head { border-color: var(--iia-editorial-line); }
+.portal-window-head b, .portal-window-body, .portal-chat-head b { color: var(--iia-editorial-text); }
+.portal-float-top, .portal-float-bottom {
+  border-color: var(--iia-editorial-line);
+  background: rgba(25,20,16,.92);
+  color: #d6cabb;
+  box-shadow: 0 14px 42px rgba(0,0,0,.28);
+  backdrop-filter: blur(12px);
+}
+.portal-value-strip {
+  border-color: var(--iia-editorial-line);
+  background: rgba(255,255,255,.018);
+}
+.portal-value-strip strong { color: #eee6db; }
+.portal-value-strip p { color: #9f968a; }
+.portal-products { padding-top: clamp(75px, 10vw, 130px); }
+.portal-section-heading h2 { font-size: clamp(2.2rem, 4.3vw, 3.6rem); }
+.portal-product-card {
+  border-color: var(--iia-editorial-line);
+  border-radius: 18px;
+  background: linear-gradient(145deg, rgba(255,255,255,.035), rgba(255,255,255,.012));
+  box-shadow: inset 0 1px rgba(255,255,255,.025);
+  transition: transform .25s ease, border-color .25s ease, background .25s ease;
+}
+.portal-product-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(203,187,161,.35);
+  background: linear-gradient(145deg, rgba(203,187,161,.075), rgba(255,255,255,.015));
+}
+.portal-product-card h3, .portal-catalogue-heading h3,
+.portal-catalogue-card strong { color: #f1ece4; }
+.portal-product-card p, .portal-catalogue-card > p { color: #aaa196; }
+.portal-product-tag {
+  border-color: rgba(203,187,161,.22);
+  background: rgba(203,187,161,.07);
+  color: #d3c3a9;
+}
+.portal-business {
+  border-color: var(--iia-editorial-line);
+  background: radial-gradient(ellipse at 10% 45%, rgba(203,187,161,.07), transparent 48%), rgba(255,255,255,.018);
+}
+.portal-business-ring { border-color: rgba(203,187,161,.2); }
+.portal-business-center {
+  border-color: rgba(203,187,161,.28);
+  background: linear-gradient(145deg, #30251c, #171310);
+  color: #e1d0b5;
+  box-shadow: 0 0 70px rgba(203,187,161,.08);
+}
+.portal-business-node {
+  border-color: var(--iia-editorial-line);
+  background: #1b1612;
+  color: #d5c9b8;
+}
+.portal-business-copy li { color: #d2c8bb; }
+.portal-business-copy li:before { color: #cbbba1; }
+.portal-dia-avatar, .portal-chat-avatar {
+  background: linear-gradient(145deg, #cbbba1, #796957);
+  color: #171310;
+  box-shadow: 0 10px 35px rgba(203,187,161,.14);
+}
+.portal-chat { border-radius: 22px; }
+.portal-chat-form { border-color: var(--iia-editorial-line); background: #100d0b; }
+.portal-chat-form button { background: #c7b89e; color: #171310; }
+.portal-chat-form button:hover { background: #e0d1b8; }
+.portal-suggested button {
+  border-color: var(--iia-editorial-line);
+  background: rgba(255,255,255,.025);
+  color: #d0c6b8;
+}
+.portal-suggested button:hover { border-color: rgba(203,187,161,.4); }
+.portal-catalogue-contact {
+  border-color: var(--iia-editorial-line);
+  background: rgba(255,255,255,.025);
+}
+.portal-catalogue-contact b { color: #f1ece4; }
+.portal-catalogue-contact p { color: #a9a096; }
+.portal-footer { border-color: var(--iia-editorial-line); }
+.portal-footer p, .portal-footer a { color: #a9a096; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .portal-product-card, .portal-nav nav a:not(.portal-nav-cta) { transition: none; }
+}
