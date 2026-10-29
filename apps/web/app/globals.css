@@ -1084,3 +1084,78 @@ html{scroll-behavior:smooth}
 .portal-business-node.node-c{bottom:18px;right:calc(50% - 128px)}
 @media(max-width:900px){.portal-services-teaser{margin:18px 20px 55px;grid-template-columns:1fr;gap:24px}}
 @media(max-width:650px){.portal-services-teaser{margin:12px 16px 45px;padding:24px 19px}.portal-services-actions{flex-direction:column}.portal-services-actions .portal-button{width:100%;text-align:center}.portal-services-stats{grid-template-columns:1fr 1fr}.portal-services-stats>div{padding:15px}.portal-business-node.node-a{left:calc(50% - 125px)}.portal-business-node.node-b{right:calc(50% - 130px)}.portal-business-node.node-c{right:calc(50% - 110px)}}
+
+
+/* Contrast guard: preserve the intended warm, dark IIA landing-page design on mobile browsers. */
+.portal-page {
+  background: #100d0b !important;
+  color: #f1ece4 !important;
+  opacity: 1 !important;
+  filter: none !important;
+  color-scheme: dark;
+}
+.portal-page .portal-nav,
+.portal-page .portal-hero,
+.portal-page .portal-value-strip,
+.portal-page .portal-products,
+.portal-page .portal-pricing,
+.portal-page .portal-services-teaser,
+.portal-page .portal-business,
+.portal-page .portal-dia-section,
+.portal-page .portal-footer {
+  opacity: 1 !important;
+  filter: none !important;
+}
+.portal-page .portal-hero h1,
+.portal-page .portal-section-heading h2,
+.portal-page .portal-business-copy h2,
+.portal-page .portal-dia-intro h2,
+.portal-page .portal-product-card h3,
+.portal-page .portal-pricing-copy h3 {
+  color: #f1ece4 !important;
+}
+.portal-page .portal-hero h1 span,
+.portal-page .portal-section-heading h2 span,
+.portal-page .portal-business-copy h2 span,
+.portal-page .portal-services-copy h2 span {
+  color: #cbbba1 !important;
+  -webkit-text-fill-color: #cbbba1 !important;
+  background: none !important;
+}
+.portal-page .portal-hero-copy > p,
+.portal-page .portal-section-heading > p,
+.portal-page .portal-product-card > p,
+.portal-page .portal-business-copy > p,
+.portal-page .portal-dia-intro > p,
+.portal-page .portal-services-copy > p {
+  color: #b8afa3 !important;
+}
+.portal-page .portal-product-card,
+.portal-page .portal-services-teaser,
+.portal-page .portal-business,
+.portal-page .portal-value-strip,
+.portal-page .portal-services-stats > div {
+  background-color: #171310 !important;
+  border-color: rgba(203, 187, 161, .24) !important;
+}
+.portal-page .portal-product-tag {
+  color: #e0d1b9 !important;
+  background: #282118 !important;
+  border-color: rgba(203, 187, 161, .28) !important;
+}
+.portal-page .portal-nav nav > a,
+.portal-page .portal-footer a,
+.portal-page .portal-product-card > a {
+  color: #d9c6a5 !important;
+}
+.portal-page .portal-button-primary {
+  background: linear-gradient(135deg, #d9c6a5, #b29a75) !important;
+  color: #171310 !important;
+  -webkit-text-fill-color: #171310 !important;
+}
+.portal-page .portal-button-quiet {
+  background: #211b15 !important;
+  color: #f1ece4 !important;
+  -webkit-text-fill-color: #f1ece4 !important;
+  border-color: rgba(231, 220, 201, .28) !important;
+}
