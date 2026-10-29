@@ -11,6 +11,7 @@ import resultRoutes from "./routes/result.routes";
 import uploadRoutes from "./routes/upload.routes";
 import chatRoutes from "./routes/chat.routes";
 import sharedAssistantRoutes from "./routes/assistant.shared.routes";
+import diaRoutes from "./routes/dia.routes";
 import analyticsRoutes from "./routes/analytics.routes";
 import competitorsRoutes from "./routes/competitors.routes";
 import { analyticsMiddleware } from "./analytics/analytics.middleware";
@@ -43,6 +44,7 @@ app.use("/api/results", resultRoutes);
 app.use("/api/uploads", uploadRoutes);
 app.use("/api/chat", chatRoutes);
 app.use("/api/assistant", sharedAssistantRoutes);
+app.use("/api/dia", diaRoutes);
 
 
 const businessCheckoutLimiter = rateLimit({
