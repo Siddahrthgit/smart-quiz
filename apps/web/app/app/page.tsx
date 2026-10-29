@@ -1,6 +1,6 @@
 'use client';
 
-import { FormEvent, useEffect, useMemo, useState } from 'react';
+import { FormEvent, CSSProperties, useEffect, useMemo, useState } from 'react';
 
 type User = { id: string; name?: string; email?: string };
 type Product = {
@@ -130,7 +130,7 @@ export default function IiaAppDashboard() {
   } : {
     page: '#0a0b12', sidebar: '#0d0e17', panel: '#121420', panel2: '#171927', text: '#f2f3fa', muted: '#9297ad', border: '#272a3a', accent: '#a99bff', soft: '#292342', shadow: '0 14px 42px rgba(0,0,0,.18)'
   };
-  const styles: Record<string, React.CSSProperties> = {
+  const styles: Record<string, CSSProperties> = {
     shell: { minHeight: '100vh', background: palette.page, color: palette.text, display: 'flex', fontFamily: 'Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif', fontSize: 14 },
     sidebar: { width: 248, flex: '0 0 248px', minHeight: '100vh', background: palette.sidebar, borderRight: `1px solid ${palette.border}`, display: 'flex', flexDirection: 'column', padding: '25px 16px 18px', position: 'sticky', top: 0, height: '100vh' },
     brand: { display: 'flex', alignItems: 'center', gap: 11, padding: '2px 10px 28px' },
