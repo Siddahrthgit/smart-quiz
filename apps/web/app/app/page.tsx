@@ -148,7 +148,7 @@ export default function IiaAppDashboard() {
     quietButton: { border: `1px solid ${palette.border}`, borderRadius: 10, padding: '10px 12px', background: palette.panel2, color: palette.text, fontWeight: 600, textDecoration: 'none', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 7 },
   };
 
-  if (!authChecked) return null;
+  if (!authChecked) return <main style={{ ...styles.shell, alignItems: 'center', justifyContent: 'center' }}><p style={{ color: palette.muted }}>Checking your IIA session…</p></main>;
   if (!user) return (
     <main style={{ ...styles.shell, alignItems: 'center', justifyContent: 'center', padding: 24 }}>
       <section style={{ ...styles.section, width: 'min(460px,100%)', padding: 32, textAlign: 'center' }}>
