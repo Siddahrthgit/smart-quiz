@@ -39,7 +39,7 @@ export default function HomePage() {
           typeof source === 'object' && source !== null &&
           typeof (source as DiaSource).title === 'string' &&
           typeof (source as DiaSource).url === 'string' &&
-          /^https?:\\/\\//i.test((source as DiaSource).url)
+          /^https?:\/\//i.test((source as DiaSource).url)
         ) : [],
       }]);
     } catch (error) {
