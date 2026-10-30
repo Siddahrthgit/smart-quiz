@@ -8,7 +8,7 @@ const {
   validateCapabilityInput,
 } = require("../dist/capabilities/executor.js");
 
-test("executor only exposes registered allowlisted handlers", () => {
+test("executor only exposes registered allowlisted handlers", async () => {
   assert.deepEqual(getExecutableCapabilityIds(), ["IIA-0001"]);
   await assert.rejects(executeCapability("IIA-9999", { message: "hello" }), {
     name: "CapabilityExecutionError",
