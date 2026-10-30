@@ -1,4 +1,4 @@
-import { getCapabilitySummary, listCapabilities } from "./registry";
+import { listCapabilities } from "./registry";
 import { generateGeminiText, type GeminiTextResult } from "../services/gemini.service";
 
 export class CapabilityExecutionError extends Error {
