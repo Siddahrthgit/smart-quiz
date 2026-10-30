@@ -1,0 +1,45 @@
+import { Router } from "express";
+import rateLimit from "express-rate-limit";
+import { requireAuth } from "../middleware/auth.middleware";
+import { getCapabilitySummary, listCapabilities } from "../capabilities/registry";
+import { CapabilityExecutionError, executeCapability } from "../capabilities/executor";
+import { GeminiServiceError } from "../services/gemini.service";
+
+const router = Router();
+const executeLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: { message: "Too many capability requests. Please wait a few minutes and try again." },
+});
+
+router.post("/:id/execute", executeLimiter, (req, res) => {
+  const id = req.params.id;
+  const capability = listCapabilities().find((item) => item.id === id);
+  if (!capability || capability.status === "planned") {
+    return res.status(404).json({ message: "Unknown or unavailable capability." });
+  }
+
+  const run = async () => {
+    try {
+      const result = await executeCapability(id, req.body?.input);
+      return res.json({ capabilityId: id, ...result });
+    } catch (error) {
+      if (error instanceof CapabilityExecutionError || error instanceof GeminiServiceError) {
+        return res.status(error.status).json({ message: error.message });
+      }
+      console.error("Capability execution failed", { id, error: error instanceof Error ? error.message : "unknown error" });
+      return res.status(500).json({ message: "Capability execution failed unexpectedly." });
+    }
+  };
+
+  if (capability.requiresAuthentication) {
+    return requireAuth(req, res, () => { void run(); });
+  }
+  return run();
+});
+
+router.get("/", (_req, res) => res.json({ summary: getCapabilitySummary(), capabilities: listCapabilities() }));
+
+export default router;
