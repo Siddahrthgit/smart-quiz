@@ -10,7 +10,7 @@ const {
 
 test("executor only exposes registered allowlisted handlers", () => {
   assert.deepEqual(getExecutableCapabilityIds(), ["IIA-0001"]);
-  assert.throws(() => executeCapability("IIA-9999", { message: "hello" }), {
+  await assert.rejects(executeCapability("IIA-9999", { message: "hello" }), {
     name: "CapabilityExecutionError",
     message: "Unknown or unavailable capability.",
   });
