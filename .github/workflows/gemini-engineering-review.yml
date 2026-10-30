@@ -101,7 +101,24 @@ jobs:
             if [ "$curl_exit" -ne 0 ]; then
               retryable=true
               failure_detail="network/timeout error (curl exit $curl_exit)"
-            elif [ "$http_status" = "429" ] || [[ "$http_status" =~ ^5[0-9][0-9]$ ]]; then
+            elif [ "$http_status" = "429" ]; then
+              provider_error="$(jq -r '.error.message // .error.status // "quota/rate limit"' "$response_file" 2>/dev/null || echo "quota/rate limit")"
+              if printf '%s' "$provider_error" | grep -Eiq 'daily|per.day|requests per|quota exceeded|quota.*exhaust|RESOURCE_EXHAUSTED'; then
+                {
+                  echo "## Gemini engineering review NOT RUN"
+                  echo
+                  echo "::warning::Gemini daily quota is exhausted. This is a provider quota issue, not a code-review finding."
+                  echo "The PR has **not** received an AI review. This result does not mean the code is approved."
+                  echo "Build and test checks must be evaluated independently. Re-run the review after the Gemini quota resets or the configured quota changes."
+                  echo
+                  echo "Provider response: $provider_error"
+                } >> "$GITHUB_STEP_SUMMARY"
+                echo "::warning title=Gemini quota exhausted::Review skipped; no code approval is implied."
+                exit 0
+              fi
+              retryable=true
+              failure_detail="HTTP 429: $provider_error"
+            elif [[ "$http_status" =~ ^5[0-9][0-9]$ ]]; then
               retryable=true
               failure_detail="HTTP $http_status: $(jq -r '.error.message // "provider temporarily unavailable"' "$response_file" 2>/dev/null || echo "provider temporarily unavailable")"
             else
@@ -111,7 +128,7 @@ jobs:
             fi
 
             if [ "$retryable" = true ] && [ "$attempt" -lt "$max_attempts" ]; then
-              delay=$((attempt * 15))
+              delay=$((attempt * 30))
               echo "Gemini temporary failure on attempt $attempt/$max_attempts: $failure_detail. Retrying in ${delay}s."
               sleep "$delay"
             fi
