@@ -29,11 +29,6 @@ export interface CapabilityDefinition {
   humanApproval: boolean;
 }
 
-/**
- * Registry entries describe real application capabilities, not marketing
- * placeholders. Add an entry only when its route/handler exists. Change
- * status to "verified" only after its automated acceptance tests pass.
- */
 const definitions: CapabilityDefinition[] = [
   {
     id: "IIA-0001",
@@ -41,7 +36,7 @@ const definitions: CapabilityDefinition[] = [
     description: "Send a message to Dia and receive a Gemini-generated response.",
     category: "conversation",
     status: "implemented",
-    endpoint: "POST /api/dia",
+    endpoint: "POST /api/capabilities/IIA-0001/execute",
     inputModes: ["text"],
     outputModes: ["text", "grounded-sources"],
     requiresAuthentication: false,
@@ -50,7 +45,7 @@ const definitions: CapabilityDefinition[] = [
 ];
 
 function validateDefinition(item: CapabilityDefinition): void {
-  if (!/^IIA-\d{4}$/.test(item.id)) throw new Error(`Invalid capability ID: ${item.id}`);
+  if (!/^IIA-\\d{4}$/.test(item.id)) throw new Error(`Invalid capability ID: ${item.id}`);
   if (!item.name.trim() || !item.description.trim()) throw new Error(`Capability ${item.id} needs a name and description.`);
   if (!CAPABILITY_CATEGORIES.includes(item.category)) throw new Error(`Invalid category for ${item.id}.`);
   if (!["implemented", "verified", "planned"].includes(item.status)) throw new Error(`Invalid status for ${item.id}.`);
@@ -65,25 +60,16 @@ for (const item of definitions) {
   ids.add(item.id);
 }
 
-export function listCapabilities(filters: {
-  category?: string;
-  status?: string;
-  search?: string;
-} = {}): CapabilityDefinition[] {
+export function listCapabilities(filters: { category?: string; status?: string; search?: string } = {}): CapabilityDefinition[] {
   const category = filters.category?.trim().toLowerCase();
   const status = filters.status?.trim().toLowerCase();
   const search = filters.search?.trim().toLowerCase();
-
   return definitions.filter((item) => {
     if (category && item.category !== category) return false;
     if (status && item.status !== status) return false;
     if (search && !`${item.id} ${item.name} ${item.description}`.toLowerCase().includes(search)) return false;
     return true;
-  }).map((item) => ({
-    ...item,
-    inputModes: [...item.inputModes],
-    outputModes: [...item.outputModes],
-  }));
+  }).map((item) => ({ ...item, inputModes: [...item.inputModes], outputModes: [...item.outputModes] }));
 }
 
 export function getCapabilitySummary() {
