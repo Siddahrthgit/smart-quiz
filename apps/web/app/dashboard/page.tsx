@@ -122,9 +122,7 @@ export default function DashboardPage() {
         <section style={panel}>
           <h2>Sign in to view your progress</h2>
           <p style={muted}>Your quiz history and personal study data are available after signing in.</p>
-          <Link href="/login">Sign in</Link>
-          {" · "}
-          <Link href="/signup">Create an account</Link>
+          <Link href="/workspace#iia-auth-heading">Sign in or create an account</Link>
         </section>
       ) : null}
 
