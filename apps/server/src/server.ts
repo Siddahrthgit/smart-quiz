@@ -15,6 +15,7 @@ import diaRoutes from "./routes/dia.routes";
 import analyticsRoutes from "./routes/analytics.routes";
 import competitorsRoutes from "./routes/competitors.routes";
 import capabilitiesRoutes from "./routes/capabilities.routes";
+import capabilityExecutionRoutes from "./routes/capability-execution.routes";
 import { analyticsMiddleware } from "./analytics/analytics.middleware";
 
 dotenv.config();
@@ -39,7 +40,8 @@ app.use(express.json({ limit: "1mb" }));
 app.use(analyticsMiddleware);
 app.use("/api/analytics", analyticsRoutes);
 app.use("/api/competitors", competitorsRoutes);
-app.use("/api/capabilities", capabilitiesRoutes);
+app.use("/api/capabilities", capabilityExecutionRoutes);
+app.use("/api/capability-catalog", capabilitiesRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/quiz", quizRoutes);
 app.use("/api/results", resultRoutes);
