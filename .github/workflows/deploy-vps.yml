@@ -1,11 +1,9 @@
 name: Deploy IIA to VPS
 
+# Production deployment is deliberately manual: a human reviews and approves
+# the merged change, then dispatches this workflow from the Actions tab.
 on:
   workflow_dispatch:
-  workflow_run:
-    workflows: ["CI"]
-    types: [completed]
-    branches: [main]
 
 permissions:
   contents: read
@@ -16,7 +14,6 @@ concurrency:
 
 jobs:
   deploy:
-    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -55,11 +52,9 @@ jobs:
           # Refuse every unrecognized host key. Never trust ssh-keyscan alone.
           expected_fingerprint="SHA256:k5vLgntSyYma1iJgEeLn9mdA7dDiuG8C2i7s8LUGFJ0"
           install -d -m 700 "$HOME/.ssh"
-          printf '%s\n' "$VPS_SSH_KEY" > "$HOME/.ssh/id_ed25519"
+          printf '%s\\n' "$VPS_SSH_KEY" > "$HOME/.ssh/id_ed25519"
           chmod 600 "$HOME/.ssh/id_ed25519"
 
-          # If no port is configured, try common SSH ports. A port is accepted
-          # ONLY if its host key matches the independently pinned fingerprint.
           if [ -n "${VPS_SSH_PORT:-}" ]; then
             if ! [[ "$VPS_SSH_PORT" =~ ^[0-9]+$ ]] || (( VPS_SSH_PORT < 1 || VPS_SSH_PORT > 65535 )); then
               echo "::error title=Invalid SSH port::VPS_SSH_PORT must be a valid TCP port number."
@@ -85,7 +80,7 @@ jobs:
               ssh_port="$candidate_port"
               break
             fi
-            echo "Port $candidate_port returned an ED25519 fingerprint that does not match the independently pinned key; refusing it."
+            echo "Port $candidate_port returned an ED25519 host key that does not match the pinned fingerprint; refusing it."
           done
           if [ -z "$ssh_port" ]; then
             echo "::error title=VPS SSH unavailable::No tested SSH port returned the independently pinned ED25519 fingerprint. Check VPS_HOST, SSH service/firewall, and VPS_SSH_PORT if nonstandard. No deployment was attempted."

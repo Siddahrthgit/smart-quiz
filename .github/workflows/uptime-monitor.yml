@@ -46,7 +46,8 @@ jobs:
           }
 
           check_get "https://integratedia.duckdns.org/api/health" "200" '"ok":true'
-          check_get "https://integratedia.duckdns.org/" "200" "IIA study workspace"
+          # Match the current production landing page, not the retired StudyPDF title.
+          check_get "https://integratedia.duckdns.org/" "200" "Explore IIA AI products"
           check_get "https://integratedia.duckdns.org/business" "200" "Make AI useful in your business"
 
           # A missing login must be rejected. This verifies the upload route is

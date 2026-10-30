@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { useParams } from 'next/navigation';
 
 type Question = {
   id: string;
@@ -25,7 +26,8 @@ type QuizSubmissionResult = {
   passed: boolean;
 };
 
-export default function QuizPage({ params }: { params: { id: string } }) {
+export default function QuizPage() {
+  const params = useParams<{ id: string }>();
   const [quiz, setQuiz] = useState<Quiz | null>(null);
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [loading, setLoading] = useState(true);

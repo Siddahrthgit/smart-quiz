@@ -1,0 +1,78 @@
+name: Remediate dependency vulnerabilities
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dependency-remediation
+  cancel-in-progress: false
+
+jobs:
+  remediate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the selected branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          persist-credentials: true
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install the exact locked dependency tree
+        run: npm ci
+
+      - name: Apply non-breaking dependency security updates
+        run: npm audit fix --no-fund
+
+      - name: Ensure only the lockfile changed
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          changed="$(git status --short)"
+          printf '%s\n' "$changed"
+          if [ -z "$changed" ]; then
+            echo "No dependency changes were needed."
+            exit 0
+          fi
+          unexpected="$(git diff --name-only | grep -vx 'package-lock.json' || true)"
+          if [ -n "$unexpected" ]; then
+            echo "::error title=Unexpected dependency file changes::Only package-lock.json may be changed by this workflow."
+            printf '%s\n' "$unexpected"
+            exit 1
+          fi
+          if [ ! -f package-lock.json ]; then
+            echo "::error title=Missing lockfile::package-lock.json was not found."
+            exit 1
+          fi
+
+      - name: Verify production dependency audit is clean
+        run: npm audit --omit=dev --audit-level=low
+
+      - name: Run backend tests and build
+        run: npm --workspace @smart-quiz/server test
+
+      - name: Build frontend
+        run: npm run build:web
+
+      - name: Commit verified lockfile updates to this feature branch
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          if git diff --quiet -- package-lock.json; then
+            echo "No lockfile changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          git commit -m "security: update vulnerable production dependencies"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
