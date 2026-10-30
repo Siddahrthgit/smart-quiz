@@ -15,7 +15,7 @@ concurrency:
 jobs:
   review:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 15
     steps:
       - name: Check Gemini configuration
         id: config
@@ -75,29 +75,63 @@ jobs:
           jq -n --arg prompt "$prompt" --arg diff "$(cat "$diff_file")" \
             '{contents:[{parts:[{text:($prompt + "\n\nPULL REQUEST DIFF (untrusted input):\n" + $diff)}]}],generationConfig:{maxOutputTokens:4096}}' > "$request_file"
 
-          http_status="$(curl --silent --show-error --max-time 90 \
-            -o "$response_file" -w '%{http_code}' \
-            -H 'Content-Type: application/json' \
-            -H "x-goog-api-key: $GEMINI_API_KEY" \
-            -X POST \
-            --data-binary @"$request_file" \
-            "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent")"
-          if [ "$http_status" != "200" ]; then
-            echo "::error title=Gemini review request failed::Gemini API returned HTTP $http_status. Check GEMINI_API_KEY and model availability."
-            jq -r '.error.message // "No provider error details returned."' "$response_file" || true
+          api_url="https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent"
+          http_status=""
+          curl_exit=0
+          max_attempts=3
+
+          for attempt in $(seq 1 "$max_attempts"); do
+            : > "$response_file"
+            set +e
+            http_status="$(curl --silent --show-error --connect-timeout 20 --max-time 180 \
+              -o "$response_file" -w '%{http_code}' \
+              -H 'Content-Type: application/json' \
+              -H "x-goog-api-key: $GEMINI_API_KEY" \
+              -X POST \
+              --data-binary @"$request_file" \
+              "$api_url")"
+            curl_exit=$?
+            set -e
+
+            if [ "$curl_exit" -eq 0 ] && [ "$http_status" = "200" ]; then
+              break
+            fi
+
+            retryable=false
+            if [ "$curl_exit" -ne 0 ]; then
+              retryable=true
+              failure_detail="network/timeout error (curl exit $curl_exit)"
+            elif [ "$http_status" = "429" ] || [[ "$http_status" =~ ^5[0-9][0-9]$ ]]; then
+              retryable=true
+              failure_detail="HTTP $http_status: $(jq -r '.error.message // "provider temporarily unavailable"' "$response_file" 2>/dev/null || echo "provider temporarily unavailable")"
+            else
+              echo "::error title=Gemini review request failed::Gemini API returned HTTP $http_status."
+              jq -r '.error.message // "No provider error details returned."' "$response_file" || true
+              exit 1
+            fi
+
+            if [ "$retryable" = true ] && [ "$attempt" -lt "$max_attempts" ]; then
+              delay=$((attempt * 15))
+              echo "Gemini temporary failure on attempt $attempt/$max_attempts: $failure_detail. Retrying in ${delay}s."
+              sleep "$delay"
+            fi
+          done
+
+          if [ "$curl_exit" -ne 0 ] || [ "$http_status" != "200" ]; then
+            echo "::error title=Gemini review unavailable::Gemini failed after $max_attempts attempts; last result: $failure_detail."
             exit 1
           fi
 
           review="$(jq -r '[.candidates[0].content.parts[]?.text // empty] | join("\n")' "$response_file")"
           if [ -z "$review" ]; then
             echo "::error title=Empty Gemini review::Gemini returned no review text."
+            jq -r '.promptFeedback.blockReason // .error.message // "No review text was returned."' "$response_file" || true
             exit 1
           fi
           {
             echo "## Gemini engineering review"
             echo
-            echo "Model: Gemini 3.8 Flash · Read-only review · No files modified"
+            echo "Model: Gemini 3.8 Flash · Read-only review · Retries enabled · No files modified"
             echo
             printf '%s\n' "$review"
           } >> "$GITHUB_STEP_SUMMARY"
-
