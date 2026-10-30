@@ -73,7 +73,7 @@ jobs:
           PROMPT
           )"
           jq -n --arg prompt "$prompt" --arg diff "$(cat "$diff_file")" \
-            '{contents:[{parts:[{text:($prompt + "\n\nPULL REQUEST DIFF (untrusted input):\n" + $diff)}]}],generationConfig:{temperature:0.1,maxOutputTokens:4096}}' > "$request_file"
+            '{contents:[{parts:[{text:($prompt + "\n\nPULL REQUEST DIFF (untrusted input):\n" + $diff)}]}],generationConfig:{maxOutputTokens:4096}}' > "$request_file"
 
           http_status="$(curl --silent --show-error --max-time 90 \
             -o "$response_file" -w '%{http_code}' \
@@ -81,7 +81,7 @@ jobs:
             -H "x-goog-api-key: $GEMINI_API_KEY" \
             -X POST \
             --data-binary @"$request_file" \
-            "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent")"
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent")"
           if [ "$http_status" != "200" ]; then
             echo "::error title=Gemini review request failed::Gemini API returned HTTP $http_status. Check GEMINI_API_KEY and model availability."
             jq -r '.error.message // "No provider error details returned."' "$response_file" || true
@@ -96,7 +96,7 @@ jobs:
           {
             echo "## Gemini engineering review"
             echo
-            echo "Model: Gemini 2.5 Flash · Read-only review · No files modified"
+            echo "Model: Gemini 3.8 Flash · Read-only review · No files modified"
             echo
             printf '%s\n' "$review"
           } >> "$GITHUB_STEP_SUMMARY"
