@@ -27,7 +27,7 @@ export class GeminiServiceError extends Error {
 }
 
 export function shouldUseGoogleSearch(message: string): boolean {
-  return /\\b(research|sources?|citations?|latest|current|today|compare|evidence|verify|automation|automate|replace jobs|5,000|5000)\\b/i.test(message);
+  return /\b(research|sources?|citations?|latest|current|today|compare|evidence|verify|automation|automate|replace jobs|5,000|5000)\b/i.test(message);
 }
 
 export async function generateGeminiText(message: string): Promise<GeminiTextResult> {
@@ -79,7 +79,7 @@ export async function generateGeminiText(message: string): Promise<GeminiTextRes
 
   const sources = (candidate?.groundingMetadata?.groundingChunks || [])
     .map((chunk) => chunk.web)
-    .filter((web): web is { uri: string; title?: string } => typeof web?.uri === "string" && /^https?:\\/\\//i.test(web.uri))
+    .filter((web): web is { uri: string; title?: string } => typeof web?.uri === "string" && /^https?:\/\//i.test(web.uri))
     .filter((web, index, all) => all.findIndex((item) => item.uri === web.uri) === index)
     .slice(0, 8)
     .map((web) => ({ url: web.uri, title: web.title || web.uri }));
