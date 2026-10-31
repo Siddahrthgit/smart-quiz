@@ -161,7 +161,7 @@ const definitions: CapabilityDefinition[] = [
 ];
 
 function validateDefinition(item: CapabilityDefinition): void {
-  if (!/^IIA-\\d{4}$/.test(item.id)) throw new Error(`Invalid capability ID: ${item.id}`);
+  if (!/^IIA-\d{4}$/.test(item.id)) throw new Error(`Invalid capability ID: ${item.id}`);
   if (!item.name.trim() || !item.description.trim()) throw new Error(`Capability ${item.id} needs a name and description.`);
   if (!CAPABILITY_CATEGORIES.includes(item.category)) throw new Error(`Invalid category for ${item.id}.`);
   if (!["implemented", "verified", "planned"].includes(item.status)) throw new Error(`Invalid status for ${item.id}.`);
