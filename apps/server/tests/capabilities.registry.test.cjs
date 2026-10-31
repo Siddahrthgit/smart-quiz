@@ -10,7 +10,7 @@ test("capability registry exposes unique, well-formed IDs and honest statuses", 
   assert.equal(new Set(ids).size, ids.length);
   assert.equal(items.length, 11);
   for (const item of items) {
-    assert.match(item.id, /^IIA-\\d{4}$/);
+    assert.match(item.id, /^IIA-\d{4}$/);
     assert.ok(item.name.trim());
     assert.ok(item.description.trim());
     assert.ok(registry.CAPABILITY_CATEGORIES.includes(item.category));
