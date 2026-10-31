@@ -15,7 +15,7 @@ type Product = {
 };
 
 const products: Product[] = [
-  { name: 'IIA Business', label: 'Pro', description: 'Plan practical AI workflows, review business processes, and explore implementation support for your team.', icon: '▦', tags: ['Business AI', 'Workflows', 'Pro'], href: 'https://iia.duckdns.org/business', action: 'Explore business', popular: true },
+  { name: 'IIA Business', label: 'Pro', description: 'Plan practical AI workflows, review business processes, and explore implementation support for your team.', icon: '▦', tags: ['Business AI', 'Workflows', 'Pro'], href: '/business', action: 'Explore business', popular: true },
   { name: 'Dia', label: 'AI Assistant', description: 'Ask questions, clarify ideas, and get help turning a task into clear next steps.', icon: '✦', tags: ['Chat', 'Research', 'Writing'], href: '/workspace', action: 'Start a conversation' },
   { name: 'AI Tools', label: 'Tools & workflows', description: 'Explore available AI services for documents, productivity, engineering, and creative work.', icon: '⌘', tags: ['Productivity', 'Documents', 'Analysis'], href: '/services', action: 'Browse AI tools' },
   { name: 'Study & Learn', label: 'Study space', description: 'Work with study PDFs, practice quizzes, and review your answers.', icon: '▤', tags: ['PDF study', 'Quizzes', 'Learning'], href: 'https://iiagenerate.duckdns.org', action: 'Open study space' },
@@ -23,19 +23,19 @@ const products: Product[] = [
 
 const navItems = [
   ['⌂', 'Home', '/app'],
-  ['▦', 'IIA Business', 'https://iia.duckdns.org/business'],
+  ['▦', 'IIA Business', '/business'],
   ['✦', 'Dia (AI Assistant)', '/workspace'],
   ['⌘', 'AI Tools', '/services'],
   ['▤', 'Documents', '/workspace'],
-  ['▧', 'Images', '#images'],
-  ['▷', 'Videos', '#videos'],
-  ['◫', 'Projects', '#projects'],
-  ['⚙', 'Settings', '#settings'],
+  ['▧', 'Image tools', '/services'],
+  ['▷', 'Video tools', '/services'],
+  ['◫', 'Projects & workflows', '/services'],
+  ['⚙', 'Settings', '/app'],
 ];
 
 const quickActions = [
   { icon: '↥', title: 'Upload Document', detail: 'PDFs and study files', href: '/workspace' },
-  { icon: '▧', title: 'Generate Image', detail: 'Creative image tools', href: '#images' },
+  { icon: '▧', title: 'Explore image tools', detail: 'Check available creative services', href: '/services' },
   { icon: '✦', title: 'Start Chat with Dia', detail: 'Ask your AI assistant', href: '/workspace' },
   { icon: '⌘', title: 'Explore AI Tools', detail: 'Browse the service catalogue', href: '/services' },
 ];
