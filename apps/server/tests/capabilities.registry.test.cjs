@@ -8,14 +8,25 @@ test("capability registry exposes unique, well-formed IDs and honest statuses", 
   const ids = items.map((item) => item.id);
 
   assert.equal(new Set(ids).size, ids.length);
-  assert.ok(items.length > 0);
+  assert.equal(items.length, 11);
   for (const item of items) {
     assert.match(item.id, /^IIA-\d{4}$/);
     assert.ok(item.name.trim());
     assert.ok(item.description.trim());
     assert.ok(registry.CAPABILITY_CATEGORIES.includes(item.category));
     if (item.status !== "planned") assert.ok(item.endpoint);
+    if (item.status === "planned") assert.equal(item.endpoint, undefined);
   }
+});
+
+test("the initial student and business workflow set remains planned until implemented", () => {
+  const planned = registry.listCapabilities({ status: "planned" });
+  assert.equal(planned.length, 10);
+  assert.deepEqual(planned.map((item) => item.id), [
+    "IIA-0002", "IIA-0003", "IIA-0004", "IIA-0005", "IIA-0006",
+    "IIA-0007", "IIA-0008", "IIA-0009", "IIA-0010", "IIA-0011",
+  ]);
+  assert.equal(registry.listCapabilities({ status: "implemented" }).length, 1);
 });
 
 test("capability summary distinguishes registered capabilities from the 1,000 target", () => {
@@ -24,6 +35,7 @@ test("capability summary distinguishes registered capabilities from the 1,000 ta
   assert.equal(summary.registered, registry.listCapabilities().length);
   assert.equal(summary.remainingToRegister, summary.target - summary.registered);
   assert.equal(summary.implemented + summary.verified + summary.planned, summary.registered);
+  assert.equal(summary.planned, 10);
 });
 
 test("capability filters return only matching entries", () => {
