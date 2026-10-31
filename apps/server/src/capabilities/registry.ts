@@ -31,8 +31,9 @@ export interface CapabilityDefinition {
 
 /**
  * Registry entries describe real application capabilities, not marketing
- * placeholders. Add an entry only when its route/handler exists. Change
- * status to "verified" only after its automated acceptance tests pass.
+ * placeholders. Planned entries are visible as a roadmap only; they must not
+ * be presented as usable tools. Change status to implemented only after the
+ * route/handler exists, and to verified only after acceptance tests pass.
  */
 const definitions: CapabilityDefinition[] = [
   {
@@ -47,14 +48,125 @@ const definitions: CapabilityDefinition[] = [
     requiresAuthentication: false,
     humanApproval: false,
   },
+  {
+    id: "IIA-0002",
+    name: "PDF Study Assistant",
+    description: "Ask questions about an uploaded PDF and receive answers grounded in its extracted content.",
+    category: "education",
+    status: "planned",
+    inputModes: ["pdf", "text"],
+    outputModes: ["text", "page-references"],
+    requiresAuthentication: true,
+    humanApproval: false,
+  },
+  {
+    id: "IIA-0003",
+    name: "Quiz Generator",
+    description: "Generate exam questions from a selected study document or topic.",
+    category: "education",
+    status: "planned",
+    inputModes: ["pdf", "text"],
+    outputModes: ["quiz", "answer-key", "explanations"],
+    requiresAuthentication: true,
+    humanApproval: false,
+  },
+  {
+    id: "IIA-0004",
+    name: "Flashcard Builder",
+    description: "Create and retain question-and-answer flashcards for spaced revision.",
+    category: "education",
+    status: "planned",
+    inputModes: ["pdf", "text"],
+    outputModes: ["flashcards"],
+    requiresAuthentication: true,
+    humanApproval: false,
+  },
+  {
+    id: "IIA-0005",
+    name: "Study Planner",
+    description: "Build a study schedule from exam dates, available hours, topics, and priorities.",
+    category: "education",
+    status: "planned",
+    inputModes: ["text", "schedule"],
+    outputModes: ["study-plan", "progress"],
+    requiresAuthentication: true,
+    humanApproval: false,
+  },
+  {
+    id: "IIA-0006",
+    name: "Mock Examination",
+    description: "Run a timed practice examination and report scores, explanations, and weak topics.",
+    category: "education",
+    status: "planned",
+    inputModes: ["quiz", "schedule"],
+    outputModes: ["score", "explanations", "topic-analysis"],
+    requiresAuthentication: true,
+    humanApproval: false,
+  },
+  {
+    id: "IIA-0007",
+    name: "Business Document Review",
+    description: "Review supplied business documents for clarity, contradictions, omissions, and risks.",
+    category: "business",
+    status: "planned",
+    inputModes: ["document", "text"],
+    outputModes: ["review", "risk-notes", "recommendations"],
+    requiresAuthentication: true,
+    humanApproval: true,
+  },
+  {
+    id: "IIA-0008",
+    name: "Business Document Rewrite",
+    description: "Rewrite supplied business content while preserving facts, figures, and commitments.",
+    category: "writing",
+    status: "planned",
+    inputModes: ["document", "text"],
+    outputModes: ["document", "change-notes"],
+    requiresAuthentication: true,
+    humanApproval: true,
+  },
+  {
+    id: "IIA-0009",
+    name: "Proposal and Report Drafting",
+    description: "Draft structured proposals and reports from user-provided facts and audience requirements.",
+    category: "writing",
+    status: "planned",
+    inputModes: ["text", "document"],
+    outputModes: ["document"],
+    requiresAuthentication: true,
+    humanApproval: true,
+  },
+  {
+    id: "IIA-0010",
+    name: "Meeting-to-Actions",
+    description: "Extract decisions, action owners, due dates, and unresolved questions from meeting notes.",
+    category: "productivity",
+    status: "planned",
+    inputModes: ["text", "document"],
+    outputModes: ["action-list", "decisions", "open-questions"],
+    requiresAuthentication: true,
+    humanApproval: true,
+  },
+  {
+    id: "IIA-0011",
+    name: "Spreadsheet Analysis",
+    description: "Analyze supported spreadsheet data and report descriptive metrics and data-quality issues.",
+    category: "business",
+    status: "planned",
+    inputModes: ["spreadsheet"],
+    outputModes: ["analysis", "tables", "data-quality-notes"],
+    requiresAuthentication: true,
+    humanApproval: true,
+  },
 ];
 
 function validateDefinition(item: CapabilityDefinition): void {
-  if (!/^IIA-\d{4}$/.test(item.id)) throw new Error(`Invalid capability ID: ${item.id}`);
+  if (!/^IIA-\\d{4}$/.test(item.id)) throw new Error(`Invalid capability ID: ${item.id}`);
   if (!item.name.trim() || !item.description.trim()) throw new Error(`Capability ${item.id} needs a name and description.`);
   if (!CAPABILITY_CATEGORIES.includes(item.category)) throw new Error(`Invalid category for ${item.id}.`);
   if (!["implemented", "verified", "planned"].includes(item.status)) throw new Error(`Invalid status for ${item.id}.`);
   if (item.status !== "planned" && !item.endpoint) throw new Error(`Implemented capability ${item.id} must declare its endpoint.`);
+  if (item.status === "planned" && item.endpoint) throw new Error(`Planned capability ${item.id} must not advertise an active endpoint.`);
 }
 
 for (const item of definitions) validateDefinition(item);
