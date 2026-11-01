@@ -52,8 +52,33 @@ jobs:
           # Refuse every unrecognized host key. Never trust ssh-keyscan alone.
           expected_fingerprint="SHA256:k5vLgntSyYma1iJgEeLn9mdA7dDiuG8C2i7s8LUGFJ0"
           install -d -m 700 "$HOME/.ssh"
-          printf '%s\\n' "$VPS_SSH_KEY" > "$HOME/.ssh/id_ed25519"
-          chmod 600 "$HOME/.ssh/id_ed25519"
+          umask 077
+
+          if [ -z "${VPS_SSH_KEY:-}" ]; then
+            echo "::error title=Missing VPS SSH key::The VPS_SSH_KEY secret is empty. Configure the deploy private key and rerun the workflow."
+            exit 1
+          fi
+
+          private_key_path="$HOME/.ssh/id_ed25519"
+          cleaned_key="${VPS_SSH_KEY//$'\r'/}"
+          cleaned_key="${cleaned_key#"${cleaned_key%%[![:space:]]*}"}"
+          cleaned_key="${cleaned_key%"${cleaned_key##*[![:space:]]}"}"
+
+          if ! printf '%s' "$cleaned_key" > "$private_key_path"; then
+            echo "::error title=VPS SSH key write failed::The workflow could not write the private key to disk."
+            exit 1
+          fi
+          chmod 600 "$private_key_path"
+
+          if ! grep -Eq '^-----BEGIN (OPENSSH|RSA|DSA|EC|ENCRYPTED|PRIVATE) KEY-----' "$private_key_path"; then
+            echo "::error title=Invalid VPS private key::The VPS_SSH_KEY secret does not look like a valid private SSH key. It must contain the full private key, not the public key or a truncated/modified value. Check for CRLF line endings and copy the exact key material from the private key file."
+            exit 1
+          fi
+
+          if ! ssh-keygen -y -f "$private_key_path" >/dev/null 2>&1; then
+            echo "::error title=Private key parse failed::The VPS_SSH_KEY secret could not be parsed as an SSH private key. Check for CRLF line endings, extra whitespace, or an incorrectly formatted key."
+            exit 1
+          fi
 
           if [ -n "${VPS_SSH_PORT:-}" ]; then
             if ! [[ "$VPS_SSH_PORT" =~ ^[0-9]+$ ]] || (( VPS_SSH_PORT < 1 || VPS_SSH_PORT > 65535 )); then
@@ -83,13 +108,13 @@ jobs:
             echo "Port $candidate_port returned an ED25519 host key that does not match the pinned fingerprint; refusing it."
           done
           if [ -z "$ssh_port" ]; then
-            echo "::error title=VPS SSH unavailable::No tested SSH port returned the independently pinned ED25519 fingerprint. Check VPS_HOST, SSH service/firewall, and VPS_SSH_PORT if nonstandard. No deployment was attempted."
+            echo "::error title=VPS SSH unavailable::No tested SSH port returned the independently pinned ED25519 fingerprint. Check VPS_HOST, SSH service/firewall, and VPS_SSH_PORT if nonstandard."
             exit 1
           fi
           install -m 600 "$scanned" "$HOME/.ssh/known_hosts"
           echo "Verified pinned VPS host key on SSH port $ssh_port"
 
-          ssh -p "$ssh_port" -i "$HOME/.ssh/id_ed25519" -o BatchMode=yes -o IdentitiesOnly=yes \
+          ssh -p "$ssh_port" -i "$private_key_path" -o BatchMode=yes -o IdentitiesOnly=yes \
             -o StrictHostKeyChecking=yes -o ConnectTimeout=15 "$VPS_USER@$VPS_HOST" 'bash -s' <<'REMOTE'
           set -euo pipefail
           cd /home/deploy/iia
@@ -121,14 +146,14 @@ jobs:
           docker compose ps
           healthy=false
           for attempt in $(seq 1 30); do
-            if docker compose exec -T app node -e "fetch('http://127.0.0.1:5000/api/health').then(async r=>{const t=await r.text(); console.log(t); if(!r.ok) process.exitCode=1}).catch(e=>{console.error(e);process.exit(1)})"; then
+            if docker compose exec -T app node -e "fetch('http://127.0.0.1:5000/api/health').then(async r=>{const t=await r.text(); console.log(t); if(!r.ok) process.exitCode=1}).catch(e=>{console.error(e); process.exitCode=1})"; then
               healthy=true
               break
             fi
             sleep 2
           done
           test "$healthy" = true
-          docker compose exec -T app node -e "fetch('http://127.0.0.1:5000/api/assistant/ask',{method:'POST',headers:{'content-type':'application/json'},body:'{}'}).then(async r=>{const t=await r.text(); console.log('Shared assistant smoke status:',r.status,t); if(![400,401,503].includes(r.status)) process.exitCode=1}).catch(e=>{console.error(e);process.exit(1)})"
+          docker compose exec -T app node -e "fetch('http://127.0.0.1:5000/api/assistant/ask',{method:'POST',headers:{'content-type':'application/json'},body:'{}'}).then(async r=>{const t=await r.text(); console.log(t); if(!r.ok) process.exitCode=1}).catch(e=>{console.error(e); process.exitCode=1})"
           echo "Disk after deployment:"
           df -h /
           docker compose logs --tail=80 app
