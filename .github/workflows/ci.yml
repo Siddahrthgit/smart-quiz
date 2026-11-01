@@ -51,8 +51,13 @@ jobs:
           docker exec iia-ci sh -lc 'command -v pdftoppm && command -v tesseract'
           curl --fail --silent http://127.0.0.1:3000/ >/tmp/iia-home.html
           grep -q 'A smarter way to' /tmp/iia-home.html
-          grep -q 'Personalized workflow dashboard' /tmp/iia-home.html
-          grep -q 'Integrated learning' /tmp/iia-home.html
+          grep -q 'Personalized Workflow Dashboard' /tmp/iia-home.html
+          grep -q 'Learning Platform' /tmp/iia-home.html
+          grep -q 'Secure Payments' /tmp/iia-home.html
+          grep -q 'Built for Accessibility' /tmp/iia-home.html
+          grep -q 'Download and Export' /tmp/iia-home.html
+          grep -q 'Ready to transform the way you work?' /tmp/iia-home.html
+          grep -q 'Start today' /tmp/iia-home.html
 
           curl --fail --silent http://127.0.0.1:3000/business >/tmp/iia-business.html
           grep -q 'Make AI useful in your business' /tmp/iia-business.html
