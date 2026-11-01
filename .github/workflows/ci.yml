@@ -50,7 +50,9 @@ jobs:
           grep -q '"ok":true' /tmp/iia-health.json
           docker exec iia-ci sh -lc 'command -v pdftoppm && command -v tesseract'
           curl --fail --silent http://127.0.0.1:3000/ >/tmp/iia-home.html
-          grep -q 'Make intelligence' /tmp/iia-home.html
+          grep -q 'A smarter way to' /tmp/iia-home.html
+          grep -q 'Personalized workflow dashboard' /tmp/iia-home.html
+          grep -q 'Integrated learning' /tmp/iia-home.html
 
           curl --fail --silent http://127.0.0.1:3000/business >/tmp/iia-business.html
           grep -q 'Make AI useful in your business' /tmp/iia-business.html
