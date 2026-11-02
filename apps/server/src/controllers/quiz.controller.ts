@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import { quizzes, getQuizById as findQuizById, createAttempt, createQuiz, getUploadedDocumentByIdForUser, Question } from "../data/store";
+import { generateGeminiContent, GeminiProviderError } from "../services/gemini.service";
 
 export const listQuizzes = async (req: Request, res: Response) => {
   const userId = (req as Request & { user?: { id?: string } }).user?.id;
@@ -65,22 +66,18 @@ export const generateQuiz = async (req: Request, res: Response) => {
   ].join("\n\n");
 
   try {
-    const response = await fetch(endpoint, {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
-      body: JSON.stringify({
+    const result = await generateGeminiContent({
+      apiKey,
+      primaryModel: model,
+      fallbackModels: ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"],
+      requestBody: {
         contents: [{ role: "user", parts: [{ text: prompt }] }],
         generationConfig: { temperature: 0.2, maxOutputTokens: 7000, responseMimeType: "application/json" },
-      }),
-      signal: AbortSignal.timeout(60000),
+      },
+      timeoutMs: 60000,
+      logContext: "quiz-generation",
     });
-    const payload = await response.json().catch(() => ({})) as GeminiQuizResponse;
-    if (!response.ok) {
-      if (response.status === 429) return res.status(429).json({ message: "Gemini quota is currently exhausted. Wait for quota to reset or check your Google AI Studio limits." });
-      if (response.status === 401 || response.status === 403) return res.status(503).json({ message: "Gemini rejected the configured API key. Check GEMINI_API_KEY on the server." });
-      console.error("Gemini quiz generation failed with HTTP", response.status, payload.error?.message || "");
-      return res.status(502).json({ message: "The AI provider could not generate this quiz right now. Please retry shortly." });
-    }
+    const payload = result.payload as GeminiQuizResponse;
     let raw = payload.candidates?.[0]?.content?.parts?.map((part) => part.text || "").join("").trim() || "";
     raw = raw.replace(/^\u0060\u0060\u0060(?:json)?\s*/i, "").replace(/\s*\u0060\u0060\u0060$/, "").trim();
     const start = raw.indexOf("{");
@@ -116,6 +113,9 @@ export const generateQuiz = async (req: Request, res: Response) => {
   } catch (error) {
     const status = (error as Error & { status?: number }).status;
     if (status === 429) return res.status(429).json({ message: "Gemini quota is currently exhausted. Please wait and retry." });
+    if (error instanceof GeminiProviderError && (status === 401 || status === 403)) {
+      return res.status(503).json({ message: "Gemini rejected the configured API key. Check GEMINI_API_KEY on the server." });
+    }
     console.error("Quiz generation error:", error instanceof Error ? error.message : "unknown error");
     return res.status(502).json({ message: "Quiz generation failed. Try again, or upload a PDF with more selectable text." });
   }
