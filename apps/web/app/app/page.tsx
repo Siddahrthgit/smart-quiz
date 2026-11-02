@@ -30,7 +30,7 @@ const navItems = [
   ['▧', 'Image tools', '/services'],
   ['▷', 'Video tools', '/services'],
   ['◫', 'Projects & workflows', '/services'],
-  ['⚙', 'Settings', '/settings'],
+  ['⚙', 'Settings', '/app'],
 ];
 
 const quickActions = [
