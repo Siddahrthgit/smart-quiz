@@ -133,6 +133,77 @@ A route existing is not proof that its tool is implemented. Dashboard CTAs must 
 - Tool-specific validation and action logs.
 - Quotas, rate limits, error handling and observability.
 
+
+## AI-first, human-controlled creation model
+
+The core interaction across Business, Learn Space and Workplace is **AI creates the first draft; the user reviews, edits and owns the final work**. Dia should be available inside each tool with context appropriate to the active workspace.
+
+### Standard creation flow
+
+1. The user describes the goal in ordinary language, selects a template, or provides source material.
+2. Dia asks only for essential missing details and can suggest sensible defaults clearly marked for review.
+3. Dia creates an editable first draft in the correct native tool:
+   - text/script → rich-text or document editor
+   - spreadsheet/table → editable grid with formulas and clearly identified assumptions
+   - drawing/diagram → editable canvas objects and connectors
+   - graph/chart → editable chart linked to its underlying data
+   - invoice/receipt → draft transaction document, never a posted or paid transaction
+   - presentation/report → editable slides or document
+4. The user can accept, edit, redraw, rearrange, regenerate selected parts, or discard the draft.
+5. Dia provides feedback: checks, explanations, missing information, inconsistencies, improvement suggestions and optional alternative versions.
+6. The user explicitly saves, exports, publishes or commits the result. Autosave may preserve drafts, but must not silently publish or execute consequential actions.
+
+### Business examples
+
+- "Make an invoice for these items" → Dia prepares a draft invoice with line items, totals and configurable tax assumptions; the owner checks customer details, prices, tax and numbering before issuing it.
+- "Set up a small grocery shop spreadsheet" → Dia creates editable product, purchase, sales and stock sheets with explained formulas.
+- "Design a promotion poster" → Dia creates an editable layout and copy; the owner changes branding, prices, dates and images.
+- "Review this monthly sales data" → Dia prepares charts and a draft report, identifies anomalies and explains the calculations.
+- "Create a billing workflow" → Dia proposes the steps and configuration; the owner approves before any live transaction or integration is enabled.
+
+### Learner examples
+
+- "Explain this topic and make notes" → Dia creates structured notes, examples and questions in an editable notebook.
+- "Draw a water-cycle diagram" → Dia creates editable labeled shapes and arrows on the drawing canvas.
+- "Plot this experiment data" → Dia builds an editable graph with axes, units, data points and a short interpretation.
+- "Help me solve this problem" → Dia shows the method and reasoning appropriate to the learning mode; the learner can write their own solution and request feedback.
+- "Make revision questions from this PDF" → Dia drafts questions with answer explanations and links them to the source where possible.
+
+### Feedback modes
+
+Each tool should support:
+- **Review:** identify errors, missing fields, unclear writing or inconsistent values.
+- **Explain:** describe how a draft, formula, diagram or result works.
+- **Improve:** suggest revisions while preserving the original.
+- **Compare:** show alternatives or before/after changes.
+- **Teach:** guide the learner step by step rather than only giving a final answer.
+- **Validate:** run deterministic checks where possible, and label AI judgments as suggestions rather than verified facts.
+
+### Editing and provenance requirements
+
+- AI output must remain editable in the native tool; avoid flattening diagrams or tables into images when editable objects are possible.
+- Keep the user's original source and the AI-generated draft distinguishable.
+- Provide undo/redo and version history for meaningful edits.
+- Show formulas, assumptions, units, source references and generated assets where relevant.
+- Clearly label AI-generated content and let the user regenerate only selected sections.
+- Never fabricate real business facts, customer details, grades, citations or measured data. Ask for missing inputs or mark assumptions.
+- For learning, support hints and feedback that help the student understand and produce their own work.
+- User confirmation is required before sending messages, issuing invoices, recording payments, changing stock, publishing content, deleting data or performing other consequential actions.
+- Apply workspace authorization before Dia reads private documents or writes changes. A prompt must never grant access the user does not already have.
+
+### AI-first acceptance criteria
+
+A tool is not AI-enabled merely because it has a chat box. It is complete when:
+- Dia can create a structured draft in that tool's actual data format.
+- The draft opens in an editable interface and survives save/reopen.
+- The user can edit it without requiring another AI call.
+- Review/feedback is grounded in the current document and its data.
+- Regeneration does not silently overwrite user edits.
+- Permissions, audit logs, error states and confirmation gates are tested.
+- The UI distinguishes AI suggestions from deterministic calculations and verified records.
+
+Preserve the existing Gemini-only provider constraint. Dia should call server-side tool actions with validated schemas and permission checks; never expose provider credentials or trust AI output as authorization.
+
 ## Definition of done
 
 A feature is complete only when its UI, API, persistence, authorization, validation, error states, tests, responsive behavior and deployment checks work together. A mock card, placeholder route or local-only browser draft is not a completed production feature.
