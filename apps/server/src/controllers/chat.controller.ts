@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import { DocumentPage, getUploadedDocumentByIdForUser } from "../data/store";
+import { generateGeminiContent, GeminiProviderError } from "../services/gemini.service";
 
 const MAX_MESSAGE_CHARS = 8_000;
 const MAX_CONTEXT_CHARS = 48_000;
@@ -67,82 +68,19 @@ async function callGeminiText(
   const configuredModel = decodeURIComponent(
     endpoint.split("/models/")[1]?.split(":")[0] || "unknown",
   );
-  // Keep fallback attempts bounded. A model-specific 429/503 may not affect
-  // every model available to the same API key.
-  const models = [...new Set(enableWebSearch
-    // Google Search grounding is available on the Gemini 2.5 free tier.
-    // Gemini 3.x grounding requires paid-tier access; don't retry the same
-    // unsupported search request against models that cannot serve free-tier grounding.
-    ? [configuredModel, "gemini-2.5-flash"]
-    : [
-        configuredModel,
-        "gemini-3.5-flash-lite",
-        "gemini-flash-lite-latest",
-        "gemini-3.1-flash-lite",
-        "gemini-2.5-flash-lite",
-      ])];
-  let response: globalThis.Response | undefined;
-  let payload: GeminiResponse = {};
-  let usedModel = configuredModel;
-
-  for (const model of models) {
-    usedModel = model;
-    const modelEndpoint =
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
-    try {
-      response = await fetch(modelEndpoint, {
-        method: "POST",
-        headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
-        body: JSON.stringify(requestBody),
-        signal: AbortSignal.timeout(30_000),
-      });
-    } catch (requestError) {
-      console.error("Gemini task-step network request failed", {
-        endpointModel: model,
-        error: requestError instanceof Error ? requestError.message : "Unknown network error",
-      });
-      response = undefined;
-      // Network/time-out failures may be transient; try the next model.
-      continue;
-    }
-
-    payload = (await response.json().catch(() => ({}))) as GeminiResponse;
-    if (response.ok) break;
-
-    console.error("Gemini task-step request failed", {
-      status: response.status,
-      endpointModel: model,
-      providerStatus: payload.error?.message
-        ? String(payload.error.message).slice(0, 500)
-        : "No provider error message",
-    });
-
-    // Authentication and malformed-request errors are not helped by a fallback.
-    // A 404 can mean one fallback model is unavailable, so continue to the next
-    // candidate instead of terminating the entire fallback chain.
-    if ([400, 401, 403].includes(response.status)) break;
-    if (![404, 429, 500, 502, 503, 504].includes(response.status)) break;
-  }
-
-  if (!response) {
-    throw new Error("Gemini could not be reached after trying the configured model and fallback models.");
-  }
-  if (!response.ok) {
-    const message =
-      response.status === 429
-        ? "All available Gemini model attempts reached a rate or quota limit. Check your Google AI Studio usage and retry after the quota window resets."
-        : response.status === 401 || response.status === 403
-          ? "IIA could not authenticate with its AI provider. Check the server API key and permissions."
-          : response.status === 404
-            ? "The configured Gemini model was not found. Check GEMINI_MODEL."
-            : response.status >= 500
-              ? "Gemini is temporarily unavailable across the attempted models. Please retry later."
-              : "Gemini rejected a task step. Check the server logs for the provider error.";
-    const error = new Error(message);
-    (error as Error & { status?: number }).status = response.status;
-    throw error;
-  }
-
+  const fallbackModels = enableWebSearch
+    ? ["gemini-2.5-flash"]
+    : ["gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-3.1-flash-lite", "gemini-2.5-flash-lite"];
+  const result = await generateGeminiContent({
+    apiKey,
+    primaryModel: configuredModel,
+    fallbackModels,
+    requestBody,
+    timeoutMs: 30_000,
+    logContext: "chat-task-step",
+  });
+  const payload = result.payload as GeminiResponse;
+  const usedModel = result.model;
   const candidate = payload.candidates?.[0];
   const text = candidate?.content?.parts?.map((part) => part.text || "").join("").trim();
   if (!text) {
@@ -299,51 +237,20 @@ export const chatWithIIA = async (req: Request, res: Response) => {
     };
     if (useWebSearch) requestBody.tools = [{ google_search: {} }];
 
-    // Normal chat must have the same bounded model fallback as multi-step chat.
-    // Fallback only for transient quota/service/network failures; do not mask auth/config errors.
-    const configuredModel = requestModel;
-    const chatModels = [...new Set(useWebSearch
-      ? [configuredModel, "gemini-2.5-flash"]
-      : [configuredModel, "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash-lite"])];
-    let upstream: globalThis.Response | undefined;
-    let payload: GeminiResponse = {};
-    let usedModel = configuredModel;
-    for (const attemptModel of chatModels) {
-      usedModel = attemptModel;
-      const attemptEndpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(attemptModel)}:generateContent`;
-      try {
-        upstream = await fetch(attemptEndpoint, {
-          method: "POST",
-          headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
-          body: JSON.stringify(requestBody),
-          signal: AbortSignal.timeout(30_000),
-        });
-      } catch (requestError) {
-        console.error("Gemini chat network request failed", {
-          model: attemptModel,
-          error: requestError instanceof Error ? requestError.message : "Unknown network error",
-        });
-        upstream = undefined;
-        continue;
-      }
-      payload = (await upstream.json().catch(() => ({}))) as GeminiResponse;
-      if (upstream.ok) break;
-      console.error("Gemini chat request failed", {
-        status: upstream.status,
-        model: attemptModel,
-        providerMessage: payload.error?.message ? String(payload.error.message).slice(0, 400) : "No provider message",
-      });
-      if (![429, 500, 502, 503, 504].includes(upstream.status)) break;
-    }
-    if (!upstream) {
-      return res.status(502).json({ message: "IIA could not reach Gemini after trying its available models. Please retry shortly." });
-    }
-    if (!upstream.ok) {
-      if (upstream.status === 429) return res.status(429).json({ message: "All available Gemini models are currently rate-limited. Please retry after the quota window resets." });
-      if (upstream.status === 401 || upstream.status === 403) return res.status(502).json({ message: "IIA could not authenticate with its AI provider. Check the server API key." });
-      if (upstream.status === 404) return res.status(502).json({ message: "The configured Gemini model was not found. Check GEMINI_MODEL." });
-      return res.status(502).json({ message: "Gemini is temporarily unavailable across the attempted models. Please try again later." });
-    }
+    // Normal chat uses the shared provider retry policy while preserving the
+    // existing prompt, Search grounding, PDF context, and response contract.
+    const result = await generateGeminiContent({
+      apiKey,
+      primaryModel: requestModel,
+      fallbackModels: useWebSearch
+        ? ["gemini-2.5-flash"]
+        : ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash-lite"],
+      requestBody,
+      timeoutMs: 30_000,
+      logContext: "chat",
+    });
+    const payload = result.payload as GeminiResponse;
+    const usedModel = result.model;
     const candidate = payload.candidates?.[0];
     const answer = candidate?.content?.parts?.map((part) => part.text || "").join("").trim();
     if (!answer) return res.status(502).json({ message: "The AI provider returned no text. Please rephrase your message." });
