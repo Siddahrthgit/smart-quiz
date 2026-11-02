@@ -204,6 +204,49 @@ A tool is not AI-enabled merely because it has a chat box. It is complete when:
 
 Preserve the existing Gemini-only provider constraint. Dia should call server-side tool actions with validated schemas and permission checks; never expose provider credentials or trust AI output as authorization.
 
+
+### Civil engineering and CAD workspace
+
+IIA must include a dedicated **Civil Engineering & CAD** tool collection, available according to the user's workspace permissions. It should support both AutoCAD-oriented drafting workflows and Civil 3D-oriented civil design workflows. These are planned capabilities; do not claim native DWG/DXF editing or full Autodesk application compatibility until a real engine or supported integration has been implemented and tested.
+
+#### AutoCAD-oriented drafting
+- Create and edit 2D drafting content: lines, polylines, circles, arcs, dimensions, annotations, layers and blocks.
+- Generate drawing sheets, title blocks, symbols and reusable engineering templates.
+- Import supported drawing files for review and extract drawing metadata where technically supported.
+- Export supported formats such as DXF, PDF and image; DWG support must be explicitly validated before advertising it.
+- AI can draft a first-pass plan, section, detail, dimensioning scheme or drawing annotation from a written brief and user-supplied dimensions.
+- User can edit every generated object, layer, dimension and annotation in the drawing workspace.
+
+#### Civil 3D-oriented civil engineering
+- Civil survey point and coordinate data import, validation and visualization.
+- Surface and contour visualization from supplied survey data.
+- Alignment and profile design assistance.
+- Longitudinal and cross sections, corridor concept workflows and quantity take-off support.
+- Pipe network and grading design assistance where supported by the underlying geometry engine.
+- Civil engineering calculations, tables, reports and drawing sheet generation.
+- Templates for roads, drainage, water supply, earthworks and site development.
+
+#### AI-first engineering workflow
+- User describes the engineering task and supplies required units, coordinate system, survey data, design criteria and constraints.
+- Dia generates an editable preliminary drawing/model or calculation package only where the geometry engine supports it.
+- Dia checks dimensions, units, layer conventions, data completeness and configurable design criteria; it must identify assumptions and flag items requiring a qualified engineer's review.
+- The engineer edits, verifies and approves the design before issue or construction use.
+- Preserve source data, calculation steps, design assumptions and revisions for traceability.
+
+#### Engineering safety and compatibility boundaries
+- Do not fabricate survey points, elevations, soil parameters, loads, utility locations, code requirements or design approvals.
+- Do not present AI-generated geometry or calculations as construction-ready or code-compliant without independent validation against the applicable standards and qualified professional review.
+- Distinguish a native CAD file from a preview, generated DXF, PDF, SVG or image. State exactly which formats are supported.
+- Autodesk AutoCAD and Civil 3D are proprietary products. Do not imply IIA contains Autodesk software, has an Autodesk partnership, or can fully replace those products. Use supported file exchange or a verified licensed integration where appropriate.
+- Keep engineering project files private by default, with project-level access control and version history.
+
+#### CAD and civil engineering acceptance criteria
+- Generated geometry must be editable, dimensionally consistent and reproducible from saved source data.
+- Units, coordinate reference system, scale and drawing settings must be explicit.
+- Import/export round-trip tests must verify geometry and metadata preservation for each advertised format.
+- Include regression tests for geometry operations and calculations, plus clear unsupported-feature errors.
+- Engineering outputs require a visible review status and must never be auto-issued or auto-submitted.
+
 ## Definition of done
 
 A feature is complete only when its UI, API, persistence, authorization, validation, error states, tests, responsive behavior and deployment checks work together. A mock card, placeholder route or local-only browser draft is not a completed production feature.
