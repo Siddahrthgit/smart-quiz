@@ -15,27 +15,27 @@ type Product = {
 };
 
 const products: Product[] = [
-  { name: 'IIA Business', label: 'Pro', description: 'Plan practical AI workflows, review business processes, and explore implementation support for your team.', icon: '▦', tags: ['Business AI', 'Workflows', 'Pro'], href: '/business', action: 'Explore business', popular: true },
+  { name: 'IIA Business', label: 'Pro', description: 'Plan practical AI workflows, review business processes, and explore implementation support for your team.', icon: '▦', tags: ['Business AI', 'Workflows', 'Pro'], href: '/business/workspace', action: 'Explore business', popular: true },
   { name: 'Dia', label: 'AI Assistant', description: 'Ask questions, clarify ideas, and get help turning a task into clear next steps.', icon: '✦', tags: ['Chat', 'Research', 'Writing'], href: '/workspace', action: 'Start a conversation' },
   { name: 'AI Tools', label: 'Tools & workflows', description: 'Explore available AI services for documents, productivity, engineering, and creative work.', icon: '⌘', tags: ['Productivity', 'Documents', 'Analysis'], href: '/services', action: 'Browse AI tools' },
-  { name: 'Study & Learn', label: 'Study space', description: 'Work with study PDFs, practice quizzes, and review your answers.', icon: '▤', tags: ['PDF study', 'Quizzes', 'Learning'], href: 'https://iiagenerate.duckdns.org', action: 'Open study space' },
+  { name: 'Study & Learn', label: 'Study space', description: 'Work with study PDFs, practice quizzes, and review your answers.', icon: '▤', tags: ['PDF study', 'Quizzes', 'Learning'], href: '/learn', action: 'Open study space' },
 ];
 
 const navItems = [
   ['⌂', 'Home', '/app'],
-  ['▦', 'IIA Business', '/business'],
+  ['▦', 'IIA Business', '/business/workspace'],
   ['✦', 'Dia (AI Assistant)', '/workspace'],
   ['⌘', 'AI Tools', '/services'],
   ['▤', 'Documents', '/workspace'],
   ['▧', 'Image tools', '/services'],
   ['▷', 'Video tools', '/services'],
   ['◫', 'Projects & workflows', '/services'],
-  ['⚙', 'Settings', '/app'],
+  ['⚙', 'Settings', '/settings'],
 ];
 
 const quickActions = [
-  { icon: '↥', title: 'Upload Document', detail: 'PDFs and study files', href: '/workspace' },
-  { icon: '▧', title: 'Explore image tools', detail: 'Check available creative services', href: '/services' },
+  { icon: '↥', title: 'Upload Document', detail: 'PDF, DOCX, TXT and more', href: '/workspace' },
+  { icon: '▧', title: 'Generate Image', detail: 'Create visuals with available tools', href: '/services' },
   { icon: '✦', title: 'Start Chat with Dia', detail: 'Ask your AI assistant', href: '/workspace' },
   { icon: '⌘', title: 'Explore AI Tools', detail: 'Browse the service catalogue', href: '/services' },
 ];
@@ -126,15 +126,15 @@ export default function IiaAppDashboard() {
   const initials = name.split(/\s+/).slice(0, 2).map((part) => part[0]?.toUpperCase()).join('') || 'SY';
 
   const palette = isLight ? {
-    page: '#f3f5fb', sidebar: '#ffffff', panel: '#ffffff', panel2: '#f7f8fc', text: '#182033', muted: '#69738a', border: '#e2e6f0', accent: '#6557e8', soft: '#eeebff', shadow: '0 12px 36px rgba(27, 35, 70, .06)'
+    page: '#090a09', sidebar: '#080908', panel: '#10110f', panel2: '#171815', text: '#f4f0e7', muted: '#a6a095', border: '#2b2a25', accent: '#d7bd8a', soft: '#30291e', shadow: '0 14px 42px rgba(0,0,0,.24)'
   } : {
-    page: '#0a0b12', sidebar: '#0d0e17', panel: '#121420', panel2: '#171927', text: '#f2f3fa', muted: '#9297ad', border: '#272a3a', accent: '#a99bff', soft: '#292342', shadow: '0 14px 42px rgba(0,0,0,.18)'
+    page: '#090a09', sidebar: '#080908', panel: '#10110f', panel2: '#171815', text: '#f4f0e7', muted: '#a6a095', border: '#2b2a25', accent: '#d7bd8a', soft: '#30291e', shadow: '0 14px 42px rgba(0,0,0,.24)'
   };
   const styles: Record<string, CSSProperties> = {
     shell: { minHeight: '100vh', background: palette.page, color: palette.text, display: 'flex', fontFamily: 'Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif', fontSize: 14 },
     sidebar: { width: 248, flex: '0 0 248px', minHeight: '100vh', background: palette.sidebar, borderRight: `1px solid ${palette.border}`, display: 'flex', flexDirection: 'column', padding: '25px 16px 18px', position: 'sticky', top: 0, height: '100vh' },
     brand: { display: 'flex', alignItems: 'center', gap: 11, padding: '2px 10px 28px' },
-    brandIcon: { width: 37, height: 37, borderRadius: 12, display: 'grid', placeItems: 'center', color: '#fff', background: 'linear-gradient(135deg,#8e7bff,#5943c8)', fontSize: 22, fontWeight: 800, boxShadow: '0 7px 20px rgba(117,93,255,.25)' },
+    brandIcon: { width: 37, height: 37, borderRadius: 12, display: 'grid', placeItems: 'center', color: '#211b11', background: 'linear-gradient(135deg,#e8d2a7,#9c8152)', fontSize: 22, fontWeight: 800, boxShadow: '0 7px 20px rgba(117,93,255,.25)' },
     nav: { display: 'grid', gap: 5 },
     main: { minWidth: 0, flex: 1, padding: '0 34px 44px' },
     topbar: { height: 82, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 18, borderBottom: `1px solid ${palette.border}`, marginBottom: 30 },
@@ -144,7 +144,7 @@ export default function IiaAppDashboard() {
     muted: { color: palette.muted },
     productGrid: { display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 14 },
     card: { border: `1px solid ${palette.border}`, background: palette.panel, borderRadius: 16, padding: 19, minWidth: 0, display: 'flex', flexDirection: 'column', minHeight: 228, boxShadow: palette.shadow },
-    primaryButton: { border: 0, borderRadius: 10, padding: '10px 13px', background: palette.accent, color: isLight ? '#fff' : '#17132a', fontWeight: 700, textDecoration: 'none', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 7 },
+    primaryButton: { border: 0, borderRadius: 10, padding: '10px 13px', background: palette.accent, color: '#211b11', fontWeight: 700, textDecoration: 'none', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 7 },
     quietButton: { border: `1px solid ${palette.border}`, borderRadius: 10, padding: '10px 12px', background: palette.panel2, color: palette.text, fontWeight: 600, textDecoration: 'none', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 7 },
   };
 
@@ -155,7 +155,7 @@ export default function IiaAppDashboard() {
         <div style={{ ...styles.brandIcon, margin: '0 auto 18px', width: 50, height: 50, fontSize: 27 }}>i</div>
         <h1 style={{ fontSize: 27, margin: '0 0 10px' }}>Your IIA workspace</h1>
         <p style={{ color: palette.muted, lineHeight: 1.7, margin: '0 0 24px' }}>Sign in to open your personalized dashboard. Your existing IIA session is checked before dashboard content is shown.</p>
-        <a href="/workspace" style={styles.primaryButton}>Sign in or create account <span>→</span></a>
+        <a href="/login" style={styles.primaryButton}>Sign in or create account <span>→</span></a>
         <p style={{ color: palette.muted, fontSize: 12, marginTop: 20 }}>Already signed in? Return here after signing in to refresh your session.</p>
       </section>
     </main>
@@ -166,7 +166,7 @@ export default function IiaAppDashboard() {
       <aside style={styles.sidebar} className="iia-dashboard-sidebar">
         <div style={styles.brand}>
           <div style={styles.brandIcon}>i</div>
-          <div><div style={{ fontWeight: 800, fontSize: 15, letterSpacing: '-.04em' }}>integrated<span style={{ color: palette.accent }}>ia</span></div><div style={{ color: palette.muted, fontSize: 10, marginTop: 4 }}>Integrated Intelligence Agent</div></div>
+          <div><div style={{ fontWeight: 800, fontSize: 15, letterSpacing: '-.04em' }}><span style={{ fontFamily: 'Georgia, serif', fontSize: 28, letterSpacing: '-.06em' }}>IIA</span></div><div style={{ color: palette.muted, fontSize: 10, marginTop: 4 }}>Integrated Intelligence Agent</div></div>
         </div>
         <div style={{ color: palette.muted, fontSize: 10, fontWeight: 800, letterSpacing: '.15em', padding: '0 12px 11px' }}>WORKSPACE</div>
         <nav style={styles.nav} aria-label="Main navigation">
@@ -175,7 +175,7 @@ export default function IiaAppDashboard() {
         <div style={{ marginTop: 'auto', borderTop: `1px solid ${palette.border}`, paddingTop: 16 }}>
           <div style={{ padding: '10px 11px', display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
             <div style={{ width: 34, height: 34, borderRadius: 12, background: palette.soft, color: palette.accent, display: 'grid', placeItems: 'center', fontWeight: 800 }}>{initials}</div>
-            <div style={{ minWidth: 0, flex: 1 }}><div style={{ fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</div><div style={{ color: palette.muted, fontSize: 11, marginTop: 3 }}>Personal workspace</div></div>
+            <div style={{ minWidth: 0, flex: 1 }}><div style={{ fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</div><div style={{ color: palette.muted, fontSize: 11, marginTop: 3 }}>Integrated Intelligence Agent</div></div>
           </div>
           <button onClick={handleLogout} style={{ width: '100%', border: 0, background: 'transparent', color: palette.muted, padding: '11px 12px', textAlign: 'left', borderRadius: 10, cursor: 'pointer' }}>↪ &nbsp; Log out</button>
         </div>
@@ -212,7 +212,7 @@ export default function IiaAppDashboard() {
         </section>
 
         <section style={{ marginBottom: 29 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'end', gap: 12, marginBottom: 15 }}><div><h2 style={styles.sectionTitle}>Explore Our Products</h2><p style={{ color: palette.muted, margin: '6px 0 0' }}>Purpose-built spaces for work, learning, and creating.</p></div><a href="/services" style={{ color: palette.accent, textDecoration: 'none', fontWeight: 700, whiteSpace: 'nowrap' }}>View all tools ↗</a></div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'end', gap: 12, marginBottom: 15 }}><div><h2 style={styles.sectionTitle}>Explore Our Products</h2><p style={{ color: palette.muted, margin: '6px 0 0' }}>One AI workspace for learning, creating and growing.</p></div><a href="/services" style={{ color: palette.accent, textDecoration: 'none', fontWeight: 700, whiteSpace: 'nowrap' }}>View all tools ↗</a></div>
           <div style={styles.productGrid} className="iia-dashboard-products">
             {filteredProducts.map((product) => <article key={product.name} style={styles.card}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 18 }}><div style={{ width: 42, height: 42, borderRadius: 13, display: 'grid', placeItems: 'center', background: palette.soft, color: palette.accent, fontSize: 21 }}>{product.icon}</div>{product.popular ? <span style={{ color: palette.accent, fontSize: 10, fontWeight: 800, background: palette.soft, padding: '5px 8px', borderRadius: 99 }}>POPULAR</span> : <span style={{ color: palette.muted, fontSize: 10, border: `1px solid ${palette.border}`, padding: '5px 8px', borderRadius: 99 }}>{product.label}</span>}</div>
@@ -233,7 +233,7 @@ export default function IiaAppDashboard() {
         </section>
 
         <section id="projects" style={{ ...styles.section, padding: 22 }}>
-          <div style={{ display: 'flex', alignItems: 'end', justifyContent: 'space-between', gap: 12, marginBottom: 17 }}><div><h2 style={styles.sectionTitle}>Applications & Products</h2><p style={{ color: palette.muted, margin: '6px 0 0' }}>Your starting point for every IIA product.</p></div><span style={{ color: palette.muted, fontSize: 11 }}>{filteredProducts.length} products</span></div>
+          <div style={{ display: 'flex', alignItems: 'end', justifyContent: 'space-between', gap: 12, marginBottom: 17 }}><div><h2 style={styles.sectionTitle}>Applications & Products</h2><p style={{ color: palette.muted, margin: '6px 0 0' }}>Everything you need in one place.</p></div><span style={{ color: palette.muted, fontSize: 11 }}>{filteredProducts.length} products</span></div>
           <div style={{ display: 'grid', gap: 10 }}>
             {filteredProducts.map((product) => <div key={product.name} style={{ border: `1px solid ${palette.border}`, borderRadius: 12, padding: '14px 15px', display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
               <div style={{ width: 40, height: 40, flex: '0 0 40px', display: 'grid', placeItems: 'center', borderRadius: 12, background: palette.soft, color: palette.accent, fontSize: 19 }}>{product.icon}</div>
