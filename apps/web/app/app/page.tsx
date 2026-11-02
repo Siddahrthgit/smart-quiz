@@ -17,7 +17,7 @@ type Product = {
 const products: Product[] = [
   { name: 'IIA Business', label: 'Pro', description: 'Plan practical AI workflows, review business processes, and explore implementation support for your team.', icon: '▦', tags: ['Business AI', 'Workflows', 'Pro'], href: '/business/workspace', action: 'Explore business', popular: true },
   { name: 'Dia', label: 'AI Assistant', description: 'Ask questions, clarify ideas, and get help turning a task into clear next steps.', icon: '✦', tags: ['Chat', 'Research', 'Writing'], href: '/workspace', action: 'Start a conversation' },
-  { name: 'AI Tools', label: 'Tools & workflows', description: 'Explore available AI services for documents, productivity, engineering, and creative work.', icon: '⌘', tags: ['Productivity', 'Documents', 'Analysis'], href: '/services', action: 'Browse AI tools' },
+  { name: 'AI Tools', label: 'Tools & workflows', description: 'Explore available AI services for documents, productivity, engineering, and creative work.', icon: '⌘', tags: ['Productivity', 'Documents', 'Analysis'], href: '/tools', action: 'Browse AI tools' },
   { name: 'Study & Learn', label: 'Study space', description: 'Work with study PDFs, practice quizzes, and review your answers.', icon: '▤', tags: ['PDF study', 'Quizzes', 'Learning'], href: '/learn', action: 'Open study space' },
 ];
 
@@ -25,7 +25,7 @@ const navItems = [
   ['⌂', 'Home', '/app'],
   ['▦', 'IIA Business', '/business/workspace'],
   ['✦', 'Dia (AI Assistant)', '/workspace'],
-  ['⌘', 'AI Tools', '/services'],
+  ['⌘', 'AI Tools', '/tools'],
   ['▤', 'Documents', '/workspace'],
   ['▧', 'Image tools', '/services'],
   ['▷', 'Video tools', '/services'],
@@ -35,9 +35,9 @@ const navItems = [
 
 const quickActions = [
   { icon: '↥', title: 'Upload Document', detail: 'PDF, DOCX, TXT and more', href: '/workspace' },
-  { icon: '▧', title: 'Generate Image', detail: 'Create visuals with available tools', href: '/services' },
+  { icon: '▧', title: 'Generate Image', detail: 'Create visuals with available tools', href: '/tools' },
   { icon: '✦', title: 'Start Chat with Dia', detail: 'Ask your AI assistant', href: '/workspace' },
-  { icon: '⌘', title: 'Explore AI Tools', detail: 'Browse the service catalogue', href: '/services' },
+  { icon: '⌘', title: 'Explore AI Tools', detail: 'Browse the service catalogue', href: '/tools' },
 ];
 
 export default function IiaAppDashboard() {
@@ -212,7 +212,7 @@ export default function IiaAppDashboard() {
         </section>
 
         <section style={{ marginBottom: 29 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'end', gap: 12, marginBottom: 15 }}><div><h2 style={styles.sectionTitle}>Explore Our Products</h2><p style={{ color: palette.muted, margin: '6px 0 0' }}>One AI workspace for learning, creating and growing.</p></div><a href="/services" style={{ color: palette.accent, textDecoration: 'none', fontWeight: 700, whiteSpace: 'nowrap' }}>View all tools ↗</a></div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'end', gap: 12, marginBottom: 15 }}><div><h2 style={styles.sectionTitle}>Explore Our Products</h2><p style={{ color: palette.muted, margin: '6px 0 0' }}>One AI workspace for learning, creating and growing.</p></div><a href="/tools" style={{ color: palette.accent, textDecoration: 'none', fontWeight: 700, whiteSpace: 'nowrap' }}>View all tools ↗</a></div>
           <div style={styles.productGrid} className="iia-dashboard-products">
             {filteredProducts.map((product) => <article key={product.name} style={styles.card}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 18 }}><div style={{ width: 42, height: 42, borderRadius: 13, display: 'grid', placeItems: 'center', background: palette.soft, color: palette.accent, fontSize: 21 }}>{product.icon}</div>{product.popular ? <span style={{ color: palette.accent, fontSize: 10, fontWeight: 800, background: palette.soft, padding: '5px 8px', borderRadius: 99 }}>POPULAR</span> : <span style={{ color: palette.muted, fontSize: 10, border: `1px solid ${palette.border}`, padding: '5px 8px', borderRadius: 99 }}>{product.label}</span>}</div>
