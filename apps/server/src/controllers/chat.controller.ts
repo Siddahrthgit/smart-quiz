@@ -266,8 +266,11 @@ export const chatWithIIA = async (req: Request, res: Response) => {
       webSearch: useWebSearch ? { performed: true, queries: candidate?.groundingMetadata?.webSearchQueries || [], sources } : { performed: false, sources: [] },
     });
   } catch (error) {
-    const timedOut = error instanceof Error && error.name === "TimeoutError";
-    if (!timedOut) console.error("IIA chat request failed", error);
+    if (error instanceof GeminiProviderError && error.status === 429) {
+      return res.status(429).json({ message: "All available Gemini models are currently rate-limited. Please retry after the quota window resets." });
+    }
+    const timedOut = error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
+    if (!timedOut) console.error("IIA chat request failed", error instanceof Error ? error.message : "unknown error");
     return res.status(timedOut ? 504 : 502).json({ message: timedOut ? "IIA's AI request timed out. Please try again." : "IIA could not reach its AI provider." });
   }
 };
