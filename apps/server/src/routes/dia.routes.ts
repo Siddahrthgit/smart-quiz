@@ -1,5 +1,6 @@
 import { Router } from "express";
 import rateLimit from "express-rate-limit";
+import { generateGeminiContent, GeminiProviderError } from "../services/gemini.service";
 
 const router = Router();
 const diaLimiter = rateLimit({
@@ -41,26 +42,22 @@ router.post("/", diaLimiter, async (req, res) => {
   ].join(" ");
 
   try {
-    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: systemPrompt }] },
-        contents: [{ role: "user", parts: [{ text: message }] }],
-        generationConfig: { temperature: 0.2, maxOutputTokens: 3000 },
-        ...(shouldResearch ? { tools: [{ google_search: {} }] } : {}),
-      }),
-      signal: AbortSignal.timeout(45000),
+    const requestBody = {
+      systemInstruction: { parts: [{ text: systemPrompt }] },
+      contents: [{ role: "user", parts: [{ text: message }] }],
+      generationConfig: { temperature: 0.2, maxOutputTokens: 3000 },
+      ...(shouldResearch ? { tools: [{ google_search: {} }] } : {}),
+    };
+    const result = await generateGeminiContent({
+      apiKey,
+      primaryModel: model,
+      fallbackModels: shouldResearch ? ["gemini-2.5-flash"] : ["gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-3.1-flash-lite", "gemini-2.5-flash-lite"],
+      requestBody,
+      timeoutMs: 45000,
+      logContext: "Dia",
     });
-    const payload = await response.json().catch(() => ({})) as GeminiPayload;
-    if (!response.ok) {
-      console.error("Dia Gemini request failed", { status: response.status, model, providerMessage: payload.error?.message?.slice(0, 300) });
-      const status = response.status === 429 ? 429 : response.status === 401 || response.status === 403 ? 503 : 502;
-      return res.status(status).json({ message: response.status === 429
-        ? "Dia has reached the AI provider's current quota. Please try again later."
-        : "Dia could not complete this request. Check the server's Gemini configuration and logs." });
-    }
-
+    const payload = result.payload;
+    const usedModel = result.model;
     const candidate = payload.candidates?.[0];
     const reply = candidate?.content?.parts?.map((part) => part.text || "").join("").trim();
     if (!reply) {
@@ -72,8 +69,12 @@ router.post("/", diaLimiter, async (req, res) => {
       .filter((web, index, all) => all.findIndex((item) => item.uri === web.uri) === index)
       .slice(0, 8)
       .map((web) => ({ url: web.uri, title: web.title || web.uri }));
-    return res.json({ reply, sources, researched: shouldResearch, model });
+    return res.json({ reply, sources, researched: shouldResearch, model: usedModel });
   } catch (error) {
+    if (error instanceof GeminiProviderError) {
+      if (error.status === 429) return res.status(429).json({ message: "Dia has reached the AI provider's current quota. Please try again later." });
+      if (error.status === 401 || error.status === 403) return res.status(503).json({ message: "Dia could not authenticate with its AI provider. Check the server's Gemini configuration and logs." });
+    }
     console.error("Dia request failed", error instanceof Error ? error.message : "unknown error");
     return res.status(502).json({ message: "Dia could not reach the AI provider. Please try again shortly." });
   }
