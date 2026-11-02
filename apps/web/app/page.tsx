@@ -84,21 +84,20 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="portal-pricing" id="pricing"><div className="portal-section-heading"><div className="portal-eyebrow">IIA PRO</div><h2>More room to get things done.</h2><p>Understand the proposed IIA Pro plan before enquiring. These prices are indicative and are not active checkout offers.</p></div><div className="portal-pricing-card"><div className="portal-pricing-copy"><span className="portal-product-tag">PRO · PROPOSED PLAN</span><h3>IIA Pro</h3><p>For people who use IIA regularly for questions, planning, document assistance, and multitasking.</p><ul><li>Unlimited standard IIA chat, subject to fair use</li><li>Multitasking across supported workflows</li><li>Access to available standard IIA features</li><li>Explore the 1,000-entry service catalogue</li></ul><small>Fair-use policy applies. Advanced API calls, image/video generation, third-party provider charges, and specialist services may have separate limits or prices. Not available for purchase until checkout and plan enforcement are live.</small></div><div className="portal-pricing-amount"><div className="portal-price-option"><span>Monthly subscription · proposed</span><strong>NPR 1,000</strong><span>/ month</span></div><div className="portal-price-option portal-price-option-annual"><span>Annual subscription · proposed</span><strong>NPR 5,000</strong><span>/ year</span></div><a className="portal-button portal-button-primary" href="https://wa.me/9779844430032?text=Hello%20IIA%2C%20I%27m%20interested%20in%20the%20proposed%20IIA%20Pro%20plans.%20Please%20confirm%20availability%20and%20fair-use%20terms." target="_blank" rel="noreferrer">Ask about Pro ↗</a></div></div></section>      <section className="portal-services-teaser" id="catalogue">
+      <section className="portal-pricing" id="pricing"><div className="portal-section-heading"><div className="portal-eyebrow">IIA PRO</div><h2>More room to get things done.</h2><p>Understand the proposed IIA Pro plan before enquiring. These prices are indicative and are not active checkout offers.</p></div><div className="portal-pricing-card"><div className="portal-pricing-copy"><span className="portal-product-tag">PRO · PROPOSED PLAN</span><h3>IIA Pro</h3><p>For people who use IIA regularly for questions, planning, document assistance, and multitasking.</p><ul><li>Unlimited standard IIA chat, subject to fair use</li><li>Multitasking across supported workflows</li><li>Access to available standard IIA features</li><li>Explore the 1,000-entry service catalogue</li></ul><small>Fair-use policy applies. Advanced API calls, image/video generation, third-party provider charges, and specialist services may have separate limits or prices. Not available for purchase until checkout and plan enforcement are live.</small></div><div className="portal-pricing-amount"><div className="portal-price-option"><span>Monthly subscription · proposed</span><strong>NPR 1,000</strong><span>/ month</span></div><div className="portal-price-option portal-price-option-annual"><span>Annual subscription · proposed</span><strong>NPR 5,000</strong><span>/ year</span></div><a className="portal-button portal-button-primary" href="https://wa.me/9779844430032?text=Hello%20IIA%2C%20I%27m%20interested%20in%20the%20proposed%20IIA%20Pro%20plans.%20Please%20confirm%20availability%20and%20fair-use%20terms." target="_blank" rel="noreferrer">Ask about Pro ↗</a></div></div></section>      <section className="portal-services-teaser" id="spaces">
         <div className="portal-services-copy">
-          <div className="portal-eyebrow">EXPLORE THE FULL CATALOGUE</div>
-          <h2>One catalogue. <span>1,000 ways to get started.</span></h2>
-          <p>Find a service by outcome: learning, documents, engineering, creative work, business workflows, or automation. Catalogue entries may describe planned services; availability is shown within each listing.</p>
+          <div className="portal-eyebrow">CHOOSE YOUR SPACE</div>
+          <h2>One platform. <span>Two spaces to do your best work.</span></h2>
+          <p>Choose the experience that matches your goals. Business Space brings your business workflows together. Learners Space gives you a focused place to study, create, and grow.</p>
           <div className="portal-services-actions">
-            <a className="portal-button portal-button-primary" href="/services">Browse 1,000 AI services <span>↗</span></a>
-            <a className="portal-button portal-button-quiet" href="#pricing">View proposed pricing <span>↓</span></a>
+            <a className="portal-button portal-button-primary" href="/business/workspace">Business Space <span>↗</span></a>
+            <a className="portal-button portal-button-quiet" href="/learn">Learners Space <span>↗</span></a>
           </div>
         </div>
         <div className="portal-services-stats">
-          <div><strong>1,000</strong><span>service listings</span></div>
-          <div><strong>20</strong><span>focus categories</span></div>
-          <div><strong>NPR 150</strong><span>proposed per task</span></div>
-          <small>Prices and availability must be confirmed. Checkout and plan enforcement may not yet be active.</small>
+          <div><strong>Business</strong><span>Manage work and operations</span></div>
+          <div><strong>Learners</strong><span>Study, practice and create</span></div>
+          <small>Sign in to access your workspace and the tools available to your account.</small>
         </div>
       </section>
 
