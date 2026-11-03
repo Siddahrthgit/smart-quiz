@@ -114,6 +114,8 @@ class Parser {
     if (token.type === "string") return token.value;
     if (token.value === "(") { const value = this.comparison(); this.expect(")"); return value; }
     if (token.type === "identifier") {
+      if (token.value.toUpperCase() === "TRUE") return true;
+      if (token.value.toUpperCase() === "FALSE") return false;
       if (this.accept("(")) {
         const args: (FormulaValue | RangeValue)[] = [];
         if (!this.accept(")")) {
