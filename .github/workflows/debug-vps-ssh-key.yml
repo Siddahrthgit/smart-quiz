@@ -18,8 +18,10 @@ jobs:
           fi
 
           printf '%s' "${VPS_SSH_KEY}" | wc -c | awk '{print "byte_count=" $1}'
-          printf '%s\n' "${VPS_SSH_KEY}" | head -n 1 | wc -c | awk '{print "first_line_length=" $1}'
-          echo "has_newline_detected=false"
-          if printf '%s' "${VPS_SSH_KEY}" | grep -q $'\n'; then
+          first_line=$(printf '%s' "${VPS_SSH_KEY}" | sed -n '1p')
+          printf '%s' "$first_line" | wc -c | awk '{print "first_line_length=" $1}'
+          if [[ "$VPS_SSH_KEY" == *$'\n'* ]]; then
             echo "has_newline_detected=true"
+          else
+            echo "has_newline_detected=false"
           fi
