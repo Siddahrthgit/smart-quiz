@@ -15,6 +15,7 @@ import diaRoutes from "./routes/dia.routes";
 import analyticsRoutes from "./routes/analytics.routes";
 import competitorsRoutes from "./routes/competitors.routes";
 import capabilitiesRoutes from "./routes/capabilities.routes";
+import spreadsheetsRoutes from "./routes/spreadsheets.routes";
 import { analyticsMiddleware } from "./analytics/analytics.middleware";
 
 dotenv.config();
@@ -27,19 +28,56 @@ if (isProduction && (!jwtSecret || Buffer.byteLength(jwtSecret, "utf8") < 32 || 
 if (!isProduction && !jwtSecret) process.env.JWT_SECRET = "dev-only-insecure-secret";
 
 const app = express();
+
+// Baseline response hardening. The web app and API are same-origin; cross-origin
+// access is enabled only for explicitly configured origins.
+app.disable("x-powered-by");
+const configuredProxyHops = Number(process.env.TRUST_PROXY_HOPS ?? (isProduction ? "1" : "0"));
+if (!Number.isInteger(configuredProxyHops) || configuredProxyHops < 0 || configuredProxyHops > 3) {
+  throw new Error("TRUST_PROXY_HOPS must be an integer from 0 to 3.");
+}
+app.set("trust proxy", configuredProxyHops);
+
+app.use((_req, res, next) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "DENY");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  res.setHeader("Cross-Origin-Resource-Policy", "same-origin");
+  res.setHeader("Cross-Origin-Opener-Policy", "same-origin");
+  res.setHeader("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
+  res.setHeader("Cache-Control", "no-store");
+  if (isProduction) {
+    res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+  }
+  next();
+});
+
+const allowedOrigins = (process.env.CORS_ORIGIN || "")
+  .split(",").map((origin) => origin.trim()).filter(Boolean);
+if (allowedOrigins.length > 0) {
+  app.use(cors({
+    origin(origin, callback) {
+      if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+      return callback(new Error("Origin not allowed by CORS"));
+    },
+    credentials: false,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Authorization", "Content-Type"],
+    maxAge: 600,
+  }));
+}
 const PORT = Number(process.env.PORT || 5000);
 const uploadsDir = path.resolve(process.env.UPLOADS_DIR || path.join(process.cwd(), "uploads"));
 fs.mkdirSync(uploadsDir, { recursive: true });
 
-if (!isProduction && process.env.CORS_ORIGIN) {
-  app.use(cors({ origin: process.env.CORS_ORIGIN.split(",").map((origin) => origin.trim()) }));
-}
 app.use(express.json({ limit: "1mb" }));
 // Record privacy-conscious request metrics without storing request bodies or IP addresses.
 app.use(analyticsMiddleware);
 app.use("/api/analytics", analyticsRoutes);
 app.use("/api/competitors", competitorsRoutes);
 app.use("/api/capabilities", capabilitiesRoutes);
+app.use("/api/spreadsheets", spreadsheetsRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/quiz", quizRoutes);
 app.use("/api/results", resultRoutes);
@@ -166,6 +204,9 @@ app.use((err: unknown, _req: express.Request, res: express.Response, _next: expr
   return res.status(500).json({ message: "Internal server error" });
 });
 
-app.listen(PORT, "0.0.0.0", () => {
+const httpServer = app.listen(PORT, "0.0.0.0", () => {
   console.log(`Server listening on port ${PORT}`);
 });
+httpServer.requestTimeout = 30_000;
+httpServer.headersTimeout = 35_000;
+httpServer.keepAliveTimeout = 5_000;

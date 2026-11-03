@@ -14,7 +14,31 @@ export type UploadedDocument = {
   id: string; filename: string; originalName: string; mimeType: string; size: number;
   url: string; uploadedAt: string; extractedText?: string; pages?: DocumentPage[]; ownerUserId?: string;
 };
-type StoreSnapshot = { users: User[]; quizzes: Quiz[]; attempts: Attempt[]; uploadedDocuments: UploadedDocument[] };
+export type SpreadsheetCell = string;
+export type SpreadsheetSheet = { id: string; name: string; rows: SpreadsheetCell[][] };
+export type SpreadsheetVersion = { id: string; createdAt: string; name: string; sheets: SpreadsheetSheet[]; note?: string };
+export type SpreadsheetDocument = {
+  id: string;
+  name: string;
+  ownerUserId: string;
+  workspaceId: string;
+  sheets: SpreadsheetSheet[];
+  version: number;
+  createdAt: string;
+  updatedAt: string;
+  deleted: boolean;
+  versions: SpreadsheetVersion[];
+};
+export type WorkspaceMembership = { id: string; userId: string; workspaceId: string; role: string; createdAt: string };
+
+type StoreSnapshot = {
+  users: User[];
+  quizzes: Quiz[];
+  attempts: Attempt[];
+  uploadedDocuments: UploadedDocument[];
+  spreadsheets: SpreadsheetDocument[];
+  workspaceMemberships: WorkspaceMembership[];
+};
 
 const seed: StoreSnapshot = {
   users: [{
@@ -25,8 +49,12 @@ const seed: StoreSnapshot = {
     id: "quiz_1", title: "Frontend Fundamentals", description: "Sample quiz",
     questions: [{ id: "q1", text: "What does JWT stand for?", options: ["Java Web Token", "JSON Web Token", "JavaScript Web Text"], correctOptionIndex: 1 }],
   }],
-  attempts: [], uploadedDocuments: [],
+  attempts: [],
+  uploadedDocuments: [],
+  spreadsheets: [],
+  workspaceMemberships: [],
 };
+
 const dataFile = path.resolve(process.env.DATA_FILE || path.join(process.cwd(), "data", "store.json"));
 function ensureDataDirectory() { fs.mkdirSync(path.dirname(dataFile), { recursive: true }); }
 function persist(snapshot: StoreSnapshot) {
@@ -35,6 +63,7 @@ function persist(snapshot: StoreSnapshot) {
   fs.writeFileSync(temporaryFile, JSON.stringify(snapshot, null, 2), { mode: 0o600 });
   fs.renameSync(temporaryFile, dataFile);
 }
+
 function loadSnapshot(): StoreSnapshot {
   ensureDataDirectory();
   if (!fs.existsSync(dataFile)) { persist(seed); return structuredClone(seed); }
@@ -44,9 +73,16 @@ function loadSnapshot(): StoreSnapshot {
         !Array.isArray(parsed.attempts) || !Array.isArray(parsed.uploadedDocuments)) {
       throw new Error("Persisted store has an invalid shape");
     }
-    const snapshot = parsed as StoreSnapshot;
-    // Keep the public sample quiz available even when an older persistent store
-    // was created before the sample quiz was seeded.
+
+    const snapshot: StoreSnapshot = {
+      users: parsed.users ?? [],
+      quizzes: parsed.quizzes ?? [],
+      attempts: parsed.attempts ?? [],
+      uploadedDocuments: parsed.uploadedDocuments ?? [],
+      spreadsheets: Array.isArray(parsed.spreadsheets) ? parsed.spreadsheets : [],
+      workspaceMemberships: Array.isArray(parsed.workspaceMemberships) ? parsed.workspaceMemberships : [],
+    };
+
     if (!snapshot.quizzes.some((quiz) => quiz.id === "quiz_1")) {
       snapshot.quizzes.unshift(structuredClone(seed.quizzes[0]));
       persist(snapshot);
@@ -56,29 +92,205 @@ function loadSnapshot(): StoreSnapshot {
     throw new Error(`Cannot load persistent IIA data from ${dataFile}: ${error instanceof Error ? error.message : "invalid JSON"}`);
   }
 }
+
 const initial = loadSnapshot();
 export const users: User[] = initial.users;
 export const quizzes: Quiz[] = initial.quizzes;
 export const attempts: Attempt[] = initial.attempts;
 export const uploadedDocuments: UploadedDocument[] = initial.uploadedDocuments;
-function saveStore() { persist({ users, quizzes, attempts, uploadedDocuments }); }
+export const spreadsheets: SpreadsheetDocument[] = initial.spreadsheets;
+export const workspaceMemberships: WorkspaceMembership[] = initial.workspaceMemberships;
+function saveStore() { persist({ users, quizzes, attempts, uploadedDocuments, spreadsheets, workspaceMemberships }); }
+
 export function findUserByEmail(email: string) {
   const normalizedEmail = email.trim().toLowerCase();
   return users.find((user) => user.email.toLowerCase() === normalizedEmail);
 }
+
 export function createUser(data: { name: string; email: string; password: string }) {
   const user: User = { id: randomUUID(), name: data.name.trim(), email: data.email.trim().toLowerCase(), password: data.password, createdAt: new Date().toISOString() };
-  users.push(user); saveStore(); return user;
+  users.push(user);
+  ensureWorkspaceMembership(user.id, user.id, "owner");
+  saveStore();
+  return user;
 }
+
+export function ensureWorkspaceMembership(userId: string, workspaceId: string, role = "member") {
+  if (!userId || !workspaceId) return false;
+  const alreadyMember = workspaceMemberships.some((membership) => membership.userId === userId && membership.workspaceId === workspaceId);
+  if (!alreadyMember) {
+    workspaceMemberships.push({ id: randomUUID(), userId, workspaceId, role, createdAt: new Date().toISOString() });
+    saveStore();
+  }
+  return true;
+}
+
+export function userHasWorkspaceAccess(userId: string, workspaceId: string) {
+  return workspaceMemberships.some((membership) => membership.userId === userId && membership.workspaceId === workspaceId);
+}
+
+export function listSpreadsheetsForUser(userId: string, workspaceId?: string) {
+  return spreadsheets
+    .filter((spreadsheet) => spreadsheet.ownerUserId === userId && !spreadsheet.deleted && (!workspaceId || spreadsheet.workspaceId === workspaceId))
+    .sort((left, right) => Date.parse(right.updatedAt).valueOf() - Date.parse(left.updatedAt).valueOf());
+}
+
+export function getSpreadsheetByIdForUser(id: string, userId: string) {
+  return spreadsheets.find((spreadsheet) => spreadsheet.id === id && spreadsheet.ownerUserId === userId && !spreadsheet.deleted);
+}
+
+export function createSpreadsheet(data: { name: string; ownerUserId: string; workspaceId: string; sheets: SpreadsheetSheet[] }) {
+  const workspaceId = data.workspaceId || data.ownerUserId;
+  if (!userHasWorkspaceAccess(data.ownerUserId, workspaceId)) {
+    throw new Error("User does not have access to the requested workspace");
+  }
+  const now = new Date().toISOString();
+  const normalizedSheets = (data.sheets ?? []).map((sheet) => ({
+    id: sheet.id || randomUUID(),
+    name: sheet.name || "Sheet1",
+    rows: sheet.rows.map((row) => [...row]),
+  }));
+
+  const spreadsheet: SpreadsheetDocument = {
+    id: randomUUID(),
+    name: data.name.trim() || "Untitled spreadsheet",
+    ownerUserId: data.ownerUserId,
+    workspaceId,
+    sheets: normalizedSheets,
+    version: 1,
+    createdAt: now,
+    updatedAt: now,
+    deleted: false,
+    versions: [{
+      id: randomUUID(),
+      createdAt: now,
+      name: data.name.trim() || "Untitled spreadsheet",
+      sheets: structuredClone(normalizedSheets),
+      note: "Initial version",
+    }],
+  };
+
+  spreadsheets.unshift(spreadsheet);
+  saveStore();
+  return spreadsheet;
+}
+
+export function updateSpreadsheetRecord(id: string, userId: string, data: { name?: string; workspaceId?: string; sheets?: SpreadsheetSheet[] }) {
+  const spreadsheet = spreadsheets.find((item) => item.id === id && item.ownerUserId === userId && !item.deleted);
+  if (!spreadsheet) return undefined;
+
+  if (data.workspaceId && !userHasWorkspaceAccess(userId, data.workspaceId)) return undefined;
+  const workspaceId = data.workspaceId || spreadsheet.workspaceId;
+  const nextName = data.name ? data.name.trim() || spreadsheet.name : spreadsheet.name;
+  const nextSheets = data.sheets ? data.sheets.map((sheet) => ({
+    id: sheet.id || randomUUID(),
+    name: sheet.name || "Sheet1",
+    rows: sheet.rows.map((row) => [...row]),
+  })) : spreadsheet.sheets;
+
+  spreadsheet.name = nextName;
+  spreadsheet.workspaceId = workspaceId;
+  spreadsheet.sheets = nextSheets;
+  spreadsheet.updatedAt = new Date().toISOString();
+  spreadsheet.version += 1;
+  spreadsheet.versions.push({
+    id: randomUUID(),
+    createdAt: spreadsheet.updatedAt,
+    name: nextName,
+    sheets: structuredClone(nextSheets),
+    note: "Saved update",
+  });
+
+  saveStore();
+  return spreadsheet;
+}
+
+export function duplicateSpreadsheet(id: string, userId: string) {
+  const source = spreadsheets.find((item) => item.id === id && item.ownerUserId === userId && !item.deleted);
+  if (!source) return undefined;
+
+  const now = new Date().toISOString();
+  const copy: SpreadsheetDocument = {
+    ...structuredClone(source),
+    id: randomUUID(),
+    name: `${source.name} Copy`,
+    createdAt: now,
+    updatedAt: now,
+    version: 1,
+    deleted: false,
+    versions: [{
+      id: randomUUID(),
+      createdAt: now,
+      name: `${source.name} Copy`,
+      sheets: structuredClone(source.sheets),
+      note: "Duplicated from original",
+    }],
+  };
+
+  spreadsheets.unshift(copy);
+  saveStore();
+  return copy;
+}
+
+export function renameSpreadsheet(id: string, userId: string, name: string) {
+  const spreadsheet = spreadsheets.find((item) => item.id === id && item.ownerUserId === userId && !item.deleted);
+  if (!spreadsheet) return undefined;
+
+  spreadsheet.name = name.trim() || spreadsheet.name;
+  spreadsheet.updatedAt = new Date().toISOString();
+  saveStore();
+  return spreadsheet;
+}
+
+export function deleteSpreadsheet(id: string, userId: string) {
+  const spreadsheet = spreadsheets.find((item) => item.id === id && item.ownerUserId === userId && !item.deleted);
+  if (!spreadsheet) return false;
+
+  spreadsheet.deleted = true;
+  spreadsheet.updatedAt = new Date().toISOString();
+  saveStore();
+  return true;
+}
+
+export function getSpreadsheetVersions(id: string, userId: string) {
+  const spreadsheet = spreadsheets.find((item) => item.id === id && item.ownerUserId === userId && !item.deleted);
+  return spreadsheet ? spreadsheet.versions : [];
+}
+
+export function restoreSpreadsheetVersion(id: string, userId: string, versionId: string) {
+  const spreadsheet = spreadsheets.find((item) => item.id === id && item.ownerUserId === userId && !item.deleted);
+  if (!spreadsheet) return undefined;
+
+  const version = spreadsheet.versions.find((item) => item.id === versionId);
+  if (!version) return undefined;
+
+  spreadsheet.name = version.name;
+  spreadsheet.sheets = structuredClone(version.sheets);
+  spreadsheet.updatedAt = new Date().toISOString();
+  spreadsheet.version += 1;
+  spreadsheet.versions.push({
+    id: randomUUID(),
+    createdAt: spreadsheet.updatedAt,
+    name: version.name,
+    sheets: structuredClone(version.sheets),
+    note: "Restored from version",
+  });
+
+  saveStore();
+  return spreadsheet;
+}
+
 export function getQuizById(id: string) { return quizzes.find((quiz) => quiz.id === id); }
 export function createQuiz(data: { title: string; description: string; questions: Question[]; ownerUserId: string; sourceDocumentId: string }) {
   const quiz: Quiz = { id: randomUUID(), title: data.title, description: data.description, questions: data.questions, ownerUserId: data.ownerUserId, sourceDocumentId: data.sourceDocumentId, createdAt: new Date().toISOString() };
   quizzes.unshift(quiz); saveStore(); return quiz;
 }
+
 export function createAttempt(data: { userId: string; quizId: string; score: number; totalQuestions: number; percentage: number; passed: boolean }) {
   const attempt: Attempt = { id: randomUUID(), userId: data.userId, quizId: data.quizId, score: data.score, totalQuestions: data.totalQuestions, percentage: data.percentage, passed: data.passed, createdAt: new Date().toISOString() };
   attempts.push(attempt); saveStore(); return attempt;
 }
+
 export function createUploadedDocument(data: {
   filename: string; originalName: string; mimeType: string; size: number; url: string;
   extractedText?: string; pages?: DocumentPage[]; ownerUserId?: string;
@@ -90,6 +302,7 @@ export function createUploadedDocument(data: {
   };
   uploadedDocuments.push(document); saveStore(); return document;
 }
+
 export function getUploadedDocumentById(id: string) { return uploadedDocuments.find((document) => document.id === id); }
 export function getUploadedDocumentByIdForUser(id: string, userId: string) {
   return uploadedDocuments.find((document) => document.id === id && document.ownerUserId === userId);
