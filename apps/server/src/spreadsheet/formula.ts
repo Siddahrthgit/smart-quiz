@@ -169,7 +169,7 @@ class Parser {
       return args[truth ? 1 : 2] as FormulaValue;
     }
     const values = this.expand(args);
-    const numeric = values.filter(v => typeof v === "number" || typeof v === "boolean" || (typeof v === "string" && v.trim() !== "")).map(toNumber);
+    const numeric = values.filter(v => typeof v === "number" || typeof v === "boolean" || (typeof v === "string" && v.trim() !== "" && Number.isFinite(Number(v)))).map(toNumber);
     switch (name) {
       case "SUM": return numeric.reduce((a, b) => a + b, 0);
       case "AVERAGE": return numeric.length ? numeric.reduce((a, b) => a + b, 0) / numeric.length : 0;
