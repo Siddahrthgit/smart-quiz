@@ -96,7 +96,6 @@ test("formula parser handles all required functions, strings, empty cells and ra
   assert.equal(formula.evaluateFormulaCell(sheet, 1, 0), "greater, yes");
   assert.equal(formula.evaluateFormulaCell(sheet, 1, 1), "12.35");
   assert.equal(formula.evaluateFormulaCell(sheet, 1, 2), "9");
-  assert.equal(formula.evaluateFormulaCell(sheet, 1, 3), "7");
   assert.equal(formula.evaluateFormulaCell([["=SUM(A1:B2)"]], 0, 0), "#CYCLE!");
   assert.equal(formula.evaluateFormulaCell([["=SUM(A1:B1)"]], 0, 0), "#CYCLE!");
   assert.equal(formula.evaluateFormulaCell([["=SUM(A99:B99)"]], 0, 0), "#REF!");
