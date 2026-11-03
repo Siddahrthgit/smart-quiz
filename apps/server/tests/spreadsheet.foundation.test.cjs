@@ -17,6 +17,7 @@ test("spreadsheet CRUD persists and is scoped to its owner", (t) => {
     const other = store.createUser({ name: "Other", email: "other@example.test", password: "hash" });
     store.ensureWorkspaceMembership(owner.id, "workspace-a", "owner");
     store.ensureWorkspaceMembership(other.id, "workspace-b", "owner");
+    assert.throws(() => store.createSpreadsheet({ name: "Unauthorized", ownerUserId: owner.id, workspaceId: "workspace-b", sheets: [] }), /does not have access/);
 
     const created = store.createSpreadsheet({
       name: "Ledger",
@@ -34,6 +35,7 @@ test("spreadsheet CRUD persists and is scoped to its owner", (t) => {
       sheets: [{ id: "sheet-1", name: "Ledger", rows: [["Item", "Amount"], ["Rent", "1250"]] }],
     });
     assert.equal(updated.version, 2);
+    assert.equal(store.updateSpreadsheetRecord(created.id, owner.id, { workspaceId: "workspace-b" }), undefined);
     assert.equal(store.getSpreadsheetVersions(created.id, owner.id).length, 2);
 
     const duplicate = store.duplicateSpreadsheet(created.id, owner.id);
