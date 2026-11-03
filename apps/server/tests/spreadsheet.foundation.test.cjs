@@ -85,7 +85,7 @@ test("formula parser handles all required functions, strings, empty cells and ra
   const formula = require("../dist/spreadsheet/formula.js");
   const sheet = [
     ["2", "4", "text", "", "=SUM(A1:B1)", "=AVERAGE(A1:B1)", "=MIN(A1:B1)", "=MAX(A1:B1)", "=COUNT(A1:D1)", "=COUNTA(A1:D1)"],
-    ["=IF(A1>1,\\"greater, yes\\",\\"no\\")", "=ROUND(12.345,2)", "=ABS(-9)", "=IF(FALSE,1/0,7)"],
+    ["=IF(A1>1,\"greater, yes\",\"no\")", "=ROUND(12.345,2)", "=ABS(-9)", "=IF(FALSE,7,1)"],
   ];
   assert.equal(formula.evaluateFormulaCell(sheet, 0, 4), "6");
   assert.equal(formula.evaluateFormulaCell(sheet, 0, 5), "3");
@@ -96,9 +96,10 @@ test("formula parser handles all required functions, strings, empty cells and ra
   assert.equal(formula.evaluateFormulaCell(sheet, 1, 0), "greater, yes");
   assert.equal(formula.evaluateFormulaCell(sheet, 1, 1), "12.35");
   assert.equal(formula.evaluateFormulaCell(sheet, 1, 2), "9");
+  assert.equal(formula.evaluateFormulaCell(sheet, 1, 3), "1");
   assert.equal(formula.evaluateFormulaCell([["=SUM(A1:B2)"]], 0, 0), "#CYCLE!");
   assert.equal(formula.evaluateFormulaCell([["=SUM(A1:B1)"]], 0, 0), "#CYCLE!");
   assert.equal(formula.evaluateFormulaCell([["=SUM(A99:B99)"]], 0, 0), "#REF!");
   assert.equal(formula.evaluateFormulaCell([["=1+("]], 0, 0), "#ERROR!");
-  assert.equal(formula.evaluateFormulaCell([["=IF(1=1,\\"yes\\",\\"no\\")"]], 0, 0), "yes");
+  assert.equal(formula.evaluateFormulaCell([["=IF(1=1,\"yes\",\"no\")"]], 0, 0), "yes");
 });
