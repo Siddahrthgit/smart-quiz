@@ -133,7 +133,7 @@ function applyFunction(name: string, args: FormulaValue[], sheet: Sheet, stack: 
 
   switch (name.toUpperCase()) {
     case "SUM": {
-      return flattened.reduce((total, value) => total + (toNumber(value) ?? 0), 0);
+      return flattened.reduce<number>((total, value) => total + (toNumber(value) ?? 0), 0);
     }
     case "AVERAGE": {
       const values = flattened.map((value) => toNumber(value)).filter((value): value is number => value !== null);
