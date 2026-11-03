@@ -1,0 +1,25 @@
+name: Debug VPS SSH key
+
+on:
+  workflow_dispatch:
+
+jobs:
+  debug:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check VPS_SSH_KEY shape
+        shell: bash
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          if [ -z "${VPS_SSH_KEY}" ]; then
+            echo "VPS_SSH_KEY is empty"
+            exit 0
+          fi
+
+          printf '%s' "${VPS_SSH_KEY}" | wc -c | awk '{print "byte_count=" $1}'
+          printf '%s\n' "${VPS_SSH_KEY}" | head -n 1 | wc -c | awk '{print "first_line_length=" $1}'
+          echo "has_newline_detected=false"
+          if printf '%s' "${VPS_SSH_KEY}" | grep -q $'\n'; then
+            echo "has_newline_detected=true"
+          fi
