@@ -141,7 +141,9 @@ export function getSpreadsheetByIdForUser(id: string, userId: string) {
 
 export function createSpreadsheet(data: { name: string; ownerUserId: string; workspaceId: string; sheets: SpreadsheetSheet[] }) {
   const workspaceId = data.workspaceId || data.ownerUserId;
-  ensureWorkspaceMembership(data.ownerUserId, workspaceId, "owner");
+  if (!userHasWorkspaceAccess(data.ownerUserId, workspaceId)) {
+    throw new Error("User does not have access to the requested workspace");
+  }
   const now = new Date().toISOString();
   const normalizedSheets = (data.sheets ?? []).map((sheet) => ({
     id: sheet.id || randomUUID(),
@@ -177,7 +179,8 @@ export function updateSpreadsheetRecord(id: string, userId: string, data: { name
   const spreadsheet = spreadsheets.find((item) => item.id === id && item.ownerUserId === userId && !item.deleted);
   if (!spreadsheet) return undefined;
 
-  const workspaceId = data.workspaceId && userHasWorkspaceAccess(userId, data.workspaceId) ? data.workspaceId : spreadsheet.workspaceId;
+  if (data.workspaceId && !userHasWorkspaceAccess(userId, data.workspaceId)) return undefined;
+  const workspaceId = data.workspaceId || spreadsheet.workspaceId;
   const nextName = data.name ? data.name.trim() || spreadsheet.name : spreadsheet.name;
   const nextSheets = data.sheets ? data.sheets.map((sheet) => ({
     id: sheet.id || randomUUID(),
