@@ -39,7 +39,32 @@ jobs:
           else
             echo "contains_carriage_return=false"
           fi
-          if grep -q $'\n' "$key_file"; then
+          if [[ "$VPS_SSH_KEY" == *
+
+          case "$first_line" in
+            "-----BEGIN OPENSSH PRIVATE KEY-----"|"-----BEGIN RSA PRIVATE KEY-----"|"-----BEGIN EC PRIVATE KEY-----"|"-----BEGIN DSA PRIVATE KEY-----"|"-----BEGIN PRIVATE KEY-----")
+              echo "recognized_private_key_header=true"
+              ;;
+            *)
+              echo "recognized_private_key_header=false"
+              ;;
+          esac
+
+          case "$last_line" in
+            "-----END OPENSSH PRIVATE KEY-----"|"-----END RSA PRIVATE KEY-----"|"-----END EC PRIVATE KEY-----"|"-----END DSA PRIVATE KEY-----"|"-----END PRIVATE KEY-----")
+              echo "recognized_private_key_footer=true"
+              ;;
+            *)
+              echo "recognized_private_key_footer=false"
+              ;;
+          esac
+
+          if ssh-keygen -y -P "" -f "$key_file" >/dev/null 2>&1; then
+            echo "ssh_keygen_parseable_without_passphrase=true"
+          else
+            echo "ssh_keygen_parseable_without_passphrase=false"
+          fi
+\n'* ]]; then
             echo "contains_line_feed=true"
           else
             echo "contains_line_feed=false"
