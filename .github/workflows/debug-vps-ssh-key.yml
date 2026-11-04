@@ -3,23 +3,93 @@ name: Debug VPS SSH key
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   debug:
     runs-on: ubuntu-latest
     steps:
-      - name: Check VPS_SSH_KEY shape
+      - name: Inspect secret metadata and parseability (never print key)
         shell: bash
         env:
           VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
         run: |
-          if [ -z "${VPS_SSH_KEY}" ]; then
-            echo "VPS_SSH_KEY is empty"
+          set -euo pipefail
+          if [[ -z "${VPS_SSH_KEY}" ]]; then
+            echo "secret_present=false"
             exit 0
           fi
+          echo "secret_present=true"
 
-          printf '%s' "${VPS_SSH_KEY}" | wc -c | awk '{print "byte_count=" $1}'
-          printf '%s\n' "${VPS_SSH_KEY}" | head -n 1 | wc -c | awk '{print "first_line_length=" $1}'
-          echo "has_newline_detected=false"
-          if printf '%s' "${VPS_SSH_KEY}" | grep -q $'\n'; then
-            echo "has_newline_detected=true"
+          key_file="$(mktemp)"
+          trap 'rm -f "$key_file"' EXIT
+          chmod 600 "$key_file"
+          printf '%s' "$VPS_SSH_KEY" > "$key_file"
+
+          byte_count="$(wc -c < "$key_file" | tr -d ' ')"
+          first_line="$(head -n 1 "$key_file")"
+          last_line="$(tail -n 1 "$key_file")"
+          first_line_length="$(printf '%s' "$first_line" | wc -c | tr -d ' ')"
+
+          printf 'byte_count=%s\n' "$byte_count"
+          printf 'first_line_length=%s\n' "$first_line_length"
+          if grep -q $'\r' "$key_file"; then
+            echo "contains_carriage_return=true"
+          else
+            echo "contains_carriage_return=false"
+          fi
+          if [[ "$VPS_SSH_KEY" == *
+
+          case "$first_line" in
+            "-----BEGIN OPENSSH PRIVATE KEY-----"|"-----BEGIN RSA PRIVATE KEY-----"|"-----BEGIN EC PRIVATE KEY-----"|"-----BEGIN DSA PRIVATE KEY-----"|"-----BEGIN PRIVATE KEY-----")
+              echo "recognized_private_key_header=true"
+              ;;
+            *)
+              echo "recognized_private_key_header=false"
+              ;;
+          esac
+
+          case "$last_line" in
+            "-----END OPENSSH PRIVATE KEY-----"|"-----END RSA PRIVATE KEY-----"|"-----END EC PRIVATE KEY-----"|"-----END DSA PRIVATE KEY-----"|"-----END PRIVATE KEY-----")
+              echo "recognized_private_key_footer=true"
+              ;;
+            *)
+              echo "recognized_private_key_footer=false"
+              ;;
+          esac
+
+          if ssh-keygen -y -P "" -f "$key_file" >/dev/null 2>&1; then
+            echo "ssh_keygen_parseable_without_passphrase=true"
+          else
+            echo "ssh_keygen_parseable_without_passphrase=false"
+          fi
+\n'* ]]; then
+            echo "contains_line_feed=true"
+          else
+            echo "contains_line_feed=false"
+          fi
+
+          case "$first_line" in
+            "-----BEGIN OPENSSH PRIVATE KEY-----"|"-----BEGIN RSA PRIVATE KEY-----"|"-----BEGIN EC PRIVATE KEY-----"|"-----BEGIN DSA PRIVATE KEY-----"|"-----BEGIN PRIVATE KEY-----")
+              echo "recognized_private_key_header=true"
+              ;;
+            *)
+              echo "recognized_private_key_header=false"
+              ;;
+          esac
+
+          case "$last_line" in
+            "-----END OPENSSH PRIVATE KEY-----"|"-----END RSA PRIVATE KEY-----"|"-----END EC PRIVATE KEY-----"|"-----END DSA PRIVATE KEY-----"|"-----END PRIVATE KEY-----")
+              echo "recognized_private_key_footer=true"
+              ;;
+            *)
+              echo "recognized_private_key_footer=false"
+              ;;
+          esac
+
+          if ssh-keygen -y -P "" -f "$key_file" >/dev/null 2>&1; then
+            echo "ssh_keygen_parseable_without_passphrase=true"
+          else
+            echo "ssh_keygen_parseable_without_passphrase=false"
           fi
