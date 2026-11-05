@@ -139,19 +139,19 @@ export default function ServicesCataloguePage() {
             <span className="service-catalogue-plan-label">EXPECTED PRICE</span>
             <h3>IIA Pro</h3>
             <div className="service-catalogue-plan-price">NPR 1,000 <span>/ month</span></div>
-            <p>Proposed monthly access to eligible IIA services as they become available.</p>
+            <p>Expected monthly access to eligible IIA services as they become available.</p>
             <ul><li>One month of eligible service access</li><li>Usage subject to fair-use limits</li><li>Confirm coverage before purchase</li></ul>
             <a href="https://wa.me/9779844430032?text=Hello%20IIA%2C%20please%20confirm%20the%20NPR%201000%20per%20month%20IIA%20Pro%20plan%2C%20service%20coverage%2C%20limits%2C%20and%20availability." target="_blank" rel="noreferrer">Ask about IIA Pro ↗</a>
-            <small>Proposed plan only. Checkout, subscription entitlements, renewals, and included usage are not yet confirmed as implemented.</small>
+            <small>Expected launch plan. Checkout, subscription entitlements, renewals, and included usage are not yet confirmed as implemented.</small>
           </article>
           <article className="service-catalogue-plan">
             <span className="service-catalogue-plan-label">EXPECTED PRICE</span>
             <h3>IIA Pro Annual</h3>
             <div className="service-catalogue-plan-price">NPR 5,000 <span>/ year</span></div>
-            <p>Proposed annual access to eligible IIA services as they become available.</p>
+            <p>Expected annual access to eligible IIA services as they become available.</p>
             <ul><li>One year of eligible service access</li><li>Usage subject to fair-use limits</li><li>Confirm coverage before purchase</li></ul>
             <a href="https://wa.me/9779844430032?text=Hello%20IIA%2C%20please%20confirm%20the%20NPR%205000%20per%20year%20IIA%20Pro%20plan%2C%20service%20coverage%2C%20limits%2C%20and%20availability." target="_blank" rel="noreferrer">Ask about annual access ↗</a>
-            <small>Proposed plan only. Checkout and annual entitlements are not yet confirmed as implemented.</small>
+            <small>Expected launch plan. Checkout and annual entitlements are not yet confirmed as implemented.</small>
           </article>
         </div>
       </section>
