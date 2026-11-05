@@ -19,7 +19,7 @@ const suggestions = [
 
 type AuthUser = { id: string; name: string; email: string };
 type ConversationMessage = { id: string; role: 'user' | 'assistant'; content: string; createdAt: string; sources?: { url: string; title: string }[] };
-type ProjectContext = { id: string; name: string; description: string; space: 'business' | 'learn' | 'workplace' };
+type ProjectContext = { id: string; name: string; description: string; space: 'business' | 'learn' | 'workplace'; workspaceId: string };
 
 type UploadedDocument = {
   id: string;
@@ -96,7 +96,7 @@ export default function HomePage() {
             project = Array.isArray(projectPayload.projects) ? projectPayload.projects.find((item: ProjectContext) => item.id === requestedProjectId) || null : null;
             if (active && project) setProjectContext(project);
           }
-          const historyUrl = project ? `/api/conversations?projectId=${encodeURIComponent(project.id)}` : '/api/conversations';
+          const historyUrl = project ? `/api/conversations?projectId=${encodeURIComponent(project.id)}&workspaceId=${encodeURIComponent(project.workspaceId)}` : '/api/conversations';
           const historyResponse = await fetch(historyUrl, { headers: { authorization: `Bearer ${savedToken}` }, cache: 'no-store' });
           const historyPayload = await historyResponse.json().catch(() => ({}));
           const latest = Array.isArray(historyPayload.conversations) ? historyPayload.conversations[0] : undefined;
@@ -219,7 +219,7 @@ export default function HomePage() {
         const createResponse = await fetch('/api/conversations', {
           method: 'POST',
           headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
-          body: JSON.stringify({ space: projectContext?.space || 'general', ...(projectContext ? { projectId: projectContext.id } : {}), title: message.slice(0, 80) }),
+          body: JSON.stringify({ space: projectContext?.space || 'general', ...(projectContext ? { projectId: projectContext.id, workspaceId: projectContext.workspaceId } : {}), title: message.slice(0, 80) }),
         });
         const createPayload = await createResponse.json().catch(() => ({}));
         if (!createResponse.ok || !createPayload.conversation?.id) throw new Error(createPayload.message || 'Could not start a saved Dia conversation.');

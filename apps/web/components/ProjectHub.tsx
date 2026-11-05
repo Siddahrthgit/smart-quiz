@@ -84,14 +84,14 @@ export default function ProjectHub({ space }: { space: Project['space'] }) {
         <div>
           <p style={{ color: '#aebcff', letterSpacing: '.12em', fontSize: 11, fontWeight: 700 }}>SHARED PROJECT FOUNDATION</p>
           <h2 id={`project-hub-${space}`} style={{ margin: '4px 0' }}>Your {space} projects</h2>
-          <p style={muted}>Projects are stored against your account and can be continued across IIA spaces.</p>
+          <p style={muted}>Projects are stored in your workspace and can be continued across IIA spaces. Owners can add existing IIA accounts as editors or viewers.</p>
         </div>
         <button type="button" onClick={() => token && void loadProjects(token)} disabled={!token || loading}
           style={{ border: '1px solid #6674aa', borderRadius: 10, padding: '9px 13px', background: 'transparent', color: '#e8edff', cursor: 'pointer' }}>
           Refresh
         </button>
       </div>
-      {!token ? <p style={muted}>Sign in to create and view private projects. <a href="/login" style={{ color: '#c4ccff' }}>Sign in</a></p> : (
+      {!token ? <p style={muted}>Sign in to create and view workspace projects. <a href="/login" style={{ color: '#c4ccff' }}>Sign in</a></p> : (
         <>
           <form onSubmit={createProject} style={{ display: 'grid', gap: 10, margin: '16px 0' }}>
             <label style={{ display: 'grid', gap: 6 }}>Project name

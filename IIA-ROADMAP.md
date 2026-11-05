@@ -6,15 +6,19 @@ Turn this repository into one self-hostable AI assistant named **IIA**, with one
 
 ## Reality check: current branch
 
-This branch currently contains a minimal Next.js + Express starter, not a complete AI agent yet.
+This branch is an actively developed Next.js + Express/TypeScript application. It is not yet a complete production-ready autonomous engineering agent.
 
-- The API data store in `apps/server/src/data/store.ts` is in-memory. Users, quizzes, attempts, and upload metadata are lost on restart.
-- PDF uploads now validate the `%PDF-` signature, extract selectable text, and can pass that text into Gemini answers. OCR for scanned PDFs, chunking/retrieval, and page-level citations remain future work.
-- The app has no verified agent orchestrator, tool registry, durable conversation history, or working Gemini request path in the inspected files.
-- The Docker upload volume can persist file bytes, but it does not make application records persistent.
-- `GEMINI_API_KEY` must never be treated as proof that Gemini integration exists. It should be wired into a tested provider adapter.
+Implemented and present in the repository (verify CI for the exact branch head before release):
 
-These gaps are release blockers for a dependable public-facing service.
+- Account signup/login with bcrypt password hashing and seven-day JWT bearer tokens. Email verification, password reset, refresh-token rotation, MFA and session revocation are not yet implemented.
+- A JSON snapshot persistence layer for users, quizzes, attempts, upload metadata, spreadsheets, workspace memberships, projects and Dia conversations. It survives process/container restarts when the data volume is mounted, but it is not transactional or safe for concurrent multi-instance writes. A database migration remains a release blocker.
+- Authenticated project and Dia conversation APIs, spreadsheet persistence/version history, PDF upload validation and extraction, quiz generation, and Gemini-backed chat paths. Each feature still needs end-to-end and authorization coverage appropriate to its risk.
+- Workspace membership roles (owner/editor/viewer), owner-managed addition/removal of already registered accounts, and workspace-scoped project visibility/edit permissions. This is not email invitation delivery, multi-workspace selection UI, or complete collaboration.
+- Dia conversations remain private to their creator even inside a shared workspace. Explicit sharing and revocation must be designed before conversation content is exposed to teammates.
+- CI builds the backend and frontend, builds the single-container image, and smoke-tests the API proxy. A green CI run does not prove production deployment or every user workflow.
+- Gemini-only provider integration is retained. API-key presence is not proof that every Dia/agent capability is available; provider quota, timeout, grounding and tool behavior must be tested.
+
+Do not describe planned capabilities as implemented. The remaining work below is still a release blocker for a dependable public-facing service.
 
 ## Target experience
 
