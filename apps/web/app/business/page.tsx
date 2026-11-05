@@ -244,7 +244,7 @@ export default function BusinessPage() {
         <details><summary>What happens after payment?</summary><p>Keep your Stripe receipt and contact IIA to confirm the scope and onboarding details. The payment does not automatically connect your business systems or grant access to third-party services.</p></details>
       </section>
 
-      <footer className="business-footer"><a className="business-brand" href="/">IIA <span>BUSINESS</span></a><p>Useful AI. Clear scope. Measurable progress.</p><a href={instagramUrl} target="_blank" rel="noreferrer">Instagram: @integratediaa</a></footer>
+      <footer className="business-footer"><a className="business-brand" href="/">IIA <span>BUSINESS</span></a><p>Useful AI. Clear scope. Measurable progress.</p><a href={instagramUrl} target="_blank" rel="noreferrer">Instagram: @integratediaa</a><div><a href="/#privacy">Privacy Policy</a><a href="/#terms">Terms of Use</a><a href="/#refund">Refund Policy</a></div></footer>
     </main>
   );
 }
