@@ -1191,3 +1191,68 @@ html{scroll-behavior:smooth}
 .portal-final-cta p{margin:0 auto 24px;color:#aab3ca;font-size:14px}
 @media(max-width:1240px){.portal-final-cta{margin-left:30px;margin-right:30px}}
 @media(max-width:760px){.portal-key-features{grid-template-columns:1fr;padding:22px}.portal-key-features ul{grid-template-columns:1fr}.portal-final-cta{margin:0 20px 55px;padding:40px 22px}.portal-platform .portal-section-heading>p{font-size:13px}}
+
+
+/* IIA legal sections and footer */
+.portal-legal {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 96px 28px 40px;
+}
+.portal-legal-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 34px;
+}
+.portal-legal-card {
+  min-width: 0;
+  padding: 28px;
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: 18px;
+  background: rgba(14,17,31,.72);
+}
+.portal-legal-card h3 {
+  margin: 0 0 18px;
+  font-size: 1.15rem;
+  color: #f7f8ff;
+}
+.portal-legal-card p {
+  margin: 0 0 16px;
+  color: #a9aec4;
+  font-size: .91rem;
+  line-height: 1.75;
+}
+.portal-legal-card strong { color: #e8e9f4; }
+.portal-legal-contact {
+  margin-top: 18px;
+  padding: 24px 28px;
+  border: 1px solid rgba(169,154,255,.2);
+  border-radius: 18px;
+  background: rgba(24,23,48,.58);
+  display: grid;
+  gap: 10px;
+}
+.portal-legal-contact strong { color: #f5f6ff; }
+.portal-legal-contact span { color: #a9aec4; line-height: 1.65; }
+.portal-legal-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+.portal-footer-legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 18px;
+}
+.portal-footer-legal a {
+  color: #8f96b2;
+  font-size: 12px;
+}
+.portal-footer-legal a:hover { color: #fff; }
+
+@media (max-width: 900px) {
+  .portal-legal-grid { grid-template-columns: 1fr; }
+}
