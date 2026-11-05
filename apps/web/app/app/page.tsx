@@ -97,7 +97,7 @@ export default function IiaAppDashboard() {
     try {
       const response = await fetch('/api/dia', {
         method: 'POST',
-        headers: { 'content-type': 'application/json', authorization: `Bearer ${window.sessionStorage.getItem('iia_token') || ''}` },
+        headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ message: question }),
       });
       const data = await response.json().catch(() => ({}));

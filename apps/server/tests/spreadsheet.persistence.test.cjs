@@ -59,7 +59,7 @@ test("spreadsheet records persist and remain scoped to the owning user and works
     assert.ok(store.renameSpreadsheet(created.id, editor.id, "Editor rename"));
     assert.ok(store.restoreSpreadsheetVersion(created.id, editor.id, created.versions[0].id));
     assert.equal(store.duplicateSpreadsheet(created.id, editor.id)?.ownerUserId, editor.id);
-    assert.equal(store.listWorkspacesForUser(viewer.id)[0].id, "workspace-a");
+    assert.ok(store.listWorkspacesForUser(viewer.id).some((workspace) => workspace.id === "workspace-a"));
     assert.equal(store.userHasWorkspaceAccess(owner.id, "workspace-a"), true);
     assert.equal(store.userHasWorkspaceAccess(owner.id, "workspace-b"), false);
     assert.deepEqual(

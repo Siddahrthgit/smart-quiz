@@ -221,7 +221,7 @@ export function getSpreadsheetByIdForUser(id: string, userId: string) {
 export function createSpreadsheet(data: { name: string; ownerUserId: string; workspaceId: string; sheets: SpreadsheetSheet[] }) {
   const workspaceId = data.workspaceId || data.ownerUserId;
   if (!userCanWriteWorkspace(data.ownerUserId, workspaceId)) {
-    throw new Error("User does not have write access to the requested workspace");
+    throw new Error("User does not have access or write permission for the requested workspace");
   }
   const now = new Date().toISOString();
   const normalizedSheets = (data.sheets ?? []).map((sheet) => ({

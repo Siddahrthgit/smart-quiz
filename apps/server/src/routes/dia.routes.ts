@@ -1,9 +1,7 @@
 import { Router } from "express";
 import rateLimit from "express-rate-limit";
-import { requireAuth } from "../middleware/auth.middleware";
 
 const router = Router();
-router.use(requireAuth);
 const diaLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 10,
