@@ -32,6 +32,21 @@ export type SpreadsheetDocument = {
 };
 export type WorkspaceRole = "owner" | "editor" | "viewer";
 export type WorkspaceMembership = { id: string; userId: string; workspaceId: string; role: WorkspaceRole; createdAt: string };
+export type InventoryItem = {
+  id: string;
+  workspaceId: string;
+  sku: string;
+  name: string;
+  description: string;
+  quantity: number;
+  unit: string;
+  reorderLevel: number;
+  cost: number;
+  price: number;
+  createdByUserId: string;
+  createdAt: string;
+  updatedAt: string;
+};
 
 export type IiaProject = { id: string; ownerUserId: string; workspaceId: string; space: "business" | "learn" | "workplace"; name: string; description: string; createdAt: string; updatedAt: string; archived: boolean };
 export type DiaMessage = { id: string; role: "user" | "assistant"; content: string; sources?: { url: string; title: string }[]; createdAt: string };
@@ -46,6 +61,7 @@ type StoreSnapshot = {
   workspaceMemberships: WorkspaceMembership[];
   projects: IiaProject[];
   diaConversations: DiaConversation[];
+  inventoryItems: InventoryItem[];
 };
 
 const seed: StoreSnapshot = {
@@ -62,6 +78,7 @@ const seed: StoreSnapshot = {
   workspaceMemberships: [],
   projects: [],
   diaConversations: [],
+  inventoryItems: [],
 };
 
 const dataFile = path.resolve(process.env.DATA_FILE || path.join(process.cwd(), "data", "store.sqlite"));
@@ -128,6 +145,7 @@ function loadLegacySnapshot(): StoreSnapshot | undefined {
     workspaceMemberships: Array.isArray(parsed.workspaceMemberships) ? parsed.workspaceMemberships : [],
     projects: Array.isArray(parsed.projects) ? parsed.projects : [],
     diaConversations: Array.isArray(parsed.diaConversations) ? parsed.diaConversations : [],
+    inventoryItems: Array.isArray(parsed.inventoryItems) ? parsed.inventoryItems : [],
   };
 }
 
@@ -160,7 +178,8 @@ export const spreadsheets: SpreadsheetDocument[] = initial.spreadsheets;
 export const workspaceMemberships: WorkspaceMembership[] = initial.workspaceMemberships;
 export const projects: IiaProject[] = initial.projects;
 export const diaConversations: DiaConversation[] = initial.diaConversations;
-function saveStore() { persist({ users, quizzes, attempts, uploadedDocuments, spreadsheets, workspaceMemberships, projects, diaConversations }); }
+export const inventoryItems: InventoryItem[] = initial.inventoryItems;
+function saveStore() { persist({ users, quizzes, attempts, uploadedDocuments, spreadsheets, workspaceMemberships, projects, diaConversations, inventoryItems }); }
 
 
 export function findUserById(id: string) { return users.find((user) => user.id === id); }
@@ -476,4 +495,64 @@ export function appendDiaMessages(id: string, userId: string, messages: DiaMessa
 export function deleteDiaConversationForUser(id: string,userId: string) {
   const index = diaConversations.findIndex((c) => c.id === id && c.ownerUserId === userId);
   if (index < 0) return false; diaConversations.splice(index,1); saveStore(); return true;
+}
+
+
+export function listInventoryForUser(userId: string, workspaceId?: string) {
+  return inventoryItems
+    .filter((item) => userHasWorkspaceAccess(userId, item.workspaceId) && (!workspaceId || item.workspaceId === workspaceId))
+    .sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt));
+}
+
+export function getInventoryItemForUser(id: string, userId: string) {
+  return inventoryItems.find((item) => item.id === id && userHasWorkspaceAccess(userId, item.workspaceId));
+}
+
+export function createInventoryItem(data: {
+  workspaceId: string; userId: string; sku?: string; name: string; description?: string;
+  quantity?: number; unit?: string; reorderLevel?: number; cost?: number; price?: number;
+}) {
+  if (!userCanWriteWorkspace(data.userId, data.workspaceId)) return undefined;
+  const name = data.name.trim().slice(0, 160);
+  if (!name) return undefined;
+  const now = new Date().toISOString();
+  const item: InventoryItem = {
+    id: randomUUID(), workspaceId: data.workspaceId, sku: (data.sku || "").trim().slice(0, 80),
+    name, description: (data.description || "").trim().slice(0, 1000),
+    quantity: Number.isFinite(data.quantity) ? Math.max(0, data.quantity as number) : 0,
+    unit: (data.unit || "unit").trim().slice(0, 40) || "unit",
+    reorderLevel: Number.isFinite(data.reorderLevel) ? Math.max(0, data.reorderLevel as number) : 0,
+    cost: Number.isFinite(data.cost) ? Math.max(0, data.cost as number) : 0,
+    price: Number.isFinite(data.price) ? Math.max(0, data.price as number) : 0,
+    createdByUserId: data.userId, createdAt: now, updatedAt: now,
+  };
+  inventoryItems.unshift(item);
+  saveStore();
+  return item;
+}
+
+export function updateInventoryItem(id: string, userId: string, patch: Partial<Omit<InventoryItem, "id"|"workspaceId"|"createdByUserId"|"createdAt"|"updatedAt">>) {
+  const item = getInventoryItemForUser(id, userId);
+  if (!item || !userCanWriteWorkspace(userId, item.workspaceId)) return undefined;
+  if (typeof patch.sku === "string") item.sku = patch.sku.trim().slice(0, 80);
+  if (typeof patch.name === "string" && patch.name.trim()) item.name = patch.name.trim().slice(0, 160);
+  if (typeof patch.description === "string") item.description = patch.description.trim().slice(0, 1000);
+  if (typeof patch.quantity === "number" && Number.isFinite(patch.quantity)) item.quantity = Math.max(0, patch.quantity);
+  if (typeof patch.unit === "string" && patch.unit.trim()) item.unit = patch.unit.trim().slice(0, 40);
+  if (typeof patch.reorderLevel === "number" && Number.isFinite(patch.reorderLevel)) item.reorderLevel = Math.max(0, patch.reorderLevel);
+  if (typeof patch.cost === "number" && Number.isFinite(patch.cost)) item.cost = Math.max(0, patch.cost);
+  if (typeof patch.price === "number" && Number.isFinite(patch.price)) item.price = Math.max(0, patch.price);
+  item.updatedAt = new Date().toISOString();
+  saveStore();
+  return item;
+}
+
+export function deleteInventoryItem(id: string, userId: string) {
+  const item = getInventoryItemForUser(id, userId);
+  if (!item || !userCanManageWorkspace(userId, item.workspaceId)) return false;
+  const index = inventoryItems.findIndex((candidate) => candidate.id === id);
+  if (index < 0) return false;
+  inventoryItems.splice(index, 1);
+  saveStore();
+  return true;
 }
