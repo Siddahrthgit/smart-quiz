@@ -17,8 +17,8 @@ const offers: {
   {
     key: 'workflow_audit',
     name: 'AI Workflow Audit',
-    price: '$49',
-    cadence: 'one time',
+    price: 'NPR quote',
+    cadence: 'confirmed before payment',
     description: 'Start with one real business problem before spending on a larger build.',
     features: ['Review one repetitive workflow', 'Map the current process and bottlenecks', 'Get integration options and risk notes', 'Receive practical next steps'],
     button: 'Start with the audit',
@@ -26,7 +26,7 @@ const offers: {
   {
     key: 'pilot_sprint',
     name: 'Business Pilot Sprint',
-    price: '$199',
+    price: 'NPR quote',
     cadence: 'one time',
     description: 'Turn a promising use case into a scoped, measurable pilot plan.',
     features: ['One use case and success measures', 'Integration and data-flow plan', 'Human approval and fallback points', 'Implementation roadmap and handover'],
@@ -36,8 +36,8 @@ const offers: {
   {
     key: 'business_support',
     name: 'AI Business Support',
-    price: '$99',
-    cadence: 'per month',
+    price: 'NPR quote',
+    cadence: 'confirmed before payment',
     description: 'Ongoing guidance for teams building and improving AI workflows.',
     features: ['Monthly workflow review', 'Practical implementation guidance', 'Reliability and cost review', 'Scope agreed before work starts'],
     button: 'Choose monthly support',
@@ -60,7 +60,7 @@ export default function BusinessPage() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    if (params.get('checkout') === 'success') setCheckoutNotice('Stripe returned you here after checkout. Keep the Stripe receipt; IIA will confirm the service scope and onboarding details before work begins.');
+    if (params.get('checkout') === 'success') setCheckoutNotice('The payment provider returned you to IIA. This page alone does not confirm payment or activate a subscription; wait for verified confirmation from IIA.');
     if (params.get('checkout') === 'cancelled') setCheckoutNotice('Checkout was cancelled. No payment was completed through this checkout session. You can try again whenever you are ready.');
   }, []);
 
@@ -216,7 +216,7 @@ export default function BusinessPage() {
         <div className="business-section-heading">
           <p className="business-eyebrow">STRAIGHTFORWARD STARTING PRICES</p>
           <h2>Choose the level of help you need</h2>
-          <p>Prices are in USD. Larger builds, third-party subscriptions, AI usage, and unusual compliance needs are quoted separately before you commit.</p>
+          <p>Prices are confirmed in NPR before payment. IIA is preparing Nepal-based merchant checkout; no online payment method is advertised as active until merchant approval and live verification are complete.</p>
         </div>
         <div className="business-pricing-grid">
           {offers.map(offer => (
@@ -227,13 +227,13 @@ export default function BusinessPage() {
               <div className="business-price">{offer.price}<span> / {offer.cadence}</span></div>
               <ul>{offer.features.map(feature => <li key={feature}>{feature}</li>)}</ul>
               <button className={offer.featured ? 'business-button business-button-primary' : 'business-button business-button-secondary'} onClick={() => void startCheckout(offer.key)} disabled={checkoutLoading !== null}>
-                {checkoutLoading === offer.key ? 'Connecting to Stripe…' : offer.button}
+                {checkoutLoading === offer.key ? 'Checking payment availability…' : offer.button}
               </button>
             </article>
           ))}
         </div>
         {checkoutError && <p className="business-error" role="alert">{checkoutError} <a href={instagramUrl} target="_blank" rel="noreferrer">Contact IIA</a>.</p>}
-        <p className="business-payment-note">Payments are handled by Stripe Checkout when enabled. A successful payment reserves the selected service; implementation scope and start date are confirmed with you. No business data or AI provider credentials are collected on this page.</p>
+        <p className="business-payment-note">Nepal merchant checkout is not active yet. Local payment methods such as eSewa or Khalti require merchant approval, credentials, server-side transaction verification and settlement setup. Request an NPR invoice while onboarding is in progress. No subscription or service is activated by a browser redirect.</p>
       </section>
 
       <section className="business-faq-section">
