@@ -10,7 +10,6 @@ import {
   renameSpreadsheet,
   restoreSpreadsheetVersion,
   updateSpreadsheetRecord,
-  userHasWorkspaceAccess,
   userCanWriteWorkspace,
   userCanManageWorkspace,
 } from "../data/store";

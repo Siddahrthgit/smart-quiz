@@ -75,6 +75,7 @@ export default function BusinessStudioPage() {
   const [mode, setMode] = useState('Spreadsheet');
   const [token, setToken] = useState('');
   const [spreadsheetId, setSpreadsheetId] = useState('');
+  const [spreadsheetWorkspaceId, setSpreadsheetWorkspaceId] = useState('');
   const [spreadsheetName, setSpreadsheetName] = useState('Business spreadsheet');
   const [saving, setSaving] = useState(false);
 
@@ -85,7 +86,7 @@ export default function BusinessStudioPage() {
     let active = true;
     fetch('/api/spreadsheets', { headers: { authorization: `Bearer ${savedToken}` }, cache: 'no-store' })
       .then(async response => { const data = await response.json().catch(() => ({})); if (!response.ok) throw new Error(data.message || 'Could not load spreadsheets.'); return data; })
-      .then(data => { const first = Array.isArray(data) ? data[0] : data.spreadsheets?.[0]; if (!active || !first) return; setSpreadsheetId(first.id); setSpreadsheetName(first.name || 'Business spreadsheet'); const firstSheet = first.sheets?.[0]; if (firstSheet?.rows) setSheet(firstSheet.rows); setStatus('Loaded from your IIA account'); })
+      .then(data => { const first = Array.isArray(data) ? data[0] : data.spreadsheets?.[0]; if (!active || !first) return; setSpreadsheetId(first.id); setSpreadsheetWorkspaceId(first.workspaceId || ''); setSpreadsheetName(first.name || 'Business spreadsheet'); const firstSheet = first.sheets?.[0]; if (firstSheet?.rows) setSheet(firstSheet.rows); setStatus('Loaded from your IIA account'); })
       .catch(error => { if (active) setStatus(error instanceof Error ? error.message : 'Could not load saved spreadsheet.'); });
     return () => { active = false; };
   }, []);
@@ -94,12 +95,14 @@ export default function BusinessStudioPage() {
     if (!token) { setStatus('Sign in before saving to your IIA account.'); return; }
     setSaving(true);
     try {
-      const payload = { name: spreadsheetName.trim() || 'Business spreadsheet', workspaceId: JSON.parse(window.sessionStorage.getItem('iia_user') || '{}').id || undefined, sheets: [{ id: 'sheet-1', name: 'Sheet1', rows: sheet }] };
+      const accountId = JSON.parse(window.sessionStorage.getItem('iia_user') || '{}').id || undefined;
+      const payload = { name: spreadsheetName.trim() || 'Business spreadsheet', workspaceId: spreadsheetWorkspaceId || accountId, sheets: [{ id: 'sheet-1', name: 'Sheet1', rows: sheet }] };
       const response = await fetch(spreadsheetId ? `/api/spreadsheets/${spreadsheetId}` : '/api/spreadsheets', { method: spreadsheetId ? 'PATCH' : 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' }, body: JSON.stringify(payload) });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.message || 'Could not save spreadsheet.');
       const saved = data.id ? data : data.spreadsheet;
       if (saved?.id) setSpreadsheetId(saved.id);
+      if (saved?.workspaceId) setSpreadsheetWorkspaceId(saved.workspaceId);
       setStatus(`Saved to your IIA account · version ${saved?.version ?? 'updated'}`);
     } catch (error) { setStatus(error instanceof Error ? error.message : 'Save failed.'); }
     finally { setSaving(false); }
