@@ -114,6 +114,15 @@ export const projects: IiaProject[] = initial.projects;
 export const diaConversations: DiaConversation[] = initial.diaConversations;
 function saveStore() { persist({ users, quizzes, attempts, uploadedDocuments, spreadsheets, workspaceMemberships, projects, diaConversations }); }
 
+
+export function findUserById(id: string) { return users.find((user) => user.id === id); }
+export function updateUserName(id: string, name: string) {
+  const user = findUserById(id); if (!user) return undefined;
+  const normalized = name.trim();
+  if (!normalized || normalized.length > 100) return undefined;
+  user.name = normalized; saveStore(); return user;
+}
+
 export function findUserByEmail(email: string) {
   const normalizedEmail = email.trim().toLowerCase();
   return users.find((user) => user.email.toLowerCase() === normalizedEmail);
