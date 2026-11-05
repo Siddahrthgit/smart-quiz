@@ -25,9 +25,15 @@ test("spreadsheet records persist and remain scoped to the owning user and works
       email: "other@example.test",
       password: "hashed-password",
     });
+    const viewer = store.createUser({
+      name: "Viewer User",
+      email: "viewer@example.test",
+      password: "hashed-password",
+    });
 
     store.ensureWorkspaceMembership(owner.id, "workspace-a", "owner");
     store.ensureWorkspaceMembership(other.id, "workspace-b", "owner");
+    store.addWorkspaceMember(owner.id, "workspace-a", viewer.email, "viewer");
 
     const created = store.createSpreadsheet({
       name: "Finance Workbook",
@@ -45,6 +51,9 @@ test("spreadsheet records persist and remain scoped to the owning user and works
 
     assert.equal(store.getSpreadsheetByIdForUser(created.id, owner.id)?.name, "Finance Workbook");
     assert.equal(store.getSpreadsheetByIdForUser(created.id, other.id), undefined);
+    assert.equal(store.getSpreadsheetByIdForUser(created.id, viewer.id)?.name, "Finance Workbook");
+    assert.equal(store.listSpreadsheetsForUser(viewer.id, "workspace-a").length, 1);
+    assert.equal(store.updateSpreadsheetRecord(created.id, viewer.id, { name: "Viewer edit" }), undefined);
     assert.equal(store.userHasWorkspaceAccess(owner.id, "workspace-a"), true);
     assert.equal(store.userHasWorkspaceAccess(owner.id, "workspace-b"), false);
     assert.deepEqual(
