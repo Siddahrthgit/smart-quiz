@@ -9,8 +9,10 @@ function userId(req: any): string | undefined { return typeof req.user?.id === "
 router.get("/", (req, res) => {
   const id = userId(req); if (!id) return res.status(401).json({ message: "Unauthorized" });
   const space = typeof req.query.space === "string" ? req.query.space : undefined;
+  const workspaceId = typeof req.query.workspaceId === "string" ? req.query.workspaceId : undefined;
   if (space && !["business", "learn", "workplace"].includes(space)) return res.status(400).json({ message: "Invalid project space." });
-  return res.json({ projects: listProjectsForUser(id, space as any) });
+  if (workspaceId && !userHasWorkspaceAccess(id, workspaceId)) return res.status(403).json({ message: "Workspace access denied." });
+  return res.json({ projects: listProjectsForUser(id, space as any, workspaceId) });
 });
 router.post("/", (req, res) => {
   const id = userId(req); if (!id) return res.status(401).json({ message: "Unauthorized" });

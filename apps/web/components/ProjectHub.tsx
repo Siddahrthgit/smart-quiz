@@ -3,6 +3,8 @@
 import { FormEvent, useCallback, useEffect, useState } from 'react';
 import WorkspaceMembers from './WorkspaceMembers';
 
+type Workspace = { id: string; name: string; role: 'owner' | 'editor' | 'viewer'; ownerName: string };
+
 type Project = {
   id: string;
   name: string;
@@ -23,13 +25,14 @@ export default function ProjectHub({ space }: { space: Project['space'] }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
-  const [workspaceId, setWorkspaceId] = useState('');
+  const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
+  const [selectedWorkspaceId, setSelectedWorkspaceId] = useState('');
 
-  const loadProjects = useCallback(async (authToken: string) => {
+  const loadProjects = useCallback(async (authToken: string, targetWorkspaceId: string) => {
     setLoading(true);
     setError('');
     try {
-      const response = await fetch(`/api/projects?space=${space}`, {
+      const response = await fetch(`/api/projects?space=${space}&workspaceId=${encodeURIComponent(targetWorkspaceId)}`, {
         headers: { authorization: `Bearer ${authToken}` },
         cache: 'no-store',
       });
@@ -44,14 +47,31 @@ export default function ProjectHub({ space }: { space: Project['space'] }) {
   }, [space]);
 
   useEffect(() => {
-    const savedToken = window.sessionStorage.getItem('iia_token') || '';
-    setToken(savedToken);
-    try {
-      const account = JSON.parse(window.sessionStorage.getItem('iia_user') || 'null');
-      if (typeof account?.id === 'string') setWorkspaceId(account.id);
-    } catch { setWorkspaceId(''); }
-    if (savedToken) void loadProjects(savedToken);
-    else setLoading(false);
+    let active = true;
+    const initialize = async () => {
+      const savedToken = window.sessionStorage.getItem('iia_token') || '';
+      setToken(savedToken);
+      if (!savedToken) { setLoading(false); return; }
+      try {
+        const response = await fetch('/api/workspaces', { headers: { authorization: `Bearer ${savedToken}` }, cache: 'no-store' });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(payload.message || 'Could not load your workspaces.');
+        const available = Array.isArray(payload.workspaces) ? payload.workspaces as Workspace[] : [];
+        if (!active) return;
+        setWorkspaces(available);
+        let ownId = '';
+        try { const account = JSON.parse(window.sessionStorage.getItem('iia_user') || 'null'); ownId = typeof account?.id === 'string' ? account.id : ''; } catch {}
+        const initial = available.find(item => item.id === ownId) || available[0];
+        if (initial) {
+          setSelectedWorkspaceId(initial.id);
+          await loadProjects(savedToken, initial.id);
+        } else setLoading(false);
+      } catch (failure) {
+        if (active) { setError(failure instanceof Error ? failure.message : 'Could not load your workspaces.'); setLoading(false); }
+      }
+    };
+    void initialize();
+    return () => { active = false; };
   }, [loadProjects]);
 
   const createProject = async (event: FormEvent<HTMLFormElement>) => {
@@ -64,7 +84,7 @@ export default function ProjectHub({ space }: { space: Project['space'] }) {
       const response = await fetch('/api/projects', {
         method: 'POST',
         headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
-        body: JSON.stringify({ space, name: name.trim(), description: description.trim() }),
+        body: JSON.stringify({ space, workspaceId: selectedWorkspaceId, name: name.trim(), description: description.trim() }),
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok || !payload.project) throw new Error(payload.message || 'Could not create project.');
@@ -93,13 +113,19 @@ export default function ProjectHub({ space }: { space: Project['space'] }) {
           <h2 id={`project-hub-${space}`} style={{ margin: '4px 0' }}>Your {space} projects</h2>
           <p style={muted}>Projects are stored in your workspace and can be continued across IIA spaces. Owners can add existing IIA accounts as editors or viewers.</p>
         </div>
-        <button type="button" onClick={() => token && void loadProjects(token)} disabled={!token || loading}
+        <button type="button" onClick={() => token && selectedWorkspaceId && void loadProjects(token, selectedWorkspaceId)} disabled={!token || loading}
           style={{ border: '1px solid #6674aa', borderRadius: 10, padding: '9px 13px', background: 'transparent', color: '#e8edff', cursor: 'pointer' }}>
           Refresh
         </button>
       </div>
       {!token ? <p style={muted}>Sign in to create and view workspace projects. <a href="/login" style={{ color: '#c4ccff' }}>Sign in</a></p> : (
         <>
+          {workspaces.length > 0 ? <label style={{ display: 'grid', gap: 6, maxWidth: 420, marginTop: 16 }}>Workspace
+            <select value={selectedWorkspaceId} onChange={event => { const next = event.target.value; setSelectedWorkspaceId(next); if (token) void loadProjects(token, next); }}
+              style={{ border: '1px solid #465276', borderRadius: 9, padding: 11, background: '#0a1022', color: '#fff' }}>
+              {workspaces.map(item => <option key={item.id} value={item.id}>{item.name} · {item.role}</option>)}
+            </select>
+          </label> : null}
           <form onSubmit={createProject} style={{ display: 'grid', gap: 10, margin: '16px 0' }}>
             <label style={{ display: 'grid', gap: 6 }}>Project name
               <input value={name} onChange={(event) => setName(event.target.value)} maxLength={120} required placeholder="e.g. Water supply design review"
@@ -128,7 +154,7 @@ export default function ProjectHub({ space }: { space: Project['space'] }) {
               ))}
             </div>
           ) : <p style={muted}>No projects yet. Create your first project above.</p>}
-          {workspaceId ? <WorkspaceMembers token={token} workspaceId={workspaceId} /> : null}
+          {workspaces.find(item => item.id === selectedWorkspaceId)?.role === 'owner' ? <WorkspaceMembers token={token} workspaceId={selectedWorkspaceId} /> : null}
         </>
       )}
     </section>

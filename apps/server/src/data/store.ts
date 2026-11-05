@@ -397,8 +397,8 @@ export function createProject(data: { ownerUserId: string; workspaceId: string; 
   const project: IiaProject = { id: randomUUID(), ownerUserId: data.ownerUserId, workspaceId: data.workspaceId, space: data.space, name, description: (data.description || "").trim().slice(0, 1000), createdAt: now, updatedAt: now, archived: false };
   projects.unshift(project); saveStore(); return project;
 }
-export function listProjectsForUser(userId: string, space?: IiaProject["space"]) {
-  return projects.filter((p) => userHasWorkspaceAccess(userId, p.workspaceId) && !p.archived && (!space || p.space === space)).sort((a,b) => Date.parse(b.updatedAt)-Date.parse(a.updatedAt));
+export function listProjectsForUser(userId: string, space?: IiaProject["space"], workspaceId?: string) {
+  return projects.filter((p) => userHasWorkspaceAccess(userId, p.workspaceId) && !p.archived && (!space || p.space === space) && (!workspaceId || p.workspaceId === workspaceId)).sort((a,b) => Date.parse(b.updatedAt)-Date.parse(a.updatedAt));
 }
 export function getProjectForUser(id: string, userId: string) { return projects.find((p) => p.id === id && userHasWorkspaceAccess(userId, p.workspaceId) && !p.archived); }
 export function updateProjectForUser(id: string, userId: string, patch: { name?: string; description?: string; archived?: boolean }) {
