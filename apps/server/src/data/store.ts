@@ -29,7 +29,8 @@ export type SpreadsheetDocument = {
   deleted: boolean;
   versions: SpreadsheetVersion[];
 };
-export type WorkspaceMembership = { id: string; userId: string; workspaceId: string; role: string; createdAt: string };
+export type WorkspaceRole = "owner" | "editor" | "viewer";
+export type WorkspaceMembership = { id: string; userId: string; workspaceId: string; role: WorkspaceRole; createdAt: string };
 
 export type IiaProject = { id: string; ownerUserId: string; workspaceId: string; space: "business" | "learn" | "workplace"; name: string; description: string; createdAt: string; updatedAt: string; archived: boolean };
 export type DiaMessage = { id: string; role: "user" | "assistant"; content: string; sources?: { url: string; title: string }[]; createdAt: string };
@@ -135,7 +136,7 @@ export function createUser(data: { name: string; email: string; password: string
   return user;
 }
 
-export function ensureWorkspaceMembership(userId: string, workspaceId: string, role = "member") {
+export function ensureWorkspaceMembership(userId: string, workspaceId: string, role: WorkspaceRole = "viewer") {
   if (!userId || !workspaceId) return false;
   const alreadyMember = workspaceMemberships.some((membership) => membership.userId === userId && membership.workspaceId === workspaceId);
   if (!alreadyMember) {
@@ -147,6 +148,47 @@ export function ensureWorkspaceMembership(userId: string, workspaceId: string, r
 
 export function userHasWorkspaceAccess(userId: string, workspaceId: string) {
   return workspaceMemberships.some((membership) => membership.userId === userId && membership.workspaceId === workspaceId);
+}
+
+export function getWorkspaceMembership(userId: string, workspaceId: string) {
+  return workspaceMemberships.find((membership) => membership.userId === userId && membership.workspaceId === workspaceId);
+}
+export function userCanManageWorkspace(userId: string, workspaceId: string) {
+  return getWorkspaceMembership(userId, workspaceId)?.role === "owner";
+}
+export function userCanWriteWorkspace(userId: string, workspaceId: string) {
+  const role = getWorkspaceMembership(userId, workspaceId)?.role;
+  return role === "owner" || role === "editor";
+}
+export function listWorkspaceMembers(workspaceId: string) {
+  return workspaceMemberships
+    .filter((membership) => membership.workspaceId === workspaceId)
+    .map((membership) => {
+      const user = findUserById(membership.userId);
+      return user ? { id: membership.id, userId: user.id, name: user.name, email: user.email, role: membership.role, createdAt: membership.createdAt } : undefined;
+    })
+    .filter((member): member is NonNullable<typeof member> => Boolean(member));
+}
+export function addWorkspaceMember(actorUserId: string, workspaceId: string, email: string, role: "editor" | "viewer") {
+  if (!userCanManageWorkspace(actorUserId, workspaceId)) return { error: "forbidden" as const };
+  const user = findUserByEmail(email);
+  if (!user) return { error: "user_not_found" as const };
+  if (user.id === workspaceId) return { error: "owner_already_member" as const };
+  if (getWorkspaceMembership(user.id, workspaceId)) return { error: "already_member" as const };
+  const membership: WorkspaceMembership = { id: randomUUID(), userId: user.id, workspaceId, role, createdAt: new Date().toISOString() };
+  workspaceMemberships.push(membership);
+  saveStore();
+  return { membership: { id: membership.id, userId: user.id, name: user.name, email: user.email, role: membership.role, createdAt: membership.createdAt } };
+}
+export function removeWorkspaceMember(actorUserId: string, workspaceId: string, targetUserId: string) {
+  if (!userCanManageWorkspace(actorUserId, workspaceId)) return "forbidden" as const;
+  const membership = getWorkspaceMembership(targetUserId, workspaceId);
+  if (!membership) return "not_found" as const;
+  if (membership.role === "owner" || targetUserId === workspaceId) return "owner_protected" as const;
+  const index = workspaceMemberships.findIndex((item) => item.id === membership.id);
+  workspaceMemberships.splice(index, 1);
+  saveStore();
+  return "removed" as const;
 }
 
 export function listSpreadsheetsForUser(userId: string, workspaceId?: string) {
@@ -338,11 +380,11 @@ export function createProject(data: { ownerUserId: string; workspaceId: string; 
   projects.unshift(project); saveStore(); return project;
 }
 export function listProjectsForUser(userId: string, space?: IiaProject["space"]) {
-  return projects.filter((p) => p.ownerUserId === userId && !p.archived && (!space || p.space === space)).sort((a,b) => Date.parse(b.updatedAt)-Date.parse(a.updatedAt));
+  return projects.filter((p) => userHasWorkspaceAccess(userId, p.workspaceId) && !p.archived && (!space || p.space === space)).sort((a,b) => Date.parse(b.updatedAt)-Date.parse(a.updatedAt));
 }
-export function getProjectForUser(id: string, userId: string) { return projects.find((p) => p.id === id && p.ownerUserId === userId && !p.archived); }
+export function getProjectForUser(id: string, userId: string) { return projects.find((p) => p.id === id && userHasWorkspaceAccess(userId, p.workspaceId) && !p.archived); }
 export function updateProjectForUser(id: string, userId: string, patch: { name?: string; description?: string; archived?: boolean }) {
-  const p = getProjectForUser(id,userId); if (!p) return undefined;
+  const p = getProjectForUser(id,userId); if (!p || !userCanWriteWorkspace(userId, p.workspaceId)) return undefined;
   if (typeof patch.name === "string" && patch.name.trim()) p.name = patch.name.trim().slice(0,120);
   if (typeof patch.description === "string") p.description = patch.description.trim().slice(0,1000);
   if (typeof patch.archived === "boolean") p.archived = patch.archived;
@@ -356,16 +398,16 @@ export function createDiaConversation(data: { ownerUserId: string; workspaceId: 
   diaConversations.unshift(c); saveStore(); return c;
 }
 export function listDiaConversationsForUser(userId: string, workspaceId?: string, projectId?: string) {
-  return diaConversations.filter((c) => c.ownerUserId === userId && (!workspaceId || c.workspaceId === workspaceId) && (!projectId || c.projectId === projectId)).sort((a,b) => Date.parse(b.updatedAt)-Date.parse(a.updatedAt)).slice(0,100);
+  return diaConversations.filter((c) => userHasWorkspaceAccess(userId, c.workspaceId) && (!workspaceId || c.workspaceId === workspaceId) && (!projectId || c.projectId === projectId)).sort((a,b) => Date.parse(b.updatedAt)-Date.parse(a.updatedAt)).slice(0,100);
 }
-export function getDiaConversationForUser(id: string, userId: string) { return diaConversations.find((c) => c.id === id && c.ownerUserId === userId); }
+export function getDiaConversationForUser(id: string, userId: string) { return diaConversations.find((c) => c.id === id && userHasWorkspaceAccess(userId, c.workspaceId)); }
 export function appendDiaMessages(id: string, userId: string, messages: DiaMessage[]) {
-  const c = getDiaConversationForUser(id,userId); if (!c || c.messages.length + messages.length > 500) return undefined;
+  const c = getDiaConversationForUser(id,userId); if (!c || (c.ownerUserId !== userId && !userCanWriteWorkspace(userId, c.workspaceId)) || c.messages.length + messages.length > 500) return undefined;
   c.messages.push(...messages); c.updatedAt = new Date().toISOString();
   if (c.messages.length === 2 && c.title === "New conversation") c.title = (messages.find((m) => m.role === "user")?.content || "New conversation").slice(0,80);
   saveStore(); return c;
 }
 export function deleteDiaConversationForUser(id: string,userId: string) {
-  const index = diaConversations.findIndex((c) => c.id === id && c.ownerUserId === userId);
+  const index = diaConversations.findIndex((c) => c.id === id && (c.ownerUserId === userId || userCanManageWorkspace(userId, c.workspaceId)));
   if (index < 0) return false; diaConversations.splice(index,1); saveStore(); return true;
 }
