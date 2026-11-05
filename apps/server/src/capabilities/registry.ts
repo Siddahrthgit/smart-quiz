@@ -37,13 +37,13 @@ const definitions: CapabilityDefinition[] = [
   {
     id: "IIA-0001",
     name: "General AI conversation",
-    description: "Send a message to Dia and receive a Gemini-generated response.",
+    description: "Send an authenticated message to Dia and receive a Gemini-generated response.",
     category: "conversation",
     status: "implemented",
     endpoint: "POST /api/dia",
     inputModes: ["text"],
     outputModes: ["text", "grounded-sources"],
-    requiresAuthentication: false,
+    requiresAuthentication: true,
     humanApproval: false,
   },
   {
@@ -159,7 +159,7 @@ const definitions: CapabilityDefinition[] = [
   {
     id: "IIA-0012",
     name: "Cross-space project management",
-    description: "Create, list, update and archive user-owned projects in Business, Learn and Workplace.",
+    description: "Create, list, update and archive projects in Business, Learn and Workplace within workspaces the user can access.",
     category: "productivity",
     status: "verified",
     endpoint: "GET|POST /api/projects; PATCH /api/projects/:id",
@@ -183,7 +183,7 @@ const definitions: CapabilityDefinition[] = [
   {
     id: "IIA-0014",
     name: "Business spreadsheet workspace",
-    description: "Create, retrieve, update, duplicate, rename, version, restore and delete owner-scoped spreadsheets.",
+    description: "Create, retrieve, update, duplicate, rename, version, restore and delete spreadsheets according to workspace roles.",
     category: "business",
     status: "verified",
     endpoint: "GET|POST /api/spreadsheets; PATCH /api/spreadsheets/:spreadsheetId",
