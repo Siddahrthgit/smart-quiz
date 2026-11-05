@@ -21,7 +21,7 @@ ENV PORT=5000
 ENV WEB_PORT=3000
 ENV API_PROXY_TARGET=http://127.0.0.1:5000
 ENV UPLOADS_DIR=/app/uploads
-ENV DATA_FILE=/app/data/store.json
+ENV DATA_FILE=/app/data/store.sqlite
 EXPOSE 3000
 VOLUME ["/app/uploads", "/app/data"]
 CMD ["node", "scripts/start.cjs"]
