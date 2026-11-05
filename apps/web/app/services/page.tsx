@@ -112,11 +112,11 @@ export default function ServicesCataloguePage() {
       <header className="service-catalogue-hero">
         <p className="service-catalogue-eyebrow">THE IIA AI SERVICES CATALOGUE</p>
         <h1>1,000 ways to put AI to work.</h1>
-        <p>Browse 1,000 planned AI service options grouped under one main category, AI Services, with 20 searchable subcategories. Each listing shows its proposed price before you contact IIA.</p>
+        <p>Browse 1,000 service listings grouped under one main category, AI Services, with 20 searchable subcategories. 0 are live as standalone tools today; the rest are planned or in development.</p>
         <div className="service-catalogue-stats">
-          <div><strong>{services.length.toLocaleString()}</strong><span>AI service listings</span></div>
+          <div><strong>{services.length.toLocaleString()}</strong><span>service listings</span></div>
           <div><strong>{subcategories.length}</strong><span>subcategories</span></div>
-          <div><strong>NPR 150</strong><span>proposed price per use</span></div>
+          <div><strong>0</strong><span>live standalone tools</span></div>
         </div>
       </header>
 
@@ -124,11 +124,11 @@ export default function ServicesCataloguePage() {
         <div className="service-catalogue-plans-heading">
           <p className="service-catalogue-eyebrow">IIA PRICING</p>
           <h2 id="service-catalogue-plans-title">Choose a pricing option.</h2>
-          <p>These are proposed prices. Confirm service availability and final terms with IIA before paying.</p>
+          <p>Expected price, confirmed at launch. Confirm service availability and final terms with IIA before paying.</p>
         </div>
         <div className="service-catalogue-plans-grid">
           <article className="service-catalogue-plan">
-            <span className="service-catalogue-plan-label">SINGLE TASK</span>
+            <span className="service-catalogue-plan-label">EXPECTED PRICE</span>
             <h3>Pay per use</h3>
             <div className="service-catalogue-plan-price">NPR 150 <span>/ task</span></div>
             <p>Request one available service at a time.</p>
@@ -136,7 +136,7 @@ export default function ServicesCataloguePage() {
             <a href="#service-list">Browse AI services</a>
           </article>
           <article className="service-catalogue-plan service-catalogue-plan-featured">
-            <span className="service-catalogue-plan-label">MONTHLY PLAN</span>
+            <span className="service-catalogue-plan-label">EXPECTED PRICE</span>
             <h3>IIA Pro</h3>
             <div className="service-catalogue-plan-price">NPR 1,000 <span>/ month</span></div>
             <p>Proposed monthly access to eligible IIA services as they become available.</p>
@@ -145,7 +145,7 @@ export default function ServicesCataloguePage() {
             <small>Proposed plan only. Checkout, subscription entitlements, renewals, and included usage are not yet confirmed as implemented.</small>
           </article>
           <article className="service-catalogue-plan">
-            <span className="service-catalogue-plan-label">ANNUAL PLAN</span>
+            <span className="service-catalogue-plan-label">EXPECTED PRICE</span>
             <h3>IIA Pro Annual</h3>
             <div className="service-catalogue-plan-price">NPR 5,000 <span>/ year</span></div>
             <p>Proposed annual access to eligible IIA services as they become available.</p>
@@ -159,7 +159,7 @@ export default function ServicesCataloguePage() {
       <section className="service-catalogue-content" id="service-list">
         <div className="service-catalogue-notice" role="note">
           <strong>Important: catalogue listings are not all live tools</strong>
-          <p>The 1,000 entries are planned task templates generated across 20 subcategories, not 1,000 independently verified or currently functioning AI tools. They remain marked Coming Soon until each workflow is implemented and tested. Do not pay for a Coming Soon listing. Online checkout and automatic service delivery are not enabled by this catalogue.</p>
+          <p>The 1,000 listings include planned task templates across 20 subcategories. 0 are live as standalone tools today; the rest are planned or in development. They remain marked Coming Soon until each workflow is implemented and tested. Do not pay for a Coming Soon listing. Online checkout and automatic service delivery are not enabled by this catalogue.</p>
         </div>
         <div className="service-catalogue-filters">
           <label className="service-catalogue-search">
@@ -185,7 +185,7 @@ export default function ServicesCataloguePage() {
             <h3>{service.name}</h3>
             <p className="service-catalogue-description">{service.description}</p>
             <div className="service-catalogue-card-bottom">
-              <div><strong>NPR {service.priceNpr}</strong><span>per use · proposed price</span></div>
+              <div><strong>NPR {service.priceNpr}</strong><span>per use · expected price</span></div>
               <a href={contactBase + encodeURIComponent('Hello IIA, I am asking about AI service #' + service.id + ': ' + service.name + '. Please confirm whether it is available and the final price before payment.')} target="_blank" rel="noreferrer">Ask about service ↗</a>
             </div>
           </article>)}
