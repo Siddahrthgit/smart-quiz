@@ -321,7 +321,6 @@ export function getUploadedDocumentByIdForUser(id: string, userId: string) {
 }
 
 
-const validSpaces = ["business", "learn", "workplace"] as const;
 export function createProject(data: { ownerUserId: string; workspaceId: string; space: IiaProject["space"]; name: string; description?: string }) {
   if (!userHasWorkspaceAccess(data.ownerUserId, data.workspaceId)) return undefined;
   const name = data.name.trim().slice(0, 120);
