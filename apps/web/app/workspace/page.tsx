@@ -19,6 +19,7 @@ const suggestions = [
 
 type AuthUser = { id: string; name: string; email: string };
 type ConversationMessage = { id: string; role: 'user' | 'assistant'; content: string; createdAt: string; sources?: { url: string; title: string }[] };
+type ProjectContext = { id: string; name: string; description: string; space: 'business' | 'learn' | 'workplace' };
 
 type UploadedDocument = {
   id: string;
@@ -61,6 +62,7 @@ export default function HomePage() {
   const [chatError, setChatError] = useState('');
   const [conversationId, setConversationId] = useState('');
   const [conversationMessages, setConversationMessages] = useState<ConversationMessage[]>([]);
+  const [projectContext, setProjectContext] = useState<ProjectContext | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
@@ -84,7 +86,18 @@ export default function HomePage() {
           setToken(savedToken);
           setAuthUser({ id: payload.user.id, name: payload.user.name || '', email: payload.user.email || '' });
           window.sessionStorage.setItem('iia_user', JSON.stringify(payload.user));
-          const historyResponse = await fetch('/api/conversations', { headers: { authorization: `Bearer ${savedToken}` }, cache: 'no-store' });
+          const params = new URLSearchParams(window.location.search);
+          const requestedProjectId = params.get('projectId');
+          const requestedSpace = params.get('space');
+          let project: ProjectContext | null = null;
+          if (requestedProjectId && requestedSpace && ['business', 'learn', 'workplace'].includes(requestedSpace)) {
+            const projectResponse = await fetch(`/api/projects?space=${encodeURIComponent(requestedSpace)}`, { headers: { authorization: `Bearer ${savedToken}` }, cache: 'no-store' });
+            const projectPayload = await projectResponse.json().catch(() => ({}));
+            project = Array.isArray(projectPayload.projects) ? projectPayload.projects.find((item: ProjectContext) => item.id === requestedProjectId) || null : null;
+            if (active && project) setProjectContext(project);
+          }
+          const historyUrl = project ? `/api/conversations?projectId=${encodeURIComponent(project.id)}` : '/api/conversations';
+          const historyResponse = await fetch(historyUrl, { headers: { authorization: `Bearer ${savedToken}` }, cache: 'no-store' });
           const historyPayload = await historyResponse.json().catch(() => ({}));
           const latest = Array.isArray(historyPayload.conversations) ? historyPayload.conversations[0] : undefined;
           if (active && latest?.id) {
@@ -206,7 +219,7 @@ export default function HomePage() {
         const createResponse = await fetch('/api/conversations', {
           method: 'POST',
           headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
-          body: JSON.stringify({ space: 'general', title: message.slice(0, 80) }),
+          body: JSON.stringify({ space: projectContext?.space || 'general', ...(projectContext ? { projectId: projectContext.id } : {}), title: message.slice(0, 80) }),
         });
         const createPayload = await createResponse.json().catch(() => ({}));
         if (!createResponse.ok || !createPayload.conversation?.id) throw new Error(createPayload.message || 'Could not start a saved Dia conversation.');
@@ -297,6 +310,7 @@ export default function HomePage() {
         <p className="iia-subtitle">
           Upload a PDF, review the document details, and continue into the study workflow already supported by the app.
         </p>
+        {projectContext ? <p className="iia-status" role="status">Working in project: <strong>{projectContext.name}</strong> · {projectContext.space}</p> : null}
 
         <section className="iia-auth-panel" aria-labelledby="iia-auth-heading">
           <div className="iia-auth-heading-row">

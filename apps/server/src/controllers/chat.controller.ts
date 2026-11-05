@@ -209,7 +209,7 @@ export const chatWithIIA = async (req: Request, res: Response) => {
   const isSharedService = (req as Request & { sharedService?: boolean }).sharedService === true;
   const userId = (req as Request & { user?: { id?: string } }).user?.id || (isSharedService ? "shared-service" : undefined);
   if (!userId) return res.status(401).json({ message: "Sign in to chat with IIA." });
-  const sharedContext = isSharedService && typeof req.body?.context === "string"
+  const sharedContext = (isSharedService || Boolean(userId)) && typeof req.body?.context === "string"
     ? req.body.context.slice(0, 20_000).trim()
     : "";
   if (!message) return res.status(400).json({ message: "Enter a message to chat with IIA." });

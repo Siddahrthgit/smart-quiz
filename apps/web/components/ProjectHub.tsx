@@ -116,6 +116,7 @@ export default function ProjectHub({ space }: { space: Project['space'] }) {
                   <h3 style={{ margin: '0 0 6px' }}>{project.name}</h3>
                   <p style={{ ...muted, margin: '0 0 8px' }}>{project.description || 'No description added yet.'}</p>
                   <small style={muted}>Updated {new Date(project.updatedAt).toLocaleDateString()}</small>
+                  <p style={{ margin: '12px 0 0' }}><a href={`/workspace?projectId=${encodeURIComponent(project.id)}&space=${space}`} style={{ color: '#c4ccff', fontWeight: 700 }}>Continue with Dia →</a></p>
                 </article>
               ))}
             </div>

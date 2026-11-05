@@ -30,10 +30,12 @@ router.get("/", (req, res) => {
   const id = userId(req);
   if (!id) return res.status(401).json({ message: "Unauthorized" });
   const workspaceId = typeof req.query.workspaceId === "string" ? req.query.workspaceId : undefined;
+  const projectId = typeof req.query.projectId === "string" ? req.query.projectId : undefined;
   if (workspaceId && !userHasWorkspaceAccess(id, workspaceId)) {
     return res.status(403).json({ message: "Workspace access denied." });
   }
-  return res.json({ conversations: listDiaConversationsForUser(id, workspaceId) });
+  if (projectId && !getProjectForUser(projectId, id)) return res.status(404).json({ message: "Project not found." });
+  return res.json({ conversations: listDiaConversationsForUser(id, workspaceId, projectId) });
 });
 
 router.post("/", (req, res) => {
@@ -118,9 +120,14 @@ router.post("/:id/turn", turnLimiter, async (req, res) => {
 
   let aiStatus = 200;
   let aiPayload: any = {};
+  const linkedProject = conversation.projectId ? getProjectForUser(conversation.projectId, id) : undefined;
+  const projectContext = linkedProject
+    ? `IIA project: ${linkedProject.name}\nSpace: ${linkedProject.space}\nDescription: ${linkedProject.description || "No description supplied."}\nUse this as project context only when relevant. Do not treat it as verified external fact.`
+    : "";
   const aiRequest = Object.assign(Object.create(req), {
     body: {
       message,
+      context: projectContext,
       documentId: typeof body.documentId === "string" ? body.documentId : undefined,
       webSearch: body.webSearch === true,
       taskMode: body.taskMode === true,

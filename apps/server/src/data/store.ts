@@ -356,8 +356,8 @@ export function createDiaConversation(data: { ownerUserId: string; workspaceId: 
   const c: DiaConversation = { id: randomUUID(), ownerUserId: data.ownerUserId, workspaceId: data.workspaceId, space: data.space, projectId: data.projectId, title: (data.title || "New conversation").trim().slice(0,120), messages: [], createdAt: now, updatedAt: now };
   diaConversations.unshift(c); saveStore(); return c;
 }
-export function listDiaConversationsForUser(userId: string, workspaceId?: string) {
-  return diaConversations.filter((c) => c.ownerUserId === userId && (!workspaceId || c.workspaceId === workspaceId)).sort((a,b) => Date.parse(b.updatedAt)-Date.parse(a.updatedAt)).slice(0,100);
+export function listDiaConversationsForUser(userId: string, workspaceId?: string, projectId?: string) {
+  return diaConversations.filter((c) => c.ownerUserId === userId && (!workspaceId || c.workspaceId === workspaceId) && (!projectId || c.projectId === projectId)).sort((a,b) => Date.parse(b.updatedAt)-Date.parse(a.updatedAt)).slice(0,100);
 }
 export function getDiaConversationForUser(id: string, userId: string) { return diaConversations.find((c) => c.id === id && c.ownerUserId === userId); }
 export function appendDiaMessages(id: string, userId: string, messages: DiaMessage[]) {
