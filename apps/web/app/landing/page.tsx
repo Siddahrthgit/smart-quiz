@@ -52,7 +52,7 @@ export default function LandingPage() {
     <main className="landing">
       <header className="nav">
         <a className="brand" href="https://integratedia.duckdns.org" aria-label="Integrated Intelligence Agent home">
-          <span className="brand-icon">i</span><span>Integrated<span className="brand-light">IA</span></span>
+          <span className="brand-icon">I</span><span><strong>IIA</strong><small>Integrated Intelligence Agent</small></span>
         </a>
         <nav>
           <a href="#products">Products</a>
@@ -113,7 +113,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <footer className="footer"><a className="brand" href="#top"><span className="brand-icon">i</span><span>Integrated<span className="brand-light">IA</span></span></a><p>AI tools for learning, business, and everyday problem-solving.</p><div className="footer-links"><a href="https://iia.duckdns.org/">IIA Assistant</a><a href="https://iia.duckdns.org/business">IIA Business</a><a href="https://iiagenerate.duckdns.org/">StudyPDF</a></div><small>© {new Date().getFullYear()} Integrated Intelligence Agent</small></footer>
+      <footer className="footer"><a className="brand" href="#top"><span className="brand-icon">I</span><span><strong>IIA</strong><small>Integrated Intelligence Agent</small></span></a><p>AI tools for learning, business, and everyday problem-solving.</p><div className="footer-links"><a href="https://iia.duckdns.org/">IIA Assistant</a><a href="https://iia.duckdns.org/business">IIA Business</a><a href="https://iiagenerate.duckdns.org/">StudyPDF</a></div><div className="footer-links"><a href="/#privacy">Privacy Policy</a><a href="/#terms">Terms of Use</a><a href="/#refund">Refund Policy</a></div><small>© {new Date().getFullYear()} Integrated Intelligence Agent</small></footer>
 
       <style jsx>{`
         :global(*) { box-sizing: border-box; }
