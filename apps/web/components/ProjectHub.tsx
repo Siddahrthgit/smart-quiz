@@ -76,7 +76,7 @@ export default function ProjectHub({ space }: { space: Project['space'] }) {
 
   const createProject = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!token || !name.trim() || saving) return;
+    if (!token || !name.trim() || saving || workspaces.find(item => item.id === selectedWorkspaceId)?.role === 'viewer') return;
     setSaving(true);
     setError('');
     setNotice('');
@@ -104,6 +104,8 @@ export default function ProjectHub({ space }: { space: Project['space'] }) {
     background: 'rgba(12,17,33,.88)', color: '#f3f6ff',
   };
   const muted: React.CSSProperties = { color: '#aeb9d8', lineHeight: 1.55 };
+  const selectedRole = workspaces.find(item => item.id === selectedWorkspaceId)?.role;
+  const canWrite = selectedRole === 'owner' || selectedRole === 'editor';
 
   return (
     <section style={{ ...panel, marginTop: 20 }} aria-labelledby={`project-hub-${space}`}>
@@ -135,11 +137,12 @@ export default function ProjectHub({ space }: { space: Project['space'] }) {
               <textarea value={description} onChange={(event) => setDescription(event.target.value)} maxLength={1000} rows={2} placeholder="What are you working on?"
                 style={{ border: '1px solid #465276', borderRadius: 9, padding: 11, background: '#0a1022', color: '#fff', resize: 'vertical' }} />
             </label>
-            <button type="submit" disabled={saving || !name.trim()}
+            <button type="submit" disabled={saving || !name.trim() || !canWrite}
               style={{ justifySelf: 'start', border: 0, borderRadius: 10, padding: '10px 16px', background: '#6374df', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>
               {saving ? 'Saving…' : 'Create project'}
             </button>
           </form>
+          {selectedRole === 'viewer' ? <p style={muted}>You have viewer access. You can open shared projects, but cannot create or edit them.</p> : null}
           {notice ? <p role="status" style={{ color: '#a9e5c0' }}>{notice}</p> : null}
           {error ? <p role="alert" style={{ color: '#ffaaaa' }}>{error}</p> : null}
           {loading ? <p style={muted}>Loading projects…</p> : projects.length ? (

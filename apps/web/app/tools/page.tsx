@@ -8,8 +8,8 @@ const groups = [
       ["Billing & invoices", "Create customer bills and printable invoices.", "planned"],
       ["Inventory & stock", "Track products, quantities and stock movements.", "planned"],
       ["Sales & expenses", "Organize income, expenses and business records.", "planned"],
-      ["Spreadsheet", "Work with tables, calculations and business data.", "planned"],
-      ["Business documents", "Prepare business documents and reports.", "planned"],
+      ["Spreadsheet", "Work with tables, calculations and business data.", "available", "/business/studio"],
+      ["Business documents", "Review and rewrite supported text and PDF material.", "available", "/business/review"],
       ["Design studio", "Create posters, menus and promotional material.", "planned"],
     ],
   },
@@ -43,7 +43,7 @@ export default function ToolsPage() {
         <header style={{ margin: "28px 0 34px" }}>
           <p style={{ color: "#d7bd8a", letterSpacing: ".16em", fontSize: 11, fontWeight: 800 }}>INTEGRATED INTELLIGENCE AGENT</p>
           <h1 style={{ fontFamily: "Georgia, serif", fontSize: "clamp(32px,5vw,52px)", fontWeight: 500, margin: "8px 0 10px" }}>Your tools. One workspace.</h1>
-          <p style={{ color: "#aaa69b", maxWidth: 700, lineHeight: 1.7 }}>Explore business tools, learning tools and shared IIA experiences. Tools marked Planned are part of the product roadmap and are not yet available for production use.</p>
+          <p style={{ color: "#aaa69b", maxWidth: 700, lineHeight: 1.7 }}>Explore business tools, learning tools and shared IIA experiences. Tools marked Planned are part of the product roadmap and are not yet available for production use. This is the current curated catalogue; the 1,000-service target is not yet populated.</p>
         </header>
         <div style={{ display: "grid", gap: 28 }}>
           {groups.map((group) => (

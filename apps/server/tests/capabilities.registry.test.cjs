@@ -8,7 +8,7 @@ test("capability registry exposes unique, well-formed IDs and honest statuses", 
   const ids = items.map((item) => item.id);
 
   assert.equal(new Set(ids).size, ids.length);
-  assert.equal(items.length, 14);
+  assert.equal(items.length, 17);
   for (const item of items) {
     assert.match(item.id, /^IIA-\d{4}$/);
     assert.ok(item.name.trim());
@@ -35,7 +35,7 @@ test("capability summary reports only real registered capability states", () => 
   assert.equal(summary.implemented + summary.verified + summary.planned, summary.registered);
   assert.equal(summary.planned, 10);
   assert.equal(summary.verified, 3);
-  assert.equal(summary.implemented, 1);
+  assert.equal(summary.implemented, 4);
 });
 
 test("capability filters return only matching entries", () => {

@@ -13,10 +13,13 @@ Implemented and present in the repository (verify CI for the exact branch head b
 - Account signup/login with bcrypt password hashing and seven-day JWT bearer tokens. Email verification, password reset, refresh-token rotation, MFA and session revocation are not yet implemented.
 - A JSON snapshot persistence layer for users, quizzes, attempts, upload metadata, spreadsheets, workspace memberships, projects and Dia conversations. It survives process/container restarts when the data volume is mounted, but it is not transactional or safe for concurrent multi-instance writes. A database migration remains a release blocker.
 - Authenticated project and Dia conversation APIs, spreadsheet persistence/version history, PDF upload validation and extraction, quiz generation, and Gemini-backed chat paths. Each feature still needs end-to-end and authorization coverage appropriate to its risk.
-- Workspace membership roles (owner/editor/viewer), owner-managed addition/removal of already registered accounts, and workspace-scoped project visibility/edit permissions. This is not email invitation delivery, multi-workspace selection UI, or complete collaboration.
-- Dia conversations remain private to their creator even inside a shared workspace. Explicit sharing and revocation must be designed before conversation content is exposed to teammates.
+- Workspace membership roles (owner/editor/viewer), owner-managed addition/removal of already registered accounts, and workspace-scoped project visibility/edit permissions. A joined-workspace selector is now present in the Business, Learn and Workplace project hubs. This is not email invitation delivery or complete collaboration.
+- Dia conversations remain private to their creator even inside a shared workspace. The standalone Dia endpoint now requires an authenticated session. Explicit sharing and revocation must be designed before conversation content is exposed to teammates.
+- Shared spreadsheet records can be read by workspace members; editor/owner roles can update and restore versions, while workspace owners alone can delete. Spreadsheet authorization tests cover viewer denial and editor access.
 - CI builds the backend and frontend, builds the single-container image, and smoke-tests the API proxy. A green CI run does not prove production deployment or every user workflow.
 - Gemini-only provider integration is retained. API-key presence is not proof that every Dia/agent capability is available; provider quota, timeout, grounding and tool behavior must be tested.
+
+The capability registry currently contains 17 truthful entries: 4 implemented, 3 verified and 10 planned. The requested 1,000-service catalogue is a product target, not a populated catalogue; do not invent 983 placeholder tools or present planned entries as available.
 
 Do not describe planned capabilities as implemented. The remaining work below is still a release blocker for a dependable public-facing service.
 
