@@ -47,10 +47,9 @@ type StoreSnapshot = {
 };
 
 const seed: StoreSnapshot = {
-  users: [{
-    id: "user_1", name: "Demo User", email: "demo@example.com",
-    password: "$2a$10$7J6s1XVH2d9QhJXlYh07vO3QcNfQ5l9zPkCz7H0CDJk4GJ0mdOgLe",
-  }],
+  // Fresh installations must not receive a shared demo account.
+  // Users are created through the validated signup flow.
+  users: [],
   quizzes: [{
     id: "quiz_1", title: "Frontend Fundamentals", description: "Sample quiz",
     questions: [{ id: "q1", text: "What does JWT stand for?", options: ["Java Web Token", "JSON Web Token", "JavaScript Web Text"], correctOptionIndex: 1 }],

@@ -83,3 +83,22 @@ test("multi-step planner accepts only a bounded non-empty string plan", (t) => {
     fs.rmSync(directory, { recursive: true, force: true });
   });
 });
+
+test("fresh installations do not create a shared demo account", (t) => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "iia-fresh-install-test-"));
+  const previousDataFile = process.env.DATA_FILE;
+  process.env.DATA_FILE = path.join(directory, "store.json");
+  const modulePath = require.resolve("../dist/data/store.js");
+  delete require.cache[modulePath];
+  try {
+    const store = require(modulePath);
+    assert.deepEqual(store.users, []);
+    assert.ok(store.quizzes.some((quiz) => quiz.id === "quiz_1"));
+    assert.equal(store.findUserByEmail("demo@example.com"), undefined);
+  } finally {
+    delete require.cache[modulePath];
+    if (previousDataFile === undefined) delete process.env.DATA_FILE;
+    else process.env.DATA_FILE = previousDataFile;
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+});
