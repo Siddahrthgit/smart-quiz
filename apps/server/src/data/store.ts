@@ -323,7 +323,7 @@ export function renameSpreadsheet(id: string, userId: string, name: string) {
 }
 
 export function deleteSpreadsheet(id: string, userId: string) {
-  const spreadsheet = spreadsheets.find((item) => item.id === id && item.ownerUserId === userId && !item.deleted);
+  const spreadsheet = getSpreadsheetByIdForUser(id, userId);
   if (!spreadsheet || !userCanManageWorkspace(userId, spreadsheet.workspaceId)) return false;
 
   spreadsheet.deleted = true;

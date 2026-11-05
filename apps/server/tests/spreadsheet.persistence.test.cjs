@@ -54,6 +54,8 @@ test("spreadsheet records persist and remain scoped to the owning user and works
     assert.equal(store.updateSpreadsheetRecord(created.id, viewer.id, { name: "Viewer edit" }), undefined);
     assert.equal(store.renameSpreadsheet(created.id, viewer.id, "Viewer rename"), undefined);
     assert.equal(store.deleteSpreadsheet(created.id, viewer.id), false);
+    assert.equal(store.deleteSpreadsheet(created.id, editor.id), false);
+    assert.equal(store.deleteSpreadsheet(created.id, owner.id), true);
     assert.ok(store.renameSpreadsheet(created.id, editor.id, "Editor rename"));
     assert.ok(store.restoreSpreadsheetVersion(created.id, editor.id, created.versions[0].id));
     assert.equal(store.duplicateSpreadsheet(created.id, editor.id)?.ownerUserId, editor.id);
