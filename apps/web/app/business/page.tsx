@@ -27,7 +27,7 @@ const offers: {
     key: 'pilot_sprint',
     name: 'Business Pilot Sprint',
     price: 'NPR quote',
-    cadence: 'one time',
+    cadence: 'confirmed before payment',
     description: 'Turn a promising use case into a scoped, measurable pilot plan.',
     features: ['One use case and success measures', 'Integration and data-flow plan', 'Human approval and fallback points', 'Implementation roadmap and handover'],
     featured: true,
@@ -118,6 +118,7 @@ export default function BusinessPage() {
         <div className="business-nav-links">
           <a href="#how-it-works">How it works</a>
           <a href="/business/review">Review &amp; Rewrite</a>
+          <a href="/business/inventory">Inventory</a>
           <a href="#plans">Plans</a>
           <a href={instagramUrl} target="_blank" rel="noreferrer">Talk to IIA</a>
         </div>
