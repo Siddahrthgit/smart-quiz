@@ -8,6 +8,8 @@ export default function ProfilePage() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [status, setStatus] = useState('');
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -42,6 +44,22 @@ export default function ProfilePage() {
     return () => { active = false; };
   }, []);
 
+
+  async function saveProfile() {
+    const token = window.sessionStorage.getItem('iia_token') || '';
+    if (!token || !profile) { setError('Sign in to update your profile.'); return; }
+    setSaving(true); setError(''); setStatus('');
+    try {
+      const response = await fetch('/api/auth/me', { method: 'PATCH', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' }, body: JSON.stringify({ name: profile.name || '' }) });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.user) throw new Error(data.message || 'Could not update profile.');
+      setProfile({ id: data.user.id, name: data.user.name, email: data.user.email });
+      window.sessionStorage.setItem('iia_user', JSON.stringify(data.user));
+      setStatus('Profile name updated across your IIA account.');
+    } catch (failure) { setError(failure instanceof Error ? failure.message : 'Could not update profile.'); }
+    finally { setSaving(false); }
+  }
+
   function signOut() {
     window.sessionStorage.removeItem('iia_token');
     window.sessionStorage.removeItem('iia_user');
@@ -75,15 +93,15 @@ export default function ProfilePage() {
         ) : null}
         {!loading && profile ? (
           <>
-            <dl style={{ display: 'grid', gridTemplateColumns: '130px minmax(0,1fr)', gap: '14px 18px', padding: 18, border: '1px solid #2b2a25', borderRadius: 12 }}>
-              <dt style={{ color: '#a6a095' }}>Name</dt><dd style={{ margin: 0, overflowWrap: 'anywhere' }}>{profile.name || 'Not provided'}</dd>
-              <dt style={{ color: '#a6a095' }}>Email</dt><dd style={{ margin: 0, overflowWrap: 'anywhere' }}>{profile.email || 'Not provided'}</dd>
-              <dt style={{ color: '#a6a095' }}>Account ID</dt><dd style={{ margin: 0, fontSize: 12, overflowWrap: 'anywhere' }}>{profile.id}</dd>
-            </dl>
-            <p style={{ color: '#a6a095', fontSize: 13, lineHeight: 1.6 }}>
-              Profile editing, avatar management, preferences and account deletion controls are not yet connected. This page currently displays the authenticated account details returned by the existing account API.
-            </p>
-            <button onClick={signOut} style={{ border: '1px solid #514735', borderRadius: 10, background: '#171815', color: '#f4f0e7', padding: '11px 15px', cursor: 'pointer' }}>Sign out</button>
+            <div style={{ display: 'grid', gap: 14, padding: 18, border: '1px solid #2b2a25', borderRadius: 12 }}>
+              <label style={{ display: 'grid', gap: 7, color: '#a6a095' }}>Display name<input aria-label="Display name" maxLength={100} value={profile.name || ''} onChange={event => setProfile({ ...profile, name: event.target.value })} style={{ border: '1px solid #514735', borderRadius: 9, background: '#090a09', color: '#f4f0e7', padding: 11, font: 'inherit' }} /></label>
+              <div><span style={{ color: '#a6a095', display: 'block', marginBottom: 5 }}>Email (account identifier)</span><span>{profile.email || 'Not provided'}</span></div>
+              <div><span style={{ color: '#a6a095', display: 'block', marginBottom: 5 }}>Account ID</span><span style={{ fontSize: 12, overflowWrap: 'anywhere' }}>{profile.id}</span></div>
+            </div>
+            {status ? <p role="status" style={{ color: '#b9c99d' }}>{status}</p> : null}
+            {error ? <p role="alert" style={{ color: '#e8b8a7' }}>{error}</p> : null}
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}><button disabled={saving} onClick={() => void saveProfile()} style={{ border: '1px solid #514735', borderRadius: 10, background: '#d7bd8a', color: '#211b11', padding: '11px 15px', cursor: 'pointer', fontWeight: 700 }}>{saving ? 'Saving…' : 'Save profile'}</button><button onClick={signOut} style={{ border: '1px solid #514735', borderRadius: 10, background: '#171815', color: '#f4f0e7', padding: '11px 15px', cursor: 'pointer' }}>Sign out</button></div>
+            <p style={{ color: '#a6a095', fontSize: 13, lineHeight: 1.6 }}>Email changes, avatar management, preferences and account deletion are not available yet. Email remains read-only to avoid changing account identity without an email verification flow.</p>
           </>
         ) : null}
       </section>
