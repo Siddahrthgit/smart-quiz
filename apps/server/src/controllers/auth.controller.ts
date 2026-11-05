@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import { findUserByEmail, createUser, updateUserName } from "../data/store";
+import { findUserByEmail, findUserById, createUser, updateUserName } from "../data/store";
 
 const getJwtSecret = (): string => {
   const secret = process.env.JWT_SECRET;
@@ -51,8 +51,11 @@ export const login = async (req: Request, res: Response) => {
 };
 
 export const me = async (req: Request, res: Response) => {
-  const user = (req as Request & { user?: unknown }).user;
-  return res.json({ user: user || null });
+  const auth = (req as Request & { user?: { id?: string } }).user;
+  if (!auth?.id) return res.status(401).json({ user: null });
+  const user = findUserById(auth.id);
+  if (!user) return res.status(404).json({ user: null, message: "Account not found." });
+  return res.json({ user: { id: user.id, name: user.name, email: user.email } });
 };
 
 export const updateMe = async (req: Request, res: Response) => {
