@@ -228,6 +228,18 @@ const definitions: CapabilityDefinition[] = [
     requiresAuthentication: true,
     humanApproval: true,
   },
+  {
+    id: "IIA-0018",
+    name: "Workspace inventory management",
+    description: "Create, list, update and delete business inventory items with workspace membership and role enforcement.",
+    category: "business",
+    status: "implemented",
+    endpoint: "GET|POST /api/inventory; PATCH|DELETE /api/inventory/:id",
+    inputModes: ["inventory-item", "workspace-role"],
+    outputModes: ["inventory", "inventory-item"],
+    requiresAuthentication: true,
+    humanApproval: true,
+  },
 ];
 
 function validateDefinition(item: CapabilityDefinition): void {
