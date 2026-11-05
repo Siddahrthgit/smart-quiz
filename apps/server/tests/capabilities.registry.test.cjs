@@ -26,7 +26,7 @@ test("the initial student and business workflow set remains planned until implem
     "IIA-0002", "IIA-0003", "IIA-0004", "IIA-0005", "IIA-0006",
     "IIA-0007", "IIA-0008", "IIA-0009", "IIA-0010", "IIA-0011",
   ]);
-  assert.equal(registry.listCapabilities({ status: "implemented" }).length, 1);
+  assert.equal(registry.listCapabilities({ status: "implemented" }).length, 4);
 });
 
 test("capability summary reports only real registered capability states", () => {

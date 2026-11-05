@@ -50,6 +50,8 @@ test("spreadsheet records persist and remain scoped to the owning user and works
     assert.equal(store.getSpreadsheetByIdForUser(created.id, other.id), undefined);
     assert.equal(store.getSpreadsheetByIdForUser(created.id, editor.id)?.name, "Finance Workbook");
     assert.equal(store.getSpreadsheetByIdForUser(created.id, viewer.id)?.name, "Finance Workbook");
+    assert.equal(store.getWorkspaceMembership(editor.id, owner.id)?.role, "editor");
+    assert.equal(store.userCanWriteWorkspace(editor.id, owner.id), true);
     assert.equal(store.listSpreadsheetsForUser(viewer.id, owner.id).length, 1);
     assert.equal(store.updateSpreadsheetRecord(created.id, viewer.id, { name: "Viewer edit" }), undefined);
     assert.equal(store.renameSpreadsheet(created.id, viewer.id, "Viewer rename"), undefined);
