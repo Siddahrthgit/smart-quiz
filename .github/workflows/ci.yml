@@ -82,6 +82,41 @@ jobs:
             -H "authorization: Bearer $TOKEN" >/tmp/iia-me.json
           grep -q 'ci-user@example.test' /tmp/iia-me.json
 
+          PROFILE_UPDATE_STATUS=$(curl --silent --show-error -o /tmp/iia-profile-update.json -w "%{http_code}" \
+            -X PATCH http://127.0.0.1:3000/api/auth/me \
+            -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' --data '{"name":"CI Profile Updated"}')
+          test "$PROFILE_UPDATE_STATUS" = "200"
+          grep -q 'CI Profile Updated' /tmp/iia-profile-update.json
+
+          PROJECT_RESPONSE=$(curl --fail --silent -X POST http://127.0.0.1:3000/api/projects \
+            -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' \
+            --data '{"space":"business","name":"CI Business Project","description":"API smoke test"}')
+          PROJECT_ID=$(printf '%s' "$PROJECT_RESPONSE" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>process.stdout.write(JSON.parse(s).project?.id || ""))')
+          test -n "$PROJECT_ID"
+          curl --fail --silent "http://127.0.0.1:3000/api/projects" -H "authorization: Bearer $TOKEN" | grep -q "$PROJECT_ID"
+
+          CONVERSATION_RESPONSE=$(curl --fail --silent -X POST http://127.0.0.1:3000/api/conversations \
+            -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' \
+            --data "{\"space\":\"business\",\"projectId\":\"$PROJECT_ID\"}")
+          CONVERSATION_ID=$(printf '%s' "$CONVERSATION_RESPONSE" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>process.stdout.write(JSON.parse(s).conversation?.id || ""))')
+          test -n "$CONVERSATION_ID"
+          curl --fail --silent -X POST "http://127.0.0.1:3000/api/conversations/$CONVERSATION_ID/messages" \
+            -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' \
+            --data '{"role":"user","content":"Persist this CI conversation"}' | grep -q 'Persist this CI conversation'
+          curl --fail --silent "http://127.0.0.1:3000/api/conversations/$CONVERSATION_ID" \
+            -H "authorization: Bearer $TOKEN" | grep -q 'Persist this CI conversation'
+          DELETE_CONVERSATION_STATUS=$(curl --silent --show-error -o /dev/null -w "%{http_code}" \
+            -X DELETE "http://127.0.0.1:3000/api/conversations/$CONVERSATION_ID" -H "authorization: Bearer $TOKEN")
+          test "$DELETE_CONVERSATION_STATUS" = "204"
+
+          SPREADSHEET_RESPONSE=$(curl --fail --silent -X POST http://127.0.0.1:3000/api/spreadsheets \
+            -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' \
+            --data '{"name":"CI Spreadsheet","sheets":[{"id":"sheet-1","name":"Sheet1","rows":[["A1","B1"],["1","2"]]}]}')
+          SPREADSHEET_ID=$(printf '%s' "$SPREADSHEET_RESPONSE" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>process.stdout.write(JSON.parse(s).id || ""))')
+          test -n "$SPREADSHEET_ID"
+          curl --fail --silent "http://127.0.0.1:3000/api/spreadsheets/$SPREADSHEET_ID" \
+            -H "authorization: Bearer $TOKEN" | grep -q 'CI Spreadsheet'
+
           NO_KEY_CHAT_STATUS=$(curl --silent --show-error -o /tmp/iia-no-key-chat.json -w "%{http_code}" \
             -X POST http://127.0.0.1:3000/api/chat \
             -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' \
