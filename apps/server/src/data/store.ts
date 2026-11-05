@@ -31,6 +31,10 @@ export type SpreadsheetDocument = {
 };
 export type WorkspaceMembership = { id: string; userId: string; workspaceId: string; role: string; createdAt: string };
 
+export type IiaProject = { id: string; ownerUserId: string; workspaceId: string; space: "business" | "learn" | "workplace"; name: string; description: string; createdAt: string; updatedAt: string; archived: boolean };
+export type DiaMessage = { id: string; role: "user" | "assistant"; content: string; sources?: { url: string; title: string }[]; createdAt: string };
+export type DiaConversation = { id: string; ownerUserId: string; workspaceId: string; projectId?: string; space: "general" | "business" | "learn" | "workplace"; title: string; messages: DiaMessage[]; createdAt: string; updatedAt: string };
+
 type StoreSnapshot = {
   users: User[];
   quizzes: Quiz[];
@@ -38,6 +42,8 @@ type StoreSnapshot = {
   uploadedDocuments: UploadedDocument[];
   spreadsheets: SpreadsheetDocument[];
   workspaceMemberships: WorkspaceMembership[];
+  projects: IiaProject[];
+  diaConversations: DiaConversation[];
 };
 
 const seed: StoreSnapshot = {
@@ -53,6 +59,8 @@ const seed: StoreSnapshot = {
   uploadedDocuments: [],
   spreadsheets: [],
   workspaceMemberships: [],
+  projects: [],
+  diaConversations: [],
 };
 
 const dataFile = path.resolve(process.env.DATA_FILE || path.join(process.cwd(), "data", "store.json"));
@@ -81,6 +89,8 @@ function loadSnapshot(): StoreSnapshot {
       uploadedDocuments: parsed.uploadedDocuments ?? [],
       spreadsheets: Array.isArray(parsed.spreadsheets) ? parsed.spreadsheets : [],
       workspaceMemberships: Array.isArray(parsed.workspaceMemberships) ? parsed.workspaceMemberships : [],
+      projects: Array.isArray(parsed.projects) ? parsed.projects : [],
+      diaConversations: Array.isArray(parsed.diaConversations) ? parsed.diaConversations : [],
     };
 
     if (!snapshot.quizzes.some((quiz) => quiz.id === "quiz_1")) {
@@ -100,7 +110,9 @@ export const attempts: Attempt[] = initial.attempts;
 export const uploadedDocuments: UploadedDocument[] = initial.uploadedDocuments;
 export const spreadsheets: SpreadsheetDocument[] = initial.spreadsheets;
 export const workspaceMemberships: WorkspaceMembership[] = initial.workspaceMemberships;
-function saveStore() { persist({ users, quizzes, attempts, uploadedDocuments, spreadsheets, workspaceMemberships }); }
+export const projects: IiaProject[] = initial.projects;
+export const diaConversations: DiaConversation[] = initial.diaConversations;
+function saveStore() { persist({ users, quizzes, attempts, uploadedDocuments, spreadsheets, workspaceMemberships, projects, diaConversations }); }
 
 export function findUserByEmail(email: string) {
   const normalizedEmail = email.trim().toLowerCase();
@@ -306,4 +318,47 @@ export function createUploadedDocument(data: {
 export function getUploadedDocumentById(id: string) { return uploadedDocuments.find((document) => document.id === id); }
 export function getUploadedDocumentByIdForUser(id: string, userId: string) {
   return uploadedDocuments.find((document) => document.id === id && document.ownerUserId === userId);
+}
+
+
+const validSpaces = ["business", "learn", "workplace"] as const;
+export function createProject(data: { ownerUserId: string; workspaceId: string; space: IiaProject["space"]; name: string; description?: string }) {
+  if (!userHasWorkspaceAccess(data.ownerUserId, data.workspaceId)) return undefined;
+  const name = data.name.trim().slice(0, 120);
+  if (!name) return undefined;
+  const now = new Date().toISOString();
+  const project: IiaProject = { id: randomUUID(), ownerUserId: data.ownerUserId, workspaceId: data.workspaceId, space: data.space, name, description: (data.description || "").trim().slice(0, 1000), createdAt: now, updatedAt: now, archived: false };
+  projects.unshift(project); saveStore(); return project;
+}
+export function listProjectsForUser(userId: string, space?: IiaProject["space"]) {
+  return projects.filter((p) => p.ownerUserId === userId && !p.archived && (!space || p.space === space)).sort((a,b) => Date.parse(b.updatedAt)-Date.parse(a.updatedAt));
+}
+export function getProjectForUser(id: string, userId: string) { return projects.find((p) => p.id === id && p.ownerUserId === userId && !p.archived); }
+export function updateProjectForUser(id: string, userId: string, patch: { name?: string; description?: string; archived?: boolean }) {
+  const p = getProjectForUser(id,userId); if (!p) return undefined;
+  if (typeof patch.name === "string" && patch.name.trim()) p.name = patch.name.trim().slice(0,120);
+  if (typeof patch.description === "string") p.description = patch.description.trim().slice(0,1000);
+  if (typeof patch.archived === "boolean") p.archived = patch.archived;
+  p.updatedAt = new Date().toISOString(); saveStore(); return p;
+}
+export function createDiaConversation(data: { ownerUserId: string; workspaceId: string; space: DiaConversation["space"]; projectId?: string; title?: string }) {
+  if (!userHasWorkspaceAccess(data.ownerUserId,data.workspaceId)) return undefined;
+  if (data.projectId && !getProjectForUser(data.projectId,data.ownerUserId)) return undefined;
+  const now = new Date().toISOString();
+  const c: DiaConversation = { id: randomUUID(), ownerUserId: data.ownerUserId, workspaceId: data.workspaceId, space: data.space, projectId: data.projectId, title: (data.title || "New conversation").trim().slice(0,120), messages: [], createdAt: now, updatedAt: now };
+  diaConversations.unshift(c); saveStore(); return c;
+}
+export function listDiaConversationsForUser(userId: string, workspaceId?: string) {
+  return diaConversations.filter((c) => c.ownerUserId === userId && (!workspaceId || c.workspaceId === workspaceId)).sort((a,b) => Date.parse(b.updatedAt)-Date.parse(a.updatedAt)).slice(0,100);
+}
+export function getDiaConversationForUser(id: string, userId: string) { return diaConversations.find((c) => c.id === id && c.ownerUserId === userId); }
+export function appendDiaMessages(id: string, userId: string, messages: DiaMessage[]) {
+  const c = getDiaConversationForUser(id,userId); if (!c || c.messages.length + messages.length > 500) return undefined;
+  c.messages.push(...messages); c.updatedAt = new Date().toISOString();
+  if (c.messages.length === 2 && c.title === "New conversation") c.title = (messages.find((m) => m.role === "user")?.content || "New conversation").slice(0,80);
+  saveStore(); return c;
+}
+export function deleteDiaConversationForUser(id: string,userId: string) {
+  const index = diaConversations.findIndex((c) => c.id === id && c.ownerUserId === userId);
+  if (index < 0) return false; diaConversations.splice(index,1); saveStore(); return true;
 }
