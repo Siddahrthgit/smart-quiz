@@ -30,9 +30,10 @@ test("workspace membership roles enforce shared project and Dia access", (t) => 
     assert.equal(store.updateProjectForUser(project.id, editor.id, { name: "Editor update" }).name, "Editor update");
 
     const conversation = store.createDiaConversation({ ownerUserId: owner.id, workspaceId: owner.id, space: "workplace", projectId: project.id });
-    assert.equal(store.getDiaConversationForUser(conversation.id, viewer.id).id, conversation.id);
-    assert.equal(store.appendDiaMessages(conversation.id, viewer.id, [{ id: "bad", role: "user", content: "No", createdAt: new Date().toISOString() }]), undefined);
-    assert.equal(store.appendDiaMessages(conversation.id, editor.id, [{ id: "good", role: "user", content: "Yes", createdAt: new Date().toISOString() }]).messages.length, 1);
+    assert.equal(store.getDiaConversationForUser(conversation.id, viewer.id), undefined);
+    assert.equal(store.getDiaConversationForUser(conversation.id, editor.id), undefined);
+    assert.equal(store.appendDiaMessages(conversation.id, editor.id, [{ id: "bad", role: "user", content: "No", createdAt: new Date().toISOString() }]), undefined);
+    assert.equal(store.appendDiaMessages(conversation.id, owner.id, [{ id: "good", role: "user", content: "Yes", createdAt: new Date().toISOString() }]).messages.length, 1);
 
     assert.equal(store.removeWorkspaceMember(owner.id, owner.id, editor.id), "removed");
     assert.equal(store.getProjectForUser(project.id, editor.id), undefined);

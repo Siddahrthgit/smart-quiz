@@ -372,7 +372,7 @@ export function getUploadedDocumentByIdForUser(id: string, userId: string) {
 
 
 export function createProject(data: { ownerUserId: string; workspaceId: string; space: IiaProject["space"]; name: string; description?: string }) {
-  if (!userHasWorkspaceAccess(data.ownerUserId, data.workspaceId)) return undefined;
+  if (!userCanWriteWorkspace(data.ownerUserId, data.workspaceId)) return undefined;
   const name = data.name.trim().slice(0, 120);
   if (!name) return undefined;
   const now = new Date().toISOString();
@@ -398,16 +398,16 @@ export function createDiaConversation(data: { ownerUserId: string; workspaceId: 
   diaConversations.unshift(c); saveStore(); return c;
 }
 export function listDiaConversationsForUser(userId: string, workspaceId?: string, projectId?: string) {
-  return diaConversations.filter((c) => userHasWorkspaceAccess(userId, c.workspaceId) && (!workspaceId || c.workspaceId === workspaceId) && (!projectId || c.projectId === projectId)).sort((a,b) => Date.parse(b.updatedAt)-Date.parse(a.updatedAt)).slice(0,100);
+  return diaConversations.filter((c) => c.ownerUserId === userId && (!workspaceId || c.workspaceId === workspaceId) && (!projectId || c.projectId === projectId)).sort((a,b) => Date.parse(b.updatedAt)-Date.parse(a.updatedAt)).slice(0,100);
 }
-export function getDiaConversationForUser(id: string, userId: string) { return diaConversations.find((c) => c.id === id && userHasWorkspaceAccess(userId, c.workspaceId)); }
+export function getDiaConversationForUser(id: string, userId: string) { return diaConversations.find((c) => c.id === id && c.ownerUserId === userId); }
 export function appendDiaMessages(id: string, userId: string, messages: DiaMessage[]) {
-  const c = getDiaConversationForUser(id,userId); if (!c || (c.ownerUserId !== userId && !userCanWriteWorkspace(userId, c.workspaceId)) || c.messages.length + messages.length > 500) return undefined;
+  const c = getDiaConversationForUser(id,userId); if (!c || c.messages.length + messages.length > 500) return undefined;
   c.messages.push(...messages); c.updatedAt = new Date().toISOString();
   if (c.messages.length === 2 && c.title === "New conversation") c.title = (messages.find((m) => m.role === "user")?.content || "New conversation").slice(0,80);
   saveStore(); return c;
 }
 export function deleteDiaConversationForUser(id: string,userId: string) {
-  const index = diaConversations.findIndex((c) => c.id === id && (c.ownerUserId === userId || userCanManageWorkspace(userId, c.workspaceId)));
+  const index = diaConversations.findIndex((c) => c.id === id && c.ownerUserId === userId);
   if (index < 0) return false; diaConversations.splice(index,1); saveStore(); return true;
 }
