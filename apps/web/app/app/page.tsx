@@ -22,15 +22,14 @@ const products: Product[] = [
 ];
 
 const navItems = [
-  ['⌂', 'Home', '/app'],
-  ['▦', 'IIA Business', '/business/workspace'],
-  ['✦', 'Dia (AI Assistant)', '/workspace'],
-  ['⌘', 'AI Tools', '/tools'],
-  ['▤', 'Documents', '/workspace'],
-  ['▧', 'Image tools', '/services'],
-  ['▷', 'Video tools', '/services'],
-  ['◫', 'Projects & workflows', '/services'],
-  ['⚙', 'Settings', '/app'],
+  ['⌂', 'Dashboard', '/app'],
+  ['▦', 'Business', '/business'],
+  ['▤', 'Learn', '/learn'],
+  ['◇', 'Workplace', '/workplace'],
+  ['⌘', 'Central tools', '/tools'],
+  ['✦', 'Dia AI', '/workspace'],
+  ['▧', 'Service catalogue', '/services'],
+  ['◉', 'Profile', '/profile'],
 ];
 
 const quickActions = [
