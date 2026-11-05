@@ -28,7 +28,6 @@ const navItems = [
   ['◇', 'Workplace', '/workplace'],
   ['⌘', 'Central tools', '/tools'],
   ['✦', 'Dia AI', '/workspace'],
-  ['▧', 'Service catalogue', '/services'],
   ['◉', 'Profile', '/profile'],
 ];
 
@@ -36,7 +35,7 @@ const quickActions = [
   { icon: '↥', title: 'Upload Document', detail: 'PDF, DOCX, TXT and more', href: '/workspace' },
   { icon: '▧', title: 'Generate Image', detail: 'Create visuals with available tools', href: '/tools' },
   { icon: '✦', title: 'Start Chat with Dia', detail: 'Ask your AI assistant', href: '/workspace' },
-  { icon: '⌘', title: 'Explore AI Tools', detail: 'Browse the service catalogue', href: '/tools' },
+  { icon: '⌘', title: 'Explore AI Tools', detail: 'Open the central tools launcher', href: '/tools' },
 ];
 
 export default function IiaAppDashboard() {

@@ -39,7 +39,7 @@ IIA
 - Dia is available from every space and can receive explicit context from the current workspace, project and user-selected files.
 - Shared user-owned projects, files, conversations and workflow records with strict server-side ownership checks.
 - A capability registry is the source of truth for tools. Every capability has a stable ID, category, availability state (live, beta, planned), input contract, permission requirements, usage budget and tests.
-- Never advertise a planned capability as live. The 1,000-service catalogue is a roadmap/catalogue target, not a count of implemented tools.
+- Never advertise a planned capability as live. Do not generate artificial service counts or imply that catalogue entries are implemented tools.
 - Gemini only for model inference. Keep model access server-side, bounded by timeouts, rate limits, quotas and safe request validation.
 - No arbitrary shell/code execution from model output. Tool execution must use allowlisted typed handlers. Side effects require explicit user confirmation.
 - Free developer tooling and existing deployment infrastructure are preferred. Do not introduce paid services without a clear need and explicit approval.
@@ -106,7 +106,7 @@ A phase is complete only when its code is implemented, automated tests pass, rel
 - Business Studio's spreadsheet UI must be connected to the persistent spreadsheet API.
 - Workplace is currently a hub rather than a complete collaboration system.
 - Dia has a Gemini request path, but cross-space durable conversation history and controlled orchestration are incomplete.
-- Capability catalogue contains only a small number of registered capabilities; 1,000 working services do not exist yet.
+- The capability registry contains only individually registered capabilities; implement and verify tools according to user value and architecture priorities, not an arbitrary service count.
 - Current store/persistence design must be verified and upgraded to a transactional database before production multi-user claims.
 - Production deployment remains blocked until the GitHub VPS private-key secret is valid and the deployment workflow passes. Never paste private keys into chat.
 

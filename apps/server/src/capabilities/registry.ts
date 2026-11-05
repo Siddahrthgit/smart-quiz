@@ -1,5 +1,3 @@
-export const IIA_CAPABILITY_TARGET = 1000 as const;
-
 export const CAPABILITY_CATEGORIES = [
   "conversation",
   "documents",
@@ -241,10 +239,8 @@ export function getCapabilitySummary() {
     planned: definitions.filter((item) => item.status === "planned").length,
   };
   return {
-    target: IIA_CAPABILITY_TARGET,
     registered: definitions.length,
     ...counts,
-    remainingToRegister: IIA_CAPABILITY_TARGET - definitions.length,
     categories: [...CAPABILITY_CATEGORIES],
   };
 }
