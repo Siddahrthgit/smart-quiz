@@ -18,6 +18,7 @@ const suggestions = [
 ];
 
 type AuthUser = { id: string; name: string; email: string };
+type ConversationMessage = { id: string; role: 'user' | 'assistant'; content: string; createdAt: string; sources?: { url: string; title: string }[] };
 
 type UploadedDocument = {
   id: string;
@@ -58,6 +59,8 @@ export default function HomePage() {
   const [webSources, setWebSources] = useState<{ url: string; title: string }[]>([]);
   const [isChatting, setIsChatting] = useState(false);
   const [chatError, setChatError] = useState('');
+  const [conversationId, setConversationId] = useState('');
+  const [conversationMessages, setConversationMessages] = useState<ConversationMessage[]>([]);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
@@ -81,6 +84,15 @@ export default function HomePage() {
           setToken(savedToken);
           setAuthUser({ id: payload.user.id, name: payload.user.name || '', email: payload.user.email || '' });
           window.sessionStorage.setItem('iia_user', JSON.stringify(payload.user));
+          const historyResponse = await fetch('/api/conversations', { headers: { authorization: `Bearer ${savedToken}` }, cache: 'no-store' });
+          const historyPayload = await historyResponse.json().catch(() => ({}));
+          const latest = Array.isArray(historyPayload.conversations) ? historyPayload.conversations[0] : undefined;
+          if (active && latest?.id) {
+            setConversationId(latest.id);
+            setConversationMessages(Array.isArray(latest.messages) ? latest.messages : []);
+            const lastAssistant = [...(latest.messages || [])].reverse().find((item: ConversationMessage) => item.role === 'assistant');
+            if (lastAssistant) { setChatAnswer(lastAssistant.content); setWebSources(lastAssistant.sources || []); }
+          }
         }
       } catch {
         window.sessionStorage.removeItem('iia_token');
@@ -131,6 +143,8 @@ export default function HomePage() {
     setWebSources([]);
     setTaskSteps([]);
     setChatError('');
+    setConversationId('');
+    setConversationMessages([]);
   };
 
   const handleFile = async (file: File | undefined) => {
@@ -163,6 +177,8 @@ export default function HomePage() {
 
       setDocument(payload as UploadedDocument);
       setChatAnswer('');
+      setConversationId('');
+      setConversationMessages([]);
       setWebSources([]);
       setTaskSteps([]);
       setChatError('');
@@ -185,7 +201,19 @@ export default function HomePage() {
     setWebSources([]);
     setTaskSteps([]);
     try {
-      const response = await fetch('/api/chat', {
+      let activeConversationId = conversationId;
+      if (!activeConversationId) {
+        const createResponse = await fetch('/api/conversations', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
+          body: JSON.stringify({ space: 'general', title: message.slice(0, 80) }),
+        });
+        const createPayload = await createResponse.json().catch(() => ({}));
+        if (!createResponse.ok || !createPayload.conversation?.id) throw new Error(createPayload.message || 'Could not start a saved Dia conversation.');
+        activeConversationId = createPayload.conversation.id;
+        setConversationId(activeConversationId);
+      }
+      const response = await fetch(`/api/conversations/${encodeURIComponent(activeConversationId)}/turn`, {
         method: 'POST',
         headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
         body: JSON.stringify({ message, ...(document ? { documentId: document.id } : {}), webSearch, taskMode }),
@@ -193,7 +221,8 @@ export default function HomePage() {
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.message || 'IIA could not answer right now.');
       setChatAnswer(typeof payload.answer === 'string' ? payload.answer : 'IIA returned an empty response.');
-      setWebSources(Array.isArray(payload.webSearch?.sources) ? payload.webSearch.sources : []);
+      setConversationMessages(Array.isArray(payload.conversation?.messages) ? payload.conversation.messages : []);
+      setWebSources(Array.isArray(payload.sources) ? payload.sources : []);
       setTaskSteps(Array.isArray(payload.taskMode?.steps) ? payload.taskMode.steps : []);
     } catch (chatFailure) {
       setChatError(chatFailure instanceof Error ? chatFailure.message : 'IIA could not answer right now.');
@@ -318,14 +347,19 @@ export default function HomePage() {
               <div className="iia-loading-bar" aria-hidden="true"><span /></div>
             </div>
           ) : null}
-          {chatAnswer ? (
+          {conversationMessages.length ? (
             <div className="iia-answer-workspace" aria-live="polite">
-              <h2>IIA's response</h2>
+              <h2>Saved Dia conversation</h2>
+              {conversationMessages.map((item) => (
+                <article key={item.id} style={{ margin: '12px 0', padding: '12px 14px', borderRadius: 12, background: item.role === 'user' ? 'rgba(99,116,223,.12)' : 'rgba(255,255,255,.045)' }}>
+                  <strong>{item.role === 'user' ? 'You' : 'Dia'}</strong>
+                  <p className="iia-answer-text" style={{ whiteSpace: 'pre-wrap' }}>{item.content}</p>
+                  {item.sources?.length ? <ul>{item.sources.map((source) => <li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a></li>)}</ul> : null}
+                </article>
+              ))}
               {taskSteps.length ? <div className="iia-task-steps"><h4>Task steps completed</h4><ol>{taskSteps.map((step, index) => <li key={`${index}-${step.title}`}>{step.title}</li>)}</ol></div> : null}
-              <p className="iia-answer-text">{chatAnswer}</p>
-              {webSources.length ? <div className="iia-web-sources"><h4>Web sources</h4><ul>{webSources.map((source) => <li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a></li>)}</ul></div> : null}
             </div>
-          ) : null}
+          ) : chatAnswer ? <div className="iia-answer-workspace"><p className="iia-answer-text">{chatAnswer}</p></div> : null}
 
           <input
             ref={fileInputRef}
