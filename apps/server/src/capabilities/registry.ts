@@ -157,7 +157,7 @@ const definitions: CapabilityDefinition[] = [
     outputModes: ["analysis", "tables", "data-quality-notes"],
     requiresAuthentication: true,
     humanApproval: true,
-  },,
+  },
   {
     id: "IIA-0012",
     name: "Cross-space project management",
