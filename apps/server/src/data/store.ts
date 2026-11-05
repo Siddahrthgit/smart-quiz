@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
+import { DatabaseSync } from "node:sqlite";
 
 export type User = { id: string; name: string; email: string; password: string; createdAt?: string };
 export type Question = { id: string; text: string; options: string[]; correctOptionIndex: number; explanation?: string };
@@ -63,44 +64,91 @@ const seed: StoreSnapshot = {
   diaConversations: [],
 };
 
-const dataFile = path.resolve(process.env.DATA_FILE || path.join(process.cwd(), "data", "store.json"));
-function ensureDataDirectory() { fs.mkdirSync(path.dirname(dataFile), { recursive: true }); }
+const dataFile = path.resolve(process.env.DATA_FILE || path.join(process.cwd(), "data", "store.sqlite"));
+
+let database: DatabaseSync | undefined;
+
+function openDatabase() {
+  if (database) return database;
+  fs.mkdirSync(path.dirname(dataFile), { recursive: true });
+  database = new DatabaseSync(dataFile);
+  database.exec(`
+    PRAGMA journal_mode = WAL;
+    PRAGMA synchronous = FULL;
+    PRAGMA foreign_keys = ON;
+    CREATE TABLE IF NOT EXISTS store_state (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      snapshot TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+  `);
+  return database;
+}
+
+function legacyDataFile() {
+  return dataFile.endsWith(".sqlite") ? dataFile.replace(/\\.sqlite$/i, ".json") : `${dataFile}.json`;
+}
+
 function persist(snapshot: StoreSnapshot) {
-  ensureDataDirectory();
-  const temporaryFile = `${dataFile}.${process.pid}.tmp`;
-  fs.writeFileSync(temporaryFile, JSON.stringify(snapshot, null, 2), { mode: 0o600 });
-  fs.renameSync(temporaryFile, dataFile);
+  const db = openDatabase();
+  const payload = JSON.stringify(snapshot);
+  const updatedAt = new Date().toISOString();
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    db.prepare(
+      "INSERT INTO store_state (id, snapshot, updated_at) VALUES (1, ?, ?) ON CONFLICT(id) DO UPDATE SET snapshot = excluded.snapshot, updated_at = excluded.updated_at",
+    ).run(payload, updatedAt);
+    db.exec("COMMIT");
+  } catch (error) {
+    try { db.exec("ROLLBACK"); } catch {}
+    throw error;
+  }
+}
+
+function readDatabaseSnapshot(): StoreSnapshot | undefined {
+  const row = openDatabase().prepare("SELECT snapshot FROM store_state WHERE id = 1").get() as { snapshot?: string } | undefined;
+  if (!row?.snapshot) return undefined;
+  return JSON.parse(row.snapshot) as StoreSnapshot;
+}
+
+function loadLegacySnapshot(): StoreSnapshot | undefined {
+  const legacyFile = legacyDataFile();
+  if (!fs.existsSync(legacyFile)) return undefined;
+  const parsed = JSON.parse(fs.readFileSync(legacyFile, "utf8")) as Partial<StoreSnapshot>;
+  if (!Array.isArray(parsed.users) || !Array.isArray(parsed.quizzes) ||
+      !Array.isArray(parsed.attempts) || !Array.isArray(parsed.uploadedDocuments)) {
+    throw new Error("Legacy persisted store has an invalid shape");
+  }
+  return {
+    users: parsed.users ?? [],
+    quizzes: parsed.quizzes ?? [],
+    attempts: parsed.attempts ?? [],
+    uploadedDocuments: parsed.uploadedDocuments ?? [],
+    spreadsheets: Array.isArray(parsed.spreadsheets) ? parsed.spreadsheets : [],
+    workspaceMemberships: Array.isArray(parsed.workspaceMemberships) ? parsed.workspaceMemberships : [],
+    projects: Array.isArray(parsed.projects) ? parsed.projects : [],
+    diaConversations: Array.isArray(parsed.diaConversations) ? parsed.diaConversations : [],
+  };
 }
 
 function loadSnapshot(): StoreSnapshot {
-  ensureDataDirectory();
-  if (!fs.existsSync(dataFile)) { persist(seed); return structuredClone(seed); }
-  try {
-    const parsed = JSON.parse(fs.readFileSync(dataFile, "utf8")) as Partial<StoreSnapshot>;
-    if (!Array.isArray(parsed.users) || !Array.isArray(parsed.quizzes) ||
-        !Array.isArray(parsed.attempts) || !Array.isArray(parsed.uploadedDocuments)) {
-      throw new Error("Persisted store has an invalid shape");
+  const existing = readDatabaseSnapshot();
+  if (existing) {
+    if (!existing.quizzes.some((quiz) => quiz.id === "quiz_1")) {
+      existing.quizzes.unshift(structuredClone(seed.quizzes[0]));
+      persist(existing);
     }
-
-    const snapshot: StoreSnapshot = {
-      users: parsed.users ?? [],
-      quizzes: parsed.quizzes ?? [],
-      attempts: parsed.attempts ?? [],
-      uploadedDocuments: parsed.uploadedDocuments ?? [],
-      spreadsheets: Array.isArray(parsed.spreadsheets) ? parsed.spreadsheets : [],
-      workspaceMemberships: Array.isArray(parsed.workspaceMemberships) ? parsed.workspaceMemberships : [],
-      projects: Array.isArray(parsed.projects) ? parsed.projects : [],
-      diaConversations: Array.isArray(parsed.diaConversations) ? parsed.diaConversations : [],
-    };
-
-    if (!snapshot.quizzes.some((quiz) => quiz.id === "quiz_1")) {
-      snapshot.quizzes.unshift(structuredClone(seed.quizzes[0]));
-      persist(snapshot);
-    }
-    return snapshot;
-  } catch (error) {
-    throw new Error(`Cannot load persistent IIA data from ${dataFile}: ${error instanceof Error ? error.message : "invalid JSON"}`);
+    return existing;
   }
+
+  const legacy = loadLegacySnapshot();
+  if (legacy) {
+    persist(legacy);
+    return structuredClone(legacy);
+  }
+
+  persist(seed);
+  return structuredClone(seed);
 }
 
 const initial = loadSnapshot();

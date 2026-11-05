@@ -12,7 +12,7 @@ services:
       WEB_PORT: "3000"
       API_PROXY_TARGET: http://127.0.0.1:5000
       UPLOADS_DIR: /app/uploads
-      DATA_FILE: /app/data/store.json
+      DATA_FILE: /app/data/store.sqlite
     # StudyPDF owns host port 3000 on the shared VPS. Keep IIA on 3001
     # so deploying IIA cannot bind over or replace the StudyPDF listener.
     ports:
