@@ -1,6 +1,7 @@
 'use client';
 
 import { FormEvent, useCallback, useEffect, useState } from 'react';
+import WorkspaceMembers from './WorkspaceMembers';
 
 type Project = {
   id: string;
@@ -8,6 +9,7 @@ type Project = {
   description: string;
   space: 'business' | 'learn' | 'workplace';
   updatedAt: string;
+  workspaceId: string;
 };
 
 const spaces = ['business', 'learn', 'workplace'] as const;
@@ -21,6 +23,7 @@ export default function ProjectHub({ space }: { space: Project['space'] }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [workspaceId, setWorkspaceId] = useState('');
 
   const loadProjects = useCallback(async (authToken: string) => {
     setLoading(true);
@@ -43,6 +46,10 @@ export default function ProjectHub({ space }: { space: Project['space'] }) {
   useEffect(() => {
     const savedToken = window.sessionStorage.getItem('iia_token') || '';
     setToken(savedToken);
+    try {
+      const account = JSON.parse(window.sessionStorage.getItem('iia_user') || 'null');
+      if (typeof account?.id === 'string') setWorkspaceId(account.id);
+    } catch { setWorkspaceId(''); }
     if (savedToken) void loadProjects(savedToken);
     else setLoading(false);
   }, [loadProjects]);
@@ -116,11 +123,12 @@ export default function ProjectHub({ space }: { space: Project['space'] }) {
                   <h3 style={{ margin: '0 0 6px' }}>{project.name}</h3>
                   <p style={{ ...muted, margin: '0 0 8px' }}>{project.description || 'No description added yet.'}</p>
                   <small style={muted}>Updated {new Date(project.updatedAt).toLocaleDateString()}</small>
-                  <p style={{ margin: '12px 0 0' }}><a href={`/workspace?projectId=${encodeURIComponent(project.id)}&space=${space}`} style={{ color: '#c4ccff', fontWeight: 700 }}>Continue with Dia →</a></p>
+                  <p style={{ margin: '12px 0 0' }}><a href={`/workspace?projectId=${encodeURIComponent(project.id)}&space=${space}&workspaceId=${encodeURIComponent(project.workspaceId)}`} style={{ color: '#c4ccff', fontWeight: 700 }}>Continue with Dia →</a></p>
                 </article>
               ))}
             </div>
           ) : <p style={muted}>No projects yet. Create your first project above.</p>}
+          {workspaceId ? <WorkspaceMembers token={token} workspaceId={workspaceId} /> : null}
         </>
       )}
     </section>

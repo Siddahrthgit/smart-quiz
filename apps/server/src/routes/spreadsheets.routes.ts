@@ -11,6 +11,7 @@ import {
   restoreSpreadsheetVersion,
   updateSpreadsheetRecord,
   userHasWorkspaceAccess,
+  userCanWriteWorkspace,
 } from "../data/store";
 
 const router = Router();
@@ -59,6 +60,7 @@ router.patch("/:spreadsheetId", (req, res) => {
   if (!user) return res.status(401).json({ message: "Unauthorized" });
   const spreadsheet = getSpreadsheetByIdForUser(req.params.spreadsheetId, user.id);
   if (!spreadsheet) return res.status(404).json({ message: "Spreadsheet not found" });
+  if (!userCanWriteWorkspace(user.id, spreadsheet.workspaceId)) return res.status(403).json({ message: "Viewer access is read-only." });
   const workspaceId = typeof req.body?.workspaceId === "string" ? req.body.workspaceId : spreadsheet.workspaceId;
   if (!userHasWorkspaceAccess(user.id, workspaceId)) {
     return res.status(403).json({ message: "You do not have access to this workspace." });

@@ -193,12 +193,12 @@ export function removeWorkspaceMember(actorUserId: string, workspaceId: string, 
 
 export function listSpreadsheetsForUser(userId: string, workspaceId?: string) {
   return spreadsheets
-    .filter((spreadsheet) => userHasWorkspaceAccess(userId, spreadsheet.workspaceId) && !spreadsheet.deleted && (!workspaceId || spreadsheet.workspaceId === workspaceId))
+    .filter((spreadsheet) => spreadsheet.ownerUserId === userId && !spreadsheet.deleted && (!workspaceId || spreadsheet.workspaceId === workspaceId))
     .sort((left, right) => Date.parse(right.updatedAt).valueOf() - Date.parse(left.updatedAt).valueOf());
 }
 
 export function getSpreadsheetByIdForUser(id: string, userId: string) {
-  return spreadsheets.find((spreadsheet) => spreadsheet.id === id && userHasWorkspaceAccess(userId, spreadsheet.workspaceId) && !spreadsheet.deleted);
+  return spreadsheets.find((spreadsheet) => spreadsheet.id === id && spreadsheet.ownerUserId === userId && !spreadsheet.deleted);
 }
 
 export function createSpreadsheet(data: { name: string; ownerUserId: string; workspaceId: string; sheets: SpreadsheetSheet[] }) {
@@ -238,8 +238,8 @@ export function createSpreadsheet(data: { name: string; ownerUserId: string; wor
 }
 
 export function updateSpreadsheetRecord(id: string, userId: string, data: { name?: string; workspaceId?: string; sheets?: SpreadsheetSheet[] }) {
-  const spreadsheet = spreadsheets.find((item) => item.id === id && item.id === getSpreadsheetByIdForUser(id, userId)?.id && !item.deleted);
-  if (!spreadsheet || !userCanWriteWorkspace(userId, spreadsheet.workspaceId)) return undefined;
+  const spreadsheet = spreadsheets.find((item) => item.id === id && item.ownerUserId === userId && !item.deleted);
+  if (!spreadsheet) return undefined;
 
   if (data.workspaceId && !userHasWorkspaceAccess(userId, data.workspaceId)) return undefined;
   const workspaceId = data.workspaceId || spreadsheet.workspaceId;
@@ -268,8 +268,8 @@ export function updateSpreadsheetRecord(id: string, userId: string, data: { name
 }
 
 export function duplicateSpreadsheet(id: string, userId: string) {
-  const source = getSpreadsheetByIdForUser(id, userId);
-  if (!source || !userCanWriteWorkspace(userId, source.workspaceId)) return undefined;
+  const source = spreadsheets.find((item) => item.id === id && item.ownerUserId === userId && !item.deleted);
+  if (!source) return undefined;
 
   const now = new Date().toISOString();
   const copy: SpreadsheetDocument = {
@@ -295,8 +295,8 @@ export function duplicateSpreadsheet(id: string, userId: string) {
 }
 
 export function renameSpreadsheet(id: string, userId: string, name: string) {
-  const spreadsheet = getSpreadsheetByIdForUser(id, userId);
-  if (!spreadsheet || !userCanWriteWorkspace(userId, spreadsheet.workspaceId)) return undefined;
+  const spreadsheet = spreadsheets.find((item) => item.id === id && item.ownerUserId === userId && !item.deleted);
+  if (!spreadsheet) return undefined;
 
   spreadsheet.name = name.trim() || spreadsheet.name;
   spreadsheet.updatedAt = new Date().toISOString();
@@ -315,13 +315,13 @@ export function deleteSpreadsheet(id: string, userId: string) {
 }
 
 export function getSpreadsheetVersions(id: string, userId: string) {
-  const spreadsheet = getSpreadsheetByIdForUser(id, userId);
+  const spreadsheet = spreadsheets.find((item) => item.id === id && item.ownerUserId === userId && !item.deleted);
   return spreadsheet ? spreadsheet.versions : [];
 }
 
 export function restoreSpreadsheetVersion(id: string, userId: string, versionId: string) {
-  const spreadsheet = getSpreadsheetByIdForUser(id, userId);
-  if (!spreadsheet || !userCanWriteWorkspace(userId, spreadsheet.workspaceId)) return undefined;
+  const spreadsheet = spreadsheets.find((item) => item.id === id && item.ownerUserId === userId && !item.deleted);
+  if (!spreadsheet) return undefined;
 
   const version = spreadsheet.versions.find((item) => item.id === versionId);
   if (!version) return undefined;
