@@ -3,6 +3,7 @@ import { requireAuth } from "../middleware/auth.middleware";
 import {
   addWorkspaceMember,
   listWorkspaceMembers,
+  listWorkspacesForUser,
   removeWorkspaceMember,
   userCanManageWorkspace,
   userHasWorkspaceAccess,
@@ -14,6 +15,12 @@ router.use(requireAuth);
 function authenticatedUserId(req: any): string | undefined {
   return typeof req.user?.id === "string" ? req.user.id : undefined;
 }
+
+router.get("/", (req, res) => {
+  const userId = authenticatedUserId(req);
+  if (!userId) return res.status(401).json({ message: "Unauthorized" });
+  return res.json({ workspaces: listWorkspacesForUser(userId) });
+});
 
 router.get("/:workspaceId/members", (req, res) => {
   const userId = authenticatedUserId(req);
