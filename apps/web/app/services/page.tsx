@@ -197,7 +197,7 @@ export default function ServicesCataloguePage() {
         </div>
         <p className="service-catalogue-footnote">AI-generated outputs can be wrong. Engineering, financial, legal, security, and other high-impact work requires qualified human review. USD equivalents are not shown as fixed prices because exchange rates and fees change. Confirm actual availability, scope, and final price before purchase.</p>
       </section>
-      <footer className="service-catalogue-footer"><a href="/">IntegratedIA</a><span>Google Gemini remains the planned AI provider. StudyPDF remains a separate product.</span></footer>
+      <footer className="service-catalogue-footer"><div><a href="/#privacy">Privacy Policy</a><a href="/#terms">Terms of Use</a><a href="/#refund">Refund Policy</a></div><a href="/">IIA</a><span>Google Gemini remains the planned AI provider. StudyPDF remains a separate product.</span></footer>
     </main>
   );
 }
