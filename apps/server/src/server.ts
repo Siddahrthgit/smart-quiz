@@ -138,6 +138,18 @@ app.post("/api/business/checkout", businessCheckoutLimiter, async (req, res) => 
     return res.status(400).json({ message: "Choose a valid IIA Business plan." });
   }
 
+  // Stripe does not onboard Nepal-registered merchants. Fail closed unless the
+  // merchant's actual legal country is explicitly configured for a supported
+  // Stripe jurisdiction; hosting location is not a substitute for merchant eligibility.
+  const merchantCountry = (process.env.PAYMENT_MERCHANT_COUNTRY || "NP").trim().toUpperCase();
+  if (merchantCountry === "NP") {
+    return res.status(503).json({
+      message: "Online card checkout is not enabled for Nepal-registered merchants. IIA is preparing local merchant payment options; contact IIA for an NPR invoice.",
+      paymentStatus: "not_configured",
+      contactUrl: "https://www.instagram.com/integratediaa/",
+    });
+  }
+
   const stripeSecret = process.env.STRIPE_SECRET_KEY;
   if (!stripeSecret) {
     return res.status(503).json({
