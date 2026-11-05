@@ -33,7 +33,7 @@ jobs:
             -e NODE_ENV=production \
             -e JWT_SECRET="ci-only-secret-not-for-production-0123456789abcdef" \
             -e UPLOADS_DIR=/tmp/iia-uploads \
-            -e DATA_FILE=/tmp/iia-data/store.json \
+            -e DATA_FILE=/tmp/iia-data/store.sqlite \
             iia-ci
           cleanup() {
             docker logs iia-ci || true
