@@ -7,7 +7,7 @@ import {
   listMarketplaceCategories, listPublishedProducts, getPublishedProductBySlug,
   getPublishedProductById, createPurchase, listLibraryForUser,
   listProjectDeliverablesForUser, getProjectAssistantProfile,
-  createOperatorProposal, updateCustomRequestStatus, acceptProposal,
+  createOperatorProposal, updateCustomRequestStatus, acceptProposal, activatePurchaseEntitlement,
 } from "../services/project-marketplace.repository";
 
 const router = Router();
