@@ -87,6 +87,8 @@ async function runMultiStepTask(endpoint: string, apiKey: string, prompt: string
     .slice(0, 8);
   return {
     answer: execution.text,
+    model: execution.model,
+    searchQueries: execution.searchQueries,
     steps: [
       { title: "Analyze the request and identify requirements", completed: true },
       { title: "Work through the task and evaluate relevant evidence", completed: true },
