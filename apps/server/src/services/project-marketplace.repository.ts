@@ -11,7 +11,7 @@ export type CustomProjectRequestInput = {
 const db = () => getDatabase();
 
 export function listMarketplaceCategories(): MarketplaceCategory[] {
-  return db().prepare("SELECT id, parent_id AS parentId, slug, label, sort_order AS sortOrder FROM project_categories WHERE active = 1 ORDER BY sort_order, label").all() as MarketplaceCategory[];
+  return (db().prepare("SELECT id, parent_id AS parentId, slug, label, sort_order AS sortOrder FROM project_categories WHERE active = 1 ORDER BY sort_order, label") as any).all() as MarketplaceCategory[];
 }
 
 export function listPublishedProducts(input: { category?: string; search?: string; limit: number; offset: number }) {
@@ -21,7 +21,7 @@ export function listPublishedProducts(input: { category?: string; search?: strin
   if (input.search) { clauses.push("(p.title LIKE ? OR p.summary LIKE ?)"); values.push(`%${input.search}%`, `%${input.search}%`); }
   const where = clauses.join(" AND ");
   const total = db().prepare(`SELECT COUNT(*) AS count FROM project_products p JOIN project_categories c ON c.id = p.category_id WHERE ${where}`).get(...values) as { count: number };
-  const products = db().prepare(`SELECT p.id, p.slug, p.title, p.summary, p.price_minor AS priceMinor, p.currency, c.slug AS category, c.label AS categoryLabel, p.current_version_id AS currentVersionId, p.updated_at AS updatedAt FROM project_products p JOIN project_categories c ON c.id = p.category_id WHERE ${where} ORDER BY p.updated_at DESC LIMIT ? OFFSET ?`).all(...values, input.limit, input.offset);
+  const products = (db().prepare(`SELECT p.id, p.slug, p.title, p.summary, p.price_minor AS priceMinor, p.currency, c.slug AS category, c.label AS categoryLabel, p.current_version_id AS currentVersionId, p.updated_at AS updatedAt FROM project_products p JOIN project_categories c ON c.id = p.category_id WHERE ${where} ORDER BY p.updated_at DESC LIMIT ? OFFSET ?`) as any).all(...values, input.limit, input.offset);
   return { products, total: Number(total.count), limit: input.limit, offset: input.offset };
 }
 
@@ -76,5 +76,5 @@ export function getCustomProjectRequest(id: string, requesterUserId: string) {
   return parseRequestRow(row);
 }
 export function listCustomProjectRequests(requesterUserId: string) {
-  return (db().prepare(`${requestSelect} WHERE requester_user_id = ? ORDER BY updated_at DESC LIMIT 100`).all(requesterUserId) as any[]).map(parseRequestRow);
+  return ((db().prepare(`${requestSelect} WHERE requester_user_id = ? ORDER BY updated_at DESC LIMIT 100`) as any).all(requesterUserId) as any[]).map(parseRequestRow);
 }
