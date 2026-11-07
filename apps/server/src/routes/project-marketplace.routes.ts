@@ -7,7 +7,7 @@ import {
   listMarketplaceCategories, listPublishedProducts, getPublishedProductBySlug,
   getPublishedProductById, createPurchase, listLibraryForUser,
   listProjectDeliverablesForUser, getProjectAssistantProfile,
-  createOperatorProposal, updateCustomRequestStatus,
+  createOperatorProposal, updateCustomRequestStatus, acceptProposal,
 } from "../services/project-marketplace.repository";
 
 const router = Router();
@@ -109,6 +109,14 @@ router.post("/custom-requests",requireAuth,customRequestLimiter,(req,res)=>{
 });
 router.get("/custom-requests",requireAuth,(req,res)=>{const id=userId(req);if(!id)return res.status(401).json({message:"Unauthorized"});return res.json({requests:listCustomProjectRequests(id)});});
 router.get("/custom-requests/:id",requireAuth,(req,res)=>{const id=userId(req);if(!id)return res.status(401).json({message:"Unauthorized"});const request=getCustomProjectRequest(req.params.id,id);if(!request)return res.status(404).json({message:"Project request not found."});return res.json({request});});
+
+router.post("/custom-requests/:id/proposals/:proposalId/accept",requireAuth,(req,res)=>{
+  const id=userId(req); if(!id)return res.status(401).json({message:"Unauthorized"});
+  const accepted=acceptProposal(req.params.proposalId,id);
+  if(!accepted)return res.status(404).json({message:"Proposal not found."});
+  if((accepted as any).error==="expired")return res.status(409).json({message:"This proposal has expired."});
+  return res.json({proposal:accepted,notice:"Proposal accepted. Payment and fulfilment remain separate controlled steps."});
+});
 
 router.post("/operator/requests/:id/status",requireAuth,(req,res)=>{
   if(!operator(req))return res.status(403).json({message:"Operator access denied."});
