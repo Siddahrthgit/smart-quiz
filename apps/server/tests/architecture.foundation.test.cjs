@@ -37,3 +37,55 @@ test("agent foundation validates confirmation and executes only registered typed
     (error) => error && error.status === 404,
   );
 });
+
+
+test("agent runner never retries a mutating tool after a failure", async () => {
+  let attempts = 0;
+  registerTool({
+    id: "test.write-no-retry",
+    description: "A write tool must not be retried without idempotency support.",
+    risk: "write",
+    requiresConfirmation: true,
+    timeoutMs: 1000,
+    maxRetries: 2,
+    input: (value) => value,
+    execute: async () => {
+      attempts += 1;
+      throw new Error("simulated write failure");
+    },
+  });
+
+  await assert.rejects(
+    () => executeTool("test.write-no-retry", {}, { userId: "u1", requestId: "r2", confirmed: false }),
+    (error) => error && error.status === 409,
+  );
+  assert.equal(attempts, 0, "unconfirmed writes must never execute");
+
+  await assert.rejects(
+    () => executeTool("test.write-no-retry", {}, { userId: "u1", requestId: "r3", confirmed: true }),
+    /simulated write failure/,
+  );
+  assert.equal(attempts, 1, "a failed write must not be repeated automatically");
+});
+
+test("agent runner retries read-only tools only within their configured budget", async () => {
+  let attempts = 0;
+  registerTool({
+    id: "test.read-retry",
+    description: "A read-only tool may use its bounded retry budget.",
+    risk: "read",
+    requiresConfirmation: false,
+    timeoutMs: 1000,
+    maxRetries: 1,
+    input: (value) => value,
+    execute: async () => {
+      attempts += 1;
+      if (attempts === 1) throw new Error("transient read failure");
+      return { ok: true };
+    },
+  });
+
+  const result = await executeTool("test.read-retry", {}, { userId: "u1", requestId: "r4", confirmed: false });
+  assert.deepEqual(result, { ok: true });
+  assert.equal(attempts, 2);
+});
