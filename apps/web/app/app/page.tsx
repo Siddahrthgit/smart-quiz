@@ -95,14 +95,27 @@ export default function IiaAppDashboard() {
     setReply('');
     setStatus('');
     try {
-      const response = await fetch('/api/dia', {
+      const token = window.sessionStorage.getItem('iia_token') || '';
+      const headers = { 'content-type': 'application/json', authorization: `Bearer ${token}` };
+      // Use the persistent conversation API so dashboard messages are retained
+      // and can be reopened from the user's conversation history.
+      const createResponse = await fetch('/api/conversations', {
         method: 'POST',
-        headers: { 'content-type': 'application/json', authorization: `Bearer ${window.sessionStorage.getItem('iia_token') || ''}` },
+        headers,
+        body: JSON.stringify({ space: 'general', title: question.slice(0, 80) }),
+      });
+      const created = await createResponse.json().catch(() => ({}));
+      if (!createResponse.ok || typeof created.conversation?.id !== 'string') {
+        throw new Error(created.message || 'Could not start a Dia conversation.');
+      }
+      const response = await fetch(`/api/conversations/${encodeURIComponent(created.conversation.id)}/turn`, {
+        method: 'POST',
+        headers,
         body: JSON.stringify({ message: question }),
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.message || 'Dia could not complete that request.');
-      setReply(typeof data.reply === 'string' ? data.reply : 'Dia returned no text response.');
+      setReply(typeof data.answer === 'string' ? data.answer : 'Dia returned no text response.');
       setMessage('');
     } catch (error) {
       setStatus(error instanceof Error ? error.message : 'Could not connect to Dia. Please try again.');
