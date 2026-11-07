@@ -17,6 +17,7 @@ type Product = {
 const products: Product[] = [
   { name: 'IIA Business', label: 'Pro', description: 'Plan practical AI workflows, review business processes, and explore implementation support for your team.', icon: '▦', tags: ['Business AI', 'Workflows', 'Pro'], href: '/business/workspace', action: 'Explore business', popular: true },
   { name: 'Dia', label: 'AI Assistant', description: 'Ask questions, clarify ideas, and get help turning a task into clear next steps.', icon: '✦', tags: ['Chat', 'Research', 'Writing'], href: '/workspace', action: 'Start a conversation' },
+  { name: 'Engineering Projects', label: 'Project marketplace', description: 'Buy engineering project samples with drawings, CAD/BIM assets, documentation, and project-specific Dia.', icon: '⌁', tags: ['Engineering', 'Drawings', 'Dia'], href: '/marketplace', action: 'Browse projects' },
   { name: 'AI Tools', label: 'Tools & workflows', description: 'Explore available AI services for documents, productivity, engineering, and creative work.', icon: '⌘', tags: ['Productivity', 'Documents', 'Analysis'], href: '/tools', action: 'Browse AI tools' },
   { name: 'Study & Learn', label: 'Study space', description: 'Work with study PDFs, practice quizzes, and review your answers.', icon: '▤', tags: ['PDF study', 'Quizzes', 'Learning'], href: '/learn', action: 'Open study space' },
 ];
