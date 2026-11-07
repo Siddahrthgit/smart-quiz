@@ -46,7 +46,7 @@ flowchart TB
 - One repository; one Docker image; one application container supervises the Next.js web process and Express API process.
 - Browser traffic reaches Next.js. Next.js proxies same-origin `/api/*` requests to Express; the browser never receives server secrets.
 - On the shared VPS, IIA binds to host `127.0.0.1:3001`; StudyPDF retains `127.0.0.1:3000`. The reverse proxy routes each hostname to its own upstream.
-- Persist `/app/data` and `/app/uploads) as separate named volumes. Never use `docker compose down -v` for a routine deploy.
+- Persist `/app/data` and `/app/uploads as separate named volumes. Never use `docker compose down -v` for a routine deploy.
 - SQLite is the current single-instance durable store. It is not a multi-instance/high-availability database; do not horizontally scale this deployment without a deliberate database migration.
 - Health/readiness, graceful shutdown, bounded uploads, rate limits, request IDs and structured server logs are required operational controls.
 
