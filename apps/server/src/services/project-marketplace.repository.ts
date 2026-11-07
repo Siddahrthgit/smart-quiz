@@ -148,3 +148,21 @@ export function updateCustomRequestStatus(requestId:string,status:string,actorUs
   db().prepare("INSERT INTO project_activity_events(id,project_request_id,actor_user_id,event_type,metadata_json,created_at) VALUES(?,?,?,?,?,?)").run(randomUUID(),requestId,actorUserId,`request.status.${status}`,"{}",now);
   return getCustomProjectRequest(requestId,row.requesterUserId);
 }
+
+export function acceptProposal(proposalId:string,userId:string) {
+  const row=db().prepare(`SELECT p.*, r.requester_user_id AS requesterUserId, r.workspace_id AS requestWorkspaceId, r.title AS requestTitle, r.field AS requestField
+    FROM custom_project_proposals p JOIN custom_project_requests r ON r.id=p.request_id
+    WHERE p.id=? AND r.requester_user_id=?`).get(proposalId,userId) as any;
+  if(!row) return undefined;
+  if(row.expires_at && Date.parse(row.expires_at)<Date.now()) return {error:"expired"};
+  const now=new Date().toISOString();
+  db().exec("BEGIN IMMEDIATE");
+  try {
+    db().prepare("UPDATE custom_project_proposals SET approved_at=? WHERE id=?").run(now,proposalId);
+    db().prepare("UPDATE custom_project_requests SET status='approved',updated_at=? WHERE id=?").run(now,row.requestId);
+    db().prepare("INSERT INTO project_activity_events(id,project_request_id,actor_user_id,event_type,metadata_json,created_at) VALUES(?,?,?,?,?,?)")
+      .run(randomUUID(),row.requestId,userId,"proposal.accepted",JSON.stringify({proposalId}),now);
+    db().exec("COMMIT");
+  } catch(e){try{db().exec("ROLLBACK");}catch{} throw e;}
+  return db().prepare("SELECT id,request_id AS requestId,revision,scope_json AS scopeJson,deliverables_json AS deliverablesJson,milestones_json AS milestonesJson,amount_minor AS amountMinor,currency,terms,expires_at AS expiresAt,approved_at AS approvedAt FROM custom_project_proposals WHERE id=?").get(proposalId);
+}
