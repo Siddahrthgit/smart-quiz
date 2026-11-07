@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 
-export default function ProjectDetail({ params }: { params: { slug: string } }) {
-  const [project, setProject] = useState<any>(null);
+export default function ProjectDetail({ params }: { params: Promise<{ slug: string }> }) {
+  const [project, setProject] = useState<any>(null);\n  const [slug, setSlug] = useState<string>("");
   const [error, setError] = useState("");
   useEffect(() => {
     fetch("/api/marketplace/projects/" + encodeURIComponent(params.slug), { cache: "no-store" })
