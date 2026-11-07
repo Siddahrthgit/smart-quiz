@@ -63,7 +63,7 @@ function openDatabase() {
 }
 
 function legacyDataFile() {
-  return dataFile.endsWith(".sqlite") ? dataFile.replace(/\\.sqlite$/i, ".json") : `${dataFile}.json`;
+  return dataFile.endsWith(".sqlite") ? dataFile.replace(/\.sqlite$/i, ".json") : `${dataFile}.json`;
 }
 function persist(snapshot: StoreSnapshot) {
   const db = openDatabase();
