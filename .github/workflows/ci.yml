@@ -105,6 +105,15 @@ jobs:
             --data '{"role":"user","content":"Persist this CI conversation"}' | grep -q 'Persist this CI conversation'
           curl --fail --silent "http://127.0.0.1:3000/api/conversations/$CONVERSATION_ID" \
             -H "authorization: Bearer $TOKEN" | grep -q 'Persist this CI conversation'
+
+          DIA_NO_KEY_TURN_STATUS=$(curl --silent --show-error -o /tmp/iia-dia-no-key-turn.json -w "%{http_code}" \
+            -X POST "http://127.0.0.1:3000/api/conversations/$CONVERSATION_ID/turn" \
+            -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' \
+            --data '{"message":"Persist this failed Dia turn in CI"}')
+          test "$DIA_NO_KEY_TURN_STATUS" = "503"
+          curl --fail --silent "http://127.0.0.1:3000/api/conversations/$CONVERSATION_ID" \
+            -H "authorization: Bearer $TOKEN" | grep -q 'Persist this failed Dia turn in CI'
+
           DELETE_CONVERSATION_STATUS=$(curl --silent --show-error -o /dev/null -w "%{http_code}" \
             -X DELETE "http://127.0.0.1:3000/api/conversations/$CONVERSATION_ID" -H "authorization: Bearer $TOKEN")
           test "$DELETE_CONVERSATION_STATUS" = "204"
