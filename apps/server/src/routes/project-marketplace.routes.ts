@@ -15,7 +15,7 @@ const customRequestLimiter = rateLimit({
 function authenticatedUserId(req: any): string | undefined {
   return typeof req.user?.id === "string" ? req.user.id : undefined;
 }
-function stringArray(value: unknown, maxItems = 20): string[] | undefined {
+function isValidIsoDate(value: string): boolean {\n  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;\n  const [year, month, day] = value.split("-").map(Number);\n  const date = new Date(Date.UTC(year, month - 1, day));\n  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;\n}\nfunction stringArray(value: unknown, maxItems = 20): string[] | undefined {
   if (!Array.isArray(value) || value.length > maxItems || value.some((item) => typeof item !== "string" || !item.trim() || item.length > 120)) return undefined;
   return value.map((item: string) => item.trim());
 }
