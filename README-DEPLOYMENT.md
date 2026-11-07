@@ -6,7 +6,7 @@ This branch packages the existing Next.js frontend and Express API into one Dock
 
 - Root `package-lock.json`; CI and Docker use `npm ci` for reproducible dependency installs.
 - Account signup/sign-in, JWT-protected chat and uploads, and per-account PDF ownership checks.
-- User, quiz, attempt, and upload metadata stored in a JSON file at `DATA_FILE` (default `/app/data/store.json`); uploaded bytes persist in the `uploads_data` Docker volume.
+- User, quiz, attempt, upload metadata, spreadsheets, workspace memberships, projects and Dia conversations stored in durable SQLite at `DATA_FILE` (default `/app/data/store.sqlite`); existing legacy JSON data is migrated on first load when present. Uploaded bytes persist in the `uploads_data` Docker volume.
 - Gemini chat endpoint at `POST /api/chat`; configure `GEMINI_API_KEY` and optionally `GEMINI_MODEL`.
 - Trusted server-to-server companion endpoint at `POST /api/assistant/ask`, guarded by `IIA_SHARED_ASSISTANT_KEY`.
 - Selectable-text PDF extraction, page-indexed text, lightweight keyword-based page retrieval, and requested page citations in PDF answers.
@@ -24,7 +24,7 @@ The reverse proxy should route `integratedia.duckdns.org` to `127.0.0.1:3001` an
 - Scanned-PDF OCR fallback uses Poppler + Tesseract (English), bounded to the first 10 pages. OCR quality varies.
 - PDF retrieval is keyword-based, not semantic search; long pages can be truncated. Model-generated citations should be checked against the source.
 - Multi-step task mode can make up to five provider calls per request and does not execute arbitrary tools or external actions.
-- User, quiz, and upload metadata use a JSON file, not a transactional database. It is suitable only for a small single-instance MVP.
+- SQLite is now the durable single-instance store, but the current snapshot-table design still needs schema/versioned migrations and a repository layer before multi-instance scaling.
 - This remains an MVP, not a security-audited production service.
 
 ## Configure and run
