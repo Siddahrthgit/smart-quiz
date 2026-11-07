@@ -20,6 +20,7 @@ import projectsRoutes from "./routes/projects.routes";
 import conversationsRoutes from "./routes/conversations.routes";
 import workspacesRoutes from "./routes/workspaces.routes";
 import inventoryRoutes from "./routes/inventory.routes";
+import projectMarketplaceRoutes from "./routes/project-marketplace.routes";
 import { analyticsMiddleware } from "./analytics/analytics.middleware";
 
 dotenv.config();
@@ -83,6 +84,7 @@ app.use("/api/competitors", competitorsRoutes);
 app.use("/api/capabilities", capabilitiesRoutes);
 app.use("/api/spreadsheets", spreadsheetsRoutes);
 app.use("/api/projects", projectsRoutes);
+app.use("/api/marketplace", projectMarketplaceRoutes);
 app.use("/api/conversations", conversationsRoutes);
 app.use("/api/workspaces", workspacesRoutes);
 app.use("/api/inventory", inventoryRoutes);
