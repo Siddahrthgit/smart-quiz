@@ -126,6 +126,19 @@ jobs:
           curl --fail --silent "http://127.0.0.1:3000/api/spreadsheets/$SPREADSHEET_ID" \
             -H "authorization: Bearer $TOKEN" | grep -q 'CI Spreadsheet'
 
+          MARKETPLACE_CATEGORIES_STATUS=$(curl --silent --show-error -o /tmp/iia-marketplace-categories.json -w "%{http_code}"             http://127.0.0.1:3000/api/marketplace/categories)
+          test "$MARKETPLACE_CATEGORIES_STATUS" = "200"
+          grep -q '"slug":"mep"' /tmp/iia-marketplace-categories.json
+          grep -q '"slug":"other-field"' /tmp/iia-marketplace-categories.json
+
+          CUSTOM_PROJECT_STATUS=$(curl --silent --show-error -o /tmp/iia-custom-project.json -w "%{http_code}"             -X POST http://127.0.0.1:3000/api/marketplace/custom-requests             -H "authorization: Bearer $TOKEN" -H 'content-type: application/json'             --data '{"title":"CI Custom Engineering Project","field":"Robotics","brief":"Build a sample educational robotics project.","deliverables":["CAD","BOM"],"preferredFormats":["STEP","PDF"]}')
+          test "$CUSTOM_PROJECT_STATUS" = "201"
+          CUSTOM_PROJECT_ID=$(cat /tmp/iia-custom-project.json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>process.stdout.write(JSON.parse(s).request?.id || ""))')
+          test -n "$CUSTOM_PROJECT_ID"
+          curl --fail --silent http://127.0.0.1:3000/api/marketplace/custom-requests/$CUSTOM_PROJECT_ID             -H "authorization: Bearer $TOKEN" | grep -q 'CI Custom Engineering Project'
+          UNAUTH_CUSTOM_PROJECT_STATUS=$(curl --silent --show-error -o /tmp/iia-unauth-custom-project.json -w "%{http_code}"             http://127.0.0.1:3000/api/marketplace/custom-requests/$CUSTOM_PROJECT_ID)
+          test "$UNAUTH_CUSTOM_PROJECT_STATUS" = "401"
+
           NO_KEY_CHAT_STATUS=$(curl --silent --show-error -o /tmp/iia-no-key-chat.json -w "%{http_code}" \
             -X POST http://127.0.0.1:3000/api/chat \
             -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' \
