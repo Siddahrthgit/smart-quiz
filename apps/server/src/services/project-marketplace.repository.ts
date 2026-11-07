@@ -78,3 +78,73 @@ export function getCustomProjectRequest(id: string, requesterUserId: string) {
 export function listCustomProjectRequests(requesterUserId: string) {
   return ((db().prepare(`${requestSelect} WHERE requester_user_id = ? ORDER BY updated_at DESC LIMIT 100`) as any).all(requesterUserId) as any[]).map(parseRequestRow);
 }
+
+
+export function getPublishedProductById(id: string) {
+  return db().prepare(`SELECT p.id, p.slug, p.title, p.summary, p.price_minor AS priceMinor, p.currency,
+    p.category_id AS categoryId, p.current_version_id AS currentVersionId, v.version,
+    v.manifest_json AS manifestJson, v.validation_status AS validationStatus
+    FROM project_products p LEFT JOIN project_product_versions v ON v.id = p.current_version_id
+    WHERE p.id = ? AND p.status = 'published'`).get(id) as any;
+}
+
+export function createPurchase(input: { userId: string; workspaceId: string; productId: string; idempotencyKey: string }) {
+  const existing = db().prepare(`SELECT * FROM project_purchases WHERE buyer_user_id = ? AND idempotency_key = ?`).get(input.userId, input.idempotencyKey) as any;
+  if (existing) return existing;
+  const product = getPublishedProductById(input.productId);
+  if (!product || !product.currentVersionId) return undefined;
+  const id = randomUUID(), now = new Date().toISOString();
+  db().prepare(`INSERT INTO project_purchases
+    (id,buyer_user_id,buyer_workspace_id,product_id,product_version_id,amount_minor,currency,payment_state,entitlement_state,idempotency_key,created_at,updated_at)
+    VALUES (?,?,?,?,?,?,?,'pending','none',?,?,?)`)
+    .run(id,input.userId,input.workspaceId,product.id,product.currentVersionId,product.priceMinor,product.currency,input.idempotencyKey,now,now);
+  return db().prepare("SELECT * FROM project_purchases WHERE id = ?").get(id);
+}
+
+export function listLibraryForUser(userId: string) {
+  return (db().prepare(`SELECT pu.id AS purchaseId, pu.payment_state AS paymentState, pu.entitlement_state AS entitlementState,
+    pu.amount_minor AS amountMinor, pu.currency, pu.created_at AS purchasedAt,
+    p.id AS productId, p.slug, p.title, p.summary, v.version, v.validation_status AS validationStatus,
+    pw.id AS projectWorkspaceId
+    FROM project_purchases pu JOIN project_products p ON p.id=pu.product_id
+    JOIN project_product_versions v ON v.id=pu.product_version_id
+    LEFT JOIN project_workspaces pw ON pw.source_purchase_id=pu.id
+    WHERE pu.buyer_user_id=? ORDER BY pu.updated_at DESC`) as any).all(userId);
+}
+
+export function listProjectDeliverablesForUser(workspaceId: string, userId: string) {
+  const workspace = db().prepare("SELECT id FROM project_workspaces WHERE id=? AND owner_user_id=?").get(workspaceId,userId) as any;
+  if (!workspace) return undefined;
+  return (db().prepare(`SELECT d.id,d.kind,d.title,d.file_id AS fileId,d.format,d.revision,d.required,d.metadata_json AS metadataJson
+    FROM project_deliverables d JOIN project_workspaces pw ON pw.product_version_id=d.product_version_id
+    WHERE pw.id=? AND pw.owner_user_id=? ORDER BY d.required DESC,d.title`) as any).all(workspaceId,userId);
+}
+
+export function getProjectAssistantProfile(workspaceId: string, userId: string) {
+  return db().prepare(`SELECT ap.id, ap.instruction_version AS instructionVersion, ap.knowledge_scope_json AS knowledgeScopeJson,
+    ap.capability_allowlist_json AS capabilityAllowlistJson, ap.config_json AS configJson
+    FROM project_assistant_profiles ap JOIN project_workspaces pw ON pw.id=ap.project_workspace_id
+    WHERE ap.project_workspace_id=? AND pw.owner_user_id=?`).get(workspaceId,userId) as any;
+}
+
+export function createOperatorProposal(input: { requestId:string; revision:number; scope:any; deliverables:any; milestones:any; amountMinor:number; currency:string; terms:string; expiresAt?:string }) {
+  const id=randomUUID(), now=new Date().toISOString();
+  db().prepare(`INSERT INTO custom_project_proposals
+    (id,request_id,revision,scope_json,deliverables_json,milestones_json,amount_minor,currency,terms,expires_at,created_at)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?)`).run(id,input.requestId,input.revision,JSON.stringify(input.scope),JSON.stringify(input.deliverables),JSON.stringify(input.milestones),input.amountMinor,input.currency,input.terms,input.expiresAt??null,now);
+  const milestones=Array.isArray(input.milestones)?input.milestones:[];
+  const stmt=db().prepare(`INSERT INTO custom_project_milestones(id,proposal_id,sequence_no,title,due_at,status,acceptance_criteria) VALUES(?,?,?,?,?,'pending',?)`);
+  milestones.forEach((m:any,i:number)=>stmt.run(randomUUID(),id,i+1,String(m.title||`Milestone ${i+1}`).slice(0,160),typeof m.dueAt==='string'?m.dueAt:null,String(m.acceptanceCriteria||'').slice(0,1000)));
+  return db().prepare("SELECT * FROM custom_project_proposals WHERE id=?").get(id);
+}
+
+export function updateCustomRequestStatus(requestId:string,status:string,actorUserId:string) {
+  const allowed = new Set(['needs_information','under_review','proposal_ready','awaiting_customer_approval','approved','in_progress','internal_review','customer_review','revision_requested','delivered','closed','declined','cancelled','expired']);
+  if(!allowed.has(status)) return undefined;
+  const row=db().prepare("SELECT id,requester_user_id AS requesterUserId FROM custom_project_requests WHERE id=?").get(requestId) as any;
+  if(!row) return undefined;
+  const now=new Date().toISOString();
+  db().prepare("UPDATE custom_project_requests SET status=?,updated_at=? WHERE id=?").run(status,now,requestId);
+  db().prepare("INSERT INTO project_activity_events(id,project_request_id,actor_user_id,event_type,metadata_json,created_at) VALUES(?,?,?,?,?,?)").run(randomUUID(),requestId,actorUserId,`request.status.${status}`,"{}",now);
+  return getCustomProjectRequest(requestId,row.requesterUserId);
+}
