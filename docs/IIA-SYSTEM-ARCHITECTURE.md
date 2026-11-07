@@ -216,3 +216,20 @@ The 1,000-service catalogue is a catalogue/product goal, not proof that 1,000 ex
 - [ ] Confirm IIA host port 3001 and StudyPDF host port 3000 remain isolated.
 - [ ] Confirm customer-facing feature, price, privacy and payment claims match implemented behavior.
 - [ ] Deploy only after explicit release approval; never treat a documentation commit as a production deployment.
+
+## 16. Engineering project marketplace
+
+IIA includes an extensible Engineering Project Marketplace for ready-made, versioned sample/reference projects across all engineering disciplines, including MEP. A package may include discipline-appropriate 2D drawings, CAD files, 3D models, BIM files, schematics, calculations, BOQ/material schedules, specifications, reports, QA/QC records, schedules and editable templates. Deliverables are defined by a versioned manifest; no format or capability is advertised unless the actual artifact is supplied and verified.
+
+Marketplace categories are data-driven, not hard-coded. Initial coverage includes civil/structural/geotechnical/transportation/water resources, mechanical/HVAC, electrical/electronics, MEP (HVAC, electrical, plumbing/public health and fire protection), chemical/process, software/computer, environmental, energy, agricultural, biomedical, aerospace, automotive, marine, mining, architecture/BIM and other customer-defined fields.
+
+A purchased project creates a private, entitlement-checked project workspace. Dia uses the central Gemini adapter with project-scoped authorized files, source/revision provenance, discipline-specific allowlisted tools, user permissions and bounded usage. One central Dia engine serves many project configurations; do not deploy a separate model per package.
+
+## 17. Custom Project Studio
+
+Customers may request a custom project from any engineering discipline or another professional field. The target workflow is: request intake → Dia-assisted requirements analysis → human feasibility/risk/IP review → scoped proposal and price → explicit customer approval and payment terms → milestone-based development → qualified review where required → customer revisions/acceptance → versioned delivery with project-specific Dia.
+
+Custom request and proposal states are server-enforced and audited. Dia may help analyze, draft and estimate, but it cannot accept work, commit a price/deadline, approve a regulated design or bypass required professional review. A custom customer project may become a marketplace product only with explicit rights/consent, confidentiality removal and separate technical/IP review.
+
+Logical modules and entities are specified in `docs/IIA-PROJECT-MARKETPLACE-AND-CUSTOM-STUDIO.md`. They are target contracts, not claims that routes, payments, CAD/BIM authoring or marketplace fulfillment already exist. Implement in gated phases: taxonomy/package foundation, public catalogue, licensed project library, project-scoped Dia, custom intake, proposal/fulfilment, then isolated CAD/BIM processing. Reuse existing auth, workspace, private file, audit, billing and Gemini infrastructure. Keep marketplace purchase, custom development contract and IIA subscription entitlements separate.
+
