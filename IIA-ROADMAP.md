@@ -4,112 +4,109 @@
 
 Turn this repository into one self-hostable AI assistant named **IIA**, with one codebase and a single Docker deployment. The existing Next.js app remains the user interface and the Express/TypeScript app remains the API. Build incrementally; do not replace working application code with a copied public repository.
 
-## Reality check: current branch
+## Architecture completion status
 
-This branch is an actively developed Next.js + Express/TypeScript application. It is not yet a complete production-ready autonomous engineering agent.
+The branch now contains the core architecture boundaries required for continued implementation: durable SQLite persistence with an explicit migration marker, repository contracts, a server-side Gemini provider adapter, page-aware knowledge chunking/retrieval primitives, and a typed/validated agent tool registry with bounded execution. These are real code modules covered by backend tests.
 
-Implemented and present in the repository (verify CI for the exact branch head before release):
+This does **not** mean every product capability is implemented. Product capabilities remain truthful in the capability registry. Business billing, customer/supplier records, full accounting, Learn notes/drawing/graph editors, Workplace publishing/moderation, payment webhooks, email verification/password recovery, and production-grade multi-instance storage are separate implementation work.
 
-- Account signup/login with bcrypt password hashing and seven-day JWT bearer tokens. Email verification, password reset, refresh-token rotation, MFA and session revocation are not yet implemented.
-- A Durable SQLite snapshot persistence for users, quizzes, attempts, upload metadata, spreadsheets, workspace memberships, projects and Dia conversations, using Node.js 22 `node:sqlite` and migrating legacy JSON data when present. A full schema/versioned repository migration layer remains a release blocker for production scaling.
-- Authenticated project and Dia conversation APIs, spreadsheet persistence/version history, PDF upload validation and extraction, quiz generation, and Gemini-backed chat paths. Each feature still needs end-to-end and authorization coverage appropriate to its risk.
-- Workspace membership roles (owner/editor/viewer), owner-managed addition/removal of already registered accounts, and workspace-scoped project visibility/edit permissions. A joined-workspace selector is now present in the Business, Learn and Workplace project hubs. This is not email invitation delivery or complete collaboration.
-- Dia conversations remain private to their creator even inside a shared workspace. The standalone Dia endpoint now requires an authenticated session. Explicit sharing and revocation must be designed before conversation content is exposed to teammates.
-- Shared spreadsheet records can be read by workspace members; editor/owner roles can update and restore versions, while workspace owners alone can delete. Spreadsheet authorization tests cover viewer denial and editor access.
-- CI builds the backend and frontend, builds the single-container image, and smoke-tests the API proxy. A green CI run does not prove production deployment or every user workflow.
-- Gemini-only provider integration is retained. API-key presence is not proof that every Dia/agent capability is available; provider quota, timeout, grounding and tool behavior must be tested.
+## Current branch reality
 
-The capability registry currently contains 17 truthful entries: 4 implemented, 3 verified and 10 planned. The requested 1,000-service catalogue is a product target, not a populated catalogue; do not invent 983 placeholder tools or present planned entries as available.
+Implemented and present:
+- Account signup/login with bcrypt password hashing and seven-day JWT bearer tokens.
+- Durable SQLite snapshot persistence for users, quizzes, attempts, upload metadata, spreadsheets, workspace memberships, projects, Dia conversations and inventory.
+- Explicit SQLite migration tracking (`schema_migrations`) so future storage changes can be versioned rather than silently changing live data.
+- Repository contracts under `apps/server/src/db` for incremental extraction of domain persistence from the snapshot store.
+- Server-side Gemini provider contract and adapter under `apps/server/src/ai/providers`; Gemini remains the only configured AI provider.
+- Knowledge chunking/retrieval primitives under `apps/server/src/knowledge` with page-aware chunk metadata.
+- Typed agent tool contracts, registry and bounded runner under `apps/server/src/ai/agent`. Tools are allowlisted, input-validated, timeout-bounded, retry-bounded and confirmation-gated for risky actions.
+- Authenticated project/Dia APIs, spreadsheet persistence/versioning, PDF upload validation/extraction, quiz generation, and Gemini-backed chat.
+- Workspace membership roles (owner/editor/viewer), workspace-scoped project visibility/edit permissions, and shared spreadsheet role enforcement.
+- Inventory CRUD with workspace membership and role checks.
+- CI builds backend/frontend and the single-container image and exercises API smoke flows.
 
-Do not describe planned capabilities as implemented. The remaining work below is still a release blocker for a dependable public-facing service.
+The capability registry currently contains **18 truthful entries: 5 implemented, 3 verified and 10 planned**. The requested 1,000-service catalogue is a product target, not a populated catalogue; do not invent placeholder tools or present planned entries as available.
 
 ## Target experience
 
-1. **Chat:** streaming-ready conversation UI with clear error states.
-2. **Gemini-first model layer:** Google Gemini is the default provider. Keep model calls behind a provider interface so a provider can be changed later without rewriting the app; do not add OpenAI by default.
-3. **PDF knowledge:** upload a PDF, validate its actual signature, extract text, chunk it, retrieve relevant passages, and answer using those passages with page/source references. If extraction returns no usable text, tell the user instead of pretending the file was read.
-4. **Research:** add web search only through an explicit, rate-limited tool with source URLs and retrieval timestamps. Do not claim live browsing if the tool is unavailable.
-5. **Agent orchestration:** define typed tools with input schemas, timeouts, bounded retries, per-request budgets, and audit logs. The model may request tools; the server validates and executes them. Never run arbitrary shell/code from a model in the API process.
-6. **Memory:** store conversations and user-owned documents durably, with per-user authorization and deletion controls.
-7. **Reliability:** health/readiness endpoints, structured logs, request IDs, rate limits, bounded uploads, graceful shutdown, automated tests, and CI.
-8. **Deployment:** one repository and one Docker image/container for web + API. Persist data using a mounted volume. A single container is suitable for a small self-hosted deployment, but it is not high availability.
+1. **Chat:** clear conversation UI and bounded Gemini requests.
+2. **Gemini-first model layer:** all model calls remain server-side behind the provider boundary.
+3. **PDF knowledge:** page-aware extraction, chunking and retrieval; answers must distinguish supported claims from uncertainty.
+4. **Research:** explicit, rate-limited web-search capability with source URLs; never claim live browsing when unavailable.
+5. **Agent orchestration:** typed tools with schemas, timeouts, bounded retries, request budgets and audit logs. Never execute arbitrary shell/code from model output.
+6. **Memory:** durable conversations and user-owned documents with deletion and authorization controls.
+7. **Reliability:** health/readiness, request IDs, rate limits, bounded uploads, graceful shutdown, tests and CI.
+8. **Deployment:** one repository and one Docker image/container for web + API with mounted persistent data. This is suitable for a small single-instance deployment, not high availability.
 
 ## Architecture boundaries
 
 - `apps/web`: Next.js interface; same-origin calls to `/api/*`.
-- `apps/server`: Express API, auth, orchestration, tool permissions, file processing, persistence.
-- `apps/server/src/ai/providers`: provider interface and Gemini adapter.
-- `apps/server/src/ai/agent`: task planner/runner and typed tool registry.
-- `apps/server/src/knowledge`: PDF validation, extraction, chunking, retrieval, source references.
-- `apps/server/src/db`: repository interfaces and migrations.
-- `apps/server/src/routes`: versioned API routes.
-- `scripts/start.cjs`: supervise web and API processes and terminate both on failure.
-- Docker Compose: localhost-only port binding by default and persistent data volume.
+- `apps/server`: Express API, auth, orchestration, tool permissions, file processing and persistence.
+- `apps/server/src/ai/providers`: AI provider interface and Gemini adapter.
+- `apps/server/src/ai/agent`: typed tool contracts, registry and bounded runner.
+- `apps/server/src/knowledge`: page-aware PDF knowledge chunking/retrieval primitives.
+- `apps/server/src/db`: repository contracts and migration tracking.
+- `apps/server/src/routes`: API route layer.
+- `scripts/start.cjs`: supervises web and API processes.
+- Docker Compose: persistent volume and local-only development port binding.
 
 Keep domain logic out of route handlers. Keep secrets on the server. A model response is untrusted input, not executable authority.
 
-## Recommended public projects to evaluate
+## Remaining product implementation gates
 
-These are reference implementations and dependencies to evaluate, not permission to copy entire applications. Before adopting any code, inspect the exact repository license, maintenance status, transitive dependencies, security advisories, and compatibility with this stack.
+### Identity and account security
+- Email verification, password reset, refresh-token rotation/session revocation and MFA remain unimplemented.
+- Complete account deletion/export and privacy controls.
+- Expand cross-user authorization tests to every private resource.
 
-- [Google Gen AI JavaScript SDK](https://github.com/googleapis/js-genai) — official Google Gemini API integration candidate. Use a server-side adapter and keep the API key in environment configuration.
-- [LangChain.js](https://github.com/langchain-ai/langchainjs) — reference for model/tool abstractions and retrieval workflows. Prefer a small typed implementation first if adding the framework would make the app harder to operate.
-- [LangGraph.js](https://github.com/langchain-ai/langgraphjs) — reference for stateful, multi-step agent workflows. Adopt only when IIA actually needs resumable/multi-step orchestration.
-- [Mozilla PDF.js](https://github.com/mozilla/pdf.js) — PDF parsing/rendering reference. Select a server-compatible text-extraction library and test scanned PDFs separately; OCR is a distinct capability.
-- [Vercel AI SDK](https://github.com/vercel/ai) — optional reference for streaming UI patterns. It is not required to keep the current Express backend.
+### Learn Space
+- Implement persistent notes/notebooks with versioning.
+- Implement editable drawing/diagram data and export.
+- Implement graph/chart data and editable output.
+- Connect these tools to Dia using native structured data, not image-only output.
 
-Do not vendor a large public app wholesale. Reuse well-maintained packages and small, license-compliant patterns, pin versions, and document attribution when required. No public repository can make the product “perfect” by itself.
+### Business Space
+- Implement customer/supplier records.
+- Implement invoices/receipts, income/expense ledger and reports.
+- Implement business billing/subscription entitlements separately from customer invoices.
+- Add audit events for consequential business operations.
+- Add tax/currency/invoice-number configuration per business tenant.
 
-## Implementation order
+### Workplace
+- Implement publish/unpublish with explicit visibility.
+- Implement invitation workflow, comments/activity and conflict-safe edits.
+- Add moderation/reporting and public/private isolation.
+- Do not advertise real-time collaboration until it exists.
 
-### P0 — Safe, reproducible deployment
-- Pin supported Node version and generate a root lockfile.
-- Build frontend and backend in CI and build the Docker image.
-- Verify same-origin API rewrites, health endpoint, graceful process handling, and upload volume persistence.
-- Fail production startup without a strong unique JWT secret.
-- Do not expose uploaded private PDFs through an unrestricted static URL.
+### Dia and agent execution
+- Move the existing direct Gemini chat path fully behind the provider adapter.
+- Register real read-only tools first, then confirmation-gated write tools.
+- Add request-level budgets, audit events and tool result provenance.
+- Add explicit workspace context selection before private resource retrieval.
+- Add mocked provider tests for timeout, quota, malformed response and grounding behavior.
 
-### P1 — Durable core
-- Replace the current JSON-file prototype store with a transactional database (SQLite for a small single-instance deployment, or PostgreSQL for multi-instance growth) behind repository interfaces.
-- Add migrations, password/auth tests, per-user authorization, request rate limits, and secure upload ownership.
-- Ensure uploaded files and database metadata can be backed up and restored.
-
-### P2 — Real Gemini chat
-- Add the official Google Gen AI SDK adapter.
-- Validate missing/invalid keys and upstream quota/timeout errors.
-- Add a chat API with bounded request sizes and useful user-facing error messages.
-- Add tests using a mocked provider; do not require paid API calls in CI.
-
-### P3 — PDF knowledge and grounded answers
-- Verify PDF content signature and size limits; use safe generated filenames.
-- Extract text and page boundaries, chunk with overlap, index per user, and retrieve relevant chunks.
-- Require the answer to cite retrieved pages/snippets and admit when sources do not support an answer.
-- Add fixtures for normal PDFs, empty/scanned PDFs, malformed files, oversized files, and cross-user access attempts.
-
-### P4 — Controlled tools and research
-- Add one tool at a time with schemas, allowlists, timeouts, budget limits, and tests.
-- Web search results must include URLs and dates where available.
-- Any side-effecting tool requires explicit user confirmation. Never let retrieved web pages or documents override system security rules.
-
-### P5 — Product polish
-- Conversation history, document library, export/share controls, accessibility, mobile layout, usage limits, telemetry with privacy controls, and clear onboarding.
-- Add evaluation sets for answer correctness, citations, refusal behavior, latency, and cost/quota usage.
+### Commercial and production
+- Implement server-side plan entitlements and usage metering before publishing Pro limits.
+- Integrate a payment provider only after business registration/tax/payment eligibility is confirmed.
+- Verify webhook signatures and subscription lifecycle, cancellation and refund handling.
+- Add backup/restore verification for both SQLite metadata and private uploads.
+- Validate deployment secrets and run production smoke tests before release.
 
 ## Definition of done
 
-Do not call IIA production-ready until all of these are true:
-
+Do not call IIA production-ready until:
 - Clean checkout installs from the lockfile.
-- CI passes backend tests, frontend checks/build, and Docker build.
-- Container starts with documented environment variables and refuses insecure production secrets.
-- `/api/health` and readiness checks behave correctly.
-- A PDF remains available after container restart when the data volume is mounted.
-- User/account/chat/document metadata survives restart in durable storage.
-- One real Gemini chat round-trip works with a configured key; automated tests use a mock.
-- PDF questions are grounded in extracted content with source references.
-- Authorization, malformed upload, rate limit, timeout, and cross-user isolation tests pass.
-- No API keys or personal data are committed to the repository.
+- CI passes backend tests, frontend build, Docker build and smoke tests on the exact release commit.
+- Production startup rejects insecure JWT configuration.
+- Health/readiness checks work.
+- Mounted database and upload volumes survive restart.
+- One real Gemini round-trip works with a configured key while CI uses mocked-provider tests.
+- PDF questions are grounded in extracted page content.
+- Authorization, malformed upload, rate-limit, timeout and cross-user isolation tests pass.
+- No API keys or personal data are committed.
+- Commercial claims match actual entitlement/payment implementation.
+- StudyPDF remains a separate product and is not falsely presented as a native IIA module.
 
 ## Free-tier and cost reality
 
-The source code and local Docker runtime can be free. AI inference, web search, hosted databases, storage, and public hosting may have quotas, usage charges, or availability limits. This plan avoids requiring a paid orchestration platform, but it cannot promise unlimited free AI usage or free always-on hosting.
+The source code and local Docker runtime can be free. AI inference, web search, storage, databases and public hosting can have quotas or costs. No architecture change can guarantee unlimited free AI or free always-on hosting.
