@@ -35,7 +35,7 @@ test("capability summary reports only real registered capability states", () => 
   assert.equal(summary.implemented + summary.verified + summary.planned, summary.registered);
   assert.equal(summary.planned, 10);
   assert.equal(summary.verified, 3);
-  assert.equal(summary.implemented, 4);
+  assert.equal(summary.implemented, 5);
 });
 
 test("capability filters return only matching entries", () => {
