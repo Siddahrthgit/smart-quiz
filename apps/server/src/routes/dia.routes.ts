@@ -29,7 +29,7 @@ router.post("/", diaLimiter, async (req, res) => {
   if (!message) return res.status(400).json({ message: "Please enter a question for Dia." });
   if (message.length > 8000) return res.status(413).json({ message: "Please keep each message under 8,000 characters." });
 
-  const shouldResearch = /\\b(research|sources?|citations?|latest|current|today|compare|evidence|verify|automation|automate|replace jobs|5,000|5000)\\b/i.test(message);
+  const shouldResearch = /\b(research|sources?|citations?|latest|current|today|compare|evidence|verify|automation|automate|replace jobs|5,000|5000)\b/i.test(message);
   try {
     const result = await provider.generateText({
       systemInstruction: systemPrompt,
