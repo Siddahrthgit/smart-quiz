@@ -15,6 +15,7 @@ export type GeminiTextResponse = {
   text: string;
   model: string;
   sources: GroundedSource[];
+  searchQueries: string[];
 };
 
 export interface AiProvider {
