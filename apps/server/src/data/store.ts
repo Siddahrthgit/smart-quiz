@@ -4,6 +4,8 @@ import { randomUUID } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import { runMigrations } from "../db/migrations";
 
+export function getDatabase() { return openDatabase(); }
+
 export type User = { id: string; name: string; email: string; password: string; createdAt?: string };
 export type Question = { id: string; text: string; options: string[]; correctOptionIndex: number; explanation?: string };
 export type Quiz = { id: string; title: string; description: string; questions: Question[]; ownerUserId?: string; sourceDocumentId?: string; createdAt?: string };
