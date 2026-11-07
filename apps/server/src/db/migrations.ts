@@ -90,5 +90,62 @@ export function runMigrations(db: DatabaseSync): void {
     const now = new Date().toISOString();
     categories.forEach(([slug,label], index) => insert.run(slug, slug, label, index, now));
     db.prepare("INSERT INTO schema_migrations (version, applied_at) VALUES (?, ?)").run(2, now);
+  }    if (current < 3) {
+    db.exec(`
+      ALTER TABLE project_products ADD COLUMN assistant_instruction_version TEXT NOT NULL DEFAULT '1';
+      CREATE TABLE IF NOT EXISTS project_deliverables (
+        id TEXT PRIMARY KEY, product_version_id TEXT NOT NULL REFERENCES project_product_versions(id) ON DELETE CASCADE,
+        kind TEXT NOT NULL, title TEXT NOT NULL, file_id TEXT, format TEXT NOT NULL DEFAULT '',
+        revision INTEGER NOT NULL DEFAULT 1, required INTEGER NOT NULL DEFAULT 0, metadata_json TEXT NOT NULL DEFAULT '{}', created_at TEXT NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS project_licenses (
+        id TEXT PRIMARY KEY, product_id TEXT NOT NULL REFERENCES project_products(id) ON DELETE CASCADE,
+        terms TEXT NOT NULL, seats INTEGER NOT NULL DEFAULT 1, expiry_at TEXT, created_at TEXT NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS project_purchases (
+        id TEXT PRIMARY KEY, buyer_user_id TEXT NOT NULL, buyer_workspace_id TEXT NOT NULL,
+        product_id TEXT NOT NULL REFERENCES project_products(id), product_version_id TEXT NOT NULL REFERENCES project_product_versions(id),
+        amount_minor INTEGER NOT NULL CHECK(amount_minor >= 0), currency TEXT NOT NULL,
+        payment_state TEXT NOT NULL DEFAULT 'pending', entitlement_state TEXT NOT NULL DEFAULT 'none',
+        provider_reference TEXT, idempotency_key TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+        UNIQUE(buyer_user_id, idempotency_key)
+      );
+      CREATE TABLE IF NOT EXISTS project_workspaces (
+        id TEXT PRIMARY KEY, product_id TEXT NOT NULL REFERENCES project_products(id),
+        product_version_id TEXT NOT NULL REFERENCES project_product_versions(id),
+        owner_user_id TEXT NOT NULL, owner_workspace_id TEXT NOT NULL,
+        source_purchase_id TEXT NOT NULL UNIQUE REFERENCES project_purchases(id),
+        iia_project_id TEXT UNIQUE, access_policy TEXT NOT NULL DEFAULT 'owner',
+        created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS project_assistant_profiles (
+        id TEXT PRIMARY KEY, project_workspace_id TEXT NOT NULL UNIQUE REFERENCES project_workspaces(id) ON DELETE CASCADE,
+        instruction_version TEXT NOT NULL DEFAULT '1', knowledge_scope_json TEXT NOT NULL DEFAULT '{}',
+        capability_allowlist_json TEXT NOT NULL DEFAULT '[]', config_json TEXT NOT NULL DEFAULT '{}',
+        created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS custom_project_milestones (
+        id TEXT PRIMARY KEY, proposal_id TEXT NOT NULL REFERENCES custom_project_proposals(id) ON DELETE CASCADE,
+        sequence_no INTEGER NOT NULL, title TEXT NOT NULL, due_at TEXT, status TEXT NOT NULL DEFAULT 'pending',
+        acceptance_criteria TEXT NOT NULL DEFAULT '', UNIQUE(proposal_id, sequence_no)
+      );
+      CREATE TABLE IF NOT EXISTS project_reviews (
+        id TEXT PRIMARY KEY, project_workspace_id TEXT NOT NULL REFERENCES project_workspaces(id) ON DELETE CASCADE,
+        reviewer_user_id TEXT NOT NULL, review_type TEXT NOT NULL, decision TEXT NOT NULL,
+        findings TEXT NOT NULL DEFAULT '', evidence_file_ids_json TEXT NOT NULL DEFAULT '[]', reviewed_at TEXT NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS project_revisions (
+        id TEXT PRIMARY KEY, project_workspace_id TEXT NOT NULL REFERENCES project_workspaces(id) ON DELETE CASCADE,
+        version TEXT NOT NULL, change_summary TEXT NOT NULL DEFAULT '', manifest_json TEXT NOT NULL DEFAULT '{}',
+        created_at TEXT NOT NULL, UNIQUE(project_workspace_id, version)
+      );
+      CREATE INDEX IF NOT EXISTS idx_project_purchases_buyer ON project_purchases(buyer_user_id, updated_at);
+      CREATE INDEX IF NOT EXISTS idx_project_workspaces_owner ON project_workspaces(owner_user_id, updated_at);
+      CREATE INDEX IF NOT EXISTS idx_project_deliverables_version ON project_deliverables(product_version_id, required);
+    `);
+    const now = new Date().toISOString();
+    db.prepare("INSERT INTO schema_migrations (version, applied_at) VALUES (?, ?)").run(3, now);
+    current = 3;
   }
+
 }
