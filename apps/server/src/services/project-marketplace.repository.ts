@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { getDatabase } from "../data/store";
+import { getDatabase, userHasWorkspaceAccess } from "../data/store";
 
 export type MarketplaceCategory = { id: string; parentId: string | null; slug: string; label: string; sortOrder: number };
 export type CustomProjectRequestInput = {
@@ -165,4 +165,94 @@ export function acceptProposal(proposalId:string,userId:string) {
     db().exec("COMMIT");
   } catch(e){try{db().exec("ROLLBACK");}catch{} throw e;}
   return db().prepare("SELECT id,request_id AS requestId,revision,scope_json AS scopeJson,deliverables_json AS deliverablesJson,milestones_json AS milestonesJson,amount_minor AS amountMinor,currency,terms,expires_at AS expiresAt,approved_at AS approvedAt FROM custom_project_proposals WHERE id=?").get(proposalId);
+}
+
+export function activatePurchaseEntitlement(input: { purchaseId: string; providerReference?: string }) {
+  const database = db();
+  const purchase = database.prepare(`SELECT * FROM project_purchases WHERE id=?`).get(input.purchaseId) as any;
+  if (!purchase) return undefined;
+  if (purchase.entitlement_state === "active") return getProjectWorkspaceByPurchaseId(input.purchaseId);
+  const product = database.prepare(`SELECT p.id,p.slug,p.title,p.summary,p.current_version_id AS currentVersionId,
+    c.slug AS category,c.label AS categoryLabel,v.version,v.manifest_json AS manifestJson,
+    p.assistant_instruction_version AS assistantInstructionVersion
+    FROM project_products p JOIN project_categories c ON c.id=p.category_id
+    JOIN project_product_versions v ON v.id=p.current_version_id
+    WHERE p.id=? AND p.status='published'`).get(purchase.product_id) as any;
+  if (!product || product.currentVersionId !== purchase.product_version_id) return undefined;
+  const existing = database.prepare("SELECT * FROM project_workspaces WHERE source_purchase_id=?").get(input.purchaseId) as any;
+  if (existing) return existing;
+  const workspaceId=randomUUID(), now=new Date().toISOString();
+  const manifest=JSON.parse(product.manifestJson || "{}");
+  const capabilities=Array.isArray(manifest.capabilityAllowlist) ? manifest.capabilityAllowlist.filter((x:any)=>typeof x==="string").slice(0,50) : [];
+  const knowledgeScope={
+    productId: product.id, productVersionId: product.currentVersionId, version: product.version,
+    category: product.category, manifest, deliverableFileIds: Array.isArray(manifest.deliverables)
+      ? manifest.deliverables.map((d:any)=>d?.fileId).filter((x:any)=>typeof x==="string").slice(0,100) : []
+  };
+  database.exec("BEGIN IMMEDIATE");
+  try {
+    database.prepare(`UPDATE project_purchases SET payment_state='paid', entitlement_state='active',
+      provider_reference=COALESCE(?,provider_reference),updated_at=? WHERE id=?`).run(input.providerReference??null,now,input.purchaseId);
+    database.prepare(`INSERT INTO project_workspaces
+      (id,product_id,product_version_id,owner_user_id,owner_workspace_id,source_purchase_id,access_policy,created_at,updated_at)
+      VALUES(?,?,?,?,?,?, 'owner',?,?)`).run(workspaceId,product.id,product.currentVersionId,purchase.buyer_user_id,purchase.buyer_workspace_id,input.purchaseId,now,now);
+    database.prepare(`INSERT INTO project_assistant_profiles
+      (id,project_workspace_id,instruction_version,knowledge_scope_json,capability_allowlist_json,config_json,created_at,updated_at)
+      VALUES(?,?,?,?,?,?,?,?)`).run(randomUUID(),workspaceId,product.assistantInstructionVersion || "1",
+      JSON.stringify(knowledgeScope),JSON.stringify(capabilities),JSON.stringify({
+        projectTitle: product.title, projectSummary: product.summary, mode:"project-scoped",
+        instruction: `You are Dia for the purchased project "${product.title}". Stay within this project's scope and never expose data from another project.`
+      }),now,now);
+    const deliverables=Array.isArray(manifest.deliverables)?manifest.deliverables:[];
+    const dstmt=database.prepare(`INSERT INTO project_deliverables
+      (id,product_version_id,kind,title,file_id,format,revision,required,metadata_json,created_at)
+      VALUES(?,?,?,?,?,?,?,?,?,?)`);
+    deliverables.slice(0,200).forEach((d:any,i:number)=>dstmt.run(
+      randomUUID(),product.currentVersionId,String(d?.kind||"document").slice(0,40),
+      String(d?.title||`Deliverable ${i+1}`).slice(0,200),typeof d?.fileId==="string"?d.fileId:null,
+      String(d?.format||"").slice(0,30),Number.isInteger(d?.revision)?Math.max(1,d.revision):1,d?.required?1:0,
+      JSON.stringify(d?.metadata && typeof d.metadata==="object"?d.metadata:{}),now
+    ));
+    database.prepare(`INSERT INTO project_revisions
+      (id,project_workspace_id,version,change_summary,manifest_json,created_at)
+      VALUES(?,?,?,?,?,?)`).run(randomUUID(),workspaceId,product.version,"Initial entitlement",product.manifestJson,now);
+    database.exec("COMMIT");
+  } catch(error) { try{database.exec("ROLLBACK");}catch{} throw error; }
+  return getProjectWorkspaceByPurchaseId(input.purchaseId);
+}
+
+export function getProjectWorkspaceByPurchaseId(purchaseId:string) {
+  return db().prepare(`SELECT pw.id,pw.product_id AS productId,pw.product_version_id AS productVersionId,
+    pw.owner_user_id AS ownerUserId,pw.owner_workspace_id AS ownerWorkspaceId,pw.source_purchase_id AS sourcePurchaseId,
+    pw.access_policy AS accessPolicy,pw.created_at AS createdAt,pw.updated_at AS updatedAt,
+    p.slug,p.title,p.summary,v.version,v.validation_status AS validationStatus
+    FROM project_workspaces pw JOIN project_products p ON p.id=pw.product_id
+    JOIN project_product_versions v ON v.id=pw.product_version_id WHERE pw.source_purchase_id=?`).get(purchaseId) as any;
+}
+
+export function getMarketplaceProjectContext(projectWorkspaceId:string,userId:string) {
+  const row=db().prepare(`SELECT pw.id,pw.owner_user_id AS ownerUserId,pw.owner_workspace_id AS ownerWorkspaceId,
+    p.id AS productId,p.slug,p.title,p.summary,c.slug AS category,c.label AS categoryLabel,
+    v.id AS productVersionId,v.version,v.validation_status AS validationStatus,v.manifest_json AS manifestJson,
+    ap.instruction_version AS instructionVersion,ap.knowledge_scope_json AS knowledgeScopeJson,
+    ap.capability_allowlist_json AS capabilityAllowlistJson,ap.config_json AS configJson
+    FROM project_workspaces pw
+    JOIN project_products p ON p.id=pw.product_id
+    JOIN project_categories c ON c.id=p.category_id
+    JOIN project_product_versions v ON v.id=pw.product_version_id
+    JOIN project_assistant_profiles ap ON ap.project_workspace_id=pw.id
+    WHERE pw.id=? AND pw.owner_user_id=? AND pw.access_policy='owner'`).get(projectWorkspaceId,userId) as any;
+  if(!row) return undefined;
+  return {
+    ...row,
+    manifest: JSON.parse(row.manifestJson || "{}"),
+    knowledgeScope: JSON.parse(row.knowledgeScopeJson || "{}"),
+    capabilityAllowlist: JSON.parse(row.capabilityAllowlistJson || "[]"),
+    config: JSON.parse(row.configJson || "{}"),
+  };
+}
+
+export function canAccessMarketplaceProjectWorkspace(projectWorkspaceId:string,userId:string) {
+  const row=db().prepare("SELECT owner_user_id AS ownerUserId,owner_workspace_id AS ownerWorkspaceId,access_policy AS accessPolicy FROM project_workspaces WHERE id=?").get(projectWorkspaceId) as any;
+  return Boolean(row && row.ownerUserId===userId && row.accessPolicy==="owner" && userHasWorkspaceAccess(userId,row.ownerWorkspaceId));
 }
