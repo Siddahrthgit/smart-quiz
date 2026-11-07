@@ -73,7 +73,7 @@ export class GeminiProvider implements AiProvider {
         .slice(0, 8)
         .map((web) => ({ url: web.uri, title: web.title || web.uri }));
 
-      return { text, model, sources };
+      return { text, model, sources, searchQueries: candidate?.groundingMetadata?.webSearchQueries || [] };
     }
 
     const error = new Error(lastMessage);
