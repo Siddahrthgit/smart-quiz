@@ -27,6 +27,11 @@ test("Khalti fulfilment is idempotent and renewals extend access by 30 days", (t
 
   const secondOrder = store.createKhaltiOrder("user-123", 120000);
   store.attachKhaltiCheckout(secondOrder.id, "pidx-second", "https://test-pay.khalti.com/?pidx=pidx-second");
+  const duplicatePidxOrder = store.createKhaltiOrder("user-123", 120000);
+  assert.equal(
+    store.attachKhaltiCheckout(duplicatePidxOrder.id, "pidx-first", "https://test-pay.khalti.com/?pidx=pidx-first"),
+    undefined,
+  );
   const renewedEntitlement = store.completeKhaltiOrder(secondOrder.id, "txn-second");
   assert.equal(
     Date.parse(renewedEntitlement.expiresAt) - Date.parse(firstEntitlement.expiresAt),
