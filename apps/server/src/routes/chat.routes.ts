@@ -26,6 +26,13 @@ const limitTaskMode = (req: import("express").Request, res: import("express").Re
   return next();
 };
 
-router.post("/", requireAuth, requireActiveIIAEntitlement, chatLimiter, limitTaskMode, chatWithIIA);
+const requireEntitlementForTaskMode = (req: import("express").Request, res: import("express").Response, next: import("express").NextFunction) => {
+  if (shouldUseTaskMode(typeof req.body?.message === "string" ? req.body.message : "", req.body?.taskMode === true)) {
+    return requireActiveIIAEntitlement(req, res, next);
+  }
+  return next();
+};
+
+router.post("/", requireAuth, requireEntitlementForTaskMode, chatLimiter, limitTaskMode, chatWithIIA);
 
 export default router;
