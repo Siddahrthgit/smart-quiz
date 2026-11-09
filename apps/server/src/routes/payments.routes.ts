@@ -21,6 +21,14 @@ const checkoutLimiter = rateLimit({
   message: { message: "Too many payment attempts. Please wait before trying again." },
 });
 
+const statusLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 20,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: { message: "Too many payment status checks. Please wait before trying again." },
+});
+
 const PLAN_AMOUNT = 120000;
 const PLAN_NAME = "IIA Unlimited Access - 30 days";
 
@@ -148,7 +156,7 @@ router.get("/khalti/return", async (req, res) => {
   }
 });
 
-router.get("/khalti/status/:orderId", requireAuth, async (req, res) => {
+router.get("/khalti/status/:orderId", requireAuth, statusLimiter, async (req, res) => {
   const userId = (req as Request & { user?: { id?: string } }).user?.id;
   const order = userId ? findKhaltiOrderForUser(req.params.orderId, userId) : undefined;
   if (!order) return res.status(404).json({ message: "Payment order not found." });
