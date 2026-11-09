@@ -62,16 +62,10 @@ jobs:
           curl --fail --silent http://127.0.0.1:3000/business >/tmp/iia-business.html
           grep -q 'Make AI useful in your business' /tmp/iia-business.html
 
-          INVALID_BUSINESS_CHECKOUT_STATUS=$(curl --silent --show-error -o /tmp/iia-business-invalid.json -w "%{http_code}" \
-            -X POST http://127.0.0.1:3000/api/business/checkout \
-            -H 'content-type: application/json' --data '{"productKey":"not-a-plan"}')
-          test "$INVALID_BUSINESS_CHECKOUT_STATUS" = "400"
-
-          UNCONFIGURED_BUSINESS_CHECKOUT_STATUS=$(curl --silent --show-error -o /tmp/iia-business-unconfigured.json -w "%{http_code}" \
+          UNAUTH_BUSINESS_CHECKOUT_STATUS=$(curl --silent --show-error -o /tmp/iia-business-unauth.json -w "%{http_code}" \
             -X POST http://127.0.0.1:3000/api/business/checkout \
             -H 'content-type: application/json' --data '{"productKey":"workflow_audit"}')
-          test "$UNCONFIGURED_BUSINESS_CHECKOUT_STATUS" = "503"
-          grep -q 'integratediaa' /tmp/iia-business-unconfigured.json
+          test "$UNAUTH_BUSINESS_CHECKOUT_STATUS" = "401"
 
           AUTH_RESPONSE=$(curl --fail --silent -X POST http://127.0.0.1:3000/api/auth/signup \
             -H 'content-type: application/json' \
@@ -81,6 +75,17 @@ jobs:
           curl --fail --silent http://127.0.0.1:3000/api/auth/me \
             -H "authorization: Bearer $TOKEN" >/tmp/iia-me.json
           grep -q 'ci-user@example.test' /tmp/iia-me.json
+
+          INVALID_BUSINESS_CHECKOUT_STATUS=$(curl --silent --show-error -o /tmp/iia-business-invalid.json -w "%{http_code}" \
+            -X POST http://127.0.0.1:3000/api/business/checkout \
+            -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' --data '{"productKey":"not-a-plan"}')
+          test "$INVALID_BUSINESS_CHECKOUT_STATUS" = "400"
+
+          UNCONFIGURED_BUSINESS_CHECKOUT_STATUS=$(curl --silent --show-error -o /tmp/iia-business-unconfigured.json -w "%{http_code}" \
+            -X POST http://127.0.0.1:3000/api/business/checkout \
+            -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' --data '{"productKey":"workflow_audit"}')
+          test "$UNCONFIGURED_BUSINESS_CHECKOUT_STATUS" = "503"
+          grep -q 'integratediaa' /tmp/iia-business-unconfigured.json
 
           NO_KEY_CHAT_STATUS=$(curl --silent --show-error -o /tmp/iia-no-key-chat.json -w "%{http_code}" \
             -X POST http://127.0.0.1:3000/api/chat \

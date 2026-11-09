@@ -14,13 +14,17 @@ export const requireAuth = (req: Request, res: Response, next: NextFunction) => 
   const token = authHeader.slice("Bearer ".length);
   try {
     const decoded = jwt.verify(token, getJwtSecret());
+    // Authentication requires a stable subject. A validly signed string JWT or
+    // token without an id must never reach handlers that rely on req.user.id.
+    if (typeof decoded === "string" || typeof decoded.id !== "string" || !decoded.id.trim()) {
+      return res.status(401).json({ message: "Invalid token" });
+    }
     (req as Request & { user?: jwt.JwtPayload | string }).user = decoded;
-    next();
+    return next();
   } catch {
     return res.status(401).json({ message: "Invalid token" });
   }
 };
-
 
 /** Attach a verified user when a bearer token is supplied, but allow public sample-quiz access without one. */
 export const optionalAuth = (req: Request, res: Response, next: NextFunction) => {
@@ -30,7 +34,7 @@ export const optionalAuth = (req: Request, res: Response, next: NextFunction) =>
 
   try {
     const decoded = jwt.verify(authHeader.slice("Bearer ".length), getJwtSecret());
-    if (typeof decoded === "string" || typeof decoded.id !== "string") {
+    if (typeof decoded === "string" || typeof decoded.id !== "string" || !decoded.id.trim()) {
       return res.status(401).json({ message: "Invalid token" });
     }
     (req as Request & { user?: jwt.JwtPayload | string }).user = decoded;

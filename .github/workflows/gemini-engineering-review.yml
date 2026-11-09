@@ -135,15 +135,31 @@ jobs:
           done
 
           if [ "$curl_exit" -ne 0 ] || [ "$http_status" != "200" ]; then
-            echo "::error title=Gemini review unavailable::Gemini failed after $max_attempts attempts; last result: $failure_detail."
-            exit 1
+            {
+              echo "## Gemini engineering review NOT RUN"
+              echo
+              echo "Gemini was unavailable after $max_attempts attempts. This is a provider/network failure, not a code-review finding."
+              echo "The PR has **not** received an AI review. This result does not mean the code is approved."
+              echo "Evaluate build, test, security and human code-review evidence independently."
+              echo
+              echo "Last provider result: $failure_detail"
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::warning title=Gemini review unavailable::No AI review was completed; no code approval is implied."
+            exit 0
           fi
 
           review="$(jq -r '[.candidates[0].content.parts[]?.text // empty] | join("\n")' "$response_file")"
           if [ -z "$review" ]; then
-            echo "::error title=Empty Gemini review::Gemini returned no review text."
-            jq -r '.promptFeedback.blockReason // .error.message // "No review text was returned."' "$response_file" || true
-            exit 1
+            {
+              echo "## Gemini engineering review NOT RUN"
+              echo
+              echo "Gemini returned HTTP 200 but supplied no review text. This is an unavailable review, not an approval."
+              echo "The PR must be assessed using code review and independent test/security checks. No AI review finding is available."
+              echo
+              jq -r '.promptFeedback.blockReason // .candidates[0].finishReason // .error.message // "No review text was returned."' "$response_file" || true
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::warning title=Gemini review unavailable::Empty response; no code approval is implied."
+            exit 0
           fi
           {
             echo "## Gemini engineering review"
