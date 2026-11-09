@@ -103,7 +103,7 @@ router.post("/khalti/initiate", requireAuth, checkoutLimiter, async (req, res) =
   const userId = user?.id;
   if (!userId) return res.status(401).json({ message: "Unauthorized" });
   const config = getKhaltiConfig();
-  if (!config) return res.status(503).json({ message: "Khalti sandbox checkout is not configured. Add a server-side KHALTI_SECRET_KEY and valid KHALTI_API_BASE_URL." });
+  if (!config) return res.status(503).json({ message: "Khalti checkout is not configured. Add a server-side KHALTI_SECRET_KEY and valid KHALTI_API_BASE_URL." });
 
   let publicUrl: string;
   try { publicUrl = getPublicUrl(); }
