@@ -118,7 +118,7 @@ router.post("/khalti/initiate", requireAuth, checkoutLimiter, async (req, res) =
     const payload = await response.json().catch(() => ({})) as { pidx?: string; payment_url?: string; detail?: string; error?: string };
     let paymentUrl: URL | undefined;
     try { if (typeof payload.payment_url === "string") paymentUrl = new URL(payload.payment_url); } catch { /* invalid provider URL */ }
-    if (!response.ok || typeof payload.pidx !== "string" || !paymentUrl || paymentUrl.protocol !== "https:" || !paymentUrl.hostname.endsWith("khalti.com")) {
+    if (!response.ok || typeof payload.pidx !== "string" || !paymentUrl || paymentUrl.protocol !== "https:" || !["test-pay.khalti.com", "pay.khalti.com"].includes(paymentUrl.hostname)) {
       markKhaltiOrderFailed(order.id);
       console.error("Khalti initiation rejected", { status: response.status, detail: payload.detail || payload.error || "invalid response" });
       return res.status(502).json({ message: "Khalti could not start checkout. Please retry." });
