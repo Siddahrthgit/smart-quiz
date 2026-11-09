@@ -199,9 +199,12 @@ export const chatWithIIA = async (req: Request, res: Response) => {
         });
       } catch (taskError) {
         const status = (taskError as Error & { status?: number }).status;
-        if (status === 429) return res.status(429).json({ message: "IIA has reached the AI provider's current quota. Please try again later." });
+        if (taskError instanceof GeminiProviderError) {
+          const responseStatus = status === 429 ? 429 : status === 401 || status === 403 ? 503 : status || 502;
+          return res.status(responseStatus).json({ message: taskError.message });
+        }
         console.error("IIA multi-step task failed", taskError instanceof Error ? taskError.message : "unknown error");
-        return res.status(502).json({ message: taskError instanceof Error ? taskError.message : "IIA could not complete the multi-step task." });
+        return res.status(status === 429 ? 429 : 502).json({ message: taskError instanceof Error ? taskError.message : "IIA could not complete the multi-step task." });
       }
     }
     const requestBody: Record<string, unknown> = {
