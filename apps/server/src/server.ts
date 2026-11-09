@@ -18,6 +18,7 @@ import capabilitiesRoutes from "./routes/capabilities.routes";
 import capabilityExecutionRoutes from "./routes/capability-execution.routes";
 import spreadsheetsRoutes from "./routes/spreadsheets.routes";
 import { analyticsMiddleware } from "./analytics/analytics.middleware";
+import { requireAuth } from "./middleware/auth.middleware";
 
 dotenv.config();
 
@@ -125,7 +126,9 @@ const businessOffers = {
   },
 };
 
-app.post("/api/business/checkout", businessCheckoutLimiter, async (req, res) => {
+app.post("/api/business/checkout", requireAuth, businessCheckoutLimiter, async (req, res) => {
+  const userId = (req as express.Request & { user?: { id?: string } }).user?.id;
+  if (!userId) return res.status(401).json({ message: "Unauthorized" });
   const productKey = req.body?.productKey as keyof typeof businessOffers | undefined;
   const offer = productKey ? businessOffers[productKey] : undefined;
   if (!offer) {
@@ -165,6 +168,10 @@ app.post("/api/business/checkout", businessCheckoutLimiter, async (req, res) => 
   if (offer.mode === "subscription") {
     form.set("line_items[0][price_data][recurring][interval]", "month");
   }
+  // Bind the checkout to the authenticated account. A browser-supplied user ID
+  // is never trusted; fulfillment must still wait for a verified webhook.
+  form.set("client_reference_id", userId);
+  form.set("metadata[user_id]", userId);
   form.set("metadata[product_key]", String(productKey));
   form.set("metadata[service]", "iia_business");
 
