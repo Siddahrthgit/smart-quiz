@@ -17,6 +17,7 @@ import competitorsRoutes from "./routes/competitors.routes";
 import capabilitiesRoutes from "./routes/capabilities.routes";
 import capabilityExecutionRoutes from "./routes/capability-execution.routes";
 import spreadsheetsRoutes from "./routes/spreadsheets.routes";
+import paymentsRoutes from "./routes/payments.routes";
 import { analyticsMiddleware } from "./analytics/analytics.middleware";
 import { requireAuth } from "./middleware/auth.middleware";
 
@@ -81,6 +82,7 @@ app.use("/api/competitors", competitorsRoutes);
 app.use("/api/capabilities", capabilitiesRoutes);
 app.use("/api/capabilities", capabilityExecutionRoutes);
 app.use("/api/spreadsheets", spreadsheetsRoutes);
+app.use("/api/payments", paymentsRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/quiz", quizRoutes);
 app.use("/api/results", resultRoutes);

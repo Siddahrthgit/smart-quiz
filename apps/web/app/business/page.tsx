@@ -84,12 +84,14 @@ export default function BusinessPage() {
   }
 
   async function startCheckout(productKey: OfferKey) {
+    const token = window.sessionStorage.getItem('iia_token') || '';
+    if (!token) { setCheckoutError('Sign in to IIA before starting checkout.'); return; }
     setCheckoutLoading(productKey);
     setCheckoutError('');
     try {
       const response = await fetch('/api/business/checkout', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', authorization: `Bearer ${token}` },
         body: JSON.stringify({ productKey }),
       });
       const payload = await response.json();

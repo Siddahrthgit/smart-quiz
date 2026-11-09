@@ -72,6 +72,21 @@ jobs:
             --data '{"name":"CI User","email":"ci-user@example.test","password":"ci-only-password-123"}')
           TOKEN=$(printf '%s' "$AUTH_RESPONSE" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>process.stdout.write(JSON.parse(s).token || ""))')
           test -n "$TOKEN"
+
+          UNAUTH_KHALTI_INITIATE_STATUS=$(curl --silent --show-error -o /tmp/iia-khalti-unauth.json -w "%{http_code}" \
+            -X POST http://127.0.0.1:3000/api/payments/khalti/initiate \
+            -H 'content-type: application/json' --data '{"planKey":"iia_unlimited"}')
+          test "$UNAUTH_KHALTI_INITIATE_STATUS" = "401"
+
+          UNCONFIGURED_KHALTI_STATUS=$(curl --silent --show-error -o /tmp/iia-khalti-unconfigured.json -w "%{http_code}" \
+            -X POST http://127.0.0.1:3000/api/payments/khalti/initiate \
+            -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' --data '{"planKey":"iia_unlimited"}')
+          test "$UNCONFIGURED_KHALTI_STATUS" = "503"
+
+          curl --fail --silent http://127.0.0.1:3000/api/payments/entitlement \
+            -H "authorization: Bearer $TOKEN" >/tmp/iia-entitlement.json
+          grep -q '"active":false' /tmp/iia-entitlement.json
+
           curl --fail --silent http://127.0.0.1:3000/api/auth/me \
             -H "authorization: Bearer $TOKEN" >/tmp/iia-me.json
           grep -q 'ci-user@example.test' /tmp/iia-me.json
@@ -91,7 +106,9 @@ jobs:
             -X POST http://127.0.0.1:3000/api/chat \
             -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' \
             --data '{"message":"check missing provider configuration","taskMode":true}')
-          test "$NO_KEY_CHAT_STATUS" = "503"
+          # Paid multi-step chat is rejected before provider configuration is evaluated.
+          test "$NO_KEY_CHAT_STATUS" = "402"
+          grep -q 'IIA_SUBSCRIPTION_REQUIRED' /tmp/iia-no-key-chat.json
 
           UNAUTH_CHAT_STATUS=$(curl --silent --show-error -o /tmp/iia-unauth-chat.json -w "%{http_code}" \
             -X POST http://127.0.0.1:3000/api/chat \
