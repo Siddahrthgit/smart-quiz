@@ -15,6 +15,7 @@ import diaRoutes from "./routes/dia.routes";
 import analyticsRoutes from "./routes/analytics.routes";
 import competitorsRoutes from "./routes/competitors.routes";
 import capabilitiesRoutes from "./routes/capabilities.routes";
+import capabilityExecutionRoutes from "./routes/capability-execution.routes";
 import spreadsheetsRoutes from "./routes/spreadsheets.routes";
 import { analyticsMiddleware } from "./analytics/analytics.middleware";
 
@@ -77,6 +78,7 @@ app.use(analyticsMiddleware);
 app.use("/api/analytics", analyticsRoutes);
 app.use("/api/competitors", competitorsRoutes);
 app.use("/api/capabilities", capabilitiesRoutes);
+app.use("/api/capabilities", capabilityExecutionRoutes);
 app.use("/api/spreadsheets", spreadsheetsRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/quiz", quizRoutes);

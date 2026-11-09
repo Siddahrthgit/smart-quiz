@@ -42,7 +42,7 @@ const definitions: CapabilityDefinition[] = [
     description: "Send a message to Dia and receive a Gemini-generated response.",
     category: "conversation",
     status: "implemented",
-    endpoint: "POST /api/dia",
+    endpoint: "POST /api/capabilities/IIA-0001/execute",
     inputModes: ["text"],
     outputModes: ["text", "grounded-sources"],
     requiresAuthentication: false,
