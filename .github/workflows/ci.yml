@@ -91,7 +91,9 @@ jobs:
             -X POST http://127.0.0.1:3000/api/chat \
             -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' \
             --data '{"message":"check missing provider configuration","taskMode":true}')
-          test "$NO_KEY_CHAT_STATUS" = "503"
+          # Paid multi-step chat is rejected before provider configuration is evaluated.
+          test "$NO_KEY_CHAT_STATUS" = "402"
+          grep -q 'IIA_SUBSCRIPTION_REQUIRED' /tmp/iia-no-key-chat.json
 
           UNAUTH_CHAT_STATUS=$(curl --silent --show-error -o /tmp/iia-unauth-chat.json -w "%{http_code}" \
             -X POST http://127.0.0.1:3000/api/chat \
