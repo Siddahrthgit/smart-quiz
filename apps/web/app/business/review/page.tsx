@@ -26,6 +26,8 @@ export default function BusinessReviewPage() {
   const [checkoutBusy, setCheckoutBusy] = useState(false);
   const [checkoutError, setCheckoutError] = useState('');
   const [checkoutNotice, setCheckoutNotice] = useState('');
+  const [accessActive, setAccessActive] = useState(false);
+  const [accessExpiresAt, setAccessExpiresAt] = useState<string | null>(null);
 
   useEffect(() => {
     setToken(window.sessionStorage.getItem('iia_token') || '');
@@ -33,17 +35,40 @@ export default function BusinessReviewPage() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    if (params.get('checkout') === 'success') setCheckoutNotice('Stripe returned from checkout. Your payment may have completed; subscription access is not enabled until IIA confirms the subscription entitlement.');
+    const payment = params.get('payment');
+    if (payment === 'completed') setCheckoutNotice('Khalti payment verified by IIA. Your 30-day access is active.');
+    else if (payment === 'pending') setCheckoutNotice('Khalti has not confirmed this payment yet. Access remains inactive until verification completes.');
+    else if (payment === 'verification_unavailable') setCheckoutNotice('IIA could not verify the payment yet. Check payment status again; access has not been activated.');
+    else if (payment) setCheckoutNotice('Khalti returned a payment status. Check the account access status below.');
+    if (params.get('checkout') === 'success') setCheckoutNotice('Stripe returned from checkout. Stripe subscription access is not enabled until IIA confirms the subscription entitlement.');
     if (params.get('checkout') === 'cancelled') setCheckoutNotice('Checkout was cancelled. No subscription payment was completed through this checkout session.');
   }, []);
 
+  useEffect(() => {
+    if (!token) return;
+    let cancelled = false;
+    const refresh = async () => {
+      try {
+        const response = await fetch('/api/payments/entitlement', { headers: { authorization: `Bearer ${token}` } });
+        const data = await response.json();
+        if (!cancelled && response.ok) {
+          setAccessActive(data.active === true);
+          setAccessExpiresAt(typeof data.expiresAt === 'string' ? data.expiresAt : null);
+        }
+      } catch { /* status remains unverified until the API responds */ }
+    };
+    void refresh();
+    return () => { cancelled = true; };
+  }, [token]);
+
   async function startSubscription() {
+    if (!token) { setCheckoutError('Sign in to IIA before starting a subscription.'); return; }
     setCheckoutBusy(true);
     setCheckoutError('');
     try {
       const response = await fetch('/api/business/checkout', {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
         body: JSON.stringify({ productKey: 'iia_unlimited' }),
       });
       const payload = await response.json();
@@ -51,6 +76,53 @@ export default function BusinessReviewPage() {
       window.location.assign(payload.url);
     } catch (e) {
       setCheckoutError(e instanceof Error ? e.message : 'Subscription checkout failed.');
+    } finally { setCheckoutBusy(false); }
+  }
+
+  async function startKhaltiPayment() {
+    if (!token) { setCheckoutError('Sign in to IIA before paying with Khalti.'); return; }
+    setCheckoutBusy(true);
+    setCheckoutError('');
+    try {
+      const response = await fetch('/api/payments/khalti/initiate', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
+        body: JSON.stringify({ planKey: 'iia_unlimited' }),
+      });
+      const payload = await response.json();
+      if (!response.ok || typeof payload.payment_url !== 'string' || typeof payload.order_id !== 'string') {
+        throw new Error(payload.message || 'Khalti checkout could not be started.');
+      }
+      window.sessionStorage.setItem('iia_khalti_order_id', payload.order_id);
+      window.location.assign(payload.payment_url);
+    } catch (e) {
+      setCheckoutError(e instanceof Error ? e.message : 'Khalti checkout failed.');
+    } finally { setCheckoutBusy(false); }
+  }
+
+  async function refreshKhaltiStatus() {
+    if (!token) { setCheckoutError('Sign in to check payment status.'); return; }
+    const orderId = window.sessionStorage.getItem('iia_khalti_order_id');
+    if (!orderId) { setCheckoutError('No recent Khalti order was found in this browser session.'); return; }
+    setCheckoutBusy(true);
+    setCheckoutError('');
+    try {
+      const response = await fetch(`/api/payments/khalti/status/${encodeURIComponent(orderId)}`, {
+        headers: { authorization: `Bearer ${token}` },
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.message || 'Could not verify the Khalti payment.');
+      const entitlementResponse = await fetch('/api/payments/entitlement', { headers: { authorization: `Bearer ${token}` } });
+      const entitlement = await entitlementResponse.json();
+      if (entitlementResponse.ok) {
+        setAccessActive(entitlement.active === true);
+        setAccessExpiresAt(typeof entitlement.expiresAt === 'string' ? entitlement.expiresAt : null);
+      }
+      setCheckoutNotice(payload.status === 'completed'
+        ? 'Khalti payment verified. Your 30-day access is active.'
+        : `Khalti payment status: ${payload.status}. Access is not active unless payment is completed and verified.`);
+    } catch (e) {
+      setCheckoutError(e instanceof Error ? e.message : 'Payment status check failed.');
     } finally { setCheckoutBusy(false); }
   }
 
@@ -126,10 +198,14 @@ export default function BusinessReviewPage() {
         <p style={{ color: '#aebcff', fontSize: 12, fontWeight: 700, letterSpacing: '.12em', margin: '0 0 8px' }}>IIA BUSINESS REVIEW &amp; REWRITE</p>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}><strong style={{ fontSize: 34 }}>NPR 1,200</strong><span style={{ color: '#b9c3e4' }}>/ month</span></div>
         <p style={{ color: '#b9c3e4', lineHeight: 1.6 }}>One monthly subscription for IIA chat, multitasking, and the same Review &amp; Rewrite workspace. Unlimited access is subject to fair-use, safety, and provider-availability safeguards.</p>
-        <button type="button" onClick={() => void startSubscription()} disabled={checkoutBusy} style={{ padding: '12px 16px', borderRadius: 12, border: 0, background: 'linear-gradient(135deg,#7568ff,#3a9df8)', color: '#fff', fontWeight: 700, cursor: checkoutBusy ? 'wait' : 'pointer', opacity: checkoutBusy ? .65 : 1 }}>{checkoutBusy ? 'Opening secure checkout…' : 'Subscribe for NPR 1,200 / month'}</button>
+        <button type="button" onClick={() => void startSubscription()} disabled={checkoutBusy} style={{ padding: '12px 16px', borderRadius: 12, border: 0, background: 'linear-gradient(135deg,#7568ff,#3a9df8)', color: '#fff', fontWeight: 700, cursor: checkoutBusy ? 'wait' : 'pointer', opacity: checkoutBusy ? .65 : 1 }}>{checkoutBusy ? 'Opening secure checkout…' : 'Subscribe with Stripe · NPR 1,200 / month'}</button>
+        <button type="button" onClick={() => void startKhaltiPayment()} disabled={checkoutBusy} style={{ marginLeft: 8, padding: '12px 16px', borderRadius: 12, border: '1px solid rgba(168,180,255,.35)', background: 'rgba(74,211,182,.12)', color: '#f3f6ff', fontWeight: 700, cursor: checkoutBusy ? 'wait' : 'pointer', opacity: checkoutBusy ? .65 : 1 }}>{checkoutBusy ? 'Connecting to Khalti…' : 'Pay once with Khalti · NPR 1,200 / 30 days'}</button>
+        <p style={{ color: '#b9c3e4', fontSize: 12 }}>Khalti payments are one-time payments. Renew manually each 30-day period. Stripe remains the recurring monthly option.</p>
+        {accessActive ? <p role="status" style={{ color: '#9adfcb' }}>IIA access active until {accessExpiresAt ? new Date(accessExpiresAt).toLocaleString() : 'the recorded expiry'}.</p> : <p role="status" style={{ color: '#ffd69b' }}>No active IIA entitlement is currently verified for this account.</p>}
+        <button type="button" onClick={() => void refreshKhaltiStatus()} disabled={checkoutBusy || !token} style={{ ...button, marginTop: 6 }}>Check Khalti payment status</button>
         {checkoutError && <p role="alert" style={{ color: '#ff9cac' }}>{checkoutError}</p>}
         {checkoutNotice && <p role="status" style={{ color: '#ffd69b' }}>{checkoutNotice}</p>}
-        <p style={{ color: '#9ca9ce', fontSize: 12, lineHeight: 1.5, marginBottom: 0 }}>Checkout starts a recurring Stripe subscription. Account-level access activation and cancellation handling still require a verified subscription webhook before launch.</p>
+        <p style={{ color: '#9ca9ce', fontSize: 12, lineHeight: 1.5, marginBottom: 0 }}>Khalti activates 30 days only after server-side lookup confirms the exact NPR 1,200 payment. Stripe recurring access still requires a verified Stripe subscription webhook; this change does not claim to activate Stripe subscriptions.</p>
       </section>
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', margin: '24px 0' }}>
         {(['review', 'rewrite'] as Mode[]).map(item => <button key={item} type="button" onClick={() => { setMode(item); setAnswer(''); }} aria-pressed={mode === item} style={{ ...button, background: mode === item ? 'linear-gradient(135deg,#7568ff,#3a9df8)' : 'rgba(255,255,255,.04)' }}>{item === 'review' ? 'Review mode' : 'Rewrite mode'}</button>)}
