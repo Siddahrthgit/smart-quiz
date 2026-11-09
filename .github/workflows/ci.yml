@@ -93,6 +93,25 @@ jobs:
             -H 'content-type: application/json' --data '{"message":"this should be blocked"}')
           test "$UNAUTH_CHAT_STATUS" = "401"
 
+          curl --fail --silent http://127.0.0.1:3000/api/capabilities >/tmp/iia-capabilities.json
+          grep -q '"registered":11' /tmp/iia-capabilities.json
+
+          INVALID_CAPABILITY_INPUT_STATUS=$(curl --silent --show-error -o /tmp/iia-capability-invalid.json -w "%{http_code}" \
+            -X POST http://127.0.0.1:3000/api/capabilities/IIA-0001/execute \
+            -H 'content-type: application/json' --data '{"input":{"message":""}}')
+          test "$INVALID_CAPABILITY_INPUT_STATUS" = "400"
+
+          UNKNOWN_CAPABILITY_STATUS=$(curl --silent --show-error -o /tmp/iia-capability-unknown.json -w "%{http_code}" \
+            -X POST http://127.0.0.1:3000/api/capabilities/IIA-9999/execute \
+            -H 'content-type: application/json' --data '{"input":{"message":"hello"}}')
+          test "$UNKNOWN_CAPABILITY_STATUS" = "404"
+
+          UNCONFIGURED_CAPABILITY_STATUS=$(curl --silent --show-error -o /tmp/iia-capability-no-key.json -w "%{http_code}" \
+            -X POST http://127.0.0.1:3000/api/capabilities/IIA-0001/execute \
+            -H 'content-type: application/json' --data '{"input":{"message":"hello"}}')
+          test "$UNCONFIGURED_CAPABILITY_STATUS" = "503"
+
+
           UNAUTH_UPLOAD_STATUS=$(curl --silent --show-error -o /tmp/iia-unauth-upload.json -w "%{http_code}" \
             -X POST http://127.0.0.1:3000/api/uploads)
           test "$UNAUTH_UPLOAD_STATUS" = "401"
