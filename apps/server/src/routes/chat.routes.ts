@@ -2,6 +2,7 @@ import { Router } from "express";
 import rateLimit from "express-rate-limit";
 import { chatWithIIA, shouldUseTaskMode } from "../controllers/chat.controller";
 import { requireAuth } from "../middleware/auth.middleware";
+import { requireActiveIIAEntitlement } from "../middleware/entitlement.middleware";
 
 const router = Router();
 const chatLimiter = rateLimit({
@@ -25,6 +26,6 @@ const limitTaskMode = (req: import("express").Request, res: import("express").Re
   return next();
 };
 
-router.post("/", requireAuth, chatLimiter, limitTaskMode, chatWithIIA);
+router.post("/", requireAuth, requireActiveIIAEntitlement, chatLimiter, limitTaskMode, chatWithIIA);
 
 export default router;
