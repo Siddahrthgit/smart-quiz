@@ -71,7 +71,7 @@ export function createKhaltiOrder(userId: string, amount = 120000): KhaltiPaymen
 
 export function attachKhaltiCheckout(orderId: string, pidx: string, paymentUrl: string) {
   const order = paymentOrders.find((item) => item.id === orderId);
-  if (!order || order.status !== "creating") return undefined;
+  if (!order || order.status !== "creating" || paymentOrders.some((item) => item.id !== orderId && item.pidx === pidx)) return undefined;
   order.pidx = pidx;
   order.paymentUrl = paymentUrl;
   order.status = "pending";
