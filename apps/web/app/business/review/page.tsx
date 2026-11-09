@@ -36,7 +36,7 @@ export default function BusinessReviewPage() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const payment = params.get('payment');
-    if (payment === 'completed') setCheckoutNotice('Khalti payment verified by IIA. Your 30-day access is active.');
+    if (payment === 'completed') setCheckoutNotice('Khalti returned after payment verification. Confirm the active entitlement shown below.');
     else if (payment === 'pending') setCheckoutNotice('Khalti has not confirmed this payment yet. Access remains inactive until verification completes.');
     else if (payment === 'verification_unavailable') setCheckoutNotice('IIA could not verify the payment yet. Check payment status again; access has not been activated.');
     else if (payment) setCheckoutNotice('Khalti returned a payment status. Check the account access status below.');
