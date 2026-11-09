@@ -62,7 +62,7 @@ async function lookupKhaltiPayment(pidx: string) {
     signal: AbortSignal.timeout(12000),
   });
   const payload = await response.json().catch(() => ({})) as {
-    pidx?: string; total_amount?: number; status?: string; transaction_id?: string; refunded?: boolean;
+    pidx?: string; total_amount?: number; purchase_order_id?: string; status?: string; transaction_id?: string; refunded?: boolean;
   };
   if (!response.ok) {
     const error = new Error(`Khalti lookup failed with HTTP ${response.status}`);
@@ -79,7 +79,7 @@ async function verifyAndFulfil(pidx: string) {
   if (order.status !== "pending") return { result: order.status as "failed" | "verification_failed" | "creating", order };
 
   const payment = await lookupKhaltiPayment(pidx);
-  if (payment.pidx !== pidx || Number(payment.total_amount) !== order.amount || order.amount !== PLAN_AMOUNT || payment.refunded === true) {
+  if (payment.pidx !== pidx || (payment.purchase_order_id && payment.purchase_order_id !== order.purchaseOrderId) || Number(payment.total_amount) !== order.amount || order.amount !== PLAN_AMOUNT || payment.refunded === true) {
     markKhaltiOrderFailed(order.id, true);
     return { result: "verification_failed" as const, order };
   }
@@ -126,7 +126,7 @@ router.post("/khalti/initiate", requireAuth, checkoutLimiter, async (req, res) =
     const payload = await response.json().catch(() => ({})) as { pidx?: string; payment_url?: string; detail?: string; error?: string };
     let paymentUrl: URL | undefined;
     try { if (typeof payload.payment_url === "string") paymentUrl = new URL(payload.payment_url); } catch { /* invalid provider URL */ }
-    if (!response.ok || typeof payload.pidx !== "string" || !paymentUrl || paymentUrl.protocol !== "https:" || !["test-pay.khalti.com", "pay.khalti.com"].includes(paymentUrl.hostname)) {
+    if (!response.ok || typeof payload.pidx !== "string" || !payload.pidx.trim() || payload.pidx.length > 200 || !paymentUrl || paymentUrl.protocol !== "https:" || !["test-pay.khalti.com", "pay.khalti.com"].includes(paymentUrl.hostname)) {
       markKhaltiOrderFailed(order.id);
       console.error("Khalti initiation rejected", { status: response.status, detail: payload.detail || payload.error || "invalid response" });
       return res.status(502).json({ message: "Khalti could not start checkout. Please retry." });
