@@ -123,6 +123,7 @@ export const generateQuiz = async (req: Request, res: Response) => {
 
 export const submitQuiz = async (req: Request, res: Response) => {
   const user = (req as Request & { user?: { id?: string } }).user;
+  if (!user?.id) return res.status(401).json({ message: "Unauthorized" });
   const { answers } = req.body;
   const quiz = findQuizById(req.params.id);
   if (!quiz || (quiz.ownerUserId && quiz.ownerUserId !== user?.id)) {
@@ -136,6 +137,6 @@ export const submitQuiz = async (req: Request, res: Response) => {
   const percentage = totalQuestions === 0 ? 0 : Math.round((score / totalQuestions) * 100);
   const passed = percentage >= 60;
 
-  const attempt = createAttempt({ userId: user?.id || "user_1", quizId: quiz.id, score, totalQuestions, percentage, passed });
+  const attempt = createAttempt({ userId: user.id, quizId: quiz.id, score, totalQuestions, percentage, passed });
   return res.status(201).json({ attemptId: attempt.id, quizId: quiz.id, score, totalQuestions, percentage, passed });
 };
