@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import { DocumentPage, getUploadedDocumentByIdForUser } from "../data/store";
-import { generateGeminiContent, extractGeminiSources, type GeminiPayload } from "../services/gemini.service";
+import { generateGeminiContent, extractGeminiSources, GeminiProviderError, type GeminiPayload } from "../services/gemini.service";
 
 const MAX_MESSAGE_CHARS = 8_000;
 const MAX_CONTEXT_CHARS = 48_000;
@@ -233,6 +233,10 @@ export const chatWithIIA = async (req: Request, res: Response) => {
       webSearch: useWebSearch ? { performed: true, queries: candidate?.groundingMetadata?.webSearchQueries || [], sources } : { performed: false, sources: [] },
     });
   } catch (error) {
+    if (error instanceof GeminiProviderError) {
+      const status = error.status === 429 ? 429 : error.status === 401 || error.status === 403 ? 503 : error.status || 502;
+      return res.status(status).json({ message: error.message });
+    }
     const timedOut = error instanceof Error && error.name === "TimeoutError";
     if (!timedOut) console.error("IIA chat request failed", error);
     return res.status(timedOut ? 504 : 502).json({ message: timedOut ? "IIA's AI request timed out. Please try again." : "IIA could not reach its AI provider." });
