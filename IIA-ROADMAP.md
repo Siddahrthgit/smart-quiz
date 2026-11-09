@@ -4,17 +4,18 @@
 
 Turn this repository into one self-hostable AI assistant named **IIA**, with one codebase and a single Docker deployment. The existing Next.js app remains the user interface and the Express/TypeScript app remains the API. Build incrementally; do not replace working application code with a copied public repository.
 
-## Reality check: current branch
+## Reality check: audited main branch (2026-11-09)
 
-This branch currently contains a minimal Next.js + Express starter, not a complete AI agent yet.
+The current repository is materially beyond the original minimal starter, but it is not yet a complete autonomous engineering agent or production-certified platform. See the evidence-based [IIA Architecture Baseline](docs/IIA-ARCHITECTURE-BASELINE.md) for the full status matrix and acceptance gates.
 
-- The API data store in `apps/server/src/data/store.ts` is in-memory. Users, quizzes, attempts, and upload metadata are lost on restart.
-- PDF uploads now validate the `%PDF-` signature, extract selectable text, and can pass that text into Gemini answers. OCR for scanned PDFs, chunking/retrieval, and page-level citations remain future work.
-- The app has no verified agent orchestrator, tool registry, durable conversation history, or working Gemini request path in the inspected files.
-- The Docker upload volume can persist file bytes, but it does not make application records persistent.
-- `GEMINI_API_KEY` must never be treated as proof that Gemini integration exists. It should be wired into a tested provider adapter.
+- The API store in `apps/server/src/data/store.ts` persists JSON snapshots to `DATA_FILE` using a temporary file and rename. This survives restarts when its volume is mounted, but is not transactional and is not safe for concurrent multi-process writes. SQLite migration, constraints, migrations, backup and restore remain required before multi-user scale.
+- PDF upload, text extraction, page-aware content and OCR foundations exist. Semantic retrieval, robust chunking, complete citation validation and broader hostile-file testing remain incomplete.
+- Gemini chat exists in the chat controller and Dia has a separate direct Gemini implementation. This duplicates provider logic; consolidate it behind one tested Gemini-only service.
+- A capability registry exists: 11 registered entries, 1 implemented and 10 planned in the audited main branch. A registry entry or catalogue listing is not proof of an executable feature.
+- Authentication, business/learn/workplace pages, spreadsheet persistence, checkout scaffolding, Docker deployment, named data volumes and CI workflows exist. Their presence does not establish complete tenant isolation, payment entitlements, engineering drawing generation or end-to-end production readiness.
+- The capability execution engine (PR #58) and controlled engineering agent work (PR #68) are not integrated into main. Both are open drafts, both report non-mergeable, and both modify the Gemini service and CI workflow with different contracts. Reconcile and test them on current main; do not merge blindly.
 
-These gaps are release blockers for a dependable public-facing service.
+These are the current known gaps. Do not describe the data store as in-memory, or claim that there is no Gemini request path; those statements applied to an earlier repository snapshot.
 
 ## Target experience
 
