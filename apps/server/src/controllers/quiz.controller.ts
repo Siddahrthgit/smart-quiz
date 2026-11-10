@@ -78,6 +78,37 @@ export const generateQuiz = async (req: Request, res: Response) => {
     });
     const payload = result.payload;
     let raw = payload.candidates?.[0]?.content?.parts?.map((part) => part.text || "").join("").trim() || "";
+    raw = raw.replace(/^\u0060\u0060\u0060(?:json)?\s*/i, "").replace(/\s*\u0060\u0060\u0060$/, "").trim();
+    const start = raw.indexOf("{");
+    const end = raw.lastIndexOf("}");
+    if (start < 0 || end <= start) throw new Error("Gemini response did not contain JSON");
+    const parsed = JSON.parse(raw.slice(start, end + 1)) as { title?: unknown; description?: unknown; questions?: unknown };
+    if (!Array.isArray(parsed.questions)) throw new Error("Gemini response did not contain a question list");
+    const questions: Question[] = parsed.questions.slice(0, questionCount).map((item, index) => {
+      if (!item || typeof item !== "object") throw new Error("Invalid question");
+      const question = item as { text?: unknown; options?: unknown; correctOptionIndex?: unknown; explanation?: unknown };
+      if (typeof question.text !== "string" || !question.text.trim() || !Array.isArray(question.options) ||
+          question.options.length !== 4 || question.options.some((option) => typeof option !== "string" || !option.trim()) ||
+          !Number.isInteger(question.correctOptionIndex) || Number(question.correctOptionIndex) < 0 || Number(question.correctOptionIndex) > 3) {
+        throw new Error("AI returned a question with invalid fields");
+      }
+      return {
+        id: `q${index + 1}`,
+        text: question.text.trim().slice(0, 1200),
+        options: (question.options as string[]).map((option) => option.trim().slice(0, 500)),
+        correctOptionIndex: Number(question.correctOptionIndex),
+        explanation: typeof question.explanation === "string" ? question.explanation.trim().slice(0, 1200) : "",
+      };
+    });
+    if (questions.length < 3) throw new Error("AI returned too few valid questions");
+    const quiz = createQuiz({
+      title: typeof parsed.title === "string" && parsed.title.trim() ? parsed.title.trim().slice(0, 160) : `Quiz: ${document.originalName}`,
+      description: typeof parsed.description === "string" ? parsed.description.trim().slice(0, 500) : "Generated from your uploaded PDF.",
+      questions,
+      ownerUserId: userId,
+      sourceDocumentId: document.id,
+    });
+    return res.status(201).json({ quiz });
   } catch (error) {
     if (error instanceof GeminiProviderError) {
       if (error.status === 429) return res.status(429).json({ message: "Gemini quota is currently exhausted. Please wait and retry." });
