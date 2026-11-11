@@ -38,6 +38,14 @@ function readSnapshot(file, fallback, required, optional = []) {
   return { value, raw, exists: true };
 }
 
+function canonicalJson(value) {
+  if (Array.isArray(value)) return "[" + value.map(canonicalJson).join(",") + "]";
+  if (value && typeof value === "object") {
+    return "{" + Object.keys(value).sort().map((key) => JSON.stringify(key) + ":" + canonicalJson(value[key])).join(",") + "}";
+  }
+  return JSON.stringify(value);
+}
+
 function sha256(value) {
   return createHash("sha256").update(value).digest("hex");
 }
@@ -81,8 +89,8 @@ function main() {
   const store = storeSource.value;
   const payments = paymentsSource.value;
   const sourceHashes = {
-    store: sha256(storeSource.raw),
-    payments: sha256(paymentsSource.raw),
+    store: sha256(canonicalJson(store)),
+    payments: sha256(canonicalJson(payments)),
   };
   const workspaceIds = new Set([
     ...store.workspaceMemberships.map((item) => item.workspaceId),
@@ -118,8 +126,8 @@ function main() {
     fs.copyFileSync(paymentsFile, paymentsBackup);
     fs.chmodSync(paymentsBackup, 0o600);
   }
-  if (sha256(fs.readFileSync(storeBackup, "utf8")) !== sourceHashes.store) fail("store.json changed while it was being backed up; stop IIA and retry in a maintenance window.");
-  if (paymentsBackup && sha256(fs.readFileSync(paymentsBackup, "utf8")) !== sourceHashes.payments) fail("payments.json changed while it was being backed up; stop IIA and retry in a maintenance window.");
+  if (sha256(canonicalJson(JSON.parse(fs.readFileSync(storeBackup, "utf8")))) !== sourceHashes.store) fail("store.json changed while it was being backed up; stop IIA and retry in a maintenance window.");
+  if (paymentsBackup && sha256(canonicalJson(JSON.parse(fs.readFileSync(paymentsBackup, "utf8")))) !== sourceHashes.payments) fail("payments.json changed while it was being backed up; stop IIA and retry in a maintenance window.");
 
   const temporaryFile = sqliteFile + ".tmp-" + process.pid + "-" + randomUUID();
   let db;
