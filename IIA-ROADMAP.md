@@ -4,16 +4,16 @@
 
 Turn this repository into one self-hostable AI assistant named **IIA**, with one codebase and a single Docker deployment. The existing Next.js app remains the user interface and the Express/TypeScript app remains the API. Build incrementally; do not replace working application code with a copied public repository.
 
-## Reality check: audited main branch (2026-11-09)
+## Reality check: audited main branch (2026-11-11)
 
 The current repository is materially beyond the original minimal starter, but it is not yet a complete autonomous engineering agent or production-certified platform. See the evidence-based [IIA Architecture Baseline](docs/IIA-ARCHITECTURE-BASELINE.md) for the full status matrix and acceptance gates.
 
 - The API store in `apps/server/src/data/store.ts` persists JSON snapshots to `DATA_FILE` using a temporary file and rename. This survives restarts when its volume is mounted, but is not transactional and is not safe for concurrent multi-process writes. SQLite migration, constraints, migrations, backup and restore remain required before multi-user scale.
 - PDF upload, text extraction, page-aware content and OCR foundations exist. Semantic retrieval, robust chunking, complete citation validation and broader hostile-file testing remain incomplete.
-- Gemini chat exists in the chat controller and Dia has a separate direct Gemini implementation. This duplicates provider logic; consolidate it behind one tested Gemini-only service.
-- A capability registry exists: 11 registered entries, 1 implemented and 10 planned in the audited main branch. A registry entry or catalogue listing is not proof of an executable feature.
-- Authentication, business/learn/workplace pages, spreadsheet persistence, checkout scaffolding, Docker deployment, named data volumes and CI workflows exist. Their presence does not establish complete tenant isolation, payment entitlements, engineering drawing generation or end-to-end production readiness.
-- The capability execution engine (PR #58) and controlled engineering agent work (PR #68) are not integrated into main. Both are open drafts, both report non-mergeable, and both modify the Gemini service and CI workflow with different contracts. Reconcile and test them on current main; do not merge blindly.
+- Chat and Dia now use the shared server-side Gemini HTTP adapter in `apps/server/src/services/gemini.service.ts`. Route-specific prompt and response handling remains separate, but the provider transport is consolidated and has mocked fallback/error tests.
+- A capability registry and allowlisted executor are integrated: 11 registered entries, 1 implemented handler (`IIA-0001`) and 10 planned in the audited main branch. A registry entry or catalogue listing is not proof of an executable feature.
+- Authentication, business/learn/workplace pages, spreadsheet persistence, Khalti lookup-based 30-day entitlement fulfilment, Stripe checkout scaffolding, Docker deployment, named data volumes and CI workflows exist. Their presence does not establish complete tenant isolation, full payment lifecycle, engineering drawing generation or end-to-end production readiness.
+- The capability execution engine and shared Gemini service are now integrated into main. The executor currently exposes only the general conversation handler; it is not yet a multi-tool autonomous agent. The controlled engineering-agent proposal remains unverified, and CAD/BIM/drawing workflows must stay marked planned until actual deliverables and acceptance tests exist.
 
 These are the current known gaps. Do not describe the data store as in-memory, or claim that there is no Gemini request path; those statements applied to an earlier repository snapshot.
 
@@ -68,11 +68,11 @@ Do not vendor a large public app wholesale. Reuse well-maintained packages and s
 - Add migrations, password/auth tests, per-user authorization, request rate limits, and secure upload ownership.
 - Ensure uploaded files and database metadata can be backed up and restored.
 
-### P2 — Real Gemini chat
-- Add the official Google Gen AI SDK adapter.
-- Validate missing/invalid keys and upstream quota/timeout errors.
-- Add a chat API with bounded request sizes and useful user-facing error messages.
-- Add tests using a mocked provider; do not require paid API calls in CI.
+### P2 — Gemini runtime hardening and evaluation
+- Keep the shared server-side Gemini adapter as the only provider HTTP client.
+- Validate missing/invalid keys, bounded fallback behavior, quota/timeout errors, and safe error messages across every route.
+- Add per-user/request budgets and usage/cost telemetry before broad subscription growth.
+- Evaluate answer quality, citation correctness, latency, and cost using fixtures and mocked provider responses; do not require paid API calls in CI.
 
 ### P3 — PDF knowledge and grounded answers
 - Verify PDF content signature and size limits; use safe generated filenames.
@@ -81,7 +81,8 @@ Do not vendor a large public app wholesale. Reuse well-maintained packages and s
 - Add fixtures for normal PDFs, empty/scanned PDFs, malformed files, oversized files, and cross-user access attempts.
 
 ### P4 — Controlled tools and research
-- Add one tool at a time with schemas, allowlists, timeouts, budget limits, and tests.
+- Treat the existing executor as a narrow foundation, not completed agent orchestration.
+- Add one tool at a time with schemas, allowlists, permissions, timeouts, budget limits, audit events, and tests.
 - Web search results must include URLs and dates where available.
 - Any side-effecting tool requires explicit user confirmation. Never let retrieved web pages or documents override system security rules.
 
