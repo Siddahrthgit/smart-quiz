@@ -40,7 +40,7 @@ export function shouldUseTaskMode(message: string, requested = false): boolean {
 
 
 async function callGeminiText(
-  endpoint: string,
+  model: string,
   apiKey: string,
   prompt: string,
   maxOutputTokens = 1200,
@@ -53,10 +53,9 @@ async function callGeminiText(
     generationConfig: { temperature: 0.2, maxOutputTokens, ...(jsonMode ? { responseMimeType: "application/json" } : {}) },
   };
   if (enableWebSearch && !jsonMode) requestBody.tools = [{ google_search: {} }];
-  const configuredModel = decodeURIComponent(endpoint.split("/models/")[1]?.split(":")[0] || "");
   const result = await generateGeminiContent({
     apiKey,
-    primaryModel: configuredModel,
+    primaryModel: model,
     fallbackModels: enableWebSearch
       ? ["gemini-2.5-flash"]
       : ["gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-3.1-flash-lite", "gemini-2.5-flash-lite"],
@@ -85,13 +84,13 @@ export function parseBoundedPlan(raw: string): string[] {
   return steps;
 }
 
-async function runMultiStepTask(endpoint: string, apiKey: string, prompt: string, enableWebSearch = false) {
+async function runMultiStepTask(model: string, apiKey: string, prompt: string, enableWebSearch = false) {
   const boundedPrompt = prompt.slice(0, 12_000);
   // Use one model call for planning and execution. A separate JSON planning call
   // doubles quota use and can fail before the actual answer due to invalid JSON
   // or provider response-format differences.
   const execution = await callGeminiText(
-    endpoint,
+    model,
     apiKey,
     "Handle this as a multi-step task. Internally break the request into 2 or 3 concrete, ordered steps, work through each step, then provide one cohesive final answer. Make the steps visible as numbered headings (1, 2, 3 where useful), address every requirement, combine findings, resolve contradictions, and mention uncertainty. Do not claim external actions were performed. If web search is enabled, use Google Search grounding for current or factual claims and cite only grounded sources.\n\nOriginal request:\n" +
       boundedPrompt,
@@ -143,7 +142,6 @@ export const chatWithIIA = async (req: Request, res: Response) => {
   const requestModel = useWebSearch
     ? (process.env.GEMINI_WEB_SEARCH_MODEL || "gemini-2.5-flash-lite")
     : model;
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(requestModel)}:generateContent`;
   let pdfContext: string | undefined;
   let citedPages: number[] = [];
   if (sourceDocument) {
@@ -188,7 +186,7 @@ export const chatWithIIA = async (req: Request, res: Response) => {
   try {
     if (taskMode) {
       try {
-        const task = await runMultiStepTask(endpoint, apiKey, userPrompt, useWebSearch);
+        const task = await runMultiStepTask(requestModel, apiKey, userPrompt, useWebSearch);
         return res.json({
           answer: task.answer,
           model: requestModel,
