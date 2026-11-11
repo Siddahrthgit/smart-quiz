@@ -108,3 +108,30 @@ test("migration fails closed on duplicate identities without replacing source da
 
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
 });
+
+
+test("migration supports legacy snapshots without optional collections or a payment file", (t) => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "iia-sqlite-legacy-"));
+  const now = "2026-01-01T00:00:00.000Z";
+  const store = {
+    users: [{ id: "u1", name: "Legacy", email: "legacy@example.com", password: "hash", createdAt: now }],
+    quizzes: [],
+    attempts: [],
+    uploadedDocuments: [],
+  };
+  fs.writeFileSync(path.join(directory, "store.json"), JSON.stringify(store));
+  const result = runMigration(directory);
+  assert.equal(result.status, 0, result.stderr);
+  const output = JSON.parse(result.stdout.trim());
+  assert.equal(output.ok, true);
+  assert.equal(output.counts.workspaces, 0);
+  assert.equal(output.counts.paymentOrders, 0);
+  assert.equal(output.backups.payments, null);
+
+  fs.writeFileSync(path.join(directory, "payments.json"), JSON.stringify({ orders: [], entitlements: [] }, null, 2));
+  const repeated = runMigration(directory);
+  assert.equal(repeated.status, 0, repeated.stderr);
+  assert.equal(JSON.parse(repeated.stdout.trim()).alreadyMigrated, true);
+
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+});
