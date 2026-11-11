@@ -75,6 +75,9 @@ test("JSON store and payment ledger migrate together with integrity checks and b
   assert.ok(fs.existsSync(output.backups.payments));
   assert.ok(fs.existsSync(path.join(directory, "iia.sqlite")));
 
+  // Formatting-only rewrites must not make the same logical snapshot look like a new import.
+  fs.writeFileSync(path.join(directory, "store.json"), JSON.stringify(data.store, null, 2));
+  fs.writeFileSync(path.join(directory, "payments.json"), JSON.stringify(data.payments, null, 2));
   const repeated = runMigration(directory);
   assert.equal(repeated.status, 0, repeated.stderr);
   assert.equal(JSON.parse(repeated.stdout.trim()).alreadyMigrated, true);
