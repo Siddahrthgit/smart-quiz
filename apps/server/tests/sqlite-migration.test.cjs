@@ -4,6 +4,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
+const { DatabaseSync } = require("node:sqlite");
 
 const script = path.resolve(__dirname, "../scripts/migrate-json-to-sqlite.cjs");
 
@@ -77,6 +78,13 @@ test("JSON store and payment ledger migrate together with integrity checks and b
   const repeated = runMigration(directory);
   assert.equal(repeated.status, 0, repeated.stderr);
   assert.equal(JSON.parse(repeated.stdout.trim()).alreadyMigrated, true);
+
+  const db = new DatabaseSync(path.join(directory, "iia.sqlite"));
+  db.exec("DELETE FROM attempts");
+  db.close();
+  const tamperedRepeat = runMigration(directory);
+  assert.notEqual(tamperedRepeat.status, 0);
+  assert.match(tamperedRepeat.stderr, /row count mismatch for attempts/i);
 
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
 });
