@@ -135,3 +135,26 @@ test("migration supports legacy snapshots without optional collections or a paym
 
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
 });
+
+
+test("migration default paths resolve beside the default DATA_FILE", (t) => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "iia-sqlite-default-paths-"));
+  const dataDirectory = path.join(directory, "data");
+  fs.mkdirSync(dataDirectory, { recursive: true });
+  const now = "2026-01-01T00:00:00.000Z";
+  const store = { users: [{ id: "u1", name: "Default", email: "default@example.com", password: "hash", createdAt: now }], quizzes: [], attempts: [], uploadedDocuments: [] };
+  fs.writeFileSync(path.join(dataDirectory, "store.json"), JSON.stringify(store));
+  fs.writeFileSync(path.join(dataDirectory, "payments.json"), JSON.stringify({ orders: [], entitlements: [] }));
+
+  const env = { ...process.env };
+  delete env.DATA_FILE;
+  delete env.PAYMENTS_DATA_FILE;
+  delete env.SQLITE_DATA_FILE;
+  const result = spawnSync(process.execPath, [script], { cwd: directory, env, encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr);
+  const output = JSON.parse(result.stdout.trim());
+  assert.equal(output.sqliteFile, path.join(dataDirectory, "iia.sqlite"));
+  assert.ok(fs.existsSync(path.join(dataDirectory, "iia.sqlite")));
+
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+});
