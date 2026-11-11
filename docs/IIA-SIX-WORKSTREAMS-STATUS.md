@@ -1,7 +1,7 @@
 # IIA Six-Workstream Completion Register
 
-**Audit date:** 2026-11-09  
-**Audited baseline:** main at `6adfe22f0932e24d1ee50dbde7b5d564365a59ed`  
+**Audit date:** 2026-11-11  
+**Audited baseline:** main at `222340caa5c1a7bbb0f9f39a104d0d866cb95655`  
 **Status:** Active engineering register. This is not a production-readiness certificate.
 
 ## Executive decision
@@ -20,17 +20,19 @@ IIA is a working single-container MVP with a unified Gemini adapter and an allow
 - Test concurrent signup, quiz submission, spreadsheet updates, process restart, backup and restore.
 - Keep the JSON snapshot read-only until migration verification and a recovery window have passed.
 
-**Release state:** BLOCKED — JSON snapshot remains the active store. No production data migration has been run.
+**Current implementation:** PR #80 now provides a versioned SQLite importer for both `store.json` and `payments.json`, including workspace and entitlement/order tables, source hashes, pre-migration backups, foreign-key/integrity checks and repeat-safe verification. CI for the latest changes is pending.
+
+**Release state:** BLOCKED — runtime still reads/writes the two JSON files. No production data migration or SQLite runtime cutover has been run.
 
 ## 2. Identity, tenant isolation and authorization
 
 **Observed:** JWT auth, signup/login rate limiting, owner-scoped PDF-generated quiz access and user-scoped exam results exist. Spreadsheet records carry owner and workspace IDs, but the JSON-backed membership model is not a transactional tenant boundary. Every route, export, download, AI context builder and background job still needs an explicit authorization audit. A signed JWT without a user subject was accepted by the mandatory auth middleware before this branch.
 
-**Changes in this branch:**
-- Mandatory and optional JWT middleware now reject string JWT payloads and tokens without a non-empty `id`.
-- Quiz submission now rejects a missing authenticated user instead of falling back to the demo account `user_1`.
-- Added middleware security tests for malformed-subject, missing-subject and valid-subject JWTs.
-- Stripe checkout now requires authentication and binds the session to the verified user ID; client-supplied owner IDs are not used.
+**Changes present on the audited main baseline:**
+- Mandatory and optional JWT middleware reject string JWT payloads and tokens without a non-empty `id`.
+- Quiz submission rejects a missing authenticated user instead of falling back to the demo account `user_1`.
+- Middleware tests cover malformed-subject, missing-subject and valid-subject JWTs.
+- Stripe checkout requires authentication and binds the session to the verified user ID; client-supplied owner IDs are not used.
 
 **Required completion:**
 - Define tenant/workspace roles and derive tenant identity only from verified membership.
@@ -44,7 +46,7 @@ IIA is a working single-container MVP with a unified Gemini adapter and an allow
 
 **Observed:** `/api/business/checkout` creates Stripe Checkout sessions when a secret is configured. No Stripe webhook route, signature verification, idempotent event ledger, entitlement repository, cancellation/expiry/refund handling or verified purchase-to-account fulfillment route was found in the server route tree.
 
-**Changes in this branch:** Checkout now requires a verified account and places that account ID in Stripe `client_reference_id` and session metadata. This associates a future verified event with an account; it does not grant access.
+**Current implementation:** Stripe checkout requires a verified account and places that account ID in `client_reference_id` and session metadata. This associates a future verified event with an account; it does not grant access. Khalti has a separate JSON-backed server-side lookup and entitlement flow, which also needs migration into the durable datastore.
 
 **Required completion:**
 - Implement raw-body Stripe webhook signature verification using the configured endpoint secret.
@@ -83,7 +85,7 @@ IIA is a working single-container MVP with a unified Gemini adapter and an allow
 - Add evaluations and regression fixtures for groundedness, prompt injection, file parsing and failure recovery.
 - Expand one validated workflow at a time; never inflate counts with aliases or placeholder labels.
 
-**Release state:** IN PROGRESS — unified Gemini service and allowlisted executor merged; catalogue coverage remains small by design.
+**Release state:** IN PROGRESS — PR #75 unified the Gemini provider and merged the allowlisted executor; PR #78 routed PDF quiz generation through the same adapter. Catalogue coverage remains small by design. The chat, Dia and quiz controllers use the shared Gemini HTTP client.
 
 ## 6. Production deployment, monitoring and recovery
 
@@ -101,11 +103,11 @@ IIA is a working single-container MVP with a unified Gemini adapter and an allow
 
 ## Immediate implementation order
 
-1. Finish authentication/authorization regression tests and run the full CI suite for this branch.
-2. Design the repository interface and SQLite migration with an idempotent importer and rollback tests.
-3. Implement tenant-scoped domain access and negative isolation tests.
-4. Implement Stripe webhook verification and durable entitlements before enabling live checkout.
-5. Build the first engineering sample/custom project vertical with real deliverable validation.
+1. Complete CI and review for the combined JSON/payment-ledger SQLite importer in PR #80.
+2. Define repository interfaces and implement a tested runtime cutover from both JSON ledgers with compatibility, backup and rollback guarantees.
+3. Implement tenant-scoped domain access and negative cross-user/workspace isolation tests.
+4. Implement Stripe webhook verification and unify Stripe/Khalti entitlements in durable storage before enabling live checkout.
+5. Build the first engineering sample/custom-project vertical with real deliverable validation and human review boundaries.
 6. Add the first engineering capability only after its workflow, review gates and tests exist.
 7. Run an explicitly approved production deployment, health check and restore drill.
 
