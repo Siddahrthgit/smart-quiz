@@ -40,7 +40,7 @@ function sha256(value) {
   return createHash("sha256").update(value).digest("hex");
 }
 
-function verifyExistingDatabase(file, sourceHashes) {
+function verifyExistingDatabase(file, sourceHashes, expectedCounts) {
   const db = new DatabaseSync(file, { readOnly: true });
   try {
     const tables = db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map((row) => row.name);
@@ -50,10 +50,21 @@ function verifyExistingDatabase(file, sourceHashes) {
         metadata.store_sha256 !== sourceHashes.store || metadata.payments_sha256 !== sourceHashes.payments) {
       fail("SQLite target already exists with a different source snapshot or schema version; preserve it and plan a separate versioned migration.");
     }
+    const userVersion = db.prepare("PRAGMA user_version").get().user_version;
     const integrity = db.prepare("PRAGMA integrity_check").get().integrity_check;
     const foreignKeyErrors = db.prepare("PRAGMA foreign_key_check").all();
-    if (integrity !== "ok" || foreignKeyErrors.length) fail("Existing SQLite target failed integrity verification.");
-    return { ok: true, alreadyMigrated: true, sqliteFile: file, integrity, foreignKeys: "ok" };
+    if (userVersion !== SCHEMA_VERSION || integrity !== "ok" || foreignKeyErrors.length) fail("Existing SQLite target failed schema or integrity verification.");
+    const tables = {
+      users: "users", quizzes: "quizzes", attempts: "attempts", uploadedDocuments: "uploaded_documents",
+      spreadsheets: "spreadsheets", workspaceMemberships: "workspace_memberships", workspaces: "workspaces",
+      paymentOrders: "payment_orders", entitlements: "user_entitlements",
+    };
+    const counts = {};
+    for (const [key, table] of Object.entries(tables)) {
+      counts[key] = db.prepare("SELECT COUNT(*) AS n FROM " + table).get().n;
+      if (counts[key] !== expectedCounts[key]) fail("Existing SQLite target row count mismatch for " + key + ".");
+    }
+    return { ok: true, alreadyMigrated: true, sqliteFile: file, counts, integrity, foreignKeys: "ok" };
   } finally {
     db.close();
   }
@@ -71,9 +82,27 @@ function main() {
     store: sha256(storeSource.raw),
     payments: sha256(paymentsSource.raw),
   };
+  const workspaceIds = new Set([
+    ...store.workspaceMemberships.map((item) => item.workspaceId),
+    ...store.spreadsheets.map((item) => item.workspaceId),
+  ]);
+  for (const workspaceId of workspaceIds) {
+    if (typeof workspaceId !== "string" || !workspaceId.trim()) fail("workspace records must have a non-empty workspaceId");
+  }
+  const expectedCounts = {
+    users: store.users.length,
+    quizzes: store.quizzes.length,
+    attempts: store.attempts.length,
+    uploadedDocuments: store.uploadedDocuments.length,
+    spreadsheets: store.spreadsheets.length,
+    workspaceMemberships: store.workspaceMemberships.length,
+    workspaces: workspaceIds.size,
+    paymentOrders: payments.orders.length,
+    entitlements: payments.entitlements.length,
+  };
 
   if (fs.existsSync(sqliteFile)) {
-    console.log(JSON.stringify(verifyExistingDatabase(sqliteFile, sourceHashes)));
+    console.log(JSON.stringify(verifyExistingDatabase(sqliteFile, sourceHashes, expectedCounts)));
     return;
   }
 
@@ -83,6 +112,8 @@ function main() {
   const paymentsBackup = paymentsSource.exists ? paymentsFile + ".pre-sqlite-" + stamp + ".bak" : null;
   fs.copyFileSync(jsonFile, storeBackup);
   if (paymentsBackup) fs.copyFileSync(paymentsFile, paymentsBackup);
+  if (sha256(fs.readFileSync(storeBackup, "utf8")) !== sourceHashes.store) fail("store.json changed while it was being backed up; stop IIA and retry in a maintenance window.");
+  if (paymentsBackup && sha256(fs.readFileSync(paymentsBackup, "utf8")) !== sourceHashes.payments) fail("payments.json changed while it was being backed up; stop IIA and retry in a maintenance window.");
 
   const temporaryFile = sqliteFile + ".tmp-" + process.pid + "-" + randomUUID();
   let db;
@@ -100,7 +131,7 @@ function main() {
       );
 
       CREATE TABLE users (
-        id TEXT PRIMARY KEY,
+        id TEXT PRIMARY KEY NOT NULL,
         name TEXT NOT NULL,
         email TEXT NOT NULL COLLATE NOCASE UNIQUE,
         password TEXT NOT NULL,
@@ -108,7 +139,7 @@ function main() {
       );
 
       CREATE TABLE uploaded_documents (
-        id TEXT PRIMARY KEY,
+        id TEXT PRIMARY KEY NOT NULL,
         filename TEXT NOT NULL,
         original_name TEXT NOT NULL,
         mime_type TEXT NOT NULL,
@@ -122,7 +153,7 @@ function main() {
       );
 
       CREATE TABLE quizzes (
-        id TEXT PRIMARY KEY,
+        id TEXT PRIMARY KEY NOT NULL,
         title TEXT NOT NULL,
         description TEXT NOT NULL,
         questions_json TEXT NOT NULL,
@@ -134,7 +165,7 @@ function main() {
       );
 
       CREATE TABLE attempts (
-        id TEXT PRIMARY KEY,
+        id TEXT PRIMARY KEY NOT NULL,
         user_id TEXT NOT NULL,
         quiz_id TEXT NOT NULL,
         score INTEGER NOT NULL,
@@ -147,12 +178,12 @@ function main() {
       );
 
       CREATE TABLE workspaces (
-        id TEXT PRIMARY KEY,
+        id TEXT PRIMARY KEY NOT NULL,
         created_at TEXT NOT NULL
       );
 
       CREATE TABLE workspace_memberships (
-        id TEXT PRIMARY KEY,
+        id TEXT PRIMARY KEY NOT NULL,
         user_id TEXT NOT NULL,
         workspace_id TEXT NOT NULL,
         role TEXT NOT NULL,
@@ -163,7 +194,7 @@ function main() {
       );
 
       CREATE TABLE spreadsheets (
-        id TEXT PRIMARY KEY,
+        id TEXT PRIMARY KEY NOT NULL,
         name TEXT NOT NULL,
         owner_user_id TEXT NOT NULL,
         workspace_id TEXT NOT NULL,
@@ -178,7 +209,7 @@ function main() {
       );
 
       CREATE TABLE payment_orders (
-        id TEXT PRIMARY KEY,
+        id TEXT PRIMARY KEY NOT NULL,
         user_id TEXT NOT NULL,
         provider TEXT NOT NULL CHECK(provider = 'khalti'),
         plan_key TEXT NOT NULL,
@@ -278,18 +309,7 @@ function main() {
       paymentOrders: count("payment_orders"),
       entitlements: count("user_entitlements"),
     };
-    const expected = {
-      users: store.users.length,
-      quizzes: store.quizzes.length,
-      attempts: store.attempts.length,
-      uploadedDocuments: store.uploadedDocuments.length,
-      spreadsheets: store.spreadsheets.length,
-      workspaceMemberships: store.workspaceMemberships.length,
-      workspaces: workspaceDates.size,
-      paymentOrders: payments.orders.length,
-      entitlements: payments.entitlements.length,
-    };
-    for (const [key, value] of Object.entries(expected)) {
+    for (const [key, value] of Object.entries(expectedCounts)) {
       if (counts[key] !== value) fail("integrity count mismatch for " + key + ": expected " + value + ", got " + counts[key]);
     }
 
