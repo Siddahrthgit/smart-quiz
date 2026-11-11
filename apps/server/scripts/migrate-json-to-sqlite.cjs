@@ -90,7 +90,7 @@ function main() {
     db = new DatabaseSync(temporaryFile);
     db.exec("PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000;");
     db.exec("BEGIN IMMEDIATE");
-    db.exec(\`
+    db.exec(`
       CREATE TABLE migration_metadata (
         id INTEGER PRIMARY KEY CHECK(id = 1),
         schema_version INTEGER NOT NULL,
@@ -205,7 +205,7 @@ function main() {
         FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE RESTRICT,
         FOREIGN KEY(source_order_id) REFERENCES payment_orders(id) ON DELETE RESTRICT
       );
-    \`);
+    `);
 
     const insertUser = db.prepare("INSERT INTO users (id,name,email,password,created_at) VALUES (?,?,?,?,?)");
     const insertDocument = db.prepare("INSERT INTO uploaded_documents (id,filename,original_name,mime_type,size,url,uploaded_at,extracted_text,pages_json,owner_user_id) VALUES (?,?,?,?,?,?,?,?,?,?)");
@@ -258,7 +258,6 @@ function main() {
         entitlement.sourceOrderId, entitlement.updatedAt);
     }
 
-    insertWorkspace; // Keep prepared statements scoped to this migration transaction.
     db.prepare("INSERT INTO migration_metadata (id,schema_version,store_sha256,payments_sha256,migrated_at) VALUES (1,?,?,?,?)")
       .run(SCHEMA_VERSION, sourceHashes.store, sourceHashes.payments, new Date().toISOString());
     db.exec("PRAGMA user_version = " + SCHEMA_VERSION);
