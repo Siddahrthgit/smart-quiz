@@ -126,7 +126,11 @@ function main() {
     fs.copyFileSync(paymentsFile, paymentsBackup);
     fs.chmodSync(paymentsBackup, 0o600);
   }
-  if (sha256(canonicalJson(JSON.parse(fs.readFileSync(storeBackup, "utf8")))) !== sourceHashes.store) fail("store.json changed while it was being backed up; stop IIA and retry in a maintenance window.");
+  const backedUpStore = JSON.parse(fs.readFileSync(storeBackup, "utf8"));
+  for (const key of ["spreadsheets", "workspaceMemberships"]) {
+    if (backedUpStore[key] === undefined) backedUpStore[key] = [];
+  }
+  if (sha256(canonicalJson(backedUpStore)) !== sourceHashes.store) fail("store.json changed while it was being backed up; stop IIA and retry in a maintenance window.");
   if (paymentsBackup && sha256(canonicalJson(JSON.parse(fs.readFileSync(paymentsBackup, "utf8")))) !== sourceHashes.payments) fail("payments.json changed while it was being backed up; stop IIA and retry in a maintenance window.");
 
   const temporaryFile = sqliteFile + ".tmp-" + process.pid + "-" + randomUUID();
