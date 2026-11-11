@@ -65,7 +65,6 @@ const services = subcategories.flatMap((subcategory, subcategoryIndex) =>
     subcategory,
     name: action + ' ' + subcategory.toLowerCase(),
     description: descriptions[subcategory],
-    priceNpr: 150,
     status: 'Coming soon',
   })),
 );
@@ -123,35 +122,35 @@ export default function ServicesCataloguePage() {
       <section className="service-catalogue-plans" aria-labelledby="service-catalogue-plans-title">
         <div className="service-catalogue-plans-heading">
           <p className="service-catalogue-eyebrow">IIA PRICING</p>
-          <h2 id="service-catalogue-plans-title">Choose a pricing option.</h2>
-          <p>Expected price, confirmed at launch. Confirm service availability and final terms with IIA before paying.</p>
+          <h2 id="service-catalogue-plans-title">Choose how you work with IIA.</h2>
+          <p>Dia is available free. Pro uses the existing 30-day payment entitlement. Advanced is a proposed custom service and must be scoped before purchase.</p>
         </div>
         <div className="service-catalogue-plans-grid">
           <article className="service-catalogue-plan">
-            <span className="service-catalogue-plan-label">EXPECTED PRICE</span>
-            <h3>Pay per use</h3>
-            <div className="service-catalogue-plan-price">NPR 150 <span>/ task</span></div>
-            <p>Request one available service at a time.</p>
-            <ul><li>No recurring commitment</li><li>Ask about the task scope first</li><li>Pay only after availability is confirmed</li></ul>
-            <a href="#service-list">Browse AI services</a>
+            <span className="service-catalogue-plan-label">FREE</span>
+            <h3>Dia</h3>
+            <div className="service-catalogue-plan-price">Free</div>
+            <p>General AI assistance and product guidance without a paid subscription.</p>
+            <ul><li>Gemini-powered Dia chat</li><li>Available to free and paid users</li><li>Fair-use rate limits apply</li></ul>
+            <a href="/#dia">Ask Dia</a>
           </article>
           <article className="service-catalogue-plan service-catalogue-plan-featured">
-            <span className="service-catalogue-plan-label">EXPECTED PRICE</span>
+            <span className="service-catalogue-plan-label">IIA PRO</span>
             <h3>IIA Pro</h3>
-            <div className="service-catalogue-plan-price">NPR 1,000 <span>/ month</span></div>
-            <p>Expected monthly access to eligible IIA services as they become available.</p>
-            <ul><li>One month of eligible service access</li><li>Usage subject to fair-use limits</li><li>Confirm coverage before purchase</li></ul>
-            <a href="https://wa.me/9779844430032?text=Hello%20IIA%2C%20please%20confirm%20the%20NPR%201000%20per%20month%20IIA%20Pro%20plan%2C%20service%20coverage%2C%20limits%2C%20and%20availability." target="_blank" rel="noreferrer">Ask about IIA Pro ↗</a>
-            <small>Expected launch plan. Checkout, subscription entitlements, renewals, and included usage are not yet confirmed as implemented.</small>
+            <div className="service-catalogue-plan-price">NPR 1,200 <span>/ 30 days</span></div>
+            <p>Access to available Pro-enabled IIA features after successful payment verification.</p>
+            <ul><li>30-day entitlement</li><li>Available workspace and supported workflows</li><li>Fair-use and provider limits apply</li></ul>
+            <a href="/business/review">Open Pro checkout</a>
+            <small>Checkout availability depends on server-side payment configuration. Payment must be verified before access is activated.</small>
           </article>
           <article className="service-catalogue-plan">
-            <span className="service-catalogue-plan-label">EXPECTED PRICE</span>
-            <h3>IIA Pro Annual</h3>
-            <div className="service-catalogue-plan-price">NPR 5,000 <span>/ year</span></div>
-            <p>Expected annual access to eligible IIA services as they become available.</p>
-            <ul><li>One year of eligible service access</li><li>Usage subject to fair-use limits</li><li>Confirm coverage before purchase</li></ul>
-            <a href="https://wa.me/9779844430032?text=Hello%20IIA%2C%20please%20confirm%20the%20NPR%205000%20per%20year%20IIA%20Pro%20plan%2C%20service%20coverage%2C%20limits%2C%20and%20availability." target="_blank" rel="noreferrer">Ask about annual access ↗</a>
-            <small>Expected launch plan. Checkout and annual entitlements are not yet confirmed as implemented.</small>
+            <span className="service-catalogue-plan-label">PROPOSED CUSTOM SERVICE</span>
+            <h3>IIA Advanced</h3>
+            <div className="service-catalogue-plan-price">NPR 2,000 <span>/ month · proposed</span></div>
+            <p>Pro access plus personalized learning, assistant configuration, and workflows adapted to your requirements and style.</p>
+            <ul><li>Pro scope included in the proposal</li><li>Personalized development and setup</li><li>Custom scope agreed before work starts</li></ul>
+            <a href="https://wa.me/9779844430032?text=Hello%20IIA%2C%20please%20discuss%20IIA%20Advanced%20at%20NPR%202000%20per%20month%2C%20including%20scope%2C%20availability%2C%20and%20terms." target="_blank" rel="noreferrer">Discuss Advanced ↗</a>
+            <small>Not an automated subscription yet. No Advanced checkout or entitlement is currently implemented.</small>
           </article>
         </div>
       </section>
@@ -185,7 +184,7 @@ export default function ServicesCataloguePage() {
             <h3>{service.name}</h3>
             <p className="service-catalogue-description">{service.description}</p>
             <div className="service-catalogue-card-bottom">
-              <div><strong>NPR {service.priceNpr}</strong><span>per use · expected price</span></div>
+              <div><strong>Not priced</strong><span>Coming soon · not available to buy</span></div>
               <a href={contactBase + encodeURIComponent('Hello IIA, I am asking about AI service #' + service.id + ': ' + service.name + '. Please confirm whether it is available and the final price before payment.')} target="_blank" rel="noreferrer">Ask about service ↗</a>
             </div>
           </article>)}
