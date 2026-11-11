@@ -165,7 +165,7 @@ app.post("/api/business/checkout", requireAuth, businessCheckoutLimiter, async (
 
   const form = new URLSearchParams();
   form.set("mode", offer.mode);
-  const successPath = productKey === "iia_unlimited" ? "/business/review" : "/business";
+  const successPath = "/business";
   form.set("success_url", `${publicUrl}${successPath}?checkout=success&session_id={CHECKOUT_SESSION_ID}`);
   form.set("cancel_url", `${publicUrl}/business?checkout=cancelled`);
   form.set("billing_address_collection", "auto");
