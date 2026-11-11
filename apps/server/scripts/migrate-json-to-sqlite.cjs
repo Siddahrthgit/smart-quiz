@@ -7,7 +7,6 @@ const { DatabaseSync } = require("node:sqlite");
 // The database contains password hashes, payment records and private document metadata.
 process.umask(0o077);
 
-const root = process.cwd();
 const jsonFile = path.resolve(process.env.DATA_FILE || path.join(root, "data", "store.json"));
 const paymentsFile = path.resolve(process.env.PAYMENTS_DATA_FILE || path.join(path.dirname(jsonFile), "payments.json"));
 const sqliteFile = path.resolve(process.env.SQLITE_DATA_FILE || path.join(path.dirname(jsonFile), "iia.sqlite"));
