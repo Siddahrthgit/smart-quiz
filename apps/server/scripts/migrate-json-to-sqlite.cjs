@@ -4,10 +4,13 @@ const path = require("node:path");
 const { createHash, randomUUID } = require("node:crypto");
 const { DatabaseSync } = require("node:sqlite");
 
+// The database contains password hashes, payment records and private document metadata.
+process.umask(0o077);
+
 const root = process.cwd();
 const jsonFile = path.resolve(process.env.DATA_FILE || path.join(root, "data", "store.json"));
-const paymentsFile = path.resolve(process.env.PAYMENTS_DATA_FILE || path.join(root, "data", "payments.json"));
-const sqliteFile = path.resolve(process.env.SQLITE_DATA_FILE || path.join(root, "data", "iia.sqlite"));
+const paymentsFile = path.resolve(process.env.PAYMENTS_DATA_FILE || path.join(path.dirname(jsonFile), "payments.json"));
+const sqliteFile = path.resolve(process.env.SQLITE_DATA_FILE || path.join(path.dirname(jsonFile), "iia.sqlite"));
 const SCHEMA_VERSION = 1;
 
 function fail(message) {
@@ -111,7 +114,11 @@ function main() {
   const storeBackup = jsonFile + ".pre-sqlite-" + stamp + ".bak";
   const paymentsBackup = paymentsSource.exists ? paymentsFile + ".pre-sqlite-" + stamp + ".bak" : null;
   fs.copyFileSync(jsonFile, storeBackup);
-  if (paymentsBackup) fs.copyFileSync(paymentsFile, paymentsBackup);
+  fs.chmodSync(storeBackup, 0o600);
+  if (paymentsBackup) {
+    fs.copyFileSync(paymentsFile, paymentsBackup);
+    fs.chmodSync(paymentsBackup, 0o600);
+  }
   if (sha256(fs.readFileSync(storeBackup, "utf8")) !== sourceHashes.store) fail("store.json changed while it was being backed up; stop IIA and retry in a maintenance window.");
   if (paymentsBackup && sha256(fs.readFileSync(paymentsBackup, "utf8")) !== sourceHashes.payments) fail("payments.json changed while it was being backed up; stop IIA and retry in a maintenance window.");
 
@@ -119,6 +126,7 @@ function main() {
   let db;
   try {
     db = new DatabaseSync(temporaryFile);
+    fs.chmodSync(temporaryFile, 0o600);
     db.exec("PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000;");
     db.exec("BEGIN IMMEDIATE");
     db.exec(`
@@ -317,6 +325,7 @@ function main() {
     db.close();
     db = undefined;
     fs.renameSync(temporaryFile, sqliteFile);
+    fs.chmodSync(sqliteFile, 0o600);
     console.log(JSON.stringify({
       ok: true,
       alreadyMigrated: false,
