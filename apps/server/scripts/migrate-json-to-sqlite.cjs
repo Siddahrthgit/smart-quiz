@@ -56,13 +56,13 @@ function verifyExistingDatabase(file, sourceHashes, expectedCounts) {
     const integrity = db.prepare("PRAGMA integrity_check").get().integrity_check;
     const foreignKeyErrors = db.prepare("PRAGMA foreign_key_check").all();
     if (userVersion !== SCHEMA_VERSION || integrity !== "ok" || foreignKeyErrors.length) fail("Existing SQLite target failed schema or integrity verification.");
-    const tables = {
+    const tableNames = {
       users: "users", quizzes: "quizzes", attempts: "attempts", uploadedDocuments: "uploaded_documents",
       spreadsheets: "spreadsheets", workspaceMemberships: "workspace_memberships", workspaces: "workspaces",
       paymentOrders: "payment_orders", entitlements: "user_entitlements",
     };
     const counts = {};
-    for (const [key, table] of Object.entries(tables)) {
+    for (const [key, table] of Object.entries(tableNames)) {
       counts[key] = db.prepare("SELECT COUNT(*) AS n FROM " + table).get().n;
       if (counts[key] !== expectedCounts[key]) fail("Existing SQLite target row count mismatch for " + key + ".");
     }
