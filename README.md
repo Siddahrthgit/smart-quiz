@@ -2,7 +2,7 @@
 
 IIA is the intended unified AI assistant built in this repository. The goal is a self-hostable application with a Next.js frontend and an Express/TypeScript API, packaged into one Docker deployment.
 
-**Important:** the current branch is a starter and deployment foundation, not yet a complete production AI agent. Durable storage, a verified Gemini chat path, PDF text extraction/RAG, agent tools, and their tests still need implementation.
+**Important:** the current branch is an active MVP foundation, not a complete production AI agent. Gemini-backed chat and public Dia routes, PDF text extraction/page retrieval, and a narrow allowlisted capability executor exist. User and payment records still rely on JSON-file persistence; semantic document retrieval, broad executable tools, complete tenant isolation, payment lifecycle automation, and end-to-end production assurance remain incomplete.
 
 ## Start developing
 
