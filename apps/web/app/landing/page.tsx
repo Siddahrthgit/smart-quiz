@@ -41,11 +41,37 @@ export default function LandingPage() {
   const [reply, setReply] = useState("");
   const [chatOpen, setChatOpen] = useState(false);
   const [customQuestion, setCustomQuestion] = useState("");
+  const [isSending, setIsSending] = useState(false);
   const choices = useMemo(() => Object.keys(answers), []);
 
-  function ask(text: string) {
-    setQuestion(text);
-    setReply(answers[text] || "I can help you choose a product. I’m currently able to answer common questions about IIA Assistant, IIA Business, and StudyPDF. Try one of the suggested questions below.");
+  async function ask(text: string) {
+    const message = text.trim();
+    if (!message || isSending) return;
+
+    setQuestion(message);
+    setReply("");
+    setCustomQuestion("");
+    setIsSending(true);
+
+    try {
+      const response = await fetch("/api/dia", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message }),
+      });
+      const payload = await response.json().catch(() => ({})) as { reply?: string; message?: string };
+      if (!response.ok) {
+        throw new Error(payload.message || "Dia is temporarily unavailable. Please try again shortly.");
+      }
+      if (typeof payload.reply !== "string" || !payload.reply.trim()) {
+        throw new Error("Dia returned an empty response. Please try again.");
+      }
+      setReply(payload.reply);
+    } catch (error) {
+      setReply(error instanceof Error ? error.message : "Dia could not complete this request. Please try again.");
+    } finally {
+      setIsSending(false);
+    }
   }
 
   return (
@@ -103,12 +129,12 @@ export default function LandingPage() {
           <div className="chat-head"><div className="chat-avatar">d</div><div><b>Dia</b><small><span className="online" /> Product guide</small></div><span className="chat-head-tag">IIA GUIDE</span></div>
           <div className="chat-body"><div className="message dia-message">Hi, I’m Dia. 👋 I can help you choose between IIA Assistant, IIA Business, and StudyPDF. What are you hoping to do?</div>
             {reply && <><div className="message user-message">{question || customQuestion}</div><div className="message dia-message">{reply}</div></>}
-            <div className="suggestion-label">QUICK QUESTIONS</div><div className="suggestions">{choices.map(choice => <button key={choice} onClick={() => { setChatOpen(true); ask(choice); }}>{choice}</button>)}</div>
-            <form className="chat-input" onSubmit={event => { event.preventDefault(); if (customQuestion.trim()) { setQuestion(customQuestion.trim()); setReply("Thanks for explaining. I can currently guide you through the available products and common use cases. " + (customQuestion.toLowerCase().includes("business") ? answers["I need help with my business"] : customQuestion.toLowerCase().includes("pdf") || customQuestion.toLowerCase().includes("study") ? answers["I want to study a PDF"] : answers["Which product should I choose?"])); setCustomQuestion(""); } }}>
-              <input value={customQuestion} onChange={event => setCustomQuestion(event.target.value)} placeholder="Ask Dia which tool fits your goal…" aria-label="Ask Dia a question" />
-              <button type="submit" aria-label="Send question">↑</button>
+            <div className="suggestion-label">QUICK QUESTIONS</div><div className="suggestions">{choices.map(choice => <button key={choice} disabled={isSending} onClick={() => { setChatOpen(true); void ask(choice); }}>{choice}</button>)}</div>
+            <form className="chat-input" onSubmit={event => { event.preventDefault(); void ask(customQuestion); }}>
+              <input value={customQuestion} onChange={event => setCustomQuestion(event.target.value)} placeholder="Ask Dia anything…" aria-label="Ask Dia a question" disabled={isSending} />
+              <button type="submit" aria-label="Send question" disabled={isSending || !customQuestion.trim()}>{isSending ? "…" : "↑"}</button>
             </form>
-            <small className="chat-disclaimer">Dia’s current guide answers common product questions; it is not a general-purpose AI chat.</small>
+            <small className="chat-disclaimer">Dia uses IIA’s Gemini-powered service and is available without a paid subscription. Fair-use rate limits and provider availability apply; verify important information.</small>
           </div>
         </div>
       </section>
