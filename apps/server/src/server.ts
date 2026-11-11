@@ -137,6 +137,15 @@ app.post("/api/business/checkout", requireAuth, businessCheckoutLimiter, async (
     return res.status(400).json({ message: "Choose a valid IIA Business plan." });
   }
 
+  // Do not accept recurring Pro payments until Stripe webhook verification
+  // and entitlement fulfilment are implemented. Khalti currently provides
+  // the supported verified 30-day Pro payment path.
+  if (productKey === "iia_unlimited") {
+    return res.status(503).json({
+      message: "Stripe IIA Pro checkout is disabled until verified subscription fulfilment is implemented. Use Khalti for supported 30-day Pro access.",
+    });
+  }
+
   const stripeSecret = process.env.STRIPE_SECRET_KEY;
   if (!stripeSecret) {
     return res.status(503).json({
