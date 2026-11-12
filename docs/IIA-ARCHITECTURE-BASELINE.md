@@ -1,14 +1,14 @@
 # IIA Architecture Baseline and Completion Gates
 
-**Audit date:** 2026-11-09  
-**Audited ref:** `main` at `7d9fde3ec3daa9e250696293439f19ddf5ce7ef5`  
+**Audit date:** 2026-11-11  
+**Audited ref:** `main` at `222340caa5c1a7bbb0f9f39a104d0d866cb95655`  
 **Purpose:** Record what is actually present, separate implemented work from planned work, and define verifiable release gates. This is an evidence-based baseline, not a production certification.
 
 ## Executive status
 
 IIA is an active Next.js + Express/TypeScript application with a Docker deployment path, Gemini-backed assistant routes, authentication, PDF processing, spreadsheet persistence, business/learning/workplace surfaces, a capability catalogue, and payment-checkout scaffolding.
 
-**IIA is not yet a fully integrated production-ready autonomous engineering platform.** The main release blockers are transactional multi-user persistence, a single shared Gemini runtime, a tested and policy-enforced capability execution layer, complete product workflows, verified payment entitlements, and end-to-end operational acceptance.
+**IIA is not yet a fully integrated production-ready autonomous engineering platform.** The main release blockers are transactional multi-user persistence, tenant-safe authorization, completion of the limited capability executor into a policy-enforced orchestrator, complete product workflows, the full payment lifecycle, and end-to-end operational acceptance.
 
 Keep the existing modular monolith and current VPS/Docker topology. Do not introduce microservices or replace working infrastructure without measured need. Gemini remains the only model provider.
 
@@ -21,14 +21,14 @@ Keep the existing modular monolith and current VPS/Docker topology. Do not intro
 | Authentication | auth controller and JWT middleware | Basic signup/login/JWT; production session lifecycle and abuse controls need more work |
 | Persistence | `apps/server/src/data/store.ts` | JSON snapshot file with atomic temp-file rename; not transactional or safe for concurrent multi-process writes |
 | Uploads/PDF | upload controller, PDF processing and Docker uploads volume | Selectable text and bounded OCR foundation; semantic retrieval and comprehensive file security tests remain |
-| Gemini | separate direct calls in `chat.controller.ts` and `dia.routes.ts` | Gemini-only, but duplicated provider logic exists on main |
+| Gemini | `apps/server/src/services/gemini.service.ts`; chat controller and Dia route call the shared service | One shared Gemini HTTP adapter with bounded timeouts, fallback models, redacted logs, and mocked tests; prompt/runtime contracts and usage budgets still need consolidation and evaluation |
 | Capability catalogue | `capabilities/registry.ts` and tests | 11 registered; 1 implemented, 10 planned; catalogue is not an execution-complete 1,000-tool system |
-| Capability execution | PR #58, not main | Proposed allowlisted executor; not integrated or verified on main |
+| Capability execution | `capabilities/executor.ts`, `capability-execution.routes.ts`, executor tests | Integrated allowlisted executor; only `IIA-0001` has a handler, while 10 of 11 registered capabilities remain planned; not a general-purpose autonomous agent |
 | Business | `apps/web/app/business/*`, checkout route | Review/spreadsheet foundations and checkout scaffolding; complete business suite not present |
 | Learn | `apps/web/app/learn/page.tsx` and quiz flows | UI and quiz foundations; complete learning workspace requires workflow verification |
 | Services catalogue | `apps/web/app/services/page.tsx` | Generated listings are explicitly labelled Coming soon; do not market them as live tools |
 | Engineering projects/drawings | business workspace copy and engineering-agent PR #68 | CAD/drawing/civil design workflows are not verified as working on main |
-| Payments | `/api/business/checkout` in server | Checkout session creation exists; webhook signature verification, entitlement grant/revoke and refund lifecycle require verification |
+| Payments | `/api/payments/khalti/*`, `payments.store.ts`, `/api/business/checkout` | Khalti lookup verification and idempotent 30-day Pro entitlement exist on a JSON ledger; no transactional ledger or complete refund/reconciliation lifecycle. Stripe Pro checkout has no webhook-based entitlement fulfilment and must remain disabled until that exists |
 | Deployment | Dockerfile, Compose, deployment workflows, deployment README | Single-container web/API deployment; persistent named volumes; host proxy/VPS state must be checked separately |
 | Security/operations | JWT startup guard, rate limits, headers, audit/monitoring workflows | Useful baseline; no security audit or full disaster-recovery proof |
 
@@ -36,11 +36,11 @@ Keep the existing modular monolith and current VPS/Docker topology. Do not intro
 
 ### P0 — Do before broad public launch
 
-1. **Unify Gemini access.** Main has separate provider request implementations in chat and Dia. Adopt one server-only Gemini service with bounded timeouts/retries, model allowlist, consistent error mapping, redacted logs, request budgets and mock-based tests. No other model provider.
+1. **Harden the shared Gemini runtime.** Main now has one server-only Gemini HTTP adapter used by chat and Dia, with bounded timeouts, fallback models, consistent errors, redacted logs and mocked tests. Still add explicit per-user/request budgets, cost/usage telemetry, model allowlists, and end-to-end evaluation. Keep Gemini as the only model provider.
 2. **Replace JSON snapshot persistence before multi-user scale.** The current store writes a complete JSON snapshot. Atomic rename protects against partial-file replacement, but it does not provide transactions, uniqueness constraints, multi-process coordination, migrations or safe concurrent updates. Introduce a repository interface and SQLite for the current single-instance VPS; retain a documented migration path to PostgreSQL if/when multi-instance operation is required. Back up and migrate existing JSON data with a tested rollback.
 3. **Make authorization tenant-safe.** Define account, workspace, membership and role contracts. Enforce ownership and tenant scope in every server-side read/write/download/export/search/AI action. Add negative cross-user and cross-tenant tests.
-4. **Use one capability contract and executor.** Capability discovery must never imply availability. Every executable capability needs a typed input/output schema, permission declaration, risk class, timeout, budget, audit event, handler, tests and a truthful lifecycle state. Side effects require explicit human approval.
-5. **Finish payment lifecycle.** Verify provider webhook signatures server-side, make webhook handling idempotent, map verified events to entitlements, support expiry/cancellation/refunds, and never grant access from a browser success redirect alone.
+4. **Complete the capability contract and executor.** The allowlisted executor is now integrated, but it currently handles only general AI conversation (`IIA-0001`). Capability discovery must never imply availability. Before adding handlers, define typed input/output schemas, permission declarations, risk classes, timeouts, budgets, audit events, acceptance tests and truthful lifecycle states. Side effects require explicit human approval.
+5. **Finish payment lifecycle.** Khalti currently uses server-side lookup verification and idempotent 30-day entitlement fulfilment, but stores orders and entitlements in a JSON ledger. Add durable transactional storage, reconciliation, refunds, expiry/cancellation handling and operational alerts. Stripe Pro must not accept payments until signed webhook verification and entitlement fulfilment are implemented; never grant access from a browser success redirect alone.
 
 ### P1 — Complete product workflows
 
@@ -61,9 +61,7 @@ Keep the existing modular monolith and current VPS/Docker topology. Do not intro
 
 ## Pull request integration decision
 
-- **PR #58 — Build IIA capability execution engine:** open draft, based on an older main commit; proposes a shared Gemini service and allowlisted capability executor. It is not safe to merge blindly.
-- **PR #68 — Controlled engineering agent:** open draft, based on an older main commit; it also adds `apps/server/src/services/gemini.service.ts` and edits the same CI workflow as PR #58. The two PRs define different Gemini service contracts and therefore conflict at the shared-service boundary. PR #68 also changes the homepage and its CI smoke-test expectation.
-- Both PRs currently report non-mergeable. Rebase and reconcile their shared Gemini service and CI changes on current main, then run the full CI suite. Do not merge either solely to close the PR.
+The previous baseline's statement that the capability executor was not in main is now stale. Current main contains the shared Gemini HTTP adapter, an allowlisted capability executor, the capability execution route, and executor tests. Only `IIA-0001` has an executable handler; the remaining 10 registered capabilities are planned. The controlled engineering-agent proposal is not evidence of a working engineering agent: CAD/BIM, drawing generation, and civil engineering workflows remain unverified until real handlers, deliverables, and acceptance tests exist.
 
 ## Target architecture (keep a modular monolith)
 
@@ -115,11 +113,11 @@ Do not mark the architecture complete until all of the following have evidence:
 
 ## Immediate implementation sequence
 
-1. Rebase PR #58 and PR #68 onto current main and consolidate the Gemini service into one contract; resolve the duplicate CI edits.
-2. Land the provider service and capability executor with tests; keep all unimplemented handlers marked planned.
-3. Design and implement the JSON-to-SQLite repository migration with backup/rollback and concurrency tests.
-4. Complete workspace authorization and payment entitlement lifecycle.
-5. Deliver Business, Learn and Projects verticals incrementally with acceptance tests.
-6. Run production deployment and recovery verification.
+1. Complete backend/API acceptance tests for the existing Gemini adapter, public Dia route, capability executor, and payment edge cases; keep all unimplemented handlers marked planned.
+2. Design and implement JSON-to-SQLite migration with backup/rollback, integrity checks, and concurrency tests.
+3. Define and enforce workspace membership, ownership, and tenant authorization across every file and AI operation.
+4. Complete payment persistence, reconciliation, expiry/cancellation/refund handling, and verified subscription fulfilment.
+5. Deliver Business, Learn, and Projects workflows incrementally with real outputs and end-to-end acceptance tests.
+6. Verify CI, VPS deployment, backups, restore, monitoring, and production smoke tests.
 
 **External dependencies:** live VPS access, production environment secrets, Gemini API credentials/quota, payment provider credentials/webhook configuration, and actual user acceptance cannot be verified from repository source alone.
