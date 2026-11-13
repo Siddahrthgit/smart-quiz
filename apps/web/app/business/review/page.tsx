@@ -61,24 +61,6 @@ export default function BusinessReviewPage() {
     return () => { cancelled = true; };
   }, [token]);
 
-  async function startSubscription() {
-    if (!token) { setCheckoutError('Sign in to IIA before starting a subscription.'); return; }
-    setCheckoutBusy(true);
-    setCheckoutError('');
-    try {
-      const response = await fetch('/api/business/checkout', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
-        body: JSON.stringify({ productKey: 'iia_unlimited' }),
-      });
-      const payload = await response.json();
-      if (!response.ok || typeof payload.url !== 'string') throw new Error(payload.message || 'Subscription checkout could not be started.');
-      window.location.assign(payload.url);
-    } catch (e) {
-      setCheckoutError(e instanceof Error ? e.message : 'Subscription checkout failed.');
-    } finally { setCheckoutBusy(false); }
-  }
-
   async function startKhaltiPayment() {
     if (!token) { setCheckoutError('Sign in to IIA before paying with Khalti.'); return; }
     setCheckoutBusy(true);
@@ -198,7 +180,7 @@ export default function BusinessReviewPage() {
         <p style={{ color: '#aebcff', fontSize: 12, fontWeight: 700, letterSpacing: '.12em', margin: '0 0 8px' }}>IIA BUSINESS REVIEW &amp; REWRITE</p>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}><strong style={{ fontSize: 34 }}>NPR 1,200</strong><span style={{ color: '#b9c3e4' }}>/ 30 days</span></div>
         <p style={{ color: '#b9c3e4', lineHeight: 1.6 }}>Thirty days of IIA multi-step work and the Review &amp; Rewrite workspace. Standard chat remains available as it is today. Paid access is subject to fair-use, safety, and provider-availability safeguards.</p>
-        <button type="button" onClick={() => void startSubscription()} disabled={checkoutBusy} style={{ padding: '12px 16px', borderRadius: 12, border: 0, background: 'linear-gradient(135deg,#7568ff,#3a9df8)', color: '#fff', fontWeight: 700, cursor: checkoutBusy ? 'wait' : 'pointer', opacity: checkoutBusy ? .65 : 1 }}>{checkoutBusy ? 'Opening secure checkout…' : 'Subscribe with Stripe · NPR 1,200 / month'}</button>
+        <p style={{ color: '#b9c3e4', fontSize: 12, lineHeight: 1.6 }}>Stripe recurring checkout is temporarily disabled because automatic verified subscription activation is not implemented yet. Use Khalti for the supported 30-day Pro payment.</p>
         <button type="button" onClick={() => void startKhaltiPayment()} disabled={checkoutBusy} style={{ marginLeft: 8, padding: '12px 16px', borderRadius: 12, border: '1px solid rgba(168,180,255,.35)', background: 'rgba(74,211,182,.12)', color: '#f3f6ff', fontWeight: 700, cursor: checkoutBusy ? 'wait' : 'pointer', opacity: checkoutBusy ? .65 : 1 }}>{checkoutBusy ? 'Connecting to Khalti…' : 'Pay once with Khalti · NPR 1,200 / 30 days'}</button>
         <p style={{ color: '#b9c3e4', fontSize: 12 }}>Khalti payments are one-time payments. Renew manually each 30-day period. Stripe remains the recurring monthly option.</p>
         {accessActive ? <p role="status" style={{ color: '#9adfcb' }}>IIA multi-step and Review &amp; Rewrite access active until {accessExpiresAt ? new Date(accessExpiresAt).toLocaleString() : 'the recorded expiry'}.</p> : <p role="status" style={{ color: '#ffd69b' }}>No active IIA entitlement is currently verified for this account.</p>}

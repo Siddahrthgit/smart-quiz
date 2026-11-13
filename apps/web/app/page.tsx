@@ -84,7 +84,41 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="portal-pricing" id="pricing"><div className="portal-section-heading"><div className="portal-eyebrow">IIA PRO</div><h2>More room to get things done.</h2><p>Expected price, confirmed at launch. Pricing is not an active checkout offer until launch.</p></div><div className="portal-pricing-card"><div className="portal-pricing-copy"><span className="portal-product-tag">PRO · EXPECTED PRICE</span><h3>IIA Pro</h3><p>For people who use IIA regularly for questions, planning, document assistance, and multitasking.</p><ul><li>Standard IIA chat: up to [N] messages per day, reset daily</li><li>Multitasking: up to [N] parallel workflows</li><li>Access to available standard IIA features</li><li>Explore the 1,000 service listings</li></ul><small>Fair use applies to all plans. Advanced API calls, image or video generation, and third-party charges are billed separately. Not available for purchase until checkout and plan enforcement are live.</small></div><div className="portal-pricing-amount"><div className="portal-price-option"><span>Monthly subscription · expected price</span><strong>NPR 1,000</strong><span>/ month</span></div><div className="portal-price-option portal-price-option-annual"><span>Annual subscription · expected price</span><strong>NPR 5,000</strong><span>/ year</span></div><a className="portal-button portal-button-primary" href="https://wa.me/9779844430032?text=Hello%20IIA%2C%20I%27m%20interested%20in%20IIA%20Pro.%20Please%20confirm%20availability%20and%20launch%20terms." target="_blank" rel="noreferrer">Ask about Pro ↗</a><p className="portal-launch-note">Leave your email for launch updates.</p></div></div></section>      <section className="portal-services-teaser" id="spaces">
+      <section className="portal-pricing" id="pricing">
+        <div className="portal-section-heading">
+          <div className="portal-eyebrow">SIMPLE IIA ACCESS</div>
+          <h2>Start free. <span>Upgrade when you need more.</span></h2>
+          <p>Dia remains available without a paid subscription. Paid plans are subject to fair-use safeguards and verified payment status.</p>
+        </div>
+        <div className="portal-plan-grid">
+          <article className="portal-plan-card">
+            <span className="portal-product-tag">FREE ACCESS</span>
+            <h3>Dia</h3>
+            <div className="portal-plan-price">Free</div>
+            <p>Ask questions, understand ideas, and get guidance from IIA’s Gemini-powered assistant.</p>
+            <ul><li>Dia chat without a paid subscription</li><li>Product guidance and general assistance</li><li>Fair-use rate limits apply</li></ul>
+            <a className="portal-button portal-button-quiet" href="#dia">Ask Dia <span>↘</span></a>
+          </article>
+          <article className="portal-plan-card portal-plan-card-featured">
+            <span className="portal-product-tag">IIA PRO</span>
+            <h3>IIA Pro</h3>
+            <div className="portal-plan-price">NPR 1,200 <span>/ 30 days</span></div>
+            <p>For regular use of available IIA workspace, chat, review, and supported productivity features.</p>
+            <ul><li>30-day access after verified payment</li><li>Available Pro-enabled workflows</li><li>Fair-use and provider limits apply</li></ul>
+            <a className="portal-button portal-button-primary" href="/business/review">View Pro checkout <span>↗</span></a>
+            <small>Checkout availability depends on the server-side payment configuration. Only verified payments activate access.</small>
+          </article>
+          <article className="portal-plan-card">
+            <span className="portal-product-tag">PERSONALIZED SERVICE</span>
+            <h3>IIA Advanced</h3>
+            <div className="portal-plan-price">NPR 2,000 <span>/ month · proposed</span></div>
+            <p>Pro access plus personalized AI assistant and workflow configuration around your goals, style, and requirements.</p>
+            <ul><li>Includes the proposed Pro scope</li><li>Personalized learning and workflow setup</li><li>Custom requirements reviewed with you</li></ul>
+            <a className="portal-button portal-button-quiet" href="https://wa.me/9779844430032?text=Hello%20IIA%2C%20I%27m%20interested%20in%20IIA%20Advanced%20at%20NPR%202000%20per%20month.%20Please%20confirm%20scope%2C%20availability%2C%20and%20terms." target="_blank" rel="noreferrer">Discuss Advanced <span>↗</span></a>
+            <small>Proposed custom service. Advanced checkout, automatic entitlement, and delivery are not implemented yet; scope must be confirmed manually.</small>
+          </article>
+        </div>
+      </section>      <section className="portal-services-teaser" id="spaces">
         <div className="portal-services-copy">
           <div className="portal-eyebrow">CHOOSE YOUR SPACE</div>
           <h2>One platform. <span>Two spaces to do your best work.</span></h2>
