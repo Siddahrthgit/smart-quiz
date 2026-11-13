@@ -6,7 +6,8 @@
     "dev": "tsx watch src/server.ts",
     "build": "tsc -p tsconfig.json",
     "start": "node dist/server.js",
-    "test": "npm run build && node --test tests/*.test.cjs"
+    "test": "npm run build && node --test tests/*.test.cjs",
+    "migrate:sqlite": "node scripts/migrate-json-to-sqlite.cjs"
   },
   "dependencies": {
     "bcryptjs": "^2.4.1",
