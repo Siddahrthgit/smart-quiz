@@ -1,6 +1,7 @@
 import { Router } from "express";
 import rateLimit from "express-rate-limit";
 import { requireAuth } from "../middleware/auth.middleware";
+import { requireActiveIIAEntitlement } from "../middleware/entitlement.middleware";
 import { getCapabilitySummary, listCapabilities } from "../capabilities/registry";
 import { CapabilityExecutionError, executeCapability } from "../capabilities/executor";
 import { GeminiProviderError } from "../services/gemini.service";
@@ -37,6 +38,9 @@ router.post("/:id/execute", executeLimiter, (req, res) => {
     }
   };
 
+  if (capability.requiresActiveEntitlement) {
+    return requireAuth(req, res, () => requireActiveIIAEntitlement(req, res, () => { void run(); }));
+  }
   if (capability.requiresAuthentication) {
     return requireAuth(req, res, () => { void run(); });
   }
