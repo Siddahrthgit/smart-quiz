@@ -43,3 +43,13 @@ test("capability filters return only matching entries", () => {
   assert.ok(registry.listCapabilities({ status: "verified" }).every((item) => item.status === "verified"));
   assert.deepEqual(registry.listCapabilities({ search: "not-a-real-capability" }), []);
 });
+
+
+test("paid capabilities require authentication and an active entitlement", () => {
+  const items = registry.listCapabilities();
+  for (const item of items.filter((entry) => entry.requiresActiveEntitlement)) {
+    assert.equal(item.requiresAuthentication, true, `${item.id} must require authentication`);
+  }
+  assert.equal(items.find((item) => item.id === "IIA-0001").requiresActiveEntitlement, false);
+  assert.ok(items.filter((item) => item.id !== "IIA-0001").every((item) => item.requiresActiveEntitlement));
+});
