@@ -26,6 +26,7 @@ export interface CapabilityDefinition {
   inputModes: readonly string[];
   outputModes: readonly string[];
   requiresAuthentication: boolean;
+  requiresActiveEntitlement: boolean;
   humanApproval: boolean;
 }
 
@@ -46,6 +47,7 @@ const definitions: CapabilityDefinition[] = [
     inputModes: ["text"],
     outputModes: ["text", "grounded-sources"],
     requiresAuthentication: false,
+    requiresActiveEntitlement: false,
     humanApproval: false,
   },
   {
@@ -57,6 +59,7 @@ const definitions: CapabilityDefinition[] = [
     inputModes: ["pdf", "text"],
     outputModes: ["text", "page-references"],
     requiresAuthentication: true,
+    requiresActiveEntitlement: true,
     humanApproval: false,
   },
   {
@@ -68,6 +71,7 @@ const definitions: CapabilityDefinition[] = [
     inputModes: ["pdf", "text"],
     outputModes: ["quiz", "answer-key", "explanations"],
     requiresAuthentication: true,
+    requiresActiveEntitlement: true,
     humanApproval: false,
   },
   {
@@ -79,6 +83,7 @@ const definitions: CapabilityDefinition[] = [
     inputModes: ["pdf", "text"],
     outputModes: ["flashcards"],
     requiresAuthentication: true,
+    requiresActiveEntitlement: true,
     humanApproval: false,
   },
   {
@@ -90,6 +95,7 @@ const definitions: CapabilityDefinition[] = [
     inputModes: ["text", "schedule"],
     outputModes: ["study-plan", "progress"],
     requiresAuthentication: true,
+    requiresActiveEntitlement: true,
     humanApproval: false,
   },
   {
@@ -101,6 +107,7 @@ const definitions: CapabilityDefinition[] = [
     inputModes: ["quiz", "schedule"],
     outputModes: ["score", "explanations", "topic-analysis"],
     requiresAuthentication: true,
+    requiresActiveEntitlement: true,
     humanApproval: false,
   },
   {
@@ -112,6 +119,7 @@ const definitions: CapabilityDefinition[] = [
     inputModes: ["document", "text"],
     outputModes: ["review", "risk-notes", "recommendations"],
     requiresAuthentication: true,
+    requiresActiveEntitlement: true,
     humanApproval: true,
   },
   {
@@ -123,6 +131,7 @@ const definitions: CapabilityDefinition[] = [
     inputModes: ["document", "text"],
     outputModes: ["document", "change-notes"],
     requiresAuthentication: true,
+    requiresActiveEntitlement: true,
     humanApproval: true,
   },
   {
@@ -134,6 +143,7 @@ const definitions: CapabilityDefinition[] = [
     inputModes: ["text", "document"],
     outputModes: ["document"],
     requiresAuthentication: true,
+    requiresActiveEntitlement: true,
     humanApproval: true,
   },
   {
@@ -145,6 +155,7 @@ const definitions: CapabilityDefinition[] = [
     inputModes: ["text", "document"],
     outputModes: ["action-list", "decisions", "open-questions"],
     requiresAuthentication: true,
+    requiresActiveEntitlement: true,
     humanApproval: true,
   },
   {
@@ -156,6 +167,7 @@ const definitions: CapabilityDefinition[] = [
     inputModes: ["spreadsheet"],
     outputModes: ["analysis", "tables", "data-quality-notes"],
     requiresAuthentication: true,
+    requiresActiveEntitlement: true,
     humanApproval: true,
   },
 ];
@@ -165,6 +177,7 @@ function validateDefinition(item: CapabilityDefinition): void {
   if (!item.name.trim() || !item.description.trim()) throw new Error(`Capability ${item.id} needs a name and description.`);
   if (!CAPABILITY_CATEGORIES.includes(item.category)) throw new Error(`Invalid category for ${item.id}.`);
   if (!["implemented", "verified", "planned"].includes(item.status)) throw new Error(`Invalid status for ${item.id}.`);
+  if (item.requiresActiveEntitlement && !item.requiresAuthentication) throw new Error(`Paid capability ${item.id} must require authentication.`);
   if (item.status !== "planned" && !item.endpoint) throw new Error(`Implemented capability ${item.id} must declare its endpoint.`);
   if (item.status === "planned" && item.endpoint) throw new Error(`Planned capability ${item.id} must not advertise an active endpoint.`);
 }
