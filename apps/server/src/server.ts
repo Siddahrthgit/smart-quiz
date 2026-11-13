@@ -20,6 +20,7 @@ import spreadsheetsRoutes from "./routes/spreadsheets.routes";
 import paymentsRoutes from "./routes/payments.routes";
 import { analyticsMiddleware } from "./analytics/analytics.middleware";
 import { requireAuth } from "./middleware/auth.middleware";
+import { sqliteEnabled } from "./data/sqlite.runtime";
 
 dotenv.config();
 
@@ -28,7 +29,19 @@ const jwtSecret = process.env.JWT_SECRET;
 if (isProduction && (!jwtSecret || Buffer.byteLength(jwtSecret, "utf8") < 32 || jwtSecret.includes("replace_with"))) {
   throw new Error("Production startup blocked: set JWT_SECRET to a unique random value of at least 32 bytes.");
 }
-if (!isProduction && !jwtSecret) process.env.JWT_SECRET = "dev-only-insecure-secret";
+if (!isProduction && !jwtSecret) process.env.JWT_SECRET = "dev-only-insecure-secret";\nif (isProduction && !sqliteEnabled()) {
+  throw new Error("Production startup blocked: set IIA_DATA_BACKEND=sqlite. JSON persistence is retained only for compatibility/development.");
+}
+if (isProduction && sqliteEnabled()) {
+  const sqliteFile = path.resolve(process.env.SQLITE_DATA_FILE || path.join(
+    path.dirname(process.env.DATA_FILE || path.join(process.cwd(), "data", "store.json")),
+    "iia.sqlite",
+  ));
+  if (!fs.existsSync(sqliteFile)) {
+    throw new Error(`Production startup blocked: SQLite database is missing at ${sqliteFile}. Run the controlled migration before starting the application.`);
+  }
+}
+
 
 const app = express();
 
