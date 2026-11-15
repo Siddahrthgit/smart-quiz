@@ -84,7 +84,7 @@ export function saveRuntimeStore(snapshot: RuntimeStoreSnapshot) {
     const insertSpreadsheet = db.prepare("INSERT INTO spreadsheets (id,name,owner_user_id,workspace_id,sheets_json,version,created_at,updated_at,deleted,versions_json) VALUES (?,?,?,?,?,?,?,?,?,?)");
     for (const u of snapshot.users) insertUser.run(u.id,u.name,u.email,u.password,u.createdAt ?? null);
     for (const d of snapshot.uploadedDocuments) insertDocument.run(d.id,d.filename,d.originalName,d.mimeType,d.size,d.url,d.uploadedAt,d.extractedText ?? null,d.pages ? json(d.pages) : null,d.ownerUserId ?? null);
-    for (const q of snapshot.quizzes) insertQuiz.run(q.id,q.title,q.description,json(q.questions ?? []),q.ownerUserId ?? null,q.sourceDocumentId ?? null,q.createdAt ?? null);
+    for (const q of snapshot.quizzes) insertQuiz.run(q.id,q.title,q.description,json(q.questions ?? []),q.ownerUserId ?? null,(q.sourceDocumentId || null),q.createdAt ?? null);
     for (const a of snapshot.attempts) insertAttempt.run(a.id,a.userId,a.quizId,a.score,a.totalQuestions,a.percentage,a.passed ? 1 : 0,a.createdAt);
     const workspaceDates = new Map<string,string>();
     for (const m of snapshot.workspaceMemberships) workspaceDates.set(m.workspaceId,m.createdAt || new Date().toISOString());
