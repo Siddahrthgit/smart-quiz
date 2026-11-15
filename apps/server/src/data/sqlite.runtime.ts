@@ -63,11 +63,10 @@ export function loadRuntimeStore(): RuntimeStoreSnapshot {
       .map((row: any) => ({ ...row, questions: parse(row.questions, []) }));
     const attempts = db.prepare("SELECT id,user_id AS userId,quiz_id AS quizId,score,total_questions AS totalQuestions,percentage,passed,created_at AS createdAt FROM attempts").all()
       .map((row: any) => ({ ...row, passed: Boolean(row.passed) }));
-    const workspaces = db.prepare("SELECT id FROM workspaces").all();
     const workspaceMemberships = db.prepare("SELECT id,user_id AS userId,workspace_id AS workspaceId,role,created_at AS createdAt FROM workspace_memberships").all();
     const spreadsheets = db.prepare("SELECT id,name,owner_user_id AS ownerUserId,workspace_id AS workspaceId,sheets_json AS sheets,version,created_at AS createdAt,updated_at AS updatedAt,deleted,versions_json AS versions FROM spreadsheets").all()
       .map((row: any) => ({ ...row, sheets: parse(row.sheets, []), deleted: Boolean(row.deleted), versions: parse(row.versions, []) }));
-    return { users, quizzes, attempts, uploadedDocuments: documents, spreadsheets, workspaceMemberships, workspaces };
+    return { users, quizzes, attempts, uploadedDocuments: documents, spreadsheets, workspaceMemberships };
   } finally { db.close(); }
 }
 
