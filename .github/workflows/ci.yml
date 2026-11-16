@@ -40,12 +40,12 @@ jobs:
           EOF
           chmod 0600 .ci-data/store.json .ci-data/payments.json
 
-          docker run --rm --user node \
+          docker run --rm --user root \
             -v "$PWD/.ci-data:/app/data" \
             -e DATA_FILE=/app/data/store.json \
             -e PAYMENTS_DATA_FILE=/app/data/payments.json \
             -e SQLITE_DATA_FILE=/app/data/iia.sqlite \
-            iia-ci node apps/server/scripts/migrate-json-to-sqlite.cjs
+            iia-ci sh -lc 'node apps/server/scripts/migrate-json-to-sqlite.cjs && chown node:node /app/data/iia.sqlite'
 
           docker run -d --name iia-ci -p 3000:3000 \
             -e NODE_ENV=production \
