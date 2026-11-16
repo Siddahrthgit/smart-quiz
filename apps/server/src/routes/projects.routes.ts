@@ -1,0 +1,77 @@
+import { Router } from "express";
+import { requireAuth } from "../middleware/auth.middleware";
+import {
+  createProject,listProjects,getProject,updateProject,createArtifact,createJob,getJob,listJobs,approveJob,recordAudit,
+} from "../data/architecture.runtime";
+
+const router=Router();
+router.use(requireAuth);
+
+function userId(req:any){return req.user?.id as string|undefined;}
+function workspaceId(req:any){return typeof req.body?.workspaceId==="string" ? req.body.workspaceId : typeof req.query.workspaceId==="string" ? req.query.workspaceId : undefined;}
+
+router.post("/",(req,res)=>{
+  const uid=userId(req); const wid=workspaceId(req);
+  if(!uid||!wid) return res.status(400).json({message:"workspaceId is required."});
+  if(typeof req.body?.name!=="string"||!req.body.name.trim()||typeof req.body?.projectType!=="string"||typeof req.body?.discipline!=="string")
+    return res.status(400).json({message:"name, projectType and discipline are required."});
+  try{return res.status(201).json(createProject({userId:uid,workspaceId:wid,name:req.body.name,projectType:req.body.projectType,discipline:req.body.discipline,jurisdiction:req.body.jurisdiction,standard:req.body.standard,assumptions:req.body.assumptions}));}
+  catch(e){return res.status(403).json({message:e instanceof Error?e.message:"Project creation failed."});}
+});
+
+router.get("/",(req,res)=>{
+  const uid=userId(req); const wid=workspaceId(req);
+  if(!uid||!wid)return res.status(400).json({message:"workspaceId is required."});
+  try{return res.json(listProjects(uid,wid));}catch(e){return res.status(403).json({message:e instanceof Error?e.message:"Access denied."});}
+});
+
+router.get("/:id",(req,res)=>{
+  const uid=userId(req); if(!uid)return res.status(401).json({message:"Unauthorized"});
+  const item=getProject(req.params.id,uid); return item?res.json(item):res.status(404).json({message:"Project not found."});
+});
+
+router.patch("/:id",(req,res)=>{
+  const uid=userId(req);if(!uid)return res.status(401).json({message:"Unauthorized"});
+  try{const item=updateProject(req.params.id,uid,req.body||{});return item?res.json(item):res.status(404).json({message:"Project not found."});}
+  catch(e){return res.status(400).json({message:e instanceof Error?e.message:"Project update failed."});}
+});
+
+router.post("/:id/jobs",(req,res)=>{
+  const uid=userId(req);if(!uid)return res.status(401).json({message:"Unauthorized"});
+  const p=getProject(req.params.id,uid);if(!p)return res.status(404).json({message:"Project not found."});
+  if(typeof req.body?.capabilityId!=="string"||!req.body.capabilityId.trim())return res.status(400).json({message:"capabilityId is required."});
+  try{return res.status(202).json(createJob({userId:uid,workspaceId:p.workspace_id,projectId:p.id,capabilityId:req.body.capabilityId,input:req.body.input,maxAttempts:req.body.maxAttempts}));}
+  catch(e){return res.status(400).json({message:e instanceof Error?e.message:"Job creation failed."});}
+});
+
+router.get("/jobs/list",(req,res)=>{
+  const uid=userId(req);const wid=workspaceId(req);if(!uid||!wid)return res.status(400).json({message:"workspaceId is required."});
+  try{return res.json(listJobs(uid,wid));}catch(e){return res.status(403).json({message:e instanceof Error?e.message:"Access denied."});}
+});
+
+router.get("/jobs/:jobId",(req,res)=>{
+  const uid=userId(req);if(!uid)return res.status(401).json({message:"Unauthorized"});
+  const job=getJob(req.params.jobId,uid);return job?res.json(job):res.status(404).json({message:"Job not found."});
+});
+
+router.post("/jobs/:jobId/approval",(req,res)=>{
+  const uid=userId(req);if(!uid)return res.status(401).json({message:"Unauthorized"});
+  try{const job=approveJob(req.params.jobId,uid,Boolean(req.body?.approved));return job?res.json(job):res.status(404).json({message:"Job not found."});}
+  catch(e){return res.status(409).json({message:e instanceof Error?e.message:"Approval failed."});}
+});
+
+router.post("/:id/artifacts",(req,res)=>{
+  const uid=userId(req);if(!uid)return res.status(401).json({message:"Unauthorized"});
+  const p=getProject(req.params.id,uid);if(!p)return res.status(404).json({message:"Project not found."});
+  if(typeof req.body?.name!=="string"||typeof req.body?.kind!=="string"||typeof req.body?.mimeType!=="string")
+    return res.status(400).json({message:"name, kind and mimeType are required."});
+  try{return res.status(201).json(createArtifact({userId:uid,workspaceId:p.workspace_id,projectId:p.id,...req.body}));}
+  catch(e){return res.status(400).json({message:e instanceof Error?e.message:"Artifact creation failed."});}
+});
+
+router.post("/audit", (req,res)=>{
+  const uid=userId(req);if(!uid)return res.status(401).json({message:"Unauthorized"});
+  try{recordAudit({actorUserId:uid,workspaceId:req.body?.workspaceId,action:String(req.body?.action||"unknown"),resourceType:String(req.body?.resourceType||"unknown"),resourceId:String(req.body?.resourceId||"unknown"),outcome:req.body?.outcome==="denied"?"denied":req.body?.outcome==="failure"?"failure":"success",metadata:req.body?.metadata});return res.status(201).json({ok:true});}
+  catch(e){return res.status(400).json({message:e instanceof Error?e.message:"Audit record failed."});}
+});
+export default router;
