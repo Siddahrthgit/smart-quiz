@@ -25,6 +25,11 @@ router.get("/",(req,res)=>{
   try{return res.json(listProjects(uid,wid));}catch(e){return res.status(403).json({message:e instanceof Error?e.message:"Access denied."});}
 });
 
+router.get("/jobs/list",(req,res)=>{
+  const uid=userId(req);const wid=workspaceId(req);if(!uid||!wid)return res.status(400).json({message:"workspaceId is required."});
+  try{return res.json(listJobs(uid,wid));}catch(e){return res.status(403).json({message:e instanceof Error?e.message:"Access denied."});}
+});
+
 router.get("/:id",(req,res)=>{
   const uid=userId(req); if(!uid)return res.status(401).json({message:"Unauthorized"});
   const item=getProject(req.params.id,uid); return item?res.json(item):res.status(404).json({message:"Project not found."});
@@ -42,11 +47,6 @@ router.post("/:id/jobs",(req,res)=>{
   if(typeof req.body?.capabilityId!=="string"||!req.body.capabilityId.trim())return res.status(400).json({message:"capabilityId is required."});
   try{return res.status(202).json(createJob({userId:uid,workspaceId:p.workspace_id,projectId:p.id,capabilityId:req.body.capabilityId,input:req.body.input,maxAttempts:req.body.maxAttempts}));}
   catch(e){return res.status(400).json({message:e instanceof Error?e.message:"Job creation failed."});}
-});
-
-router.get("/jobs/list",(req,res)=>{
-  const uid=userId(req);const wid=workspaceId(req);if(!uid||!wid)return res.status(400).json({message:"workspaceId is required."});
-  try{return res.json(listJobs(uid,wid));}catch(e){return res.status(403).json({message:e instanceof Error?e.message:"Access denied."});}
 });
 
 router.get("/jobs/:jobId",(req,res)=>{
