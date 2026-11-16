@@ -81,7 +81,7 @@ async function tick() {
 }
 
 export function startIiaWorker() {
-  if (process.env.NODE_ENV === "test" || process.env.IIA_WORKER_DISABLED === "true") return;
+  if (process.env.NODE_ENV === "test" || process.env.IIA_WORKER_DISABLED === "true" || (process.env.IIA_DATA_BACKEND || "json").trim().toLowerCase() !== "sqlite") return;
   const intervalMs = Math.max(500, Math.min(Number(process.env.IIA_WORKER_INTERVAL_MS || 1500), 10000));
   void tick();
   const timer = setInterval(() => { void tick(); }, intervalMs);
