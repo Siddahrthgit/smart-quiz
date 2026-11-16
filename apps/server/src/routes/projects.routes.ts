@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { listCapabilities } from "../capabilities/registry";
 import { requireAuth } from "../middleware/auth.middleware";
 import {
   createProject,listProjects,getProject,updateProject,createArtifact,createJob,getJob,listJobs,approveJob,recordAudit,
@@ -45,6 +46,9 @@ router.post("/:id/jobs",(req,res)=>{
   const uid=userId(req);if(!uid)return res.status(401).json({message:"Unauthorized"});
   const p=getProject(req.params.id,uid);if(!p)return res.status(404).json({message:"Project not found."});
   if(typeof req.body?.capabilityId!=="string"||!req.body.capabilityId.trim())return res.status(400).json({message:"capabilityId is required."});
+  const capability=listCapabilities().find(item=>item.id===req.body.capabilityId);
+  if(!capability || capability.status==="planned") return res.status(404).json({message:"Capability is not executable."});
+  if(capability.requiresActiveEntitlement) return res.status(402).json({message:"An active IIA entitlement is required for this capability."});
   try{return res.status(202).json(createJob({userId:uid,workspaceId:p.workspace_id,projectId:p.id,capabilityId:req.body.capabilityId,input:req.body.input,maxAttempts:req.body.maxAttempts}));}
   catch(e){return res.status(400).json({message:e instanceof Error?e.message:"Job creation failed."});}
 });
