@@ -29,11 +29,32 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          rm -rf .ci-data
+          mkdir -p .ci-data
+          chmod 0777 .ci-data
+          cat > .ci-data/store.json <<'EOF'
+          {"users":[],"quizzes":[],"attempts":[],"uploadedDocuments":[],"spreadsheets":[],"workspaceMemberships":[]}
+          EOF
+          cat > .ci-data/payments.json <<'EOF'
+          {"orders":[],"entitlements":[]}
+          EOF
+          chmod 0600 .ci-data/store.json .ci-data/payments.json
+
+          docker run --rm --user node \
+            -v "$PWD/.ci-data:/app/data" \
+            -e DATA_FILE=/app/data/store.json \
+            -e PAYMENTS_DATA_FILE=/app/data/payments.json \
+            -e SQLITE_DATA_FILE=/app/data/iia.sqlite \
+            iia-ci node apps/server/scripts/migrate-json-to-sqlite.cjs
+
           docker run -d --name iia-ci -p 3000:3000 \
             -e NODE_ENV=production \
             -e JWT_SECRET="ci-only-secret-not-for-production-0123456789abcdef" \
             -e UPLOADS_DIR=/tmp/iia-uploads \
-            -e DATA_FILE=/tmp/iia-data/store.json \
+            -e DATA_FILE=/app/data/store.json \
+            -e IIA_DATA_BACKEND=sqlite \
+            -e SQLITE_DATA_FILE=/app/data/iia.sqlite \
+            -v "$PWD/.ci-data:/app/data" \
             iia-ci
           cleanup() {
             docker logs iia-ci || true
