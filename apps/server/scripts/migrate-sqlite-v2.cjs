@@ -151,8 +151,7 @@ try {
     CREATE INDEX usage_user_idx ON usage_events(user_id, created_at);
     CREATE INDEX audit_workspace_idx ON audit_events(workspace_id, created_at);
 
-    INSERT INTO migration_metadata (id,schema_version,store_sha256,payments_sha256,migrated_at)
-    SELECT id, 2, store_sha256, payments_sha256, migrated_at FROM migration_metadata WHERE id = 1;
+    UPDATE migration_metadata SET schema_version=2 WHERE id=1;
   `);
   db.exec("PRAGMA user_version = 2");
   db.exec("COMMIT");
