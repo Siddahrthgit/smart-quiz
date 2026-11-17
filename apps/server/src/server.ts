@@ -18,6 +18,9 @@ import capabilitiesRoutes from "./routes/capabilities.routes";
 import capabilityExecutionRoutes from "./routes/capability-execution.routes";
 import spreadsheetsRoutes from "./routes/spreadsheets.routes";
 import paymentsRoutes from "./routes/payments.routes";
+import projectsRoutes from "./routes/projects.routes";
+import { startIiaWorker } from "./jobs/iia.worker";
+import { sqliteEnabled } from "./data/sqlite.runtime";
 import { analyticsMiddleware } from "./analytics/analytics.middleware";
 import { requireAuth } from "./middleware/auth.middleware";
 
@@ -29,6 +32,18 @@ if (isProduction && (!jwtSecret || Buffer.byteLength(jwtSecret, "utf8") < 32 || 
   throw new Error("Production startup blocked: set JWT_SECRET to a unique random value of at least 32 bytes.");
 }
 if (!isProduction && !jwtSecret) process.env.JWT_SECRET = "dev-only-insecure-secret";
+if (isProduction && !sqliteEnabled()) {
+  throw new Error("Production startup blocked: set IIA_DATA_BACKEND=sqlite. JSON persistence is retained only for compatibility/development.");
+}
+if (isProduction && sqliteEnabled()) {
+  const sqliteFile = path.resolve(process.env.SQLITE_DATA_FILE || path.join(
+    path.dirname(process.env.DATA_FILE || path.join(process.cwd(), "data", "store.json")),
+    "iia.sqlite",
+  ));
+  if (!fs.existsSync(sqliteFile)) {
+    throw new Error(`Production startup blocked: SQLite database is missing at ${sqliteFile}. Run the controlled migration before starting the application.`);
+  }
+}
 
 const app = express();
 
@@ -83,6 +98,7 @@ app.use("/api/capabilities", capabilitiesRoutes);
 app.use("/api/capabilities", capabilityExecutionRoutes);
 app.use("/api/spreadsheets", spreadsheetsRoutes);
 app.use("/api/payments", paymentsRoutes);
+app.use("/api/projects", projectsRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/quiz", quizRoutes);
 app.use("/api/results", resultRoutes);
@@ -230,3 +246,4 @@ const httpServer = app.listen(PORT, "0.0.0.0", () => {
 httpServer.requestTimeout = 30_000;
 httpServer.headersTimeout = 35_000;
 httpServer.keepAliveTimeout = 5_000;
+startIiaWorker();
