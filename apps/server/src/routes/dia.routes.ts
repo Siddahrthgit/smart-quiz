@@ -1,6 +1,7 @@
 import { Router } from "express";
 import rateLimit from "express-rate-limit";
-import { generateGeminiText, GeminiProviderError } from "../services/gemini.service";
+import { executeCapability } from "../capabilities/executor";
+import { GeminiProviderError } from "../services/gemini.service";
 
 const router = Router();
 const diaLimiter = rateLimit({
@@ -17,7 +18,7 @@ router.post("/", diaLimiter, async (req, res) => {
   if (message.length > 8000) return res.status(413).json({ message: "Please keep each message under 8,000 characters." });
 
   try {
-    return res.json(await generateGeminiText(message));
+    return res.json(await executeCapability("IIA-0001", { message }));
   } catch (error) {
     if (error instanceof GeminiProviderError) {
       const status = error.status === 429 ? 429 : error.status === 401 || error.status === 403 ? 503 : error.status || 502;

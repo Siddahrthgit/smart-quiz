@@ -29,11 +29,32 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          rm -rf .ci-data
+          mkdir -p .ci-data
+          chmod 0777 .ci-data
+          cat > .ci-data/store.json <<'EOF'
+          {"users":[],"quizzes":[],"attempts":[],"uploadedDocuments":[],"spreadsheets":[],"workspaceMemberships":[]}
+          EOF
+          cat > .ci-data/payments.json <<'EOF'
+          {"orders":[],"entitlements":[]}
+          EOF
+          chmod 0600 .ci-data/store.json .ci-data/payments.json
+
+          docker run --rm --user root \
+            -v "$PWD/.ci-data:/app/data" \
+            -e DATA_FILE=/app/data/store.json \
+            -e PAYMENTS_DATA_FILE=/app/data/payments.json \
+            -e SQLITE_DATA_FILE=/app/data/iia.sqlite \
+            iia-ci sh -lc 'node apps/server/scripts/migrate-json-to-sqlite.cjs && node apps/server/scripts/migrate-sqlite-v2.cjs && chown node:node /app/data/iia.sqlite'
+
           docker run -d --name iia-ci -p 3000:3000 \
             -e NODE_ENV=production \
             -e JWT_SECRET="ci-only-secret-not-for-production-0123456789abcdef" \
             -e UPLOADS_DIR=/tmp/iia-uploads \
-            -e DATA_FILE=/tmp/iia-data/store.json \
+            -e DATA_FILE=/app/data/store.json \
+            -e IIA_DATA_BACKEND=sqlite \
+            -e SQLITE_DATA_FILE=/app/data/iia.sqlite \
+            -v "$PWD/.ci-data:/app/data" \
             iia-ci
           cleanup() {
             docker logs iia-ci || true
@@ -71,7 +92,28 @@ jobs:
             -H 'content-type: application/json' \
             --data '{"name":"CI User","email":"ci-user@example.test","password":"ci-only-password-123"}')
           TOKEN=$(printf '%s' "$AUTH_RESPONSE" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>process.stdout.write(JSON.parse(s).token || ""))')
+          USER_ID=$(printf '%s' "$AUTH_RESPONSE" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>process.stdout.write(JSON.parse(s).user?.id || ""))')
           test -n "$TOKEN"
+          test -n "$USER_ID"
+
+          PROJECT_RESPONSE=$(curl --fail --silent -X POST http://127.0.0.1:3000/api/projects             -H "authorization: Bearer $TOKEN" -H 'content-type: application/json'             --data '{"workspaceId":"'"$USER_ID"'","name":"CI Project","projectType":"general","discipline":"engineering"}')
+          PROJECT_ID=$(printf '%s' "$PROJECT_RESPONSE" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>process.stdout.write(JSON.parse(s).id || ""))')
+          test -n "$PROJECT_ID"
+
+          PROJECT_LIST_STATUS=$(curl --silent --show-error -o /tmp/iia-project-list.json -w "%{http_code}"             "http://127.0.0.1:3000/api/projects?workspaceId=$USER_ID"             -H "authorization: Bearer $TOKEN")
+          test "$PROJECT_LIST_STATUS" = "200"
+          grep -q '"CI Project"' /tmp/iia-project-list.json
+
+          JOB_RESPONSE=$(curl --fail --silent -X POST "http://127.0.0.1:3000/api/projects/$PROJECT_ID/jobs"             -H "authorization: Bearer $TOKEN" -H 'content-type: application/json'             --data '{"capabilityId":"IIA-0001","input":{"message":"CI durable job"}}')
+          JOB_ID=$(printf '%s' "$JOB_RESPONSE" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>process.stdout.write(JSON.parse(s).id || ""))')
+          test -n "$JOB_ID"
+
+          JOB_STATUS_CODE=$(curl --silent --show-error -o /tmp/iia-job.json -w "%{http_code}"             "http://127.0.0.1:3000/api/projects/jobs/$JOB_ID"             -H "authorization: Bearer $TOKEN")
+          test "$JOB_STATUS_CODE" = "200"
+          grep -Eq '"status":"(queued|running|failed|retrying|completed)"' /tmp/iia-job.json
+
+          INVALID_ACCEPTANCE_STATUS=$(curl --silent --show-error -o /tmp/iia-project-acceptance.json -w "%{http_code}"             -X PATCH "http://127.0.0.1:3000/api/projects/$PROJECT_ID"             -H "authorization: Bearer $TOKEN" -H 'content-type: application/json'             --data '{"acceptanceStatus":"approved"}')
+          test "$INVALID_ACCEPTANCE_STATUS" = "400"
 
           UNAUTH_KHALTI_INITIATE_STATUS=$(curl --silent --show-error -o /tmp/iia-khalti-unauth.json -w "%{http_code}" \
             -X POST http://127.0.0.1:3000/api/payments/khalti/initiate \

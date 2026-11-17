@@ -28,6 +28,9 @@ export interface CapabilityDefinition {
   requiresAuthentication: boolean;
   requiresActiveEntitlement: boolean;
   humanApproval: boolean;
+  agentId?: string;
+  workflowId?: string;
+  verificationPolicy?: string;
 }
 
 /**
@@ -49,6 +52,9 @@ const definitions: CapabilityDefinition[] = [
     requiresAuthentication: false,
     requiresActiveEntitlement: false,
     humanApproval: false,
+    agentId: "agent.dia",
+    workflowId: "workflow.dia.conversation.v1",
+    verificationPolicy: "non_empty_text",
   },
   {
     id: "IIA-0002",
@@ -179,6 +185,7 @@ function validateDefinition(item: CapabilityDefinition): void {
   if (!["implemented", "verified", "planned"].includes(item.status)) throw new Error(`Invalid status for ${item.id}.`);
   if (item.requiresActiveEntitlement && !item.requiresAuthentication) throw new Error(`Paid capability ${item.id} must require authentication.`);
   if (item.status !== "planned" && !item.endpoint) throw new Error(`Implemented capability ${item.id} must declare its endpoint.`);
+  if (item.status !== "planned" && (!item.agentId || !item.workflowId || !item.verificationPolicy)) throw new Error(`Implemented capability ${item.id} must declare agent, workflow and verification bindings.`);
   if (item.status === "planned" && item.endpoint) throw new Error(`Planned capability ${item.id} must not advertise an active endpoint.`);
 }
 

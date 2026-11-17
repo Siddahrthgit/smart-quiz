@@ -1,0 +1,126 @@
+import fs from "node:fs";
+import path from "node:path";
+
+declare const require: any;
+const { DatabaseSync } = require("node:sqlite") as {
+  DatabaseSync: new (file: string, options?: { readOnly?: boolean }) => any;
+};
+
+export type RuntimeStoreSnapshot = {
+  users: any[];
+  quizzes: any[];
+  attempts: any[];
+  uploadedDocuments: any[];
+  spreadsheets: any[];
+  workspaceMemberships: any[];
+};
+
+export type RuntimePaymentSnapshot = { orders: any[]; entitlements: any[] };
+
+const sqliteFile = path.resolve(process.env.SQLITE_DATA_FILE || path.join(
+  path.dirname(process.env.DATA_FILE || path.join(process.cwd(), "data", "store.json")),
+  "iia.sqlite",
+));
+
+export function sqliteEnabled() {
+  return (process.env.IIA_DATA_BACKEND || "json").trim().toLowerCase() === "sqlite";
+}
+
+function openDatabase() {
+  if (!fs.existsSync(sqliteFile)) {
+    throw new Error(`SQLite runtime selected but database does not exist at ${sqliteFile}. Run the controlled JSON-to-SQLite migration before switching the runtime backend.`);
+  }
+  const db = new DatabaseSync(sqliteFile);
+  db.exec("PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;");
+  return db;
+}
+
+function requireSchema(db: any) {
+  const required = [
+    "users","uploaded_documents","quizzes","attempts","workspaces",
+    "workspace_memberships","spreadsheets","payment_orders","user_entitlements",
+  ];
+  const names = new Set(db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map((row: any) => row.name));
+  for (const name of required) {
+    if (!names.has(name)) throw new Error(`SQLite runtime schema is incomplete: missing table ${name}`);
+  }
+}
+
+function json(value: unknown) { return JSON.stringify(value ?? null); }
+function parse(value: unknown, fallback: any) {
+  if (typeof value !== "string" || !value) return fallback;
+  try { return JSON.parse(value); } catch { throw new Error("SQLite JSON column contains invalid JSON"); }
+}
+
+export function loadRuntimeStore(): RuntimeStoreSnapshot {
+  const db = openDatabase();
+  try {
+    requireSchema(db);
+    const users = db.prepare("SELECT id,name,email,password,created_at AS createdAt FROM users").all();
+    const documents = db.prepare("SELECT id,filename,original_name AS originalName,mime_type AS mimeType,size,url,uploaded_at AS uploadedAt,extracted_text AS extractedText,pages_json AS pages,owner_user_id AS ownerUserId FROM uploaded_documents").all()
+      .map((row: any) => ({ ...row, pages: parse(row.pages, undefined) }));
+    const quizzes = db.prepare("SELECT id,title,description,questions_json AS questions,owner_user_id AS ownerUserId,source_document_id AS sourceDocumentId,created_at AS createdAt FROM quizzes").all()
+      .map((row: any) => ({ ...row, questions: parse(row.questions, []) }));
+    const attempts = db.prepare("SELECT id,user_id AS userId,quiz_id AS quizId,score,total_questions AS totalQuestions,percentage,passed,created_at AS createdAt FROM attempts").all()
+      .map((row: any) => ({ ...row, passed: Boolean(row.passed) }));
+    const workspaceMemberships = db.prepare("SELECT id,user_id AS userId,workspace_id AS workspaceId,role,created_at AS createdAt FROM workspace_memberships").all();
+    const spreadsheets = db.prepare("SELECT id,name,owner_user_id AS ownerUserId,workspace_id AS workspaceId,sheets_json AS sheets,version,created_at AS createdAt,updated_at AS updatedAt,deleted,versions_json AS versions FROM spreadsheets").all()
+      .map((row: any) => ({ ...row, sheets: parse(row.sheets, []), deleted: Boolean(row.deleted), versions: parse(row.versions, []) }));
+    return { users, quizzes, attempts, uploadedDocuments: documents, spreadsheets, workspaceMemberships };
+  } finally { db.close(); }
+}
+
+export function saveRuntimeStore(snapshot: RuntimeStoreSnapshot) {
+  const db = openDatabase();
+  try {
+    db.exec("BEGIN IMMEDIATE");
+    db.exec("DELETE FROM attempts; DELETE FROM quizzes; DELETE FROM uploaded_documents; DELETE FROM spreadsheets; DELETE FROM workspace_memberships; DELETE FROM workspaces; DELETE FROM users;");
+    const insertUser = db.prepare("INSERT INTO users (id,name,email,password,created_at) VALUES (?,?,?,?,?)");
+    const insertDocument = db.prepare("INSERT INTO uploaded_documents (id,filename,original_name,mime_type,size,url,uploaded_at,extracted_text,pages_json,owner_user_id) VALUES (?,?,?,?,?,?,?,?,?,?)");
+    const insertQuiz = db.prepare("INSERT INTO quizzes (id,title,description,questions_json,owner_user_id,source_document_id,created_at) VALUES (?,?,?,?,?,?,?)");
+    const insertAttempt = db.prepare("INSERT INTO attempts (id,user_id,quiz_id,score,total_questions,percentage,passed,created_at) VALUES (?,?,?,?,?,?,?,?)");
+    const insertWorkspace = db.prepare("INSERT INTO workspaces (id,created_at) VALUES (?,?)");
+    const insertMembership = db.prepare("INSERT INTO workspace_memberships (id,user_id,workspace_id,role,created_at) VALUES (?,?,?,?,?)");
+    const insertSpreadsheet = db.prepare("INSERT INTO spreadsheets (id,name,owner_user_id,workspace_id,sheets_json,version,created_at,updated_at,deleted,versions_json) VALUES (?,?,?,?,?,?,?,?,?,?)");
+    for (const u of snapshot.users) insertUser.run(u.id,u.name,u.email,u.password,u.createdAt ?? null);
+    for (const d of snapshot.uploadedDocuments) insertDocument.run(d.id,d.filename,d.originalName,d.mimeType,d.size,d.url,d.uploadedAt,d.extractedText ?? null,d.pages ? json(d.pages) : null,d.ownerUserId ?? null);
+    for (const q of snapshot.quizzes) insertQuiz.run(q.id,q.title,q.description,json(q.questions ?? []),q.ownerUserId ?? null,(q.sourceDocumentId || null),q.createdAt ?? null);
+    for (const a of snapshot.attempts) insertAttempt.run(a.id,a.userId,a.quizId,a.score,a.totalQuestions,a.percentage,a.passed ? 1 : 0,a.createdAt);
+    const workspaceDates = new Map<string,string>();
+    for (const m of snapshot.workspaceMemberships) workspaceDates.set(m.workspaceId,m.createdAt || new Date().toISOString());
+    for (const s of snapshot.spreadsheets) workspaceDates.set(s.workspaceId,s.createdAt || new Date().toISOString());
+    for (const [id,createdAt] of workspaceDates) insertWorkspace.run(id,createdAt);
+    for (const m of snapshot.workspaceMemberships) insertMembership.run(m.id,m.userId,m.workspaceId,m.role,m.createdAt);
+    for (const s of snapshot.spreadsheets) insertSpreadsheet.run(s.id,s.name,s.ownerUserId,s.workspaceId,json(s.sheets ?? []),s.version,s.createdAt,s.updatedAt,s.deleted ? 1 : 0,json(s.versions ?? []));
+    db.exec("COMMIT");
+  } catch (error) {
+    try { db.exec("ROLLBACK"); } catch {}
+    throw error;
+  } finally { db.close(); }
+}
+
+export function loadRuntimePayments(): RuntimePaymentSnapshot {
+  const db = openDatabase();
+  try {
+    requireSchema(db);
+    const orders = db.prepare("SELECT id,user_id AS userId,provider,plan_key AS planKey,amount,currency,purchase_order_id AS purchaseOrderId,pidx,payment_url AS paymentUrl,transaction_id AS transactionId,status,created_at AS createdAt,updated_at AS updatedAt FROM payment_orders").all();
+    const entitlements = db.prepare("SELECT user_id AS userId,plan_key AS planKey,starts_at AS startsAt,expires_at AS expiresAt,source_order_id AS sourceOrderId,updated_at AS updatedAt FROM user_entitlements").all();
+    return { orders, entitlements };
+  } finally { db.close(); }
+}
+
+export function saveRuntimePayments(snapshot: RuntimePaymentSnapshot) {
+  const db = openDatabase();
+  try {
+    db.exec("BEGIN IMMEDIATE");
+    db.exec("DELETE FROM user_entitlements; DELETE FROM payment_orders;");
+    const order = db.prepare("INSERT INTO payment_orders (id,user_id,provider,plan_key,amount,currency,purchase_order_id,pidx,payment_url,transaction_id,status,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)");
+    const entitlement = db.prepare("INSERT INTO user_entitlements (user_id,plan_key,starts_at,expires_at,source_order_id,updated_at) VALUES (?,?,?,?,?,?)");
+    for (const o of snapshot.orders) order.run(o.id,o.userId,o.provider,o.planKey,o.amount,o.currency,o.purchaseOrderId,o.pidx ?? null,o.paymentUrl ?? null,o.transactionId ?? null,o.status,o.createdAt,o.updatedAt);
+    for (const e of snapshot.entitlements) entitlement.run(e.userId,e.planKey,e.startsAt,e.expiresAt,e.sourceOrderId,e.updatedAt);
+    db.exec("COMMIT");
+  } catch (error) {
+    try { db.exec("ROLLBACK"); } catch {}
+    throw error;
+  } finally { db.close(); }
+}

@@ -145,6 +145,11 @@ jobs:
           fi
           docker compose config -q
           docker compose build app
+          # Production uses SQLite as canonical state. Stop the old process for the
+          # short migration window so JSON snapshots cannot change mid-migration.
+          docker compose stop app || true
+          docker compose run --rm --no-deps app node apps/server/scripts/migrate-json-to-sqlite.cjs
+          docker compose run --rm --no-deps app node apps/server/scripts/migrate-sqlite-v2.cjs
           docker compose up -d app
           docker compose ps
           healthy=false

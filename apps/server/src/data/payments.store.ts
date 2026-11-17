@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
+import { loadRuntimePayments, saveRuntimePayments, sqliteEnabled } from "./sqlite.runtime";
 
 export type KhaltiOrderStatus = "creating" | "pending" | "completed" | "failed" | "verification_failed";
 export type KhaltiPaymentOrder = {
@@ -32,6 +33,10 @@ type PaymentSnapshot = { orders: KhaltiPaymentOrder[]; entitlements: UserEntitle
 const dataFile = path.resolve(process.env.PAYMENTS_DATA_FILE || path.join(process.cwd(), "data", "payments.json"));
 
 function persist(snapshot: PaymentSnapshot) {
+  if (sqliteEnabled()) {
+    saveRuntimePayments(snapshot);
+    return;
+  }
   fs.mkdirSync(path.dirname(dataFile), { recursive: true });
   const temporaryFile = `${dataFile}.${process.pid}.tmp`;
   fs.writeFileSync(temporaryFile, JSON.stringify(snapshot, null, 2), { mode: 0o600 });
@@ -39,6 +44,9 @@ function persist(snapshot: PaymentSnapshot) {
 }
 
 function loadSnapshot(): PaymentSnapshot {
+  if (sqliteEnabled()) {
+    return loadRuntimePayments() as PaymentSnapshot;
+  }
   fs.mkdirSync(path.dirname(dataFile), { recursive: true });
   if (!fs.existsSync(dataFile)) {
     const empty: PaymentSnapshot = { orders: [], entitlements: [] };

@@ -1,0 +1,250 @@
+import fs from "node:fs";
+import path from "node:path";
+import { randomUUID, createHash } from "node:crypto";
+
+declare const require: any;
+const { DatabaseSync } = require("node:sqlite") as {
+  DatabaseSync: new (file: string, options?: { readOnly?: boolean }) => any;
+};
+
+export type ProjectStatus = "draft" | "active" | "review" | "accepted" | "archived";
+export type AcceptanceStatus = "not_reviewed" | "pending" | "approved" | "rejected";
+export type JobStatus = "created" | "queued" | "running" | "waiting_approval" | "retrying" | "completed" | "failed" | "cancelled" | "refunded";
+
+const sqliteFile = path.resolve(process.env.SQLITE_DATA_FILE || path.join(
+  path.dirname(process.env.DATA_FILE || path.join(process.cwd(), "data", "store.json")),
+  "iia.sqlite",
+));
+
+function open() {
+  if (!fs.existsSync(sqliteFile)) throw new Error("SQLite runtime database is missing.");
+  const db = new DatabaseSync(sqliteFile);
+  db.exec("PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;");
+  return db;
+}
+function now() { return new Date().toISOString(); }
+function parseJson(value: unknown, fallback: any) {
+  if (typeof value !== "string" || !value) return fallback;
+  try { return JSON.parse(value); } catch { throw new Error("Invalid persisted JSON."); }
+}
+function workspaceAccess(db: any, userId: string, workspaceId: string) {
+  return Boolean(db.prepare("SELECT 1 FROM workspace_memberships WHERE user_id=? AND workspace_id=?").get(userId, workspaceId));
+}
+function requireAccess(db: any, userId: string, workspaceId: string) {
+  if (!workspaceAccess(db, userId, workspaceId)) throw new Error("Workspace access denied.");
+}
+
+export function createProject(input: {
+  userId: string; workspaceId: string; name: string; projectType: string; discipline: string;
+  jurisdiction?: string; standard?: string; assumptions?: unknown[];
+}) {
+  const db = open();
+  try {
+    requireAccess(db, input.userId, input.workspaceId);
+    const id = randomUUID(); const timestamp = now();
+    db.prepare(`INSERT INTO projects
+      (id,user_id,workspace_id,name,project_type,discipline,jurisdiction,standard,assumptions_json,status,revision,acceptance_status,created_at,updated_at)
+      VALUES (?,?,?,?,?,?,?,?,?,'draft',1,'not_reviewed',?,?)`)
+      .run(id,input.userId,input.workspaceId,input.name.trim(),input.projectType.trim(),input.discipline.trim(),
+        input.jurisdiction?.trim() || null,input.standard?.trim() || null,JSON.stringify(input.assumptions ?? []),timestamp,timestamp);
+    return getProject(id,input.userId);
+  } finally { db.close(); }
+}
+
+export function listProjects(userId: string, workspaceId: string) {
+  const db=open(); try {
+    requireAccess(db,userId,workspaceId);
+    return db.prepare("SELECT * FROM projects WHERE user_id=? AND workspace_id=? ORDER BY updated_at DESC")
+      .all(userId,workspaceId).map((p:any)=>({...p,assumptions:parseJson(p.assumptions_json,[])}));
+  } finally { db.close(); }
+}
+
+export function getProject(id: string,userId:string) {
+  const db=open(); try {
+    const p=db.prepare("SELECT * FROM projects WHERE id=? AND user_id=?").get(id,userId);
+    if(!p)return undefined;
+    if(!workspaceAccess(db,userId,p.workspace_id))return undefined;
+    return {...p,assumptions:parseJson(p.assumptions_json,[])};
+  } finally { db.close(); }
+}
+
+export function updateProject(id:string,userId:string,input:Partial<{
+  name:string; projectType:string; discipline:string; jurisdiction:string; standard:string;
+  assumptions:unknown[]; status:ProjectStatus; acceptanceStatus:AcceptanceStatus;
+}>) {
+  const db=open(); try {
+    const p=db.prepare("SELECT * FROM projects WHERE id=? AND user_id=?").get(id,userId);
+    if(!p || !workspaceAccess(db,userId,p.workspace_id)) return undefined;
+    const next = {
+      name: input.name?.trim() || p.name,
+      projectType: input.projectType?.trim() || p.project_type,
+      discipline: input.discipline?.trim() || p.discipline,
+      jurisdiction: input.jurisdiction?.trim() || p.jurisdiction,
+      standard: input.standard?.trim() || p.standard,
+      assumptions: input.assumptions ?? parseJson(p.assumptions_json,[]),
+      status: input.status || p.status,
+      acceptanceStatus: input.acceptanceStatus || p.acceptance_status,
+    };
+    db.prepare(`UPDATE projects SET name=?,project_type=?,discipline=?,jurisdiction=?,standard=?,assumptions_json=?,
+      status=?,acceptance_status=?,revision=revision+1,updated_at=? WHERE id=? AND user_id=?`)
+      .run(next.name,next.projectType,next.discipline,next.jurisdiction,next.standard,JSON.stringify(next.assumptions),
+        next.status,next.acceptanceStatus,now(),id,userId);
+    return getProject(id,userId);
+  } finally { db.close(); }
+}
+
+export function createArtifact(input:{
+  userId:string;workspaceId:string;projectId?:string;jobId?:string;kind:string;name:string;
+  mimeType:string;storagePath?:string;contentSha256?:string;sizeBytes?:number;
+}) {
+  const db=open(); try {
+    requireAccess(db,input.userId,input.workspaceId);
+    if(input.projectId){
+      const p=db.prepare("SELECT 1 FROM projects WHERE id=? AND user_id=? AND workspace_id=?").get(input.projectId,input.userId,input.workspaceId);
+      if(!p) throw new Error("Project access denied.");
+    }
+    const id=randomUUID(); const timestamp=now();
+    db.prepare(`INSERT INTO artifacts
+      (id,user_id,workspace_id,project_id,job_id,kind,name,mime_type,storage_path,content_sha256,size_bytes,revision,verification_status,created_at,updated_at)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,1,'unverified',?,?)`)
+      .run(id,input.userId,input.workspaceId,input.projectId||null,input.jobId||null,input.kind,input.name,input.mimeType,
+        input.storagePath||null,input.contentSha256||null,input.sizeBytes ?? null,timestamp,timestamp);
+    return db.prepare("SELECT * FROM artifacts WHERE id=?").get(id);
+  } finally { db.close(); }
+}
+
+export function getArtifact(id:string,userId:string) {
+  const db=open(); try {
+    const artifact=db.prepare("SELECT * FROM artifacts WHERE id=? AND user_id=?").get(id,userId);
+    if(!artifact || !workspaceAccess(db,userId,artifact.workspace_id)) return undefined;
+    return artifact;
+  } finally { db.close(); }
+}
+
+export function verifyArtifact(id:string,userId:string,status:"verified"|"rejected") {
+  const db=open(); try {
+    const artifact=db.prepare("SELECT * FROM artifacts WHERE id=? AND user_id=?").get(id,userId);
+    if(!artifact || !workspaceAccess(db,userId,artifact.workspace_id)) return undefined;
+    if(status==="verified"){
+      if(typeof artifact.storage_path!=="string" || !fs.existsSync(artifact.storage_path)) throw new Error("Artifact file is missing.");
+      const digest=createHash("sha256").update(fs.readFileSync(artifact.storage_path)).digest("hex");
+      if(typeof artifact.content_sha256!=="string" || digest!==artifact.content_sha256) throw new Error("Artifact content hash verification failed.");
+      if(typeof artifact.size_bytes==="number" && fs.statSync(artifact.storage_path).size!==artifact.size_bytes) throw new Error("Artifact size verification failed.");
+    }
+    db.prepare("UPDATE artifacts SET verification_status=?,updated_at=? WHERE id=? AND user_id=?")
+      .run(status,now(),id,userId);
+    return getArtifact(id,userId);
+  } finally { db.close(); }
+}
+
+export function createJob(input:{
+  userId:string;workspaceId:string;projectId?:string;capabilityId:string;input?:unknown;maxAttempts?:number;
+}) {
+  const db=open(); try {
+    requireAccess(db,input.userId,input.workspaceId);
+    const id=randomUUID(); const timestamp=now(); const correlationId=randomUUID();
+    if(input.projectId){
+      const p=db.prepare("SELECT 1 FROM projects WHERE id=? AND user_id=? AND workspace_id=?").get(input.projectId,input.userId,input.workspaceId);
+      if(!p) throw new Error("Project access denied.");
+    }
+    db.prepare(`INSERT INTO jobs
+      (id,user_id,workspace_id,project_id,capability_id,status,input_json,attempt,max_attempts,available_at,correlation_id,created_at,updated_at)
+      VALUES (?,?,?,?,?,'queued',?,0,?,?,?, ?, ?)`)
+      .run(id,input.userId,input.workspaceId,input.projectId||null,input.capabilityId,JSON.stringify(input.input ?? {}),
+        Math.max(1,Math.min(10,input.maxAttempts ?? 3)),timestamp,correlationId,timestamp,timestamp);
+    return getJob(id,input.userId);
+  } finally { db.close(); }
+}
+
+export function getJobForWorker(id:string) {
+  const db=open(); try {
+    const job=db.prepare("SELECT * FROM jobs WHERE id=?").get(id);
+    if(!job)return undefined;
+    return {...job,input:parseJson(job.input_json,{})};
+  } finally { db.close(); }
+}
+
+export function getJob(id:string,userId:string) {
+  const db=open(); try {
+    const job=db.prepare("SELECT * FROM jobs WHERE id=? AND user_id=?").get(id,userId);
+    if(!job || !workspaceAccess(db,userId,job.workspace_id)) return undefined;
+    return {...job,input:parseJson(job.input_json,{}),failureMessage:job.failure_message};
+  } finally { db.close(); }
+}
+
+export function listJobs(userId:string,workspaceId:string) {
+  const db=open(); try {
+    requireAccess(db,userId,workspaceId);
+    return db.prepare("SELECT * FROM jobs WHERE user_id=? AND workspace_id=? ORDER BY created_at DESC LIMIT 100")
+      .all(userId,workspaceId).map((j:any)=>({...j,input:parseJson(j.input_json,{})}));
+  } finally { db.close(); }
+}
+
+export function claimNextJob(workerId:string) {
+  const db=open(); try {
+    db.exec("BEGIN IMMEDIATE");
+    const job=db.prepare(`SELECT * FROM jobs
+      WHERE status IN ('queued','retrying') AND available_at<=?
+      ORDER BY created_at ASC LIMIT 1`).get(now());
+    if(!job){db.exec("COMMIT");return undefined;}
+    const timestamp=now();
+    const result=db.prepare(`UPDATE jobs SET status='running',attempt=attempt+1,started_at=?,updated_at=?
+      WHERE id=? AND status IN ('queued','retrying')`).run(timestamp,timestamp,job.id);
+    if(result.changes!==1){db.exec("ROLLBACK");return undefined;}
+    db.prepare(`INSERT INTO audit_events
+      (id,actor_user_id,workspace_id,action,resource_type,resource_id,outcome,correlation_id,metadata_json,created_at)
+      VALUES (?,?,?,?,?,?,?,?,?,?)`).run(randomUUID(),job.user_id,job.workspace_id,"job.claimed","job",job.id,"success",
+      job.correlation_id,JSON.stringify({workerId}),timestamp);
+    db.exec("COMMIT");
+    return {...job,status:"running",attempt:job.attempt+1,started_at:timestamp,updated_at:timestamp,
+      input:parseJson(job.input_json,{})};
+  } catch(error){try{db.exec("ROLLBACK");}catch{};throw error;} finally{db.close();}
+}
+
+export function completeJob(jobId:string,userId:string,artifactId?:string) {
+  const db=open(); try {
+    db.prepare(`UPDATE jobs SET status='completed',output_artifact_id=?,completed_at=?,updated_at=? WHERE id=? AND user_id=? AND status='running'`)
+      .run(artifactId||null,now(),now(),jobId,userId);
+    return getJob(jobId,userId);
+  } finally{db.close();}
+}
+
+export function failJob(jobId:string,userId:string,code:string,message:string,retry:boolean) {
+  const db=open(); try {
+    const job=db.prepare("SELECT * FROM jobs WHERE id=? AND user_id=?").get(jobId,userId);
+    if(!job)return undefined;
+    const timestamp=now();
+    const nextRetry=retry && job.attempt < job.max_attempts;
+    db.prepare(`UPDATE jobs SET status=?,failure_code=?,failure_message=?,available_at=?,updated_at=? WHERE id=? AND user_id=?`)
+      .run(nextRetry ? "retrying" : "failed",code,message,nextRetry ? new Date(Date.now()+Math.min(300000,2**job.attempt*1000)).toISOString() : timestamp,
+        timestamp,jobId,userId);
+    return getJob(jobId,userId);
+  } finally{db.close();}
+}
+
+export function recordUsage(input:{userId:string;workspaceId?:string;jobId?:string;capabilityId:string;units:number;unitType:"job"|"token"|"minute"|"file"|"demo"}) {
+  const db=open(); try {
+    db.prepare("INSERT INTO usage_events (id,user_id,workspace_id,job_id,capability_id,units,unit_type,created_at) VALUES (?,?,?,?,?,?,?,?)")
+      .run(randomUUID(),input.userId,input.workspaceId||null,input.jobId||null,input.capabilityId,input.units,input.unitType,now());
+  } finally{db.close();}
+}
+
+export function recordAudit(input:{actorUserId?:string;workspaceId?:string;action:string;resourceType:string;resourceId:string;outcome:"success"|"denied"|"failure";correlationId?:string;metadata?:Record<string,string|number|boolean|null>}) {
+  const db=open(); try {
+    db.prepare("INSERT INTO audit_events (id,actor_user_id,workspace_id,action,resource_type,resource_id,outcome,correlation_id,metadata_json,created_at) VALUES (?,?,?,?,?,?,?,?,?,?)")
+      .run(randomUUID(),input.actorUserId||null,input.workspaceId||null,input.action,input.resourceType,input.resourceId,input.outcome,
+        input.correlationId||randomUUID(),input.metadata?JSON.stringify(input.metadata):null,now());
+  } finally{db.close();}
+}
+
+export function approveJob(jobId:string,userId:string,approved:boolean) {
+  const db=open(); try {
+    const job=db.prepare("SELECT * FROM jobs WHERE id=? AND user_id=?").get(jobId,userId);
+    if(!job || !workspaceAccess(db,userId,job.workspace_id)) return undefined;
+    if(job.status!=="waiting_approval") throw new Error("Job is not waiting for approval.");
+    const next=approved?"queued":"cancelled";
+    db.prepare("UPDATE jobs SET status=?,available_at=?,updated_at=? WHERE id=?").run(next,now(),now(),jobId);
+    recordAudit({actorUserId:userId,workspaceId:job.workspace_id,action:approved?"job.approved":"job.rejected",resourceType:"job",resourceId:jobId,outcome:"success",correlationId:job.correlation_id});
+    return getJob(jobId,userId);
+  } finally{db.close();}
+}
