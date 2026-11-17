@@ -113,6 +113,24 @@ export function createArtifact(input:{
   } finally { db.close(); }
 }
 
+export function getArtifact(id:string,userId:string) {
+  const db=open(); try {
+    const artifact=db.prepare("SELECT * FROM artifacts WHERE id=? AND user_id=?").get(id,userId);
+    if(!artifact || !workspaceAccess(db,userId,artifact.workspace_id)) return undefined;
+    return artifact;
+  } finally { db.close(); }
+}
+
+export function verifyArtifact(id:string,userId:string,status:"verified"|"rejected") {
+  const db=open(); try {
+    const artifact=db.prepare("SELECT * FROM artifacts WHERE id=? AND user_id=?").get(id,userId);
+    if(!artifact || !workspaceAccess(db,userId,artifact.workspace_id)) return undefined;
+    db.prepare("UPDATE artifacts SET verification_status=?,updated_at=? WHERE id=? AND user_id=?")
+      .run(status,now(),id,userId);
+    return getArtifact(id,userId);
+  } finally { db.close(); }
+}
+
 export function createJob(input:{
   userId:string;workspaceId:string;projectId?:string;capabilityId:string;input?:unknown;maxAttempts?:number;
 }) {
