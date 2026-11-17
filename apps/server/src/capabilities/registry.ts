@@ -41,6 +41,22 @@ export interface CapabilityDefinition {
  */
 const definitions: CapabilityDefinition[] = [
   {
+    id: "IIA-0012",
+    name: "AI Book Builder",
+    description: "Build a structured book manuscript from a bounded topic, audience, chapter count, and writing requirements.",
+    category: "writing",
+    status: "implemented",
+    endpoint: "POST /api/capabilities/IIA-0012/execute",
+    inputModes: ["text", "book-spec"],
+    outputModes: ["markdown", "book-manuscript"],
+    requiresAuthentication: true,
+    requiresActiveEntitlement: true,
+    humanApproval: true,
+    agentId: "agent.book",
+    workflowId: "workflow.book.production.v1",
+    verificationPolicy: "non_empty_text",
+  },
+  {
     id: "IIA-0001",
     name: "General AI conversation",
     description: "Send a message to Dia and receive a Gemini-generated response.",
