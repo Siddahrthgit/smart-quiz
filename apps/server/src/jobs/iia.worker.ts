@@ -15,13 +15,34 @@ function outputDir() {
 }
 
 async function execute(job: any) {
-  if (job.capability_id !== "IIA-0001") {
+  if (!["IIA-0001", "IIA-0012"].includes(job.capability_id)) {
     failJob(job.id, job.user_id, "CAPABILITY_UNAVAILABLE", "The requested capability has no worker handler.", false);
     return;
   }
 
   try {
-    const result = await generateGeminiText(String(job.input?.message || ""));
+    const input = job.input || {};
+    let prompt = String(input.message || "");
+    if (job.capability_id === "IIA-0012") {
+      const spec = input.bookSpec || {};
+      const chapters = Math.max(1, Math.min(Number(spec.chapterCount || 10), 30));
+      const maxWords = Math.max(1000, Math.min(Number(spec.maxWords || 25000), 50000));
+      prompt = [
+        "You are the IIA Book Production Agent.",
+        "Create a coherent book manuscript, not an outline.",
+        "Return Markdown only. Do not invent citations or claim professional certification.",
+        `Title: ${String(spec.title || "Untitled Book")}`,
+        `Audience: ${String(spec.audience || "general readers")}`,
+        `Language: ${String(spec.language || "English")}`,
+        `Chapter count: ${chapters}`,
+        `Style: ${String(spec.style || "clear, practical, structured")}`,
+        `Requirements: ${String(spec.requirements || input.message || "")}`,
+        `Maximum manuscript words: ${maxWords}`,
+        "Include title page, contents, introduction, numbered chapters, practical examples where appropriate, conclusion, and references only when sources are actually supplied.",
+        "Clearly label assumptions and limitations. Keep terminology and facts consistent across chapters."
+      ].join("\n");
+    }
+    const result = await generateGeminiText(prompt);
     const body = JSON.stringify(result, null, 2);
     const hash = createHash("sha256").update(body).digest("hex");
     const file = path.join(outputDir(), `${job.id}.json`);
