@@ -14,6 +14,8 @@ services:
       UPLOADS_DIR: /app/uploads
       DATA_FILE: /app/data/store.json
       PAYMENTS_DATA_FILE: /app/data/payments.json
+      IIA_DATA_BACKEND: sqlite
+      SQLITE_DATA_FILE: /app/data/iia.sqlite
     # StudyPDF owns host port 3000 on the shared VPS. Keep IIA on 3001
     # so deploying IIA cannot bind over or replace the StudyPDF listener.
     ports:
