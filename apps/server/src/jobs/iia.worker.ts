@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
-import { claimNextJob, completeJob, createArtifact, failJob, recordAudit, recordUsage } from "../data/architecture.runtime";
+import { claimNextJob, completeJob, createArtifact, failJob, recordAudit, recordUsage, verifyArtifact } from "../data/architecture.runtime";
 import { generateGeminiText } from "../services/gemini.service";
 
 const workerId = `iia-worker-${process.pid}`;
@@ -39,6 +39,8 @@ async function execute(job: any) {
       contentSha256: hash,
       sizeBytes: Buffer.byteLength(body),
     });
+    const verified = verifyArtifact(artifact.id, job.user_id, "verified");
+    if (!verified) throw new Error("Artifact verification failed.");
     completeJob(job.id, job.user_id, artifact.id);
     recordUsage({ userId: job.user_id, workspaceId: job.workspace_id, jobId: job.id, capabilityId: job.capability_id, units: 1, unitType: "job" });
     recordAudit({
