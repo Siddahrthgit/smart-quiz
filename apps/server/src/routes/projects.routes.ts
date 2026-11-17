@@ -1,8 +1,10 @@
 import { Router } from "express";
+import fs from "node:fs";
+import path from "node:path";
 import { listCapabilities } from "../capabilities/registry";
 import { requireAuth } from "../middleware/auth.middleware";
 import {
-  createProject,listProjects,getProject,updateProject,createArtifact,createJob,getJob,listJobs,approveJob,recordAudit,
+  createProject,listProjects,getProject,updateProject,createArtifact,getArtifact,verifyArtifact,createJob,getJob,listJobs,approveJob,recordAudit,
 } from "../data/architecture.runtime";
 
 const router=Router();
@@ -29,6 +31,30 @@ router.get("/",(req,res)=>{
 router.get("/jobs/list",(req,res)=>{
   const uid=userId(req);const wid=workspaceId(req);if(!uid||!wid)return res.status(400).json({message:"workspaceId is required."});
   try{return res.json(listJobs(uid,wid));}catch(e){return res.status(403).json({message:e instanceof Error?e.message:"Access denied."});}
+});
+
+router.get("/jobs/:jobId",(req,res)=>{
+  const uid=userId(req);if(!uid)return res.status(401).json({message:"Unauthorized"});
+  const job=getJob(req.params.jobId,uid);return job?res.json(job):res.status(404).json({message:"Job not found."});
+});
+
+router.get("/artifacts/:artifactId",(req,res)=>{
+  const uid=userId(req);if(!uid)return res.status(401).json({message:"Unauthorized"});
+  const artifact=getArtifact(req.params.artifactId,uid);
+  if(!artifact)return res.status(404).json({message:"Artifact not found."});
+  const {storage_path: _storagePath,...safeArtifact}=artifact;
+  return res.json(safeArtifact);
+});
+
+router.get("/artifacts/:artifactId/download",(req,res)=>{
+  const uid=userId(req);if(!uid)return res.status(401).json({message:"Unauthorized"});
+  const artifact=getArtifact(req.params.artifactId,uid);
+  if(!artifact || typeof artifact.storage_path!=="string")return res.status(404).json({message:"Artifact file not found."});
+  const root=path.resolve(process.env.UPLOADS_DIR || path.join(process.cwd(),"uploads"));
+  const file=path.resolve(artifact.storage_path);
+  if(file!==root && !file.startsWith(root + path.sep))return res.status(403).json({message:"Artifact storage path is invalid."});
+  if(!fs.existsSync(file))return res.status(404).json({message:"Artifact file not found."});
+  return res.download(file,artifact.name);
 });
 
 router.get("/:id",(req,res)=>{
