@@ -64,7 +64,20 @@ router.get("/:id",(req,res)=>{
 
 router.patch("/:id",(req,res)=>{
   const uid=userId(req);if(!uid)return res.status(401).json({message:"Unauthorized"});
-  try{const item=updateProject(req.params.id,uid,req.body||{});return item?res.json(item):res.status(404).json({message:"Project not found."});}
+  const body=req.body||{};
+  const input={
+    ...(typeof body.name==="string"?{name:body.name}:{}),
+    ...(typeof body.projectType==="string"?{projectType:body.projectType}:{}),
+    ...(typeof body.discipline==="string"?{discipline:body.discipline}:{}),
+    ...(typeof body.jurisdiction==="string"?{jurisdiction:body.jurisdiction}:{}),
+    ...(typeof body.standard==="string"?{standard:body.standard}:{}),
+    ...(Array.isArray(body.assumptions)?{assumptions:body.assumptions}:{}),
+    ...(typeof body.status==="string" && ["draft","active","review","archived"].includes(body.status)?{status:body.status}:{}),
+  };
+  if(Object.prototype.hasOwnProperty.call(body,"acceptanceStatus") || body.status==="accepted"){
+    return res.status(400).json({message:"Acceptance state is server-controlled and requires verification/approval."});
+  }
+  try{const item=updateProject(req.params.id,uid,input);return item?res.json(item):res.status(404).json({message:"Project not found."});}
   catch(e){return res.status(400).json({message:e instanceof Error?e.message:"Project update failed."});}
 });
 
@@ -95,7 +108,16 @@ router.post("/:id/artifacts",(req,res)=>{
   const p=getProject(req.params.id,uid);if(!p)return res.status(404).json({message:"Project not found."});
   if(typeof req.body?.name!=="string"||typeof req.body?.kind!=="string"||typeof req.body?.mimeType!=="string")
     return res.status(400).json({message:"name, kind and mimeType are required."});
-  try{return res.status(201).json(createArtifact({userId:uid,workspaceId:p.workspace_id,projectId:p.id,...req.body}));}
+  const artifactInput={
+    userId:uid,
+    workspaceId:p.workspace_id,
+    projectId:p.id,
+    kind:req.body.kind,
+    name:req.body.name,
+    mimeType:req.body.mimeType,
+    sizeBytes:typeof req.body.sizeBytes==="number"?req.body.sizeBytes:undefined,
+  };
+  try{return res.status(201).json(createArtifact(artifactInput));}
   catch(e){return res.status(400).json({message:e instanceof Error?e.message:"Artifact creation failed."});}
 });
 
