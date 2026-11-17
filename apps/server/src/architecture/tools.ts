@@ -10,6 +10,15 @@ export type ToolDefinition = {
 
 const tools: readonly ToolDefinition[] = [
   {
+    id: "tool.gemini.book",
+    name: "Gemini book generation",
+    version: "1.0.0",
+    description: "Generates bounded structured book content from a server-side book specification.",
+    sideEffect: "none",
+    timeoutMs: 120000,
+    retryable: true,
+  },
+  {
     id: "tool.gemini.text",
     name: "Gemini text generation",
     version: "1.0.0",
