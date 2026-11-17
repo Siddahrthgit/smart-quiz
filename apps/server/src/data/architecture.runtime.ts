@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { randomUUID } from "node:crypto";
+import { randomUUID, createHash } from "node:crypto";
 
 declare const require: any;
 const { DatabaseSync } = require("node:sqlite") as {
@@ -125,6 +125,12 @@ export function verifyArtifact(id:string,userId:string,status:"verified"|"reject
   const db=open(); try {
     const artifact=db.prepare("SELECT * FROM artifacts WHERE id=? AND user_id=?").get(id,userId);
     if(!artifact || !workspaceAccess(db,userId,artifact.workspace_id)) return undefined;
+    if(status==="verified"){
+      if(typeof artifact.storage_path!=="string" || !fs.existsSync(artifact.storage_path)) throw new Error("Artifact file is missing.");
+      const digest=createHash("sha256").update(fs.readFileSync(artifact.storage_path)).digest("hex");
+      if(typeof artifact.content_sha256!=="string" || digest!==artifact.content_sha256) throw new Error("Artifact content hash verification failed.");
+      if(typeof artifact.size_bytes==="number" && fs.statSync(artifact.storage_path).size!==artifact.size_bytes) throw new Error("Artifact size verification failed.");
+    }
     db.prepare("UPDATE artifacts SET verification_status=?,updated_at=? WHERE id=? AND user_id=?")
       .run(status,now(),id,userId);
     return getArtifact(id,userId);
