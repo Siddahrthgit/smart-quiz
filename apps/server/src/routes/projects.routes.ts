@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { listCapabilities } from "../capabilities/registry";
 import { requireAuth } from "../middleware/auth.middleware";
+import { requireActiveIIAEntitlement } from "../middleware/entitlement.middleware";
 import {
   createProject,listProjects,getProject,updateProject,createArtifact,getArtifact,verifyArtifact,createJob,getJob,listJobs,approveJob,recordAudit,
 } from "../data/architecture.runtime";
@@ -87,14 +88,18 @@ router.post("/:id/jobs",(req,res)=>{
   if(typeof req.body?.capabilityId!=="string"||!req.body.capabilityId.trim())return res.status(400).json({message:"capabilityId is required."});
   const capability=listCapabilities().find(item=>item.id===req.body.capabilityId);
   if(!capability || capability.status==="planned") return res.status(404).json({message:"Capability is not executable."});
-  if(capability.requiresActiveEntitlement) return res.status(402).json({message:"An active IIA entitlement is required for this capability."});
-  try{return res.status(202).json(createJob({userId:uid,workspaceId:p.workspace_id,projectId:p.id,capabilityId:req.body.capabilityId,input:req.body.input,maxAttempts:req.body.maxAttempts}));}
+  const create = () => {
+    try {
+      return res.status(202).json(createJob({userId:uid,workspaceId:p.workspace_id,projectId:p.id,capabilityId:req.body.capabilityId,input:req.body.input,maxAttempts:req.body.maxAttempts}));
+    } catch(e) {
+      return res.status(400).json({message:e instanceof Error?e.message:"Job creation failed."});
+    }
+  };
+  if (capability.requiresActiveEntitlement) {
+    return requireActiveIIAEntitlement(req, res, create);
+  }
+  return create();
   catch(e){return res.status(400).json({message:e instanceof Error?e.message:"Job creation failed."});}
-});
-
-router.get("/jobs/:jobId",(req,res)=>{
-  const uid=userId(req);if(!uid)return res.status(401).json({message:"Unauthorized"});
-  const job=getJob(req.params.jobId,uid);return job?res.json(job):res.status(404).json({message:"Job not found."});
 });
 
 router.post("/jobs/:jobId/approval",(req,res)=>{
