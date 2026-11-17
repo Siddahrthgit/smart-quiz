@@ -132,7 +132,15 @@ export function createJob(input:{
   } finally { db.close(); }
 }
 
-export function getJobForWorker(id:string) {\n  const db=open(); try {\n    const job=db.prepare("SELECT * FROM jobs WHERE id=?").get(id);\n    if(!job)return undefined;\n    return {...job,input:parseJson(job.input_json,{})};\n  } finally { db.close(); }\n}\n\nexport function getJob(id:string,userId:string) {
+export function getJobForWorker(id:string) {
+  const db=open(); try {
+    const job=db.prepare("SELECT * FROM jobs WHERE id=?").get(id);
+    if(!job)return undefined;
+    return {...job,input:parseJson(job.input_json,{})};
+  } finally { db.close(); }
+}
+
+export function getJob(id:string,userId:string) {
   const db=open(); try {
     const job=db.prepare("SELECT * FROM jobs WHERE id=? AND user_id=?").get(id,userId);
     if(!job || !workspaceAccess(db,userId,job.workspace_id)) return undefined;
