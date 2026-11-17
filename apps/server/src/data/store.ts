@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
+import { loadRuntimeStore, saveRuntimeStore, sqliteEnabled } from "./sqlite.runtime";
 
 export type User = { id: string; name: string; email: string; password: string; createdAt?: string };
 export type Question = { id: string; text: string; options: string[]; correctOptionIndex: number; explanation?: string };
@@ -58,6 +59,10 @@ const seed: StoreSnapshot = {
 const dataFile = path.resolve(process.env.DATA_FILE || path.join(process.cwd(), "data", "store.json"));
 function ensureDataDirectory() { fs.mkdirSync(path.dirname(dataFile), { recursive: true }); }
 function persist(snapshot: StoreSnapshot) {
+  if (sqliteEnabled()) {
+    saveRuntimeStore(snapshot);
+    return;
+  }
   ensureDataDirectory();
   const temporaryFile = `${dataFile}.${process.pid}.tmp`;
   fs.writeFileSync(temporaryFile, JSON.stringify(snapshot, null, 2), { mode: 0o600 });
@@ -65,6 +70,9 @@ function persist(snapshot: StoreSnapshot) {
 }
 
 function loadSnapshot(): StoreSnapshot {
+  if (sqliteEnabled()) {
+    return loadRuntimeStore() as StoreSnapshot;
+  }
   ensureDataDirectory();
   if (!fs.existsSync(dataFile)) { persist(seed); return structuredClone(seed); }
   try {
