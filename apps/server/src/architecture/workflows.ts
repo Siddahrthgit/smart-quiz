@@ -18,6 +18,18 @@ export type WorkflowDefinition = {
 
 const workflows: readonly WorkflowDefinition[] = [
   {
+    id: "workflow.book.production.v1",
+    name: "Book production",
+    version: "1.0.0",
+    capabilityId: "IIA-0012",
+    maxDurationMs: 120000,
+    steps: [
+      { index: 0, kind: "agent", targetId: "agent.book" },
+      { index: 1, kind: "tool", targetId: "tool.gemini.book" },
+      { index: 2, kind: "verification", targetId: "verification.non_empty_text" },
+    ],
+  },
+  {
     id: "workflow.dia.conversation.v1",
     name: "Dia conversation",
     version: "1.0.0",
