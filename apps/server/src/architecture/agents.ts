@@ -11,6 +11,16 @@ export type AgentDefinition = {
 
 const agents: readonly AgentDefinition[] = [
   {
+    id: "agent.book",
+    name: "IIA Book Production Agent",
+    version: "1.0.0",
+    description: "Produces structured books from a bounded specification using Gemini and controlled chapter limits.",
+    allowedToolIds: ["tool.gemini.text"],
+    maxSteps: 8,
+    timeoutMs: 120000,
+    approvalRequired: false,
+  },
+  {
     id: "agent.dia",
     name: "Dia Conversational Agent",
     version: "1.0.0",
