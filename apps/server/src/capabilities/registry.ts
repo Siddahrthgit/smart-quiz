@@ -27,6 +27,7 @@ export interface CapabilityDefinition {
   outputModes: readonly string[];
   requiresAuthentication: boolean;
   humanApproval: boolean;
+  requiresActiveEntitlement?: boolean;
 }
 
 /**
@@ -47,6 +48,7 @@ const definitions: CapabilityDefinition[] = [
     outputModes: ["text", "grounded-sources"],
     requiresAuthentication: false,
     humanApproval: false,
+    requiresActiveEntitlement: false,
   },
   {
     id: "IIA-0002",
