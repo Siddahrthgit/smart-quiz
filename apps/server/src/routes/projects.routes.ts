@@ -99,7 +99,6 @@ router.post("/:id/jobs",(req,res)=>{
     return requireActiveIIAEntitlement(req, res, create);
   }
   return create();
-  catch(e){return res.status(400).json({message:e instanceof Error?e.message:"Job creation failed."});}
 });
 
 router.post("/jobs/:jobId/approval",(req,res)=>{
