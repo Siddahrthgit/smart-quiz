@@ -90,7 +90,7 @@ router.post("/:id/jobs",(req,res)=>{
   if(!capability || capability.status==="planned") return res.status(404).json({message:"Capability is not executable."});
   const create = () => {
     try {
-      return res.status(202).json(createJob({userId:uid,workspaceId:p.workspace_id,projectId:p.id,capabilityId:req.body.capabilityId,input:req.body.input,maxAttempts:req.body.maxAttempts}));
+      return res.status(202).json(createJob({userId:uid,workspaceId:p.workspace_id,projectId:p.id,capabilityId:req.body.capabilityId,input:req.body.input,maxAttempts:req.body.maxAttempts,requiresApproval:capability.humanApproval}));
     } catch(e) {
       return res.status(400).json({message:e instanceof Error?e.message:"Job creation failed."});
     }
