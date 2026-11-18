@@ -158,7 +158,7 @@ jobs:
           test "$UNAUTH_CHAT_STATUS" = "401"
 
           curl --fail --silent http://127.0.0.1:3000/api/capabilities >/tmp/iia-capabilities.json
-          grep -q '"registered":11' /tmp/iia-capabilities.json
+          grep -q '"registered":12' /tmp/iia-capabilities.json
 
           INVALID_CAPABILITY_INPUT_STATUS=$(curl --silent --show-error -o /tmp/iia-capability-invalid.json -w "%{http_code}" \
             -X POST http://127.0.0.1:3000/api/capabilities/IIA-0001/execute \
