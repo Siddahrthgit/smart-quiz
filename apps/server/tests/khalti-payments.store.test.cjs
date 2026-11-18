@@ -13,7 +13,7 @@ test("Khalti fulfilment is idempotent and renewals extend access by 30 days", (t
   const modulePath = require.resolve("../dist/data/payments.store.js");
   delete require.cache[modulePath];
   const store = require(modulePath);
-  const firstOrder = store.createKhaltiOrder("user-123", 120000);
+  const firstOrder = store.createKhaltiOrder("user-123", 150000);
   assert.equal(firstOrder.status, "creating");
   store.attachKhaltiCheckout(firstOrder.id, "pidx-first", "https://test-pay.khalti.com/?pidx=pidx-first");
 
