@@ -138,7 +138,7 @@ export function verifyArtifact(id:string,userId:string,status:"verified"|"reject
 }
 
 export function createJob(input:{
-  userId:string;workspaceId:string;projectId?:string;capabilityId:string;input?:unknown;maxAttempts?:number;
+  userId:string;workspaceId:string;projectId?:string;capabilityId:string;input?:unknown;maxAttempts?:number;requiresApproval?:boolean;
 }) {
   const db=open(); try {
     requireAccess(db,input.userId,input.workspaceId);
@@ -149,9 +149,9 @@ export function createJob(input:{
     }
     db.prepare(`INSERT INTO jobs
       (id,user_id,workspace_id,project_id,capability_id,status,input_json,attempt,max_attempts,available_at,correlation_id,created_at,updated_at)
-      VALUES (?,?,?,?,?,'queued',?,0,?,?,?, ?, ?)`)
-      .run(id,input.userId,input.workspaceId,input.projectId||null,input.capabilityId,JSON.stringify(input.input ?? {}),
-        Math.max(1,Math.min(10,input.maxAttempts ?? 3)),timestamp,correlationId,timestamp,timestamp);
+      VALUES (?,?,?,?,?,?,?,?,?,?,?, ?, ?)`)
+      .run(id,input.userId,input.workspaceId,input.projectId||null,input.capabilityId,input.requiresApproval ? "waiting_approval" : "queued",JSON.stringify(input.input ?? {}),
+        0,Math.max(1,Math.min(10,input.maxAttempts ?? 3)),timestamp,correlationId,timestamp,timestamp);
     return getJob(id,input.userId);
   } finally { db.close(); }
 }
