@@ -136,9 +136,9 @@ const businessOffers = {
     mode: "subscription" as const,
   },
   iia_unlimited: {
-    name: "IIA Unlimited Access",
+    name: "IIA Pro",
     description: "Monthly access to IIA chat, multitasking, and Review & Rewrite tools. Unlimited use is subject to fair-use, safety, and provider availability safeguards; no AI service can guarantee infinite compute.",
-    amount: 120000,
+    amount: 150000,
     mode: "subscription" as const,
     currency: "npr",
   },
