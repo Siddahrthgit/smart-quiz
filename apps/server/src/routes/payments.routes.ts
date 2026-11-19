@@ -29,8 +29,8 @@ const statusLimiter = rateLimit({
   message: { message: "Too many payment status checks. Please wait before trying again." },
 });
 
-const PLAN_AMOUNT = 120000;
-const PLAN_NAME = "IIA Unlimited Access - 30 days";
+const PLAN_AMOUNT = 150000;
+const PLAN_NAME = "IIA Pro Access - 30 days";
 
 function getKhaltiConfig() {
   const secretKey = process.env.KHALTI_SECRET_KEY;
