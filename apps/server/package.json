@@ -9,7 +9,8 @@
     "test": "npm run build && node --test tests/*.test.cjs",
     "migrate:sqlite": "node scripts/migrate-json-to-sqlite.cjs",
     "migrate:sqlite:v2": "node scripts/migrate-sqlite-v2.cjs",
-    "migrate:sqlite:v3": "node scripts/migrate-sqlite-v3.cjs"
+    "migrate:sqlite:v3": "node scripts/migrate-sqlite-v3.cjs",
+    "migrate:sqlite:v4": "node scripts/migrate-sqlite-v4.cjs"
   },
   "dependencies": {
     "bcryptjs": "^2.4.1",
