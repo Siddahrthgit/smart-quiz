@@ -1,112 +1,107 @@
 # IIA Architecture Map
 
+**Inspection update:** 2026-11-19  
+**Scope:** repository implementation and CI evidence. This document is not a live VPS or production certification.
+
+## Product direction
+
+**IIA — The Global AI Infrastructure Trained to Do Any Task.**
+
+**IIA Pro:** NPR 1,500 per 30-day access period. The intended product is one inclusive plan, with fair-use, safety, provider-quota and external-cost controls. The repository currently supports a verified Khalti 30-day entitlement path; it does not yet implement a complete recurring subscription lifecycle.
+
+Gemini remains the only model provider. The current deployment remains a modular monolith on the existing Docker/VPS topology.
+
 ## Runtime layers
 
-1. Web/API layer
-   - Express server
-   - authentication
-   - rate limits
-   - security headers
-   - CORS policy
-2. Capability layer
-   - capability registry
-   - authentication/entitlement policy
-   - executable versus planned status
-3. Control plane
-   - agents
-   - tools
-   - workflows
-   - bounded steps and timeouts
-4. Execution layer
-   - synchronous capability execution
-   - durable SQLite-backed project jobs
-   - retry and worker claiming
-5. AI provider layer
-   - shared Gemini service
-   - provider credentials remain server-side
-6. Persistence layer
-   - SQLite production backend
-   - versioned migration
-   - integrity and recovery procedures
-7. Project layer
-   - projects
-   - jobs
-   - artifacts
-   - verification
-   - approval
-   - audit
-   - usage
-8. Commercial layer
-   - Khalti payment ledger
-   - entitlement checks
-   - business offers
-   - payment verification boundary
-9. Artifact layer
-   - generated file metadata
-   - SHA-256 verification
-   - controlled download paths
-10. Deployment layer
-   - Docker
-   - persistent volumes
-   - Caddy/VPS topology
-   - controlled migration and rollback runbook
+1. **Web/API:** Next.js web application, Express API, authentication, rate limits, security headers and configured CORS.
+2. **Capability contract:** registry, lifecycle status, input/output modes, authentication, entitlement and approval policies.
+3. **Control-plane metadata:** agents, tool definitions and bounded workflow definitions. Registry references are validated, but a generic workflow interpreter is not yet implemented; the current worker dispatches supported capability IDs through explicit handlers.
+4. **Execution:** direct allowlisted execution for eligible low-risk capabilities; SQLite-backed project jobs for durable work; worker claim/retry; explicit approval gate for approved project jobs.
+5. **AI provider:** shared server-side Gemini service; credentials remain server-side.
+6. **Persistence:** SQLite is the production backend; versioned migration and recovery scripts exist. Payment ledger writes now use targeted SQLite transactions. The broader legacy application store still uses snapshot-rewrite persistence and remains a concurrency risk.
+7. **Projects:** workspace-scoped projects, jobs, artifacts, verification, approvals, audit and usage records.
+8. **Commercial:** Khalti order creation, server-side lookup verification, idempotent 30-day entitlement fulfilment and server-side entitlement checks. Stripe Pro checkout remains disabled.
+9. **Artifacts:** generated file metadata, SHA-256/size verification and controlled download path checks. Book output is currently a JSON-wrapped Gemini response, not a formatted PDF/DOCX/EPUB book.
+10. **Deployment:** Docker, persistent volumes, Caddy/VPS topology and controlled migration/rollback runbook. Live VPS state is not verified by repository CI.
 
 ## Capability contract
 
 Every implemented capability must declare:
 
-- stable IIA ID
-- category
-- input/output modes
-- authentication policy
-- entitlement policy
+- stable IIA ID, category and honest lifecycle status
+- description and supported input/output modes
+- authentication and entitlement policies
 - human-approval policy
-- agent binding
-- workflow binding
+- agent and workflow bindings
 - verification policy
 - executable handler
-- regression/acceptance coverage
+- regression and acceptance coverage
 
-Planned capabilities are roadmap entries only and must not expose executable endpoints.
+Planned entries are roadmap records only and must not expose executable endpoints.
 
-## Current executable capabilities
+## Current capability coverage in this branch
 
-- IIA-0001 General AI conversation
-- IIA-0012 AI Book Builder
+| Capability | State | Actual scope |
+|---|---|---|
+| IIA-0001 General AI conversation | Implemented | Shared Gemini-backed conversation handler |
+| IIA-0012 AI Book Builder | Implemented in PR #88; awaiting CI/merge | One bounded Gemini manuscript-draft request, submitted as a project job and held for explicit approval |
 
-The registry target of 1,000 capabilities is a product roadmap target, not a claim that 1,000 implementations currently exist.
+The 1,000-capability figure is a roadmap target, not the current number of executable tools. No capability should be promoted to `verified` until acceptance tests exercise its real execution path.
 
-## AI Book Builder
+## Book Builder limitations
 
-Book Builder uses the same architecture as other IIA capabilities:
+The Book Builder now validates and retains its bounded specification, uses a declared book agent/tool/workflow, requires approval before project-job execution, and writes a verified job artifact.
 
-User specification -> authenticated entitlement -> capability -> book agent -> Gemini tool -> bounded workflow -> durable job -> generated artifact -> SHA-256 verification -> audit/usage.
+It is **not yet a complete book-production system**:
+- the worker performs one Gemini generation call, not a resumable chapter-by-chapter workflow
+- cross-chapter consistency and source verification are not independently evaluated
+- PDF/DOCX/EPUB rendering and format validation are missing
+- human editorial review and revision/version workflows are incomplete
+- provider output limits may prevent the requested manuscript word count from being achieved
 
-Book inputs are bounded for chapter count and manuscript size. The generated content is treated as AI-generated work and must not be presented as professional certification, guaranteed factual correctness, or automatically sourced scholarship.
+Do not advertise formatted book exports or guaranteed full-length manuscripts until those stages exist and pass tests.
 
-## Engineering expansion path
+## Payment and data integrity
 
-The architecture is ready to add:
+- Canonical IIA Pro amount in the application payment service: NPR 1,500 (150,000 paisa units).
+- Khalti verification uses server-side provider lookup; browser return parameters alone do not grant access.
+- SQLite order creation, checkout attachment, failure updates and fulfilment use row-level SQL operations; entitlement renewal and order completion are committed in one `BEGIN IMMEDIATE` transaction.
+- Replayed fulfilment returns the existing entitlement rather than extending access again.
+- The wider application store still uses whole-snapshot delete/reinsert writes; migrate those domain mutations to targeted repositories before multi-process or high-concurrency operation.
+- Refunds, disputes, reconciliation, provider event history, automatic cancellation/expiry events and recurring subscription fulfilment remain incomplete.
+- Stripe Pro checkout remains disabled until signed webhook processing and idempotent entitlement fulfilment exist.
 
-- BOQ and quantity estimation
-- cost/estimate reports
-- QA/QC inspection packs
-- project specifications
-- method statements
-- site checklists
-- engineering document review
-- drawing/document analysis
-- construction project reporting
+## IIA World and capability notes
 
-These must become executable capabilities only after their handlers, artifact generation, verification and tests exist.
+The capability API is registry-backed, but the full IIA World user interface is not complete. The registry does not yet provide a comprehensive user-facing note model for every capability. The intended note contract is:
+
+- what the capability does and who it serves
+- required inputs and produced outputs
+- execution stages and examples
+- limits, safety boundaries and verification
+- agent, tools and workflow
+- authentication, Pro entitlement and fair-use policy
+- approval requirements and current availability status
+
+The frontend must consume this registry model rather than maintain a separate hard-coded catalogue.
+
+## Business, Learn and Engineering
+
+Business and Learn surfaces exist, but complete end-to-end product journeys are not yet proven. The current registered Business/Learn capabilities remain planned unless they have actual handlers and acceptance tests.
+
+The project foundation is present, but actual civil/structural/geotechnical design, CAD/BIM/MEP drawing generation, BOQ, engineering calculations, QA/QC packs, sample-project library, drawing revisions and custom engineering-project delivery are not yet verified executable products. Engineering outputs must remain draft-only and require qualified professional review before construction use.
 
 ## Non-completion conditions
 
-IIA must not be declared fully production-complete while any of these remain unresolved:
+IIA must not be declared production-complete while any of these remain unresolved:
 
-- payment lifecycle lacks provider verification/idempotency
-- SQLite mutations rely on unsafe whole-snapshot replacement
-- live VPS migration is unverified
-- executable capability lacks acceptance coverage
-- an advertised product capability is only a roadmap placeholder
-- external-provider or infrastructure behavior has not been verified in production
+- broader SQLite domain mutations still use snapshot replacement
+- generic workflow execution, durable step state and resumability are incomplete
+- Book Builder chapter orchestration and PDF/DOCX/EPUB export are missing
+- IIA World UI and complete capability notes are missing
+- Business, Learn and Projects journeys lack full end-to-end acceptance evidence
+- engineering products/drawings and custom-project delivery lack validated real outputs
+- refunds, reconciliation and complete subscription lifecycle are missing
+- frontend build, Docker smoke tests and the current PR CI are not green
+- production VPS deployment, secrets, public endpoints, backup and restore are not verified
+- Gemini credentials/quota and Khalti live configuration have not been production-tested
