@@ -149,7 +149,22 @@ try {
     CREATE INDEX projects_workspace_idx ON projects(workspace_id, updated_at);
     CREATE INDEX artifacts_project_idx ON artifacts(project_id, created_at);
     CREATE INDEX usage_user_idx ON usage_events(user_id, created_at);
-    CREATE INDEX audit_workspace_idx ON audit_events(workspace_id, created_at);
+    CREATE INDEX audit_workspace_idx ON audit_events(workspace_id, created_at);\n    CREATE TABLE project_context (
+      id TEXT PRIMARY KEY NOT NULL,
+      project_id TEXT NOT NULL,
+      user_id TEXT NOT NULL,
+      workspace_id TEXT NOT NULL,
+      kind TEXT NOT NULL CHECK(kind IN ('note','instruction','requirement','decision','memory')),
+      title TEXT NOT NULL,
+      content TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      FOREIGN KEY(project_id) REFERENCES projects(id) ON DELETE CASCADE,
+      FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE,
+      FOREIGN KEY(workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE
+    );
+    CREATE INDEX project_context_project_idx ON project_context(project_id, updated_at);
+
 
     UPDATE migration_metadata SET schema_version=2 WHERE id=1;
   `);
