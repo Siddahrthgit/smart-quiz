@@ -112,6 +112,18 @@ jobs:
           test "$JOB_STATUS_CODE" = "200"
           grep -Eq '"status":"(queued|running|failed|retrying|completed)"' /tmp/iia-job.json
 
+          INVALID_APPROVAL_STATUS=$(curl --silent --show-error -o /tmp/iia-invalid-approval.json -w "%{http_code}" \
+            -X POST "http://127.0.0.1:3000/api/projects/jobs/$JOB_ID/approval" \
+            -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' \
+            --data '{"approved":"false"}')
+          test "$INVALID_APPROVAL_STATUS" = "400"
+
+          CLIENT_AUDIT_WRITE_STATUS=$(curl --silent --show-error -o /tmp/iia-client-audit.json -w "%{http_code}" \
+            -X POST http://127.0.0.1:3000/api/projects/audit \
+            -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' \
+            --data '{"workspaceId":"'"$USER_ID"'","action":"forged","resourceType":"job","resourceId":"fake","outcome":"success"}')
+          test "$CLIENT_AUDIT_WRITE_STATUS" = "404"
+
           INVALID_ACCEPTANCE_STATUS=$(curl --silent --show-error -o /tmp/iia-project-acceptance.json -w "%{http_code}"             -X PATCH "http://127.0.0.1:3000/api/projects/$PROJECT_ID"             -H "authorization: Bearer $TOKEN" -H 'content-type: application/json'             --data '{"acceptanceStatus":"approved"}')
           test "$INVALID_ACCEPTANCE_STATUS" = "400"
 
