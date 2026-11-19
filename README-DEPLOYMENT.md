@@ -28,7 +28,7 @@
 StudyPDF owns host port `3000`; IIA uses host port `3001`. Compose maps the IIA container's internal port 3000 to `127.0.0.1:3001` by default. Do not change IIA back to host port 3000 on the shared VPS.
 
 The reverse proxy should route:
-- `integratedia.duckdns.org` → `127.0.0.1:3001`
+- `dia4ai.com` → `127.0.0.1:3001`
 - `studypdf.duckdns.org` → `127.0.0.1:3000`
 
 The repository deployment workflow verifies the pinned VPS SSH host fingerprint, but it does not edit Caddy configuration. Confirm the actual upstreams on the VPS before deployment.
@@ -90,7 +90,7 @@ docker compose up -d app
 docker compose ps
 docker compose logs --tail=100 app
 curl -fsS http://127.0.0.1:3001/api/health
-curl -fsS https://integratedia.duckdns.org/api/health
+curl -fsS https://dia4ai.com/api/health
 ```
 
 Do not use `docker compose down -v`; it deletes named data volumes. Do not prune volumes or remove the old JSON backups as part of routine deployment.
