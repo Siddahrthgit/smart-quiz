@@ -2,6 +2,7 @@ import { Router } from "express";
 import fs from "node:fs";
 import path from "node:path";
 import { listCapabilities } from "../capabilities/registry";
+import { CapabilityExecutionError, validateCapabilityInput } from "../capabilities/executor";
 import { requireAuth } from "../middleware/auth.middleware";
 import { requireActiveIIAEntitlement } from "../middleware/entitlement.middleware";
 import {
@@ -88,9 +89,16 @@ router.post("/:id/jobs",(req,res)=>{
   if(typeof req.body?.capabilityId!=="string"||!req.body.capabilityId.trim())return res.status(400).json({message:"capabilityId is required."});
   const capability=listCapabilities().find(item=>item.id===req.body.capabilityId);
   if(!capability || capability.status==="planned") return res.status(404).json({message:"Capability is not executable."});
+  let normalizedInput;
+  try {
+    normalizedInput = validateCapabilityInput(req.body.input);
+  } catch (error) {
+    if (error instanceof CapabilityExecutionError) return res.status(error.status).json({message:error.message});
+    return res.status(400).json({message:"Capability input is invalid."});
+  }
   const create = () => {
     try {
-      return res.status(202).json(createJob({userId:uid,workspaceId:p.workspace_id,projectId:p.id,capabilityId:req.body.capabilityId,input:req.body.input,maxAttempts:req.body.maxAttempts,requiresApproval:capability.humanApproval}));
+      return res.status(202).json(createJob({userId:uid,workspaceId:p.workspace_id,projectId:p.id,capabilityId:req.body.capabilityId,input:normalizedInput,maxAttempts:req.body.maxAttempts,requiresApproval:capability.humanApproval}));
     } catch(e) {
       return res.status(400).json({message:e instanceof Error?e.message:"Job creation failed."});
     }
