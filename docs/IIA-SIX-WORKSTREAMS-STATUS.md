@@ -1,5 +1,7 @@
 # IIA Six-Workstream Completion Register
 
+> **Historical snapshot:** This register records the 2026-11-09 state. The current implementation and release blockers are maintained in [`IIA-ARCHITECTURE-COMPLETE-MAP.md`](./IIA-ARCHITECTURE-COMPLETE-MAP.md). The observations below are historical unless explicitly updated.
+
 **Audit date:** 2026-11-09  
 **Audited baseline:** main at `6adfe22f0932e24d1ee50dbde7b5d564365a59ed`  
 **Status:** Active engineering register. This is not a production-readiness certificate.
