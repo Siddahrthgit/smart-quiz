@@ -170,8 +170,8 @@ jobs:
           docker compose logs --tail=80 app
           REMOTE
           echo "VPS deployment command completed."
-          curl --fail --silent --show-error --retry 4 --retry-all-errors --retry-delay 3 --max-time 30 https://integratedia.duckdns.org/api/health
-          status=$(curl --silent --show-error --retry 2 --retry-all-errors --max-time 30 -o /tmp/iia-shared.json -w '%{http_code}' -H 'content-type: application/json' -X POST --data '{}' https://integratedia.duckdns.org/api/assistant/ask)
+          curl --fail --silent --show-error --retry 4 --retry-all-errors --retry-delay 3 --max-time 30 https://dia4ai.com/api/health
+          status=$(curl --silent --show-error --retry 2 --retry-all-errors --max-time 30 -o /tmp/iia-shared.json -w '%{http_code}' -H 'content-type: application/json' -X POST --data '{}' https://dia4ai.com/api/assistant/ask)
           if [ "$status" != "400" ] && [ "$status" != "401" ] && [ "$status" != "503" ]; then
             echo "Shared assistant route returned HTTP $status instead of expected validation/auth/config response."
             cat /tmp/iia-shared.json
