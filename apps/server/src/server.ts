@@ -23,6 +23,7 @@ import { startIiaWorker } from "./jobs/iia.worker";
 import { sqliteEnabled } from "./data/sqlite.runtime";
 import { analyticsMiddleware } from "./analytics/analytics.middleware";
 import { requireAuth } from "./middleware/auth.middleware";
+import { IIA_PRO_AMOUNT } from "./data/payments.store";
 
 dotenv.config();
 
@@ -138,7 +139,7 @@ const businessOffers = {
   iia_unlimited: {
     name: "IIA Pro",
     description: "Monthly access to IIA chat, multitasking, and Review & Rewrite tools. Unlimited use is subject to fair-use, safety, and provider availability safeguards; no AI service can guarantee infinite compute.",
-    amount: 150000,
+    amount: IIA_PRO_AMOUNT,
     mode: "subscription" as const,
     currency: "npr",
   },
