@@ -42,9 +42,9 @@ IIA is a working single-container MVP with a unified Gemini adapter and an allow
 
 ## 3. Payment lifecycle and entitlements
 
-**Observed:** `/api/business/checkout` creates Stripe Checkout sessions when a secret is configured. No Stripe webhook route, signature verification, idempotent event ledger, entitlement repository, cancellation/expiry/refund handling or verified purchase-to-account fulfillment route was found in the server route tree.
+**Observed:** The earlier branch created Stripe Checkout sessions but had no verified webhook fulfilment. This 2026-11-19 branch now disables all Stripe checkout until signed webhook verification, idempotent event handling, refunds/reconciliation and verified service/entitlement fulfilment are implemented.
 
-**Changes in this branch:** Checkout now requires a verified account and places that account ID in Stripe `client_reference_id` and session metadata. This associates a future verified event with an account; it does not grant access.
+**Changes in this branch:** All Stripe checkout is disabled with HTTP 503 until the full verified fulfilment path exists. The authenticated route does not create a payment session or grant access.
 
 **Required completion:**
 - Implement raw-body Stripe webhook signature verification using the configured endpoint secret.
