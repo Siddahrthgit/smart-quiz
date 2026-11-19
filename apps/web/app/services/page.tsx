@@ -121,38 +121,28 @@ export default function ServicesCataloguePage() {
 
       <section className="service-catalogue-plans" aria-labelledby="service-catalogue-plans-title">
         <div className="service-catalogue-plans-heading">
-          <p className="service-catalogue-eyebrow">IIA PRICING</p>
-          <h2 id="service-catalogue-plans-title">Choose how you work with IIA.</h2>
-          <p>Dia is available free. Pro uses the existing 30-day payment entitlement. Advanced is a proposed custom service and must be scoped before purchase.</p>
+          <p className="service-catalogue-eyebrow">ONE IIA SUBSCRIPTION</p>
+          <h2 id="service-catalogue-plans-title">Everything in IIA Pro. One plan.</h2>
+          <p>No separate paid feature tiers or Advanced subscription. Every capability that is actually available in IIA is included in Pro; roadmap listings remain clearly marked Coming Soon until implemented and verified.</p>
         </div>
         <div className="service-catalogue-plans-grid">
-          <article className="service-catalogue-plan">
-            <span className="service-catalogue-plan-label">FREE</span>
-            <h3>Dia</h3>
-            <div className="service-catalogue-plan-price">Free</div>
-            <p>General AI assistance and product guidance without a paid subscription.</p>
-            <ul><li>Gemini-powered Dia chat</li><li>Available to free and paid users</li><li>Fair-use rate limits apply</li></ul>
-            <a href="/#dia">Ask Dia</a>
-          </article>
           <article className="service-catalogue-plan service-catalogue-plan-featured">
-            <span className="service-catalogue-plan-label">IIA PRO</span>
+            <span className="service-catalogue-plan-label">ONE COMPLETE PLAN</span>
             <h3>IIA Pro</h3>
-            <div className="service-catalogue-plan-price">NPR 1,200 <span>/ 30 days</span></div>
-            <p>Access to available Pro-enabled IIA features after successful payment verification.</p>
-            <ul><li>30-day entitlement</li><li>Available workspace and supported workflows</li><li>Fair-use and provider limits apply</li></ul>
-            <a href="/business/review">Open Pro checkout</a>
-            <small>Checkout availability depends on server-side payment configuration. Payment must be verified before access is activated.</small>
-          </article>
-          <article className="service-catalogue-plan">
-            <span className="service-catalogue-plan-label">PROPOSED CUSTOM SERVICE</span>
-            <h3>IIA Advanced</h3>
-            <div className="service-catalogue-plan-price">NPR 2,000 <span>/ month · proposed</span></div>
-            <p>Pro access plus personalized learning, assistant configuration, and workflows adapted to your requirements and style.</p>
-            <ul><li>Pro scope included in the proposal</li><li>Personalized development and setup</li><li>Custom scope agreed before work starts</li></ul>
-            <a href="https://wa.me/9779844430032?text=Hello%20IIA%2C%20please%20discuss%20IIA%20Advanced%20at%20NPR%202000%20per%20month%2C%20including%20scope%2C%20availability%2C%20and%20terms." target="_blank" rel="noreferrer">Discuss Advanced ↗</a>
-            <small>Not an automated subscription yet. No Advanced checkout or entitlement is currently implemented.</small>
+            <div className="service-catalogue-plan-price">NPR 1,500 <span>/ 30 days</span></div>
+            <p>One subscription for all available IIA platform capabilities across Learn, Create, Implement, Business, Projects, and Dia.</p>
+            <ul>
+              <li>All available IIA Pro capabilities included</li>
+              <li>Dia assistant and supported workflows</li>
+              <li>Learn, Create, Business and project workspace features</li>
+              <li>New Pro capabilities included as they become available</li>
+              <li>Fair-use, safety, provider-quota and file-size limits apply</li>
+            </ul>
+            <a href="/business/review">Open IIA Pro checkout</a>
+            <small>Access is activated only after server-side Khalti payment verification. Custom human-delivered implementation and unavoidable third-party costs are scoped separately. Planned catalogue entries are not live features.</small>
           </article>
         </div>
+        <p className="service-catalogue-footnote">A limited Dia preview may be available without a subscription. IIA Pro is the only paid platform subscription. It includes every available IIA platform capability; it does not make unfinished roadmap items, unlimited compute, or external professional services instantly available.</p>
       </section>
 
       <section className="service-catalogue-content" id="service-list">
