@@ -21,7 +21,7 @@ const offers: {
     cadence: 'one time',
     description: 'Start with one real business problem before spending on a larger build.',
     features: ['Review one repetitive workflow', 'Map the current process and bottlenecks', 'Get integration options and risk notes', 'Receive practical next steps'],
-    button: 'Start with the audit',
+    button: 'Discuss scope',
   },
   {
     key: 'pilot_sprint',
@@ -31,7 +31,7 @@ const offers: {
     description: 'Turn a promising use case into a scoped, measurable pilot plan.',
     features: ['One use case and success measures', 'Integration and data-flow plan', 'Human approval and fallback points', 'Implementation roadmap and handover'],
     featured: true,
-    button: 'Plan my pilot',
+    button: 'Discuss scope',
   },
   {
     key: 'business_support',
@@ -40,7 +40,7 @@ const offers: {
     cadence: 'per month',
     description: 'Ongoing guidance for teams building and improving AI workflows.',
     features: ['Monthly workflow review', 'Practical implementation guidance', 'Reliability and cost review', 'Scope agreed before work starts'],
-    button: 'Choose monthly support',
+    button: 'Discuss scope',
   },
 ];
 
@@ -54,7 +54,6 @@ export default function BusinessPage() {
   const [integration, setIntegration] = useState('Connect to tools we already use');
   const [briefCopied, setBriefCopied] = useState(false);
   const [briefText, setBriefText] = useState('');
-  const [checkoutLoading, setCheckoutLoading] = useState<OfferKey | null>(null);
   const [checkoutError, setCheckoutError] = useState('');
   const [checkoutNotice, setCheckoutNotice] = useState('');
 
@@ -209,8 +208,8 @@ export default function BusinessPage() {
               <p className="business-plan-description">{offer.description}</p>
               <div className="business-price">{offer.price}<span> / {offer.cadence}</span></div>
               <ul>{offer.features.map(feature => <li key={feature}>{feature}</li>)}</ul>
-              <button className={offer.featured ? 'business-button business-button-primary' : 'business-button business-button-secondary'} onClick={() => void startCheckout(offer.key)} disabled={checkoutLoading !== null}>
-                {checkoutLoading === offer.key ? 'Connecting to Stripe…' : offer.button}
+              <button className={offer.featured ? 'business-button business-button-primary' : 'business-button business-button-secondary'} onClick={() => void startCheckout(offer.key)} disabled={false}>
+                {offer.button}
               </button>
             </article>
           ))}
