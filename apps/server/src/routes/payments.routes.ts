@@ -29,7 +29,7 @@ const statusLimiter = rateLimit({
   message: { message: "Too many payment status checks. Please wait before trying again." },
 });
 
-const PLAN_AMOUNT = 150000;
+const PLAN_AMOUNT = 150000;\nconst LEGACY_PLAN_AMOUNT = 120000;
 const PLAN_NAME = "IIA Pro Access - 30 days";
 
 function getKhaltiConfig() {
@@ -79,7 +79,7 @@ async function verifyAndFulfil(pidx: string) {
   if (order.status !== "pending") return { result: order.status as "failed" | "verification_failed" | "creating", order };
 
   const payment = await lookupKhaltiPayment(pidx);
-  if (payment.pidx !== pidx || (payment.purchase_order_id && payment.purchase_order_id !== order.purchaseOrderId) || Number(payment.total_amount) !== order.amount || order.amount !== PLAN_AMOUNT || payment.refunded === true) {
+  if (payment.pidx !== pidx || (payment.purchase_order_id && payment.purchase_order_id !== order.purchaseOrderId) || Number(payment.total_amount) !== order.amount || ![PLAN_AMOUNT, LEGACY_PLAN_AMOUNT].includes(order.amount) || payment.refunded === true) {
     markKhaltiOrderFailed(order.id, true);
     return { result: "verification_failed" as const, order };
   }
