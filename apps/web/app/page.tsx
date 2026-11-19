@@ -104,8 +104,8 @@ export default function HomePage() {
             <span className="portal-product-tag">IIA PRO</span>
             <h3>IIA Pro</h3>
             <div className="portal-plan-price">NPR 1,500 <span>/ 30 days</span></div>
-            <p>For regular use of available IIA workspace, chat, review, and supported productivity features.</p>
-            <ul><li>30-day access after verified payment</li><li>Available Pro-enabled workflows</li><li>Fair-use and provider limits apply</li></ul>
+            <p>Access to all currently released IIA Pro-enabled workspace, chat, review and productivity features. New capabilities are included as they are released and verified.</p>
+            <ul><li>30-day access after verified payment</li><li>All currently released Pro-enabled workflows</li><li>Fair-use and provider limits apply</li></ul>
             <a className="portal-button portal-button-primary" href="/business/review">View Pro checkout <span>↗</span></a>
             <small>Checkout availability depends on the server-side payment configuration. Only verified payments activate access.</small>
           </article>
