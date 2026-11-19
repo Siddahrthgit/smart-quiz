@@ -34,8 +34,11 @@ export function createSchedule(input:{
       if(!input.runAt || Number.isNaN(Date.parse(input.runAt))) throw new Error("A valid runAt timestamp is required.");
       nextRun=new Date(input.runAt).toISOString();
     } else {
-      if(!Number.isInteger(input.intervalMinutes) || input.intervalMinutes!<1 || input.intervalMinutes!>525600) throw new Error("intervalMinutes must be 1 to 525600.");
-      nextRun=new Date(Date.now()+input.intervalMinutes*60000).toISOString();
+      const intervalMinutes=input.intervalMinutes;
+      if(typeof intervalMinutes!=="number" || !Number.isInteger(intervalMinutes) || intervalMinutes<1 || intervalMinutes>525600) {
+        throw new Error("intervalMinutes must be 1 to 525600.");
+      }
+      nextRun=new Date(Date.now()+intervalMinutes*60000).toISOString();
     }
     const id=randomUUID(), ts=now();
     db.prepare(`INSERT INTO schedules
