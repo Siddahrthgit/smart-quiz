@@ -46,7 +46,7 @@ Planned entries are roadmap records only and must not expose executable endpoint
 | IIA-0001 General AI conversation | Implemented | Shared Gemini-backed conversation handler |
 | IIA-0012 AI Book Builder | Implemented in PR #88; awaiting CI/merge | One bounded Gemini manuscript-draft request, submitted as a project job and held for explicit approval |
 
-The 1,000-capability figure is a roadmap target, not the current number of executable tools. No capability should be promoted to `verified` until acceptance tests exercise its real execution path.
+The former 1,000-listing target and synthetic service catalogue have been removed. The IIA World catalogue now reads the registered capability API and displays only actual registry entries with their lifecycle status. Current branch registry: 12 registered capabilities, 2 implemented and 10 planned; implemented does not mean acceptance-verified. No capability should be promoted to `verified` until acceptance tests exercise its real execution path.
 
 ## Book Builder limitations
 
@@ -73,7 +73,7 @@ Do not advertise formatted book exports or guaranteed full-length manuscripts un
 
 ## IIA World and capability notes
 
-The capability API is registry-backed, but the full IIA World user interface is not complete. The registry does not yet provide a comprehensive user-facing note model for every capability. The intended note contract is:
+The capability API and IIA World catalogue are registry-backed. The catalogue exposes an expandable notes panel sourced from each capability's registry metadata. The current note model surfaces the fields that exist today; richer examples, limits, safety rationale, execution stages and prior-output history remain to be added. The intended note contract is:
 
 - what the capability does and who it serves
 - required inputs and produced outputs
