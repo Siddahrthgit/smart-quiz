@@ -18,7 +18,7 @@ export type BookSpecification = {
   maxWords?: number;
 };
 export type EngineeringSpecification = { projectType?: string; discipline?: string; standard?: string; jurisdiction?: string; deliverable?: string; data?: string; assumptions?: string; };
-export type CapabilityInput = { message: string; bookSpec?: BookSpecification; engineeringSpec?: EngineeringSpecification };
+export type CapabilityInput = { message: string; bookSpec?: BookSpecification; engineeringSpec?: EngineeringSpecification; projectContext?: Array<{kind:string;title:string;content:string}> };
 export type CapabilityRunner = (message: string) => Promise<GeminiTextResult>;
 
 function boundedString(value: unknown, field: string, maxLength: number): string | undefined {
@@ -78,7 +78,8 @@ export function validateCapabilityInput(input: unknown): CapabilityInput {
   }
 
   const engineeringSpec = validateEngineeringSpec(record.engineeringSpec);
-  if (record.bookSpec === undefined) return { message: message.trim(), engineeringSpec };
+  const projectContext = Array.isArray(record.projectContext) ? record.projectContext.slice(0, 50).map((item:any) => ({kind:String(item?.kind||"note"), title:String(item?.title||"").slice(0,200), content:String(item?.content||"").slice(0,20000)})) : undefined;
+  if (record.bookSpec === undefined) return { message: message.trim(), engineeringSpec, projectContext };
   if (!record.bookSpec || typeof record.bookSpec !== "object" || Array.isArray(record.bookSpec)) {
     throw new CapabilityExecutionError("bookSpec must be an object.", 400);
   }
