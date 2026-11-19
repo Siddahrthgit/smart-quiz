@@ -65,7 +65,7 @@ export const paymentOrders: KhaltiPaymentOrder[] = initial.orders;
 export const userEntitlements: UserEntitlement[] = initial.entitlements;
 function save() { persist({ orders: paymentOrders, entitlements: userEntitlements }); }
 
-export function createKhaltiOrder(userId: string, amount = 120000): KhaltiPaymentOrder {
+export function createKhaltiOrder(userId: string, amount = 150000): KhaltiPaymentOrder {
   const now = new Date().toISOString();
   const id = randomUUID();
   const order: KhaltiPaymentOrder = {
@@ -122,7 +122,7 @@ export function completeKhaltiOrder(orderId: string, transactionId?: string) {
   const order = paymentOrders.find((item) => item.id === orderId);
   if (!order) return undefined;
   if (order.status === "completed") return getUserEntitlement(order.userId);
-  if (order.status !== "pending" || !order.pidx || order.amount !== 120000) return undefined;
+  if (order.status !== "pending" || !order.pidx || ![120000, 150000].includes(order.amount)) return undefined;
 
   const now = Date.now();
   const existing = getUserEntitlement(order.userId);
