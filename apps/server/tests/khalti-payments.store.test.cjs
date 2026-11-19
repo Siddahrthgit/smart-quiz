@@ -48,11 +48,15 @@ test("Khalti fulfilment is idempotent and renewals extend access by 30 days", (t
   const legacyEntitlement = store.completeKhaltiOrder(legacyOrder.id, "txn-legacy");
   assert.ok(legacyEntitlement);
   assert.equal(legacyOrder.status, "completed");
+  assert.equal(
+    Date.parse(legacyEntitlement.expiresAt) - Date.parse(renewedEntitlement.expiresAt),
+    30 * 24 * 60 * 60 * 1000,
+  );
 
   delete require.cache[modulePath];
   const reloaded = require(modulePath);
   assert.equal(reloaded.paymentOrders.find((order) => order.id === firstOrder.id).status, "completed");
-  assert.equal(reloaded.getUserEntitlement("user-123").expiresAt, renewedEntitlement.expiresAt);
+  assert.equal(reloaded.getUserEntitlement("user-123").expiresAt, legacyEntitlement.expiresAt);
 
   delete require.cache[modulePath];
   if (previousPath === undefined) delete process.env.PAYMENTS_DATA_FILE;
