@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const { CapabilityExecutionError, executeCapability, getExecutableCapabilityIds, validateCapabilityInput } = require("../dist/capabilities/executor.js");
 
 test("executor exposes only explicitly allowlisted registered handlers", async () => {
-  assert.deepEqual(getExecutableCapabilityIds(), ["IIA-0001", "IIA-0012"]);
+  assert.deepEqual(getExecutableCapabilityIds(), ["IIA-0001", "IIA-0012", "IIA-0013", "IIA-0014", "IIA-0015"]);
   await assert.rejects(executeCapability("IIA-9999", { message: "hello" }), { name: "CapabilityExecutionError", message: "Unknown or unavailable capability." });
   await assert.rejects(executeCapability("IIA-0002", { message: "hello" }), { name: "CapabilityExecutionError", message: "Unknown or unavailable capability." });
 });
