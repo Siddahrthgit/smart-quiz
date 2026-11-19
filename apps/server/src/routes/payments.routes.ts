@@ -10,6 +10,7 @@ import {
   getUserEntitlement,
   hasActiveEntitlement,
   markKhaltiOrderFailed,
+  IIA_PRO_AMOUNT,
 } from "../data/payments.store";
 
 const router = Router();
@@ -29,7 +30,7 @@ const statusLimiter = rateLimit({
   message: { message: "Too many payment status checks. Please wait before trying again." },
 });
 
-const PLAN_AMOUNT = 150000;
+const PLAN_AMOUNT = IIA_PRO_AMOUNT;
 const PLAN_NAME = "IIA Pro - 30 days";
 
 function getKhaltiConfig() {
