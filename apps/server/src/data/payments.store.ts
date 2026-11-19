@@ -122,7 +122,7 @@ export function completeKhaltiOrder(orderId: string, transactionId?: string) {
   const order = paymentOrders.find((item) => item.id === orderId);
   if (!order) return undefined;
   if (order.status === "completed") return getUserEntitlement(order.userId);
-  if (order.status !== "pending" || !order.pidx || order.amount !== 150000) return undefined;
+  if (order.status !== "pending" || !order.pidx || ![120000, 150000].includes(order.amount)) return undefined;
 
   const now = Date.now();
   const existing = getUserEntitlement(order.userId);
