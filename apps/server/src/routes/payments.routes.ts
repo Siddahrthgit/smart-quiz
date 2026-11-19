@@ -46,7 +46,7 @@ function getKhaltiConfig() {
 }
 
 function getPublicUrl() {
-  const publicUrl = (process.env.IIA_PUBLIC_URL || "https://integratedia.duckdns.org").replace(/\/+$/, "");
+  const publicUrl = (process.env.IIA_PUBLIC_URL || "https://dia4ai.com").replace(/\/+$/, "");
   const parsed = new URL(publicUrl);
   if (parsed.protocol !== "https:" && parsed.hostname !== "localhost") throw new Error("IIA_PUBLIC_URL must use HTTPS.");
   return publicUrl;
