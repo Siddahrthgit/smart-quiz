@@ -1,6 +1,7 @@
 import { Router, Request } from "express";
 import rateLimit from "express-rate-limit";
 import { requireAuth } from "../middleware/auth.middleware";
+import { validateKhaltiLookup, type KhaltiLookupPayload } from "../payments/khalti-verification";
 import {
   attachKhaltiCheckout,
   completeKhaltiOrder,
@@ -62,9 +63,7 @@ async function lookupKhaltiPayment(pidx: string) {
     body: JSON.stringify({ pidx }),
     signal: AbortSignal.timeout(12000),
   });
-  const payload = await response.json().catch(() => ({})) as {
-    pidx?: string; total_amount?: number; purchase_order_id?: string; status?: string; transaction_id?: string; refunded?: boolean;
-  };
+  const payload = await response.json().catch(() => ({})) as KhaltiLookupPayload;
   if (!response.ok) {
     const error = new Error(`Khalti lookup failed with HTTP ${response.status}`);
     (error as Error & { status?: number }).status = 502;
@@ -80,19 +79,24 @@ async function verifyAndFulfil(pidx: string) {
   if (order.status !== "pending") return { result: order.status as "failed" | "verification_failed" | "creating", order };
 
   const payment = await lookupKhaltiPayment(pidx);
-  if (payment.pidx !== pidx || (payment.purchase_order_id && payment.purchase_order_id !== order.purchaseOrderId) || Number(payment.total_amount) !== order.amount || order.amount !== PLAN_AMOUNT || payment.refunded === true) {
+  const verification = validateKhaltiLookup(payment, {
+    pidx,
+    purchaseOrderId: order.purchaseOrderId,
+    amount: order.amount,
+  });
+  if (order.amount !== PLAN_AMOUNT || !verification.ok) {
     markKhaltiOrderFailed(order.id, true);
     return { result: "verification_failed" as const, order };
   }
-  if (payment.status === "Completed") {
-    const entitlement = completeKhaltiOrder(order.id, typeof payment.transaction_id === "string" ? payment.transaction_id : undefined);
+  if (verification.status === "Completed") {
+    const entitlement = completeKhaltiOrder(order.id, verification.transactionId);
     if (!entitlement) {
       markKhaltiOrderFailed(order.id, true);
       return { result: "verification_failed" as const, order };
     }
     return { result: "completed" as const, order };
   }
-  if (["Expired", "User canceled", "Refunded"].includes(payment.status || "")) {
+  if (["Expired", "User canceled", "Refunded"].includes(verification.status)) {
     markKhaltiOrderFailed(order.id);
     return { result: "failed" as const, order };
   }
