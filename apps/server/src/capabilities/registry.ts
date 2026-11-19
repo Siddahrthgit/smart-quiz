@@ -46,7 +46,7 @@ const definitions: CapabilityDefinition[] = [
     description: "Build a structured book manuscript from a bounded topic, audience, chapter count, and writing requirements.",
     category: "writing",
     status: "implemented",
-    endpoint: "POST /api/capabilities/IIA-0012/execute",
+    endpoint: "POST /api/projects/:projectId/jobs (requires explicit approval)",
     inputModes: ["text", "book-spec"],
     outputModes: ["markdown", "book-manuscript"],
     requiresAuthentication: true,
