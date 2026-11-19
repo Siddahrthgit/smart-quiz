@@ -19,8 +19,11 @@ test("book builder is executable and explicitly bound to its control plane", () 
   const bookAgent = agents.getAgent(capability.agentId);
   assert.ok(bookAgent);
   assert.equal(bookAgent.approvalRequired, true);
+  assert.equal(bookAgent.maxSteps, 1);
+  assert.equal(bookAgent.timeoutMs, 45000);
   assert.ok(bookAgent.allowedToolIds.includes("tool.gemini.book"));
   assert.ok(tools.getTool("tool.gemini.book"));
+  assert.equal(tools.getTool("tool.gemini.book").timeoutMs, 45000);
   assert.ok(workflows.getWorkflow(capability.workflowId));
 });
 
