@@ -15,10 +15,10 @@ const agents: readonly AgentDefinition[] = [
     name: "IIA Book Production Agent",
     version: "1.0.0",
     description: "Produces structured books from a bounded specification using Gemini and controlled chapter limits.",
-    allowedToolIds: ["tool.gemini.text"],
+    allowedToolIds: ["tool.gemini.book"],
     maxSteps: 8,
     timeoutMs: 120000,
-    approvalRequired: false,
+    approvalRequired: true,
   },
   {
     id: "agent.dia",
