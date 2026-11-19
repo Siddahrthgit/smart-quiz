@@ -45,7 +45,7 @@ jobs:
             -e DATA_FILE=/app/data/store.json \
             -e PAYMENTS_DATA_FILE=/app/data/payments.json \
             -e SQLITE_DATA_FILE=/app/data/iia.sqlite \
-            iia-ci sh -lc 'node apps/server/scripts/migrate-json-to-sqlite.cjs && node apps/server/scripts/migrate-sqlite-v2.cjs && chown node:node /app/data/iia.sqlite'
+            iia-ci sh -lc 'node apps/server/scripts/migrate-json-to-sqlite.cjs && node apps/server/scripts/migrate-sqlite-v2.cjs && node apps/server/scripts/migrate-sqlite-v3.cjs && chown node:node /app/data/iia.sqlite'
 
           docker run -d --name iia-ci -p 3000:3000 \
             -e NODE_ENV=production \
@@ -117,6 +117,12 @@ jobs:
           PROJECT_RESPONSE=$(curl --fail --silent -X POST http://127.0.0.1:3000/api/projects             -H "authorization: Bearer $TOKEN" -H 'content-type: application/json'             --data '{"workspaceId":"'"$USER_ID"'","name":"CI Project","projectType":"general","discipline":"engineering"}')
           PROJECT_ID=$(printf '%s' "$PROJECT_RESPONSE" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>process.stdout.write(JSON.parse(s).id || ""))')
           test -n "$PROJECT_ID"
+
+          CONTEXT_RESPONSE=$(curl --fail --silent -X POST "http://127.0.0.1:3000/api/projects/$PROJECT_ID/context"             -H "authorization: Bearer $TOKEN" -H 'content-type: application/json'             --data '{"kind":"note","title":"CI context","content":"Persistent project context works."}')
+          CONTEXT_ID=$(printf '%s' "$CONTEXT_RESPONSE" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>process.stdout.write(JSON.parse(s).id || ""))')
+          test -n "$CONTEXT_ID"
+          curl --fail --silent "http://127.0.0.1:3000/api/projects/$PROJECT_ID/context" -H "authorization: Bearer $TOKEN" >/tmp/iia-project-context.json
+          grep -q '"CI context"' /tmp/iia-project-context.json
 
           PROJECT_LIST_STATUS=$(curl --silent --show-error -o /tmp/iia-project-list.json -w "%{http_code}"             "http://127.0.0.1:3000/api/projects?workspaceId=$USER_ID"             -H "authorization: Bearer $TOKEN")
           test "$PROJECT_LIST_STATUS" = "200"
