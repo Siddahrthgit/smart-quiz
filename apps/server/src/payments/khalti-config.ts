@@ -7,6 +7,7 @@ export function resolveKhaltiApiBaseUrl(env: NodeJS.ProcessEnv = process.env): s
   try {
     const parsed = new URL(candidate);
     if (
+      (env.NODE_ENV === "production" && parsed.hostname !== "khalti.com") ||
       parsed.protocol !== "https:" ||
       !ALLOWED_KHALTI_HOSTS.has(parsed.hostname) ||
       parsed.pathname !== "/api/v2" ||
