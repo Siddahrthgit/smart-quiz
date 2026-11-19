@@ -151,6 +151,7 @@ jobs:
           docker compose run --rm --no-deps app node apps/server/scripts/migrate-json-to-sqlite.cjs
           docker compose run --rm --no-deps app node apps/server/scripts/migrate-sqlite-v2.cjs
           docker compose run --rm --no-deps app node apps/server/scripts/migrate-sqlite-v3.cjs
+          docker compose run --rm --no-deps app node apps/server/scripts/migrate-sqlite-v4.cjs
           docker compose up -d app
           docker compose ps
           healthy=false
