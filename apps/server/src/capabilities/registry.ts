@@ -43,7 +43,7 @@ const definitions: CapabilityDefinition[] = [
   {
     id: "IIA-0012",
     name: "AI Book Builder",
-    description: "Build a structured book manuscript from a bounded topic, audience, chapter count, and writing requirements.",
+    description: "Generate a concise short-form manuscript draft within Gemini output limits; full-length chapter-by-chapter publishing remains planned.",
     category: "writing",
     status: "implemented",
     endpoint: "POST /api/projects/:projectId/jobs (requires explicit approval)",
