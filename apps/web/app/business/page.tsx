@@ -223,7 +223,7 @@ export default function BusinessPage() {
         <details><summary>Can IIA connect to our current software?</summary><p>It depends on the tools, APIs, permissions, and security requirements. The first step checks what is feasible; no connector is promised before it is assessed.</p></details>
         <details><summary>Will AI always give the right answer?</summary><p>No. A reliable deployment includes testing, monitoring, escalation, and human review where mistakes matter. IIA should measure failure cases as well as successful ones.</p></details>
         <details><summary>Are AI usage and third-party fees included?</summary><p>Not by default. AI provider usage, software subscriptions, hosting, and other third-party fees are identified separately so you can understand the full cost.</p></details>
-        <details><summary>What happens after payment?</summary><p>Keep your Stripe receipt and contact IIA to confirm the scope and onboarding details. The payment does not automatically connect your business systems or grant access to third-party services.</p></details>
+        <details><summary>What happens after I contact IIA?</summary><p>IIA confirms whether the service is available, agrees a written scope and delivery conditions, and provides an official payment route only when fulfilment is ready. Online Stripe checkout is currently disabled.</p></details>
       </section>
 
       <footer className="business-footer"><a className="business-brand" href="/">IIA <span>BUSINESS</span></a><p>Useful AI. Clear scope. Measurable progress.</p><a href={instagramUrl} target="_blank" rel="noreferrer">Instagram: @integratediaa</a><div><a href="/#privacy">Privacy Policy</a><a href="/#terms">Terms of Use</a><a href="/#refund">Refund Policy</a></div></footer>
