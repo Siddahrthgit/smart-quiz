@@ -13,9 +13,9 @@ const tools: readonly ToolDefinition[] = [
     id: "tool.gemini.book",
     name: "Gemini book generation",
     version: "1.0.0",
-    description: "Generates bounded structured book content from a server-side book specification.",
+    description: "Generates a concise short-form manuscript draft within the shared Gemini provider output budget.",
     sideEffect: "none",
-    timeoutMs: 120000,
+    timeoutMs: 45000,
     retryable: true,
   },
   {
