@@ -60,7 +60,7 @@ export function buildEngineeringPrompt(input: CapabilityInput, mode: "boq"|"qaqc
     : "Produce a professional construction method statement or site progress report based only on supplied facts. Separate facts, assumptions, risks, dependencies and items requiring engineer/client approval.";
   return ["You are the IIA Engineering Agent.","Engineering outputs are decision-support drafts and require qualified engineer review before construction, payment, certification or contractual use.",task,
     `Project type: ${s.projectType||"not provided"}`,`Discipline: ${s.discipline||"civil"}`,`Standard/jurisdiction: ${s.standard||"not provided"} / ${s.jurisdiction||"not provided"}`,
-    `Requested deliverable: ${s.deliverable||mode}`,`Data: ${s.data||input.message}`,`Assumptions: ${s.assumptions||"State assumptions explicitly."}`,
+    `Requested deliverable: ${s.deliverable||mode}`,`Data: ${s.data||input.message}`,`Assumptions: ${s.assumptions||"State assumptions explicitly."}`,`Project context: ${input.projectContext?.map((x)=>`[${x.kind}] ${x.title}: ${x.content}`).join("\n") || "none provided"}`,
     "Return Markdown. Preserve units and source facts. Include a verification checklist and unresolved inputs."].join("\n");
 }
 
