@@ -60,8 +60,8 @@ export default function BusinessPage() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    if (params.get('checkout') === 'success') setCheckoutNotice('Stripe returned you here after checkout. Keep the Stripe receipt; IIA will confirm the service scope and onboarding details before work begins.');
-    if (params.get('checkout') === 'cancelled') setCheckoutNotice('Checkout was cancelled. No payment was completed through this checkout session. You can try again whenever you are ready.');
+    if (params.get('checkout') === 'success') setCheckoutNotice('A payment provider redirected you here. This redirect alone does not prove payment; IIA must verify the transaction before any service begins.');
+    if (params.get('checkout') === 'cancelled') setCheckoutNotice('The checkout was cancelled. Confirm payment status with the provider before retrying.');
   }, []);
 
   const briefing = [
@@ -83,28 +83,9 @@ export default function BusinessPage() {
     }
   }
 
-  async function startCheckout(productKey: OfferKey) {
-    const token = window.sessionStorage.getItem('iia_token') || '';
-    if (!token) { setCheckoutError('Sign in to IIA before starting checkout.'); return; }
-    setCheckoutLoading(productKey);
-    setCheckoutError('');
-    try {
-      const response = await fetch('/api/business/checkout', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', authorization: `Bearer ${token}` },
-        body: JSON.stringify({ productKey }),
-      });
-      const payload = await response.json();
-      if (!response.ok || typeof payload.url !== 'string') {
-        setCheckoutError(payload.message || 'Checkout could not be started. Please contact IIA.');
-        return;
-      }
-      window.location.assign(payload.url);
-    } catch {
-      setCheckoutError('Could not connect to checkout. Check your connection or contact IIA.');
-    } finally {
-      setCheckoutLoading(null);
-    }
+  function startCheckout(productKey: OfferKey) {
+    const offer = offers.find(item => item.key === productKey);
+    setCheckoutError(`${offer?.name || 'This service'} online checkout is temporarily disabled until verified payment fulfilment is implemented. Contact IIA to confirm scope and availability; do not send payment outside an official checkout.`);
   }
 
   function submitBrief(event: FormEvent<HTMLFormElement>) {
@@ -218,7 +199,7 @@ export default function BusinessPage() {
         <div className="business-section-heading">
           <p className="business-eyebrow">STRAIGHTFORWARD STARTING PRICES</p>
           <h2>Choose the level of help you need</h2>
-          <p>Prices are in USD. Larger builds, third-party subscriptions, AI usage, and unusual compliance needs are quoted separately before you commit.</p>
+          <p>These are optional human-delivered business services, not additional IIA Pro tiers. IIA Pro at NPR 1,500 per 30 days is the only paid platform subscription and includes all currently available platform capabilities. Larger builds, third-party subscriptions, AI usage, and unusual compliance needs are scoped separately.</p>
         </div>
         <div className="business-pricing-grid">
           {offers.map(offer => (
@@ -235,7 +216,7 @@ export default function BusinessPage() {
           ))}
         </div>
         {checkoutError && <p className="business-error" role="alert">{checkoutError} <a href={instagramUrl} target="_blank" rel="noreferrer">Contact IIA</a>.</p>}
-        <p className="business-payment-note">Payments are handled by Stripe Checkout when enabled. A successful payment reserves the selected service; implementation scope and start date are confirmed with you. No business data or AI provider credentials are collected on this page.</p>
+        <p className="business-payment-note">Online Stripe checkout is temporarily disabled until signed webhook verification, idempotent payment handling and service fulfilment are implemented. Contact IIA to agree scope and availability before any payment. No business data or AI provider credentials are collected on this page.</p>
       </section>
 
       <section className="business-faq-section">
