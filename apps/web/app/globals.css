@@ -1269,6 +1269,7 @@ html{scroll-behavior:smooth}
 .portal-plan-card ul{padding-left:19px;color:#d8cfc2;line-height:1.9;font-size:.88rem;margin:8px 0 22px}
 .portal-plan-card li::marker{color:#cbbba1}
 .portal-plan-card .portal-button{margin-top:auto;text-decoration:none}
-.portal-plan-card small{display:block;margin-top:14px;color:#a9a096;line-height:1.65;font-size:.75rem}\n.portal-pricing-note{max-width:600px;margin:16px auto 0;color:var(--portal-muted);font-size:.82rem;line-height:1.7;text-align:center}
+.portal-plan-card small{display:block;margin-top:14px;color:#a9a096;line-height:1.65;font-size:.75rem}
+.portal-pricing-note{max-width:600px;margin:16px auto 0;color:var(--portal-muted);font-size:.82rem;line-height:1.7;text-align:center}
 @media(max-width:900px){.portal-plan-grid{grid-template-columns:minmax(0,600px);justify-content:center}}
 @media(max-width:650px){.portal-plan-grid{grid-template-columns:1fr}.portal-plan-card>p{min-height:0}.portal-plan-card .portal-button{width:100%;justify-content:center}}
