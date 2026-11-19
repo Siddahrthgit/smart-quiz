@@ -45,6 +45,35 @@ test("SQLite runtime preserves store data and uses relational persistence", () =
     sourceDocumentId: "",
   });
 
+  // Exercise the production SQLite payment path, not only the JSON test adapter.
+  const paymentsModulePath = require.resolve("../dist/data/payments.store.js");
+  delete require.cache[paymentsModulePath];
+  const payments = require(paymentsModulePath);
+  const firstOrder = payments.createKhaltiOrder("u1");
+  assert.equal(firstOrder.amount, 150000);
+  assert.ok(payments.attachKhaltiCheckout(firstOrder.id, "sqlite-pidx-1", "https://test-pay.khalti.com/?pidx=sqlite-pidx-1"));
+  const firstEntitlement = payments.completeKhaltiOrder(firstOrder.id, "sqlite-txn-1");
+  assert.ok(firstEntitlement);
+  assert.equal(payments.hasActiveEntitlement("u1"), true);
+  const firstExpiry = firstEntitlement.expiresAt;
+  assert.equal(payments.completeKhaltiOrder(firstOrder.id, "sqlite-txn-1").expiresAt, firstExpiry);
+
+  const renewal = payments.createKhaltiOrder("u1");
+  assert.ok(payments.attachKhaltiCheckout(renewal.id, "sqlite-pidx-2", "https://test-pay.khalti.com/?pidx=sqlite-pidx-2"));
+  const renewedEntitlement = payments.completeKhaltiOrder(renewal.id, "sqlite-txn-2");
+  assert.equal(Date.parse(renewedEntitlement.expiresAt) - Date.parse(firstExpiry), 30 * 24 * 60 * 60 * 1000);
+  assert.equal(payments.findKhaltiOrderForUser(renewal.id, "another-user"), undefined);
+
+  const wrongPrice = payments.createKhaltiOrder("u1", 120000);
+  assert.ok(payments.attachKhaltiCheckout(wrongPrice.id, "sqlite-pidx-wrong-price", "https://test-pay.khalti.com/?pidx=sqlite-pidx-wrong-price"));
+  assert.equal(payments.completeKhaltiOrder(wrongPrice.id, "wrong-price-txn"), undefined);
+  assert.equal(payments.findKhaltiOrderForUser(wrongPrice.id, "u1").status, "pending");
+
+  delete require.cache[paymentsModulePath];
+  const reloadedPayments = require(paymentsModulePath);
+  assert.equal(reloadedPayments.getUserEntitlement("u1").expiresAt, renewedEntitlement.expiresAt);
+  assert.equal(reloadedPayments.findKhaltiOrderForUser(firstOrder.id, "u1").status, "completed");
+
   const check = spawnSync(process.execPath, ["-e", `
     const { DatabaseSync } = require("node:sqlite");
     const db = new DatabaseSync(process.env.SQLITE_DATA_FILE, { readOnly: true });
