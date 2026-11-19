@@ -71,7 +71,9 @@ jobs:
           grep -q '"ok":true' /tmp/iia-health.json
           docker exec iia-ci sh -lc 'command -v pdftoppm && command -v tesseract'
           curl --fail --silent http://127.0.0.1:3000/ >/tmp/iia-home.html
-          grep -q 'A smarter way to' /tmp/iia-home.html
+          grep -q 'Make intelligence' /tmp/iia-home.html
+          grep -q 'Browse AI Shop' /tmp/iia-home.html
+          grep -q 'NPR 1,500' /tmp/iia-home.html
           grep -q 'Personalized Workflow Dashboard' /tmp/iia-home.html
           grep -q 'Learning Platform' /tmp/iia-home.html
           grep -q 'Secure Payments' /tmp/iia-home.html
@@ -79,6 +81,15 @@ jobs:
           grep -q 'Download and Export' /tmp/iia-home.html
           grep -q 'Ready to transform the way you work?' /tmp/iia-home.html
           grep -q 'Start today' /tmp/iia-home.html
+
+          curl --fail --silent http://127.0.0.1:3000/shop >/tmp/iia-shop.html
+          grep -q 'Study notes and learning documents' /tmp/iia-shop.html
+          grep -q 'Tender, bidding and construction documents' /tmp/iia-shop.html
+          grep -q 'Online checkout and automated order tracking' /tmp/iia-shop.html
+
+          curl --fail --silent http://127.0.0.1:3000/support >/tmp/iia-support.html
+          grep -q 'IIA CUSTOMER CARE' /tmp/iia-support.html
+          grep -q 'Orders and delivery' /tmp/iia-support.html
 
           curl --fail --silent http://127.0.0.1:3000/business >/tmp/iia-business.html
           grep -q 'Make AI useful in your business' /tmp/iia-business.html
