@@ -67,6 +67,6 @@ test("book executor sends the validated specification as a readable prompt", asy
   assert.match(prompt, /Title: Civil Site Manual/);
   assert.match(prompt, /Chapter count: 8/);
   assert.match(prompt, /Maximum manuscript words: 1800/);
-  assert.match(prompt, /\nAudience:/);
-  assert.doesNotMatch(prompt, /\\\\nAudience:/);
+  assert.ok(prompt.includes("\nAudience:"));
+  assert.equal(prompt.includes("\\nAudience:"), false);
 });
