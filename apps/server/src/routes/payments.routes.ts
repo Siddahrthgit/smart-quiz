@@ -2,6 +2,7 @@ import { Router, Request } from "express";
 import rateLimit from "express-rate-limit";
 import { requireAuth } from "../middleware/auth.middleware";
 import { validateKhaltiLookup, type KhaltiLookupPayload } from "../payments/khalti-verification";
+import { resolveKhaltiApiBaseUrl } from "../payments/khalti-config";
 import {
   attachKhaltiCheckout,
   completeKhaltiOrder,
@@ -36,14 +37,8 @@ const PLAN_NAME = "IIA Pro - 30 days";
 
 function getKhaltiConfig() {
   const secretKey = process.env.KHALTI_SECRET_KEY;
-  const apiBase = (process.env.KHALTI_API_BASE_URL || "https://dev.khalti.com/api/v2").replace(/\/+$/, "");
-  if (!secretKey) return undefined;
-  try {
-    const parsed = new URL(apiBase);
-    if (parsed.protocol !== "https:" || !["dev.khalti.com", "khalti.com"].includes(parsed.hostname) || parsed.pathname !== "/api/v2") {
-      return undefined;
-    }
-  } catch { return undefined; }
+  const apiBase = resolveKhaltiApiBaseUrl();
+  if (!secretKey || !apiBase) return undefined;
   return { secretKey, apiBase };
 }
 
