@@ -203,23 +203,41 @@ export function claimNextJob(workerId:string) {
 
 export function completeJob(jobId:string,userId:string,artifactId?:string) {
   const db=open(); try {
-    db.prepare(`UPDATE jobs SET status='completed',output_artifact_id=?,completed_at=?,updated_at=? WHERE id=? AND user_id=? AND status='running'`)
-      .run(artifactId||null,now(),now(),jobId,userId);
+    db.exec("BEGIN IMMEDIATE");
+    const job=db.prepare("SELECT * FROM jobs WHERE id=? AND user_id=?").get(jobId,userId);
+    if(!job || job.status!=="running"){db.exec("ROLLBACK");return undefined;}
+    const timestamp=now();
+    const updated=db.prepare(`UPDATE jobs SET status='completed',output_artifact_id=?,completed_at=?,updated_at=?
+      WHERE id=? AND user_id=? AND status='running'`).run(artifactId||null,timestamp,timestamp,jobId,userId);
+    if(updated.changes!==1){db.exec("ROLLBACK");return undefined;}
+    db.prepare("INSERT INTO usage_events (id,user_id,workspace_id,job_id,capability_id,units,unit_type,created_at) VALUES (?,?,?,?,?,1,'job',?)")
+      .run(randomUUID(),userId,job.workspace_id,jobId,job.capability_id,timestamp);
+    db.prepare("INSERT INTO audit_events (id,actor_user_id,workspace_id,action,resource_type,resource_id,outcome,correlation_id,metadata_json,created_at) VALUES (?,?,?,?,?,?,?,?,?,?)")
+      .run(randomUUID(),userId,job.workspace_id,"job.completed","job",jobId,"success",job.correlation_id,
+        JSON.stringify({artifactId:artifactId||null}),timestamp);
+    db.exec("COMMIT");
     return getJob(jobId,userId);
-  } finally{db.close();}
+  } catch(error){try{db.exec("ROLLBACK");}catch{};throw error;} finally{db.close();}
 }
 
 export function failJob(jobId:string,userId:string,code:string,message:string,retry:boolean) {
   const db=open(); try {
+    db.exec("BEGIN IMMEDIATE");
     const job=db.prepare("SELECT * FROM jobs WHERE id=? AND user_id=?").get(jobId,userId);
-    if(!job)return undefined;
+    if(!job || job.status!=="running"){db.exec("ROLLBACK");return undefined;}
     const timestamp=now();
     const nextRetry=retry && job.attempt < job.max_attempts;
-    db.prepare(`UPDATE jobs SET status=?,failure_code=?,failure_message=?,available_at=?,updated_at=? WHERE id=? AND user_id=?`)
+    const updated=db.prepare(`UPDATE jobs SET status=?,failure_code=?,failure_message=?,available_at=?,updated_at=?
+      WHERE id=? AND user_id=? AND status='running'`)
       .run(nextRetry ? "retrying" : "failed",code,message,nextRetry ? new Date(Date.now()+Math.min(300000,2**job.attempt*1000)).toISOString() : timestamp,
         timestamp,jobId,userId);
+    if(updated.changes!==1){db.exec("ROLLBACK");return undefined;}
+    db.prepare("INSERT INTO audit_events (id,actor_user_id,workspace_id,action,resource_type,resource_id,outcome,correlation_id,metadata_json,created_at) VALUES (?,?,?,?,?,?,?,?,?,?)")
+      .run(randomUUID(),userId,job.workspace_id,nextRetry?"job.retry_scheduled":"job.failed","job",jobId,"failure",
+        job.correlation_id,JSON.stringify({failureCode:code,retryable:retry,retryScheduled:nextRetry}),timestamp);
+    db.exec("COMMIT");
     return getJob(jobId,userId);
-  } finally{db.close();}
+  } catch(error){try{db.exec("ROLLBACK");}catch{};throw error;} finally{db.close();}
 }
 
 export function recordUsage(input:{userId:string;workspaceId?:string;jobId?:string;capabilityId:string;units:number;unitType:"job"|"token"|"minute"|"file"|"demo"}) {
@@ -239,12 +257,19 @@ export function recordAudit(input:{actorUserId?:string;workspaceId?:string;actio
 
 export function approveJob(jobId:string,userId:string,approved:boolean) {
   const db=open(); try {
+    db.exec("BEGIN IMMEDIATE");
     const job=db.prepare("SELECT * FROM jobs WHERE id=? AND user_id=?").get(jobId,userId);
-    if(!job || !workspaceAccess(db,userId,job.workspace_id)) return undefined;
-    if(job.status!=="waiting_approval") throw new Error("Job is not waiting for approval.");
+    if(!job || !workspaceAccess(db,userId,job.workspace_id)){db.exec("ROLLBACK");return undefined;}
+    if(job.status!=="waiting_approval"){db.exec("ROLLBACK");throw new Error("Job is not waiting for approval.");}
     const next=approved?"queued":"cancelled";
-    db.prepare("UPDATE jobs SET status=?,available_at=?,updated_at=? WHERE id=?").run(next,now(),now(),jobId);
-    recordAudit({actorUserId:userId,workspaceId:job.workspace_id,action:approved?"job.approved":"job.rejected",resourceType:"job",resourceId:jobId,outcome:"success",correlationId:job.correlation_id});
+    const timestamp=now();
+    const updated=db.prepare("UPDATE jobs SET status=?,available_at=?,updated_at=? WHERE id=? AND user_id=? AND status='waiting_approval'")
+      .run(next,timestamp,timestamp,jobId,userId);
+    if(updated.changes!==1){db.exec("ROLLBACK");throw new Error("Job approval state changed; reload and try again.");}
+    db.prepare("INSERT INTO audit_events (id,actor_user_id,workspace_id,action,resource_type,resource_id,outcome,correlation_id,metadata_json,created_at) VALUES (?,?,?,?,?,?,?,?,?,?)")
+      .run(randomUUID(),userId,job.workspace_id,approved?"job.approved":"job.rejected","job",jobId,"success",
+        job.correlation_id,JSON.stringify({approved}),timestamp);
+    db.exec("COMMIT");
     return getJob(jobId,userId);
-  } finally{db.close();}
+  } catch(error){try{db.exec("ROLLBACK");}catch{};throw error;} finally{db.close();}
 }
