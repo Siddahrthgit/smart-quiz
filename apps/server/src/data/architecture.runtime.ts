@@ -51,6 +51,60 @@ export function createProject(input: {
   } finally { db.close(); }
 }
 
+export type ProjectContextRecord = {
+  id:string; projectId:string; userId:string; workspaceId:string; kind:"note"|"instruction"|"requirement"|"decision"|"memory";
+  title:string; content:string; createdAt:string; updatedAt:string;
+};
+
+function assertProjectAccess(db:any, projectId:string, userId:string) {
+  const p=db.prepare("SELECT id,workspace_id FROM projects WHERE id=? AND user_id=?").get(projectId,userId);
+  if(!p || !workspaceAccess(db,userId,p.workspace_id)) throw new Error("Project access denied.");
+  return p;
+}
+
+export function listProjectContext(projectId:string,userId:string) {
+  const db=open(); try {
+    const p=assertProjectAccess(db,projectId,userId);
+    return db.prepare("SELECT id,project_id AS projectId,user_id AS userId,workspace_id AS workspaceId,kind,title,content,created_at AS createdAt,updated_at AS updatedAt FROM project_context WHERE project_id=? ORDER BY updated_at DESC")
+      .all(p.id).map((x:any)=>x as ProjectContextRecord);
+  } finally { db.close(); }
+}
+
+export function createProjectContext(input:{projectId:string;userId:string;kind:ProjectContextRecord["kind"];title:string;content:string}) {
+  const db=open(); try {
+    const p=assertProjectAccess(db,input.projectId,input.userId);
+    if(!input.title.trim() || !input.content.trim()) throw new Error("Context title and content are required.");
+    if(input.title.length>200 || input.content.length>20000) throw new Error("Context exceeds allowed size.");
+    const id=randomUUID(), timestamp=now();
+    db.prepare("INSERT INTO project_context (id,project_id,user_id,workspace_id,kind,title,content,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?)")
+      .run(id,p.id,input.userId,p.workspace_id,input.kind,input.title.trim(),input.content.trim(),timestamp,timestamp);
+    return db.prepare("SELECT id,project_id AS projectId,user_id AS userId,workspace_id AS workspaceId,kind,title,content,created_at AS createdAt,updated_at AS updatedAt FROM project_context WHERE id=?").get(id);
+  } finally { db.close(); }
+}
+
+export function updateProjectContext(id:string,userId:string,input:{title?:string;content?:string;kind?:ProjectContextRecord["kind"]}) {
+  const db=open(); try {
+    const row=db.prepare("SELECT * FROM project_context WHERE id=? AND user_id=?").get(id,userId);
+    if(!row || !workspaceAccess(db,userId,row.workspace_id)) return undefined;
+    const title=typeof input.title==="string" ? input.title.trim() : row.title;
+    const content=typeof input.content==="string" ? input.content.trim() : row.content;
+    const kind=input.kind || row.kind;
+    if(!title || !content) throw new Error("Context title and content are required.");
+    if(title.length>200 || content.length>20000) throw new Error("Context exceeds allowed size.");
+    db.prepare("UPDATE project_context SET kind=?,title=?,content=?,updated_at=? WHERE id=? AND user_id=?").run(kind,title,content,now(),id,userId);
+    return db.prepare("SELECT id,project_id AS projectId,user_id AS userId,workspace_id AS workspaceId,kind,title,content,created_at AS createdAt,updated_at AS updatedAt FROM project_context WHERE id=?").get(id);
+  } finally { db.close(); }
+}
+
+export function deleteProjectContext(id:string,userId:string) {
+  const db=open(); try {
+    const row=db.prepare("SELECT * FROM project_context WHERE id=? AND user_id=?").get(id,userId);
+    if(!row || !workspaceAccess(db,userId,row.workspace_id)) return false;
+    db.prepare("DELETE FROM project_context WHERE id=? AND user_id=?").run(id,userId);
+    return true;
+  } finally { db.close(); }
+}
+
 export function listProjects(userId: string, workspaceId: string) {
   const db=open(); try {
     requireAccess(db,userId,workspaceId);
