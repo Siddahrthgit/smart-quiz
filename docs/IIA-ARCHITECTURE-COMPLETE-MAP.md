@@ -20,7 +20,7 @@ Gemini remains the only model provider. The current deployment remains a modular
 5. **AI provider:** shared server-side Gemini service; credentials remain server-side.
 6. **Persistence:** SQLite is the production backend; versioned migration and recovery scripts exist. Payment ledger writes now use targeted SQLite transactions. The broader legacy application store still uses snapshot-rewrite persistence and remains a concurrency risk.
 7. **Projects:** workspace-scoped projects, jobs, artifacts, verification, approvals, audit and usage records.
-8. **Commercial:** Khalti order creation, server-side lookup verification, idempotent 30-day entitlement fulfilment and server-side entitlement checks. Stripe Pro checkout remains disabled.
+8. **Commercial:** Khalti order creation, server-side lookup verification, idempotent 30-day entitlement fulfilment and server-side entitlement checks. All Stripe checkout (Pro and business services) remains disabled until signed webhook verification and verified fulfilment exist.
 9. **Artifacts:** generated file metadata, SHA-256/size verification and controlled download path checks. Book output is currently a JSON-wrapped Gemini response, not a formatted PDF/DOCX/EPUB book.
 10. **Deployment:** Docker, persistent volumes, Caddy/VPS topology and controlled migration/rollback runbook. Live VPS state is not verified by repository CI.
 
