@@ -24,7 +24,8 @@ async function execute(job: any) {
 
   try {
     const input = job.input || {};
-    let prompt = String(input.message || "");
+    const contextText = Array.isArray(input.projectContext) ? input.projectContext.map((x:any) => `[${x.kind}] ${x.title}: ${x.content}`).join("\n") : "";
+    let prompt = contextText ? `Project context:\n${contextText}\n\nUser task:\n${String(input.message || "")}` : String(input.message || "");
     const validated = validateCapabilityInput(input);
     if (job.capability_id === "IIA-0012") prompt = buildBookPrompt(validated);
     if (job.capability_id === "IIA-0013") prompt = buildEngineeringPrompt(validated, "boq");
