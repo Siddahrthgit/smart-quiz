@@ -47,7 +47,7 @@ const workflows: readonly WorkflowDefinition[] = [
 function validateWorkflow(workflow: WorkflowDefinition) {
   if (!workflow.id || !workflow.capabilityId || workflow.steps.length === 0) throw new Error("Invalid workflow definition.");
   const steps = [...workflow.steps].sort((a, b) => a.index - b.index);
-  let activeAgent: ReturnType<typeof getAgent>;
+  let activeAgent: ReturnType<typeof getAgent> = undefined;
   steps.forEach((step, position) => {
     if (step.index !== position || !step.targetId) throw new Error(`Workflow ${workflow.id} has invalid step ordering.`);
     if (step.kind === "approval" && step.targetId !== "approval.user_confirmation") {
