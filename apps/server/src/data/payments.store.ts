@@ -1,7 +1,20 @@
 import fs from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
-import { loadRuntimePayments, saveRuntimePayments, sqliteEnabled } from "./sqlite.runtime";
+import {
+  attachRuntimeKhaltiCheckout,
+  completeRuntimeKhaltiOrder,
+  createRuntimePaymentOrder,
+  getRuntimePaymentOrderByPidx,
+  getRuntimePaymentOrderForUser,
+  getRuntimeUserEntitlement,
+  loadRuntimePayments,
+  markRuntimeKhaltiOrderFailed,
+  saveRuntimePayments,
+  sqliteEnabled,
+} from "./sqlite.runtime";
+
+export const IIA_PRO_AMOUNT = 150000;
 
 export type KhaltiOrderStatus = "creating" | "pending" | "completed" | "failed" | "verification_failed";
 export type KhaltiPaymentOrder = {
@@ -63,21 +76,41 @@ function loadSnapshot(): PaymentSnapshot {
 const initial = loadSnapshot();
 export const paymentOrders: KhaltiPaymentOrder[] = initial.orders;
 export const userEntitlements: UserEntitlement[] = initial.entitlements;
-function save() { persist({ orders: paymentOrders, entitlements: userEntitlements }); }
 
-export function createKhaltiOrder(userId: string, amount = 150000): KhaltiPaymentOrder {
+function save() {
+  if (!sqliteEnabled()) persist({ orders: paymentOrders, entitlements: userEntitlements });
+}
+
+function refreshSqliteCache() {
+  if (!sqliteEnabled()) return;
+  const snapshot = loadRuntimePayments() as PaymentSnapshot;
+  paymentOrders.splice(0, paymentOrders.length, ...snapshot.orders);
+  userEntitlements.splice(0, userEntitlements.length, ...snapshot.entitlements);
+}
+
+export function createKhaltiOrder(userId: string, amount = IIA_PRO_AMOUNT): KhaltiPaymentOrder {
   const now = new Date().toISOString();
   const id = randomUUID();
   const order: KhaltiPaymentOrder = {
     id, userId, provider: "khalti", planKey: "iia_unlimited", amount, currency: "NPR",
     purchaseOrderId: `IIA-${id}`, status: "creating", createdAt: now, updatedAt: now,
   };
+  if (sqliteEnabled()) {
+    const created = createRuntimePaymentOrder(order) as KhaltiPaymentOrder;
+    refreshSqliteCache();
+    return created;
+  }
   paymentOrders.unshift(order);
   save();
   return order;
 }
 
 export function attachKhaltiCheckout(orderId: string, pidx: string, paymentUrl: string) {
+  if (sqliteEnabled()) {
+    const attached = attachRuntimeKhaltiCheckout(orderId, pidx, paymentUrl) as KhaltiPaymentOrder | undefined;
+    refreshSqliteCache();
+    return attached;
+  }
   const order = paymentOrders.find((item) => item.id === orderId);
   if (!order || order.status !== "creating" || paymentOrders.some((item) => item.id !== orderId && item.pidx === pidx)) return undefined;
   order.pidx = pidx;
@@ -89,6 +122,11 @@ export function attachKhaltiCheckout(orderId: string, pidx: string, paymentUrl: 
 }
 
 export function markKhaltiOrderFailed(orderId: string, verificationFailure = false) {
+  if (sqliteEnabled()) {
+    const updated = markRuntimeKhaltiOrderFailed(orderId, verificationFailure) as KhaltiPaymentOrder | undefined;
+    refreshSqliteCache();
+    return updated;
+  }
   const order = paymentOrders.find((item) => item.id === orderId);
   if (!order || order.status === "completed") return order;
   order.status = verificationFailure ? "verification_failed" : "failed";
@@ -98,14 +136,17 @@ export function markKhaltiOrderFailed(orderId: string, verificationFailure = fal
 }
 
 export function findKhaltiOrderByPidx(pidx: string) {
+  if (sqliteEnabled()) return getRuntimePaymentOrderByPidx(pidx) as KhaltiPaymentOrder | undefined;
   return paymentOrders.find((order) => order.provider === "khalti" && order.pidx === pidx);
 }
 
 export function findKhaltiOrderForUser(orderId: string, userId: string) {
+  if (sqliteEnabled()) return getRuntimePaymentOrderForUser(orderId, userId) as KhaltiPaymentOrder | undefined;
   return paymentOrders.find((order) => order.id === orderId && order.userId === userId);
 }
 
 export function getUserEntitlement(userId: string) {
+  if (sqliteEnabled()) return getRuntimeUserEntitlement(userId) as UserEntitlement | undefined;
   return userEntitlements.find((entitlement) => entitlement.userId === userId && entitlement.planKey === "iia_unlimited");
 }
 
@@ -115,14 +156,21 @@ export function hasActiveEntitlement(userId: string, now = Date.now()) {
 }
 
 /**
- * Fulfilment is synchronous and idempotent within the single Node API process.
- * Keep this service on one replica while the JSON ledger is in use.
+ * SQLite fulfilment is serialized in a BEGIN IMMEDIATE transaction and is
+ * idempotent across API processes. JSON mode remains for local compatibility
+ * and is not safe for multi-process production use.
  */
 export function completeKhaltiOrder(orderId: string, transactionId?: string) {
+  if (sqliteEnabled()) {
+    const entitlement = completeRuntimeKhaltiOrder(orderId, transactionId, IIA_PRO_AMOUNT) as UserEntitlement | undefined;
+    refreshSqliteCache();
+    return entitlement;
+  }
+
   const order = paymentOrders.find((item) => item.id === orderId);
   if (!order) return undefined;
   if (order.status === "completed") return getUserEntitlement(order.userId);
-  if (order.status !== "pending" || !order.pidx || order.amount !== 150000) return undefined;
+  if (order.status !== "pending" || !order.pidx || order.amount !== IIA_PRO_AMOUNT) return undefined;
 
   const now = Date.now();
   const existing = getUserEntitlement(order.userId);
