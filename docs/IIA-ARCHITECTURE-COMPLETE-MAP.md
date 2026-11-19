@@ -50,7 +50,7 @@ The 1,000-capability figure is a roadmap target, not the current number of execu
 
 ## Book Builder limitations
 
-The Book Builder now validates and retains its bounded specification, uses a declared book agent/tool/workflow, requires approval before project-job execution, and writes a verified job artifact.
+The Book Builder now validates and retains its bounded specification (1–8 short chapters, maximum 1,800 words), uses a declared book agent/tool/workflow, requires approval before project-job execution, and writes a verified job artifact. The shared Gemini service allows up to 3,000 output tokens per request, so this is a short-form draft rather than a full-length book.
 
 It is **not yet a complete book-production system**:
 - the worker performs one Gemini generation call, not a resumable chapter-by-chapter workflow
