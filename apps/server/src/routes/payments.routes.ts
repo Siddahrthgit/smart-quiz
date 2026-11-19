@@ -45,7 +45,14 @@ function getKhaltiConfig() {
 function getPublicUrl() {
   const publicUrl = (process.env.IIA_PUBLIC_URL || "https://integratedia.duckdns.org").replace(/\/+$/, "");
   const parsed = new URL(publicUrl);
-  if (parsed.protocol !== "https:" && parsed.hostname !== "localhost") throw new Error("IIA_PUBLIC_URL must use HTTPS.");
+  const localHost = ["localhost", "127.0.0.1", "[::1]"].includes(parsed.hostname);
+  if (parsed.username || parsed.password || parsed.search || parsed.hash) {
+    throw new Error("IIA_PUBLIC_URL must not contain credentials, query parameters or fragments.");
+  }
+  if (process.env.NODE_ENV === "production" && (parsed.protocol !== "https:" || localHost)) {
+    throw new Error("Production IIA_PUBLIC_URL must be a public HTTPS origin.");
+  }
+  if (parsed.protocol !== "https:" && !localHost) throw new Error("IIA_PUBLIC_URL must use HTTPS.");
   return publicUrl;
 }
 
