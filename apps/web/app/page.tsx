@@ -86,39 +86,30 @@ export default function HomePage() {
 
       <section className="portal-pricing" id="pricing">
         <div className="portal-section-heading">
-          <div className="portal-eyebrow">SIMPLE IIA ACCESS</div>
-          <h2>Start free. <span>Upgrade when you need more.</span></h2>
-          <p>Dia remains available without a paid subscription. Paid plans are subject to fair-use safeguards and verified payment status.</p>
+          <div className="portal-eyebrow">ONE IIA SUBSCRIPTION</div>
+          <h2>One plan. <span>Everything in IIA Pro.</span></h2>
+          <p>One paid subscription covers every IIA platform capability that is currently available. New capabilities are included as they become available; planned catalogue entries stay marked Coming Soon until implemented and verified.</p>
         </div>
         <div className="portal-plan-grid">
-          <article className="portal-plan-card">
-            <span className="portal-product-tag">FREE ACCESS</span>
-            <h3>Dia</h3>
-            <div className="portal-plan-price">Free</div>
-            <p>Ask questions, understand ideas, and get guidance from IIA’s Gemini-powered assistant.</p>
-            <ul><li>Dia chat without a paid subscription</li><li>Product guidance and general assistance</li><li>Fair-use rate limits apply</li></ul>
-            <a className="portal-button portal-button-quiet" href="#dia">Ask Dia <span>↘</span></a>
-          </article>
           <article className="portal-plan-card portal-plan-card-featured">
-            <span className="portal-product-tag">IIA PRO</span>
+            <span className="portal-product-tag">ONE COMPLETE PLAN</span>
             <h3>IIA Pro</h3>
-            <div className="portal-plan-price">NPR 1,200 <span>/ 30 days</span></div>
-            <p>For regular use of available IIA workspace, chat, review, and supported productivity features.</p>
-            <ul><li>30-day access after verified payment</li><li>Available Pro-enabled workflows</li><li>Fair-use and provider limits apply</li></ul>
-            <a className="portal-button portal-button-primary" href="/business/review">View Pro checkout <span>↗</span></a>
-            <small>Checkout availability depends on the server-side payment configuration. Only verified payments activate access.</small>
-          </article>
-          <article className="portal-plan-card">
-            <span className="portal-product-tag">PERSONALIZED SERVICE</span>
-            <h3>IIA Advanced</h3>
-            <div className="portal-plan-price">NPR 2,000 <span>/ month · proposed</span></div>
-            <p>Pro access plus personalized AI assistant and workflow configuration around your goals, style, and requirements.</p>
-            <ul><li>Includes the proposed Pro scope</li><li>Personalized learning and workflow setup</li><li>Custom requirements reviewed with you</li></ul>
-            <a className="portal-button portal-button-quiet" href="https://wa.me/9779844430032?text=Hello%20IIA%2C%20I%27m%20interested%20in%20IIA%20Advanced%20at%20NPR%202000%20per%20month.%20Please%20confirm%20scope%2C%20availability%2C%20and%20terms." target="_blank" rel="noreferrer">Discuss Advanced <span>↗</span></a>
-            <small>Proposed custom service. Advanced checkout, automatic entitlement, and delivery are not implemented yet; scope must be confirmed manually.</small>
+            <div className="portal-plan-price">NPR 1,500 <span>/ 30 days</span></div>
+            <p>All available IIA platform capabilities across Learn, Create, Implement, Business, Projects, and Dia in one subscription.</p>
+            <ul>
+              <li>All available Pro-enabled capabilities included</li>
+              <li>Dia assistant and supported workflows</li>
+              <li>Learning, creation, business and project workspaces</li>
+              <li>New Pro capabilities included as they become available</li>
+              <li>Fair-use, safety, provider-quota and file-size limits apply</li>
+            </ul>
+            <a className="portal-button portal-button-primary" href="/business/review">Open IIA Pro checkout <span>↗</span></a>
+            <small>30-day access activates only after server-side payment verification. Khalti is the supported one-time payment path when configured; recurring Stripe checkout remains disabled until verified webhook fulfilment exists.</small>
           </article>
         </div>
-      </section>      <section className="portal-services-teaser" id="spaces">
+        <p className="portal-pricing-note">A limited Dia preview may remain available without a subscription. IIA Pro is the only paid platform subscription. Custom human-delivered implementation and unavoidable third-party costs are scoped separately.</p>
+      </section>
+      <section className="portal-services-teaser" id="spaces">
         <div className="portal-services-copy">
           <div className="portal-eyebrow">CHOOSE YOUR SPACE</div>
           <h2>One platform. <span>Two spaces to do your best work.</span></h2>
