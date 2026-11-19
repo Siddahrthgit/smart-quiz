@@ -87,36 +87,24 @@ export default function HomePage() {
 
       <section className="portal-pricing" id="pricing">
         <div className="portal-section-heading">
-          <div className="portal-eyebrow">SIMPLE IIA ACCESS</div>
-          <h2>Start free. <span>Upgrade when you need more.</span></h2>
-          <p>Dia remains available without a paid subscription. Paid plans are subject to fair-use safeguards and verified payment status.</p>
+          <div className="portal-eyebrow">IIA PRO</div>
+          <h2>One platform. <span>One complete subscription.</span></h2>
+          <p>IIA Pro is the single paid IIA plan. All available Pro-enabled capabilities are included as they are released and verified.</p>
         </div>
         <div className="portal-plan-grid">
-          <article className="portal-plan-card">
-            <span className="portal-product-tag">FREE ACCESS</span>
-            <h3>Dia</h3>
-            <div className="portal-plan-price">Free</div>
-            <p>Ask questions, understand ideas, and get guidance from IIA’s Gemini-powered assistant.</p>
-            <ul><li>Dia chat without a paid subscription</li><li>Product guidance and general assistance</li><li>Fair-use rate limits apply</li></ul>
-            <a className="portal-button portal-button-quiet" href="#dia">Ask Dia <span>↘</span></a>
-          </article>
           <article className="portal-plan-card portal-plan-card-featured">
-            <span className="portal-product-tag">IIA PRO</span>
+            <span className="portal-product-tag">IIA PRO · 30 DAYS</span>
             <h3>IIA Pro</h3>
             <div className="portal-plan-price">NPR 1,500 <span>/ 30 days</span></div>
-            <p>Access to all currently released IIA Pro-enabled workspace, chat, review and productivity features. New capabilities are included as they are released and verified.</p>
-            <ul><li>30-day access after verified payment</li><li>All currently released Pro-enabled workflows</li><li>Fair-use and provider limits apply</li></ul>
-            <a className="portal-button portal-button-primary" href="/business/review">View Pro checkout <span>↗</span></a>
-            <small>Checkout availability depends on the server-side payment configuration. Only verified payments activate access.</small>
-          </article>
-          <article className="portal-plan-card">
-            <span className="portal-product-tag">PERSONALIZED SERVICE</span>
-            <h3>IIA Advanced</h3>
-            <div className="portal-plan-price">NPR 2,000 <span>/ month · proposed</span></div>
-            <p>Pro access plus personalized AI assistant and workflow configuration around your goals, style, and requirements.</p>
-            <ul><li>Includes the proposed Pro scope</li><li>Personalized learning and workflow setup</li><li>Custom requirements reviewed with you</li></ul>
-            <a className="portal-button portal-button-quiet" href="https://wa.me/9779844430032?text=Hello%20IIA%2C%20I%27m%20interested%20in%20IIA%20Advanced%20at%20NPR%202000%20per%20month.%20Please%20confirm%20scope%2C%20availability%2C%20and%20terms." target="_blank" rel="noreferrer">Discuss Advanced <span>↗</span></a>
-            <small>Proposed custom service. Advanced checkout, automatic entitlement, and delivery are not implemented yet; scope must be confirmed manually.</small>
+            <p>One subscription for available IIA capabilities across Dia, Learn, Create, Implement, Business, Projects, Engineering and supported workflows.</p>
+            <ul>
+              <li>All currently released Pro-enabled capabilities</li>
+              <li>Dia assistant and supported project workflows</li>
+              <li>New capabilities included as they become available and verified</li>
+              <li>Fair-use, safety, provider-quota and file-size limits apply</li>
+            </ul>
+            <a className="portal-button portal-button-primary" href="/business/review">Open IIA Pro checkout <span>↗</span></a>
+            <small>Access is activated only after server-side Khalti payment verification. Planned capabilities are not represented as working features.</small>
           </article>
         </div>
       </section>      <section className="portal-services-teaser" id="spaces">
@@ -178,7 +166,7 @@ export default function HomePage() {
             <h3>Privacy Policy</h3>
             <p><strong>Who runs IIA.</strong> Integrated Intelligence Agent (IIA) is operated by Siddhartha Yadav in Nepal. For support, contact IIA through the official WhatsApp or Instagram links provided on this website.</p>
             <p><strong>What we collect.</strong> Depending on the product and features you use, IIA may process account information such as your name and email address, chat messages and files you choose to submit, usage and technical information needed to operate and secure the service, and payment or transaction information required to provide paid services.</p>
-            <p><strong>AI and service providers.</strong> IIA uses Google Gemini for supported AI functions. Research requests may use web-grounding. Paid checkout may use Stripe when enabled. Payment providers can process payment information needed to complete transactions; IIA does not ask users to send card numbers through WhatsApp or ordinary chat.</p>
+            <p><strong>AI and service providers.</strong> IIA uses Google Gemini for supported AI functions. Research requests may use web-grounding. Khalti is the supported IIA Pro checkout provider. Stripe checkout is disabled until its verified subscription lifecycle is implemented. Payment providers can process payment information needed to complete transactions; IIA does not ask users to send card numbers through WhatsApp or ordinary chat.</p>
             <p><strong>How long data is kept.</strong> Account information is kept while the account is active and for a limited period after deletion where needed to complete deletion, maintain security, resolve disputes, or meet legal/accounting obligations. Chat and uploaded content is kept only for the period needed for the relevant product, session, security, troubleshooting, or other stated service purpose. Payment records may need to be retained for accounting, fraud prevention, chargeback handling, or legal obligations, while payment-method processing is handled by the applicable payment provider.</p>
             <p><strong>Your choices.</strong> You can request access, correction or deletion of personal information by contacting IIA. Requests may require verification of account ownership. Some records may need to be retained where required by law or necessary to establish, exercise, or defend legal claims.</p>
             <p><strong>Security.</strong> IIA uses reasonable technical and organizational measures appropriate to the service, but no internet service can guarantee absolute security.</p>
@@ -187,7 +175,7 @@ export default function HomePage() {
             <h3>Terms of Use</h3>
             <p><strong>Using IIA.</strong> You may use IIA for lawful personal, educational, professional, and business purposes. You must not use the service to commit fraud, impersonate others, interfere with the service, abuse rate limits, upload malicious material, violate another person's rights, or use AI output as a substitute for qualified professional judgment where the stakes require it.</p>
             <p><strong>AI output.</strong> IIA and Dia can make mistakes. You are responsible for reviewing outputs before relying on them, especially for engineering, construction, financial, legal, medical, security, employment, safety, or other high-impact decisions.</p>
-            <p><strong>Fair use.</strong> Standard IIA chat and multitasking are subject to the limits shown on the current plan and to reasonable abuse-prevention controls. Limits may change as the service and infrastructure develop. Advanced API calls, image or video generation, and third-party charges may be billed separately.</p>
+            <p><strong>Fair use.</strong> IIA features are subject to the limits shown on the current plan and to reasonable abuse-prevention controls. Limits may change as the service and infrastructure develop. Provider quotas, fair-use limits, and any separately disclosed third-party costs apply only where the relevant feature explicitly states them.</p>
             <p><strong>Subscriptions.</strong> IIA Pro pricing shown on this site is an expected launch price until checkout and plan enforcement are formally enabled. A subscription becomes active only when IIA confirms the applicable plan and payment. Cancellation stops future renewal according to the plan and checkout terms shown at purchase.</p>
             <p><strong>Service changes.</strong> IIA may add, remove, suspend, or change features, limits, service listings, and prices. Planned or Coming Soon catalogue entries are not promises that a standalone tool is already operational.</p>
             <p><strong>Governing law.</strong> These terms are intended to be governed by the applicable laws of Nepal, subject to any mandatory consumer protections or other rules that apply to a particular user or transaction.</p>
