@@ -29,7 +29,8 @@ const statusLimiter = rateLimit({
   message: { message: "Too many payment status checks. Please wait before trying again." },
 });
 
-const PLAN_AMOUNT = 150000;\nconst LEGACY_PLAN_AMOUNT = 120000;
+const PLAN_AMOUNT = 150000;
+const LEGACY_PLAN_AMOUNT = 120000;
 const PLAN_NAME = "IIA Pro Access - 30 days";
 
 function getKhaltiConfig() {
