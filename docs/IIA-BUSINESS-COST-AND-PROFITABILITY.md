@@ -8,8 +8,8 @@ Product boundary: IIA subscriptions and IIA Business implementation services are
 
 | Assumption | Monthly value |
 |---|---:|
-| Paying IIA Unlimited subscribers | 1,000 |
-| Subscription price per user | NPR 1,200 |
+| Paying IIA Pro subscribers | 1,000 |
+| Subscription price per user | NPR 1,500 |
 | Variable cost per subscriber | NPR 250 |
 | Fixed operating costs | NPR 5,000 |
 | Marketing budget | NPR 5,000 |
@@ -22,14 +22,14 @@ These are user-provided planning assumptions. The NPR 250 variable cost and NPR 
 
 | Measure | Monthly | Annualized |
 |---|---:|---:|
-| Subscription revenue | NPR 1,200,000 | NPR 14,400,000 |
+| Subscription revenue | NPR 1,500,000 | NPR 18,000,000 |
 | Variable costs (1,000 × NPR 250) | NPR 250,000 | NPR 3,000,000 |
 | Fixed operating costs | NPR 5,000 | NPR 60,000 |
 | Marketing | NPR 5,000 | NPR 60,000 |
 | Founder/staff compensation | NPR 0 | NPR 0 |
 | Total modeled costs | NPR 260,000 | NPR 3,120,000 |
-| Operating surplus before omitted costs | NPR 940,000 | NPR 11,280,000 |
-| Modeled surplus margin | 78.3% | 78.3% |
+| Operating surplus before omitted costs | NPR 1,240,000 | NPR 14,880,000 |
+| Modeled surplus margin | 82.7% | 82.7% |
 
 Formula:
 - Revenue = paying subscribers × monthly price.
@@ -42,27 +42,27 @@ The modeled surplus is not net profit. It excludes payment processing, tax, refu
 
 Illustrative fee assumptions only; these are not quoted processor rates.
 
-| Fee assumption | Monthly fees on NPR 1,200,000 | Surplus after modeled costs and fee |
+| Fee assumption | Monthly fees on NPR 1,500,000 | Surplus after modeled costs and fee |
 |---|---:|---:|
 | 0% | NPR 0 | NPR 940,000 |
-| 2% | NPR 24,000 | NPR 916,000 |
-| 3% | NPR 36,000 | NPR 904,000 |
-| 5% | NPR 60,000 | NPR 880,000 |
+| 2% | NPR 30,000 | NPR 1,210,000 |
+| 3% | NPR 45,000 | NPR 1,195,000 |
+| 5% | NPR 75,000 | NPR 1,165,000 |
 
 Confirm the payment provider's country eligibility, NPR support, settlement currency, foreign-exchange costs, recurring billing support, refunds, and tax reporting before selecting a live payment flow.
 
 ## 4. Variable-cost stress test
 
-Assuming 1,000 subscribers, NPR 1,200 price, and NPR 10,000 fixed-plus-marketing spend:
+Assuming 1,000 subscribers, NPR 1,500 price, and NPR 10,000 fixed-plus-marketing spend:
 
 | Variable cost per subscriber | Total variable costs | Monthly surplus before omitted costs |
 |---:|---:|---:|
-| NPR 250 | NPR 250,000 | NPR 940,000 |
-| NPR 400 | NPR 400,000 | NPR 790,000 |
-| NPR 600 | NPR 600,000 | NPR 590,000 |
-| NPR 900 | NPR 900,000 | NPR 290,000 |
-| NPR 1,100 | NPR 1,100,000 | NPR 90,000 |
-| NPR 1,200 | NPR 1,200,000 | -NPR 10,000 |
+| NPR 250 | NPR 250,000 | NPR 1,240,000 |
+| NPR 400 | NPR 400,000 | NPR 1,090,000 |
+| NPR 600 | NPR 600,000 | NPR 890,000 |
+| NPR 900 | NPR 900,000 | NPR 590,000 |
+| NPR 1,100 | NPR 1,100,000 | NPR 390,000 |
+| NPR 1,200 | NPR 1,200,000 | NPR 290,000 |\n| NPR 1,500 | NPR 1,500,000 | -NPR 10,000 |
 
 This demonstrates why actual per-user usage costs and fair-use controls matter. Heavy users may cost much more than average. "Unlimited" must not be represented as unlimited compute without clear fair-use terms, rate/concurrency controls, abuse prevention, and cost monitoring.
 
@@ -80,20 +80,20 @@ Example month with two NPR 50,000 implementation projects:
 - Project contribution before general overhead and tax: NPR 60,000.
 
 Combined illustrative month:
-- Subscription revenue: NPR 1,200,000.
+- Subscription revenue: NPR 1,500,000.
 - Implementation revenue: NPR 100,000.
-- Total revenue: NPR 1,300,000.
+- Total revenue: NPR 1,600,000.
 - Subscription-model costs: NPR 260,000.
 - Implementation delivery costs: NPR 40,000.
-- Surplus before payment fees, tax, additional overhead and compensation: NPR 1,000,000.
+- Surplus before payment fees, tax, additional overhead and compensation: NPR 1,300,000.
 
 Do not count this project revenue until a signed scope/order and payment are secured. Estimate each project's labor, third-party software, model use, deployment, maintenance, and support before quoting.
 
 ## 6. Break-even illustration
 
-With the stated NPR 250 variable cost and NPR 1,200 price, each subscriber contributes NPR 950 before payment fees and other omitted per-user expenses. With NPR 10,000 fixed and marketing costs, the simple model's break-even point is:
+With the stated NPR 250 variable cost and NPR 1,500 price, each subscriber contributes NPR 1,250 before payment fees and other omitted per-user expenses. With NPR 10,000 fixed and marketing costs, the simple model's break-even point is:
 
-NPR 10,000 ÷ NPR 950 = 10.53, or 11 paying subscribers.
+NPR 10,000 ÷ NPR 1,250 = 8, or 8 paying subscribers.
 
 This is a mathematical break-even under the stated assumptions only. Actual break-even will be higher after payment fees, taxes, support, customer acquisition, refunds, and real infrastructure costs.
 
