@@ -33,10 +33,10 @@ test("book specification fields are preserved and bounded", () => {
       title: "  Civil Site Manual  ",
       audience: "Site engineers",
       language: "English",
-      chapterCount: 12,
+      chapterCount: 8,
       style: "Practical",
       requirements: "Include field checklists",
-      maxWords: 40000,
+      maxWords: 1800,
     },
   });
   assert.deepEqual(input, {
@@ -45,13 +45,13 @@ test("book specification fields are preserved and bounded", () => {
       title: "Civil Site Manual",
       audience: "Site engineers",
       language: "English",
-      chapterCount: 12,
+      chapterCount: 8,
       style: "Practical",
       requirements: "Include field checklists",
-      maxWords: 40000,
+      maxWords: 1800,
     },
   });
-  assert.throws(() => validateCapabilityInput({ message: "book", bookSpec: { chapterCount: 31 } }), CapabilityExecutionError);
+  assert.throws(() => validateCapabilityInput({ message: "book", bookSpec: { chapterCount: 9 } }), CapabilityExecutionError);
   assert.throws(() => validateCapabilityInput({ message: "book", bookSpec: { title: "x".repeat(201) } }), CapabilityExecutionError);
 });
 
@@ -59,14 +59,14 @@ test("book executor sends the validated specification as a readable prompt", asy
   let prompt = "";
   await executeCapability("IIA-0012", {
     message: "Create a book",
-    bookSpec: { title: "Civil Site Manual", chapterCount: 8, maxWords: 18000 },
+    bookSpec: { title: "Civil Site Manual", chapterCount: 8, maxWords: 1800 },
   }, async (value) => {
     prompt = value;
     return { reply: "manuscript", sources: [], researched: false, model: "test-model" };
   });
   assert.match(prompt, /Title: Civil Site Manual/);
   assert.match(prompt, /Chapter count: 8/);
-  assert.match(prompt, /Maximum manuscript words: 18000/);
+  assert.match(prompt, /Maximum manuscript words: 1800/);
   assert.match(prompt, /\nAudience:/);
   assert.doesNotMatch(prompt, /\\\\nAudience:/);
 });
