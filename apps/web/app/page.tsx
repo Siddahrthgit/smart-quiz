@@ -5,8 +5,8 @@ import { FormEvent, useState } from 'react';
 type DiaSource = { title: string; url: string };
 type Message = { role: 'dia' | 'you'; text: string; sources?: DiaSource[] };
 const products = [
-  { name: 'IIA AI Workspace', tag: 'AI assistant', description: 'Ask questions, work with documents, get explanations, and turn complex tasks into manageable steps.', href: 'https://iia.duckdns.org', action: 'Open IIA', icon: '✦' },
-  { name: 'IIA Business', tag: 'For teams & companies', description: 'Practical AI implementation: workflow audits, review and rewrite, integration planning, and measurable business pilots.', href: 'https://iia.duckdns.org/business', action: 'Explore IIA Business', icon: '▦' },
+  { name: 'IIA AI Workspace', tag: 'AI assistant', description: 'Ask questions, work with documents, get explanations, and turn complex tasks into manageable steps.', href: 'https://dia4ai.com', action: 'Open IIA', icon: '✦' },
+  { name: 'IIA Business', tag: 'For teams & companies', description: 'Practical AI implementation: workflow audits, review and rewrite, integration planning, and measurable business pilots.', href: 'https://dia4ai.com/business', action: 'Explore IIA Business', icon: '▦' },
   { name: 'IIA Learn Space', tag: 'Study & exam practice', description: 'Turn study PDFs into practice questions, take quizzes, review answers, and build stronger study habits.', href: 'https://iiagenerate.duckdns.org', action: 'Open IIA Learn Space', icon: '▤' },
 ];
 
@@ -55,7 +55,7 @@ export default function HomePage() {
     <main className="portal-page">
       <header className="portal-nav">
         <a className="portal-brand" href="/" aria-label="Integrated Intelligence Agent home"><span className="portal-brand-mark">i</span><span><strong>IIA</strong><small>Integrated Intelligence Agent</small></span></a>
-        <nav aria-label="Main navigation"><a href="#products">Products</a><a href="/services">Services</a><a href="#pricing">Pricing</a><a href="#business">For Business</a><a href="#dia">Ask Dia</a><a className="portal-nav-cta" href="https://iia.duckdns.org">Open IIA <span>↗</span></a></nav>
+        <nav aria-label="Main navigation"><a href="#products">Products</a><a href="/services">Services</a><a href="#pricing">Pricing</a><a href="#business">For Business</a><a href="#dia">Ask Dia</a><a className="portal-nav-cta" href="https://dia4ai.com">Open IIA <span>↗</span></a></nav>
       </header>
 
       <section className="portal-hero">
@@ -64,7 +64,7 @@ export default function HomePage() {
           <div className="portal-eyebrow"><span className="portal-live-dot" /> INTEGRATED INTELLIGENCE AGENT</div>
           <h1>A smarter way to<br /><span>work, learn, and grow.</span></h1>
           <p>Personalized dashboards, secure payments, guided workflows, and seamless access to your data in one intelligent platform.</p>
-          <div className="portal-hero-actions"><a className="portal-button portal-button-primary" href="https://iia.duckdns.org">Explore IIA products. <span>↗</span></a><a className="portal-button portal-button-quiet" href="#dia">Not sure where to start? Ask Dia. <span>↘</span></a></div>
+          <div className="portal-hero-actions"><a className="portal-button portal-button-primary" href="https://dia4ai.com">Explore IIA products. <span>↗</span></a><a className="portal-button portal-button-quiet" href="#dia">Not sure where to start? Ask Dia. <span>↘</span></a></div>
           <div className="portal-proof"><span>✦</span> Your workflow. Your progress. Your growth.</div>
         </div>
         <div className="portal-hero-visual" aria-label="AI workspace illustration">
@@ -126,7 +126,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="portal-business" id="business"><div className="portal-business-art"><div className="portal-business-ring"/><div className="portal-business-center">IIA<span>BUSINESS</span></div><div className="portal-business-node node-a">Workflow</div><div className="portal-business-node node-b">AI tools</div><div className="portal-business-node node-c">Outcomes</div></div><div className="portal-business-copy"><div className="portal-eyebrow">BUILT FOR REAL-WORLD RESULTS</div><h2>Your business doesn’t need more AI hype. <span>It needs useful outcomes.</span></h2><p>IIA Business helps teams identify repetitive work, review and improve business materials, plan integrations, and test practical AI solutions with clear success measures.</p><ul><li>Start with one real business problem</li><li>Plan around tools and data you already use</li><li>Keep people in control and measure results</li></ul><a className="portal-button portal-button-primary" href="https://iia.duckdns.org/business">Explore IIA Business <span>↗</span></a></div></section>
+      <section className="portal-business" id="business"><div className="portal-business-art"><div className="portal-business-ring"/><div className="portal-business-center">IIA<span>BUSINESS</span></div><div className="portal-business-node node-a">Workflow</div><div className="portal-business-node node-b">AI tools</div><div className="portal-business-node node-c">Outcomes</div></div><div className="portal-business-copy"><div className="portal-eyebrow">BUILT FOR REAL-WORLD RESULTS</div><h2>Your business doesn’t need more AI hype. <span>It needs useful outcomes.</span></h2><p>IIA Business helps teams identify repetitive work, review and improve business materials, plan integrations, and test practical AI solutions with clear success measures.</p><ul><li>Start with one real business problem</li><li>Plan around tools and data you already use</li><li>Keep people in control and measure results</li></ul><a className="portal-button portal-button-primary" href="https://dia4ai.com/business">Explore IIA Business <span>↗</span></a></div></section>
 
       <section className="portal-platform" id="features">
         <div className="portal-section-heading">
@@ -151,7 +151,7 @@ export default function HomePage() {
         <div className="portal-eyebrow">YOUR NEXT STEP STARTS HERE</div>
         <h2>Ready to transform the way you work?</h2>
         <p>Bring your workflows, learning, and AI assistance together with IIA.</p>
-        <a className="portal-button portal-button-primary" href="https://iia.duckdns.org">Start today <span>↗</span></a>
+        <a className="portal-button portal-button-primary" href="https://dia4ai.com">Start today <span>↗</span></a>
       </section>
 
       <section className="portal-dia-section" id="dia"><div className="portal-dia-intro"><div className="portal-dia-avatar">d<span>✦</span></div><div className="portal-eyebrow">YOUR PRODUCT GUIDE</div><h2>Meet Dia.</h2><p>Not sure which product or service fits your task? Ask Dia to compare the options and guide you to the right starting point.</p><div className="portal-suggested"><span>Try asking</span><button type="button" onClick={() => setQuestion('How can IIA Business help a small company?')}>How can IIA help a business?</button><button type="button" onClick={() => setQuestion('What can I do with IIA Learn Space?')}>What can IIA Learn Space do?</button><button type="button" onClick={() => setQuestion('Which product should I start with?')}>Which product is right for me?</button></div></div>
@@ -200,7 +200,7 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-      <footer className="portal-footer"><a className="portal-brand" href="/"><span className="portal-brand-mark">i</span><span><strong>IIA</strong><small>Integrated Intelligence Agent</small></span></a><p>Your workflow. Your progress. Your growth.</p><div><a href="https://iia.duckdns.org">IIA</a><a href="https://iia.duckdns.org/business">IIA Business</a><a href="https://iiagenerate.duckdns.org">IIA Learn Space</a></div><div className="portal-footer-legal"><a href="#privacy">Privacy Policy</a><a href="#terms">Terms of Use</a><a href="#refund">Refund Policy</a><a href="#legal">Legal &amp; Privacy</a></div><small>© {new Date().getFullYear()} Integrated Intelligence Agent · Operated in Nepal</small></footer>
+      <footer className="portal-footer"><a className="portal-brand" href="/"><span className="portal-brand-mark">i</span><span><strong>IIA</strong><small>Integrated Intelligence Agent</small></span></a><p>Your workflow. Your progress. Your growth.</p><div><a href="https://dia4ai.com">IIA</a><a href="https://dia4ai.com/business">IIA Business</a><a href="https://iiagenerate.duckdns.org">IIA Learn Space</a></div><div className="portal-footer-legal"><a href="#privacy">Privacy Policy</a><a href="#terms">Terms of Use</a><a href="#refund">Refund Policy</a><a href="#legal">Legal &amp; Privacy</a></div><small>© {new Date().getFullYear()} Integrated Intelligence Agent · Operated in Nepal</small></footer>
     </main>
   );
 }
