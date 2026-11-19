@@ -33,6 +33,7 @@ const statusLimiter = rateLimit({
 });
 
 const PLAN_AMOUNT = IIA_PRO_AMOUNT;
+const LEGACY_PLAN_AMOUNT = 120000;
 const PLAN_NAME = "IIA Pro - 30 days";
 
 function getKhaltiConfig() {
@@ -43,7 +44,7 @@ function getKhaltiConfig() {
 }
 
 function getPublicUrl() {
-  const publicUrl = (process.env.IIA_PUBLIC_URL || "https://integratedia.duckdns.org").replace(/\/+$/, "");
+  const publicUrl = (process.env.IIA_PUBLIC_URL || "https://dia4ai.com").replace(/\/+$/, "");
   const parsed = new URL(publicUrl);
   const localHost = ["localhost", "127.0.0.1", "[::1]"].includes(parsed.hostname);
   if (parsed.username || parsed.password || parsed.search || parsed.hash) {
@@ -86,7 +87,7 @@ async function verifyAndFulfil(pidx: string) {
     purchaseOrderId: order.purchaseOrderId,
     amount: order.amount,
   });
-  if (order.amount !== PLAN_AMOUNT || !verification.ok) {
+  if (![PLAN_AMOUNT, LEGACY_PLAN_AMOUNT].includes(order.amount) || !verification.ok) {
     markKhaltiOrderFailed(order.id, true);
     return { result: "verification_failed" as const, order };
   }
