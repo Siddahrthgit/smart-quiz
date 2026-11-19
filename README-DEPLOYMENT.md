@@ -49,7 +49,7 @@ Create `.env` on the VPS. Never commit secrets or paste them into chat.
 - `GEMINI_API_KEY`: Gemini provider key; server-side only.
 - `GEMINI_MODEL`: optional approved Gemini model override.
 - `KHALTI_SECRET_KEY`: Khalti secret key, if enabling the 30-day Pro checkout.
-- `KHALTI_API_BASE_URL`: use the approved HTTPS Khalti API base (sandbox or production).
+- `KHALTI_API_BASE_URL`: required in production and must be an approved HTTPS Khalti API base. Development may default to the sandbox; production never silently falls back to the sandbox.
 - `IIA_PUBLIC_URL`: canonical HTTPS IIA return URL.
 - `TRUST_PROXY_HOPS=1` when the app is behind the single trusted Caddy proxy; adjust only after verifying the actual proxy chain.
 - `CORS_ORIGIN`: comma-separated explicit origins only if cross-origin browser access is required.
