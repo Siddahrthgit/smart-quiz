@@ -6,6 +6,9 @@ import { useMemo, useState } from 'react';
 type Item = { name: string; category: string; description: string; price: number; kind: 'Ready-made resource' | 'Custom service' };
 const items: Item[] = [
   { name: 'Study notes and learning documents', category: 'Study & learning', description: 'Structured notes, explanations, revision documents and learning resources. Ask support for the available titles and subjects.', price: 50, kind: 'Ready-made resource' },
+  { name: 'Ready-made books and study guides', category: 'Study & learning', description: 'Browse available book and guide titles. Availability, edition and final price are confirmed before ordering.', price: 100, kind: 'Ready-made resource' },
+  { name: 'Exam question sets and practice packs', category: 'Study & learning', description: 'Request available question sets and practice packs by subject, level or syllabus. The current catalogue is confirmed by support.', price: 100, kind: 'Ready-made resource' },
+  { name: 'Research and thesis reference packs', category: 'Research & writing', description: 'Ask for available research references, thesis templates and study materials. Academic work must remain your own.', price: 100, kind: 'Ready-made resource' },
   { name: 'Books and learning guides', category: 'Study & learning', description: 'Book and learning-guide writing or preparation, scoped to the requested subject and length.', price: 100, kind: 'Custom service' },
   { name: 'Exam question research', category: 'Study & learning', description: 'Research and organize practice or past-paper style questions for a specified subject and syllabus.', price: 100, kind: 'Custom service' },
   { name: 'Research and thesis support', category: 'Research & writing', description: 'Research organization, outlining, editing, formatting and document support. Final academic work must be reviewed and owned by the student.', price: 100, kind: 'Custom service' },
