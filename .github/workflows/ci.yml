@@ -91,6 +91,10 @@ jobs:
           grep -q 'IIA CUSTOMER CARE' /tmp/iia-support.html
           grep -q 'Orders and delivery' /tmp/iia-support.html
 
+          curl --fail --silent http://127.0.0.1:3000/business/review >/tmp/iia-pro.html
+          grep -q 'NPR 1,500' /tmp/iia-pro.html
+          grep -q 'Pay once with Khalti' /tmp/iia-pro.html
+
           curl --fail --silent http://127.0.0.1:3000/business >/tmp/iia-business.html
           grep -q 'Make AI useful in your business' /tmp/iia-business.html
 
