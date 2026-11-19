@@ -3,6 +3,7 @@ import path from "node:path";
 import { createHash } from "node:crypto";
 import { claimNextJob, completeJob, createArtifact, failJob, recordAudit, recordUsage, verifyArtifact } from "../data/architecture.runtime";
 import { generateGeminiText } from "../services/gemini.service";
+import { buildBookPrompt, validateCapabilityInput } from "../capabilities/executor";
 
 const workerId = `iia-worker-${process.pid}`;
 let running = false;
@@ -24,23 +25,7 @@ async function execute(job: any) {
     const input = job.input || {};
     let prompt = String(input.message || "");
     if (job.capability_id === "IIA-0012") {
-      const spec = input.bookSpec || {};
-      const chapters = Math.max(1, Math.min(Number(spec.chapterCount || 8), 8));
-      const maxWords = Math.max(300, Math.min(Number(spec.maxWords || 1500), 1800));
-      prompt = [
-        "You are the IIA Book Production Agent.",
-        "Create a concise short-form manuscript draft, not a full-length commercial publication or a mere outline.",
-        "Return Markdown only. Do not fabricate bibliography entries or claim professional certification.",
-        `Title: ${String(spec.title || "Untitled Book")}`,
-        `Audience: ${String(spec.audience || "general readers")}`,
-        `Language: ${String(spec.language || "English")}`,
-        `Chapter count: ${chapters}`,
-        `Style: ${String(spec.style || "clear, practical, structured")}`,
-        `Requirements: ${String(spec.requirements || input.message || "")}`,
-        `Maximum manuscript words: ${maxWords}`,
-        "Include a title page, contents, introduction, numbered short chapters, practical examples where appropriate, and a conclusion. Add a bibliography only when reading material is provided.",
-        "Stay within the requested word limit and model output capacity. Clearly label assumptions and limitations. Keep terminology consistent. If a full-length book is needed, state that chapter-by-chapter production is a separate next stage."
-      ].join("\n");
+      prompt = buildBookPrompt(validateCapabilityInput(input));
     }
     const result = await generateGeminiText(prompt);
     const body = JSON.stringify(result, null, 2);
