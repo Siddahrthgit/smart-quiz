@@ -5,6 +5,7 @@ const { resolveKhaltiApiBaseUrl } = require("../dist/payments/khalti-config.js")
 test("production requires an explicit Khalti API base URL", () => {
   assert.equal(resolveKhaltiApiBaseUrl({ NODE_ENV: "production" }), undefined);
   assert.equal(resolveKhaltiApiBaseUrl({ NODE_ENV: "production", KHALTI_API_BASE_URL: "https://khalti.com/api/v2" }), "https://khalti.com/api/v2");
+  assert.equal(resolveKhaltiApiBaseUrl({ NODE_ENV: "production", KHALTI_API_BASE_URL: "https://dev.khalti.com/api/v2" }), undefined);
 });
 
 test("development defaults to the Khalti sandbox", () => {
