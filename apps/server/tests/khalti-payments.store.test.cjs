@@ -42,6 +42,13 @@ test("Khalti fulfilment is idempotent and renewals extend access by 30 days", (t
   );
   assert.equal(store.findKhaltiOrderForUser(secondOrder.id, "another-user"), undefined);
 
+  // Existing pending NPR 1,200 orders remain verifiable during the price transition.
+  const legacyOrder = store.createKhaltiOrder("user-123", 120000);
+  store.attachKhaltiCheckout(legacyOrder.id, "pidx-legacy", "https://test-pay.khalti.com/?pidx=pidx-legacy");
+  const legacyEntitlement = store.completeKhaltiOrder(legacyOrder.id, "txn-legacy");
+  assert.ok(legacyEntitlement);
+  assert.equal(legacyOrder.status, "completed");
+
   delete require.cache[modulePath];
   const reloaded = require(modulePath);
   assert.equal(reloaded.paymentOrders.find((order) => order.id === firstOrder.id).status, "completed");
