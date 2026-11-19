@@ -69,7 +69,7 @@ Do not advertise formatted book exports or guaranteed full-length manuscripts un
 - Replayed fulfilment returns the existing entitlement rather than extending access again.
 - The wider application store still uses whole-snapshot delete/reinsert writes; migrate those domain mutations to targeted repositories before multi-process or high-concurrency operation.
 - Refunds, disputes, reconciliation, provider event history, automatic cancellation/expiry events and recurring subscription fulfilment remain incomplete.
-- Stripe Pro checkout remains disabled until signed webhook processing and idempotent entitlement fulfilment exist.
+- All Stripe checkout remains disabled until signed webhook processing, idempotent event handling, refunds/reconciliation and verified service/entitlement fulfilment exist.
 
 ## IIA World and capability notes
 
