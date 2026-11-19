@@ -6,7 +6,7 @@ import { CapabilityExecutionError, validateCapabilityInput } from "../capabiliti
 import { requireAuth } from "../middleware/auth.middleware";
 import { requireActiveIIAEntitlement } from "../middleware/entitlement.middleware";
 import {
-  createProject,listProjects,getProject,updateProject,createArtifact,getArtifact,verifyArtifact,createJob,getJob,listJobs,approveJob,
+  createProject,listProjects,getProject,updateProject,listProjectContext,createProjectContext,updateProjectContext,deleteProjectContext,createArtifact,getArtifact,verifyArtifact,createJob,getJob,listJobs,approveJob,
 } from "../data/architecture.runtime";
 
 const router=Router();
@@ -57,6 +57,32 @@ router.get("/artifacts/:artifactId/download",(req,res)=>{
   if(file!==root && !file.startsWith(root + path.sep))return res.status(403).json({message:"Artifact storage path is invalid."});
   if(!fs.existsSync(file))return res.status(404).json({message:"Artifact file not found."});
   return res.download(file,artifact.name);
+});
+
+router.get("/:id/context",(req,res)=>{
+  const uid=userId(req); if(!uid)return res.status(401).json({message:"Unauthorized"});
+  try{return res.json(listProjectContext(req.params.id,uid));}catch(e){return res.status(403).json({message:e instanceof Error?e.message:"Access denied."});}
+});
+
+router.post("/:id/context",(req,res)=>{
+  const uid=userId(req); if(!uid)return res.status(401).json({message:"Unauthorized"});
+  const kind=req.body?.kind;
+  if(!["note","instruction","requirement","decision","memory"].includes(kind))return res.status(400).json({message:"kind must be note, instruction, requirement, decision or memory."});
+  if(typeof req.body?.title!=="string"||typeof req.body?.content!=="string")return res.status(400).json({message:"title and content are required."});
+  try{return res.status(201).json(createProjectContext({projectId:req.params.id,userId:uid,kind,title:req.body.title,content:req.body.content}));}
+  catch(e){return res.status(400).json({message:e instanceof Error?e.message:"Context creation failed."});}
+});
+
+router.patch("/:id/context/:contextId",(req,res)=>{
+  const uid=userId(req); if(!uid)return res.status(401).json({message:"Unauthorized"});
+  try{return res.json(updateProjectContext(req.params.contextId,uid,{title:req.body?.title,content:req.body?.content,kind:req.body?.kind}) || {message:"Context not found."});}
+  catch(e){return res.status(400).json({message:e instanceof Error?e.message:"Context update failed."});}
+});
+
+router.delete("/:id/context/:contextId",(req,res)=>{
+  const uid=userId(req); if(!uid)return res.status(401).json({message:"Unauthorized"});
+  try{return deleteProjectContext(req.params.contextId,uid)?res.status(204).end():res.status(404).json({message:"Context not found."});}
+  catch(e){return res.status(400).json({message:e instanceof Error?e.message:"Context deletion failed."});}
 });
 
 router.get("/:id",(req,res)=>{
