@@ -71,7 +71,10 @@ jobs:
           grep -q '"ok":true' /tmp/iia-health.json
           docker exec iia-ci sh -lc 'command -v pdftoppm && command -v tesseract'
           curl --fail --silent http://127.0.0.1:3000/ >/tmp/iia-home.html
-          grep -q 'Make intelligence' /tmp/iia-home.html
+          echo "Home page smoke markers:"
+          for marker in "Make intelligence" "Browse AI Shop" "NPR 1,500" "Personalized Workflow Dashboard" "Learning Platform" "Secure Payments" "Built for Accessibility" "Download and Export" "Ready to transform the way you work?" "Start today"; do
+            grep -Fq "$marker" /tmp/iia-home.html || { echo "Missing home marker: $marker"; exit 1; }
+          done
           grep -q 'Browse AI Shop' /tmp/iia-home.html
           grep -q 'NPR 1,500' /tmp/iia-home.html
           grep -q 'Personalized Workflow Dashboard' /tmp/iia-home.html
@@ -139,12 +142,6 @@ jobs:
             --data '{"workspaceId":"'"$USER_ID"'","action":"forged","resourceType":"job","resourceId":"fake","outcome":"success"}')
           test "$CLIENT_AUDIT_WRITE_STATUS" = "404"
 
-          CLIENT_AUDIT_WRITE_STATUS=$(curl --silent --show-error -o /tmp/iia-client-audit.json -w "%{http_code}" \
-            -X POST http://127.0.0.1:3000/api/projects/audit \
-            -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' \
-            --data '{"workspaceId":"'"$USER_ID"'","action":"forged","resourceType":"job","resourceId":"fake","outcome":"success"}')
-          test "$CLIENT_AUDIT_WRITE_STATUS" = "404"
-
           INVALID_ACCEPTANCE_STATUS=$(curl --silent --show-error -o /tmp/iia-project-acceptance.json -w "%{http_code}"             -X PATCH "http://127.0.0.1:3000/api/projects/$PROJECT_ID"             -H "authorization: Bearer $TOKEN" -H 'content-type: application/json'             --data '{"acceptanceStatus":"approved"}')
           test "$INVALID_ACCEPTANCE_STATUS" = "400"
 
@@ -191,7 +188,7 @@ jobs:
           test "$UNAUTH_CHAT_STATUS" = "401"
 
           curl --fail --silent http://127.0.0.1:3000/api/capabilities >/tmp/iia-capabilities.json
-          grep -q '"registered":11' /tmp/iia-capabilities.json
+          grep -q '"registered":12' /tmp/iia-capabilities.json
 
           INVALID_CAPABILITY_INPUT_STATUS=$(curl --silent --show-error -o /tmp/iia-capability-invalid.json -w "%{http_code}" \
             -X POST http://127.0.0.1:3000/api/capabilities/IIA-0001/execute \
