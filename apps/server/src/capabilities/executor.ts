@@ -8,46 +8,86 @@ export class CapabilityExecutionError extends Error {
   }
 }
 
-export type CapabilityInput = { message: string; bookSpec?: {
-  title?: string; audience?: string; language?: string; chapterCount?: number;
-  style?: string; requirements?: string; maxWords?: number;
-} };
+export type BookSpecification = {
+  title?: string;
+  audience?: string;
+  language?: string;
+  chapterCount?: number;
+  style?: string;
+  requirements?: string;
+  maxWords?: number;
+};
+export type CapabilityInput = { message: string; bookSpec?: BookSpecification };
 export type CapabilityRunner = (message: string) => Promise<GeminiTextResult>;
+
+function boundedString(value: unknown, field: string, maxLength: number): string | undefined {
+  if (value === undefined) return undefined;
+  if (typeof value !== "string") throw new CapabilityExecutionError(`bookSpec.${field} must be text.`, 400);
+  const normalized = value.trim();
+  if (normalized.length > maxLength) throw new CapabilityExecutionError(`bookSpec.${field} exceeds ${maxLength} characters.`, 413);
+  return normalized;
+}
+
+function boundedInteger(value: unknown, field: string, minimum: number, maximum: number): number | undefined {
+  if (value === undefined) return undefined;
+  if (typeof value !== "number" || !Number.isInteger(value) || value < minimum || value > maximum) {
+    throw new CapabilityExecutionError(`bookSpec.${field} must be an integer from ${minimum} to ${maximum}.`, 400);
+  }
+  return value;
+}
 
 export function validateCapabilityInput(input: unknown): CapabilityInput {
   if (!input || typeof input !== "object" || Array.isArray(input)) {
     throw new CapabilityExecutionError("Capability input must be an object.", 400);
   }
-  const message = (input as Record<string, unknown>).message;
+  const record = input as Record<string, unknown>;
+  const message = record.message;
   if (typeof message !== "string" || !message.trim()) {
     throw new CapabilityExecutionError("A non-empty message is required.", 400);
   }
   if (message.trim().length > 8000) {
     throw new CapabilityExecutionError("Please keep each message under 8,000 characters.", 413);
   }
-  return { message: message.trim() };
+
+  if (record.bookSpec === undefined) return { message: message.trim() };
+  if (!record.bookSpec || typeof record.bookSpec !== "object" || Array.isArray(record.bookSpec)) {
+    throw new CapabilityExecutionError("bookSpec must be an object.", 400);
+  }
+  const spec = record.bookSpec as Record<string, unknown>;
+  return {
+    message: message.trim(),
+    bookSpec: {
+      title: boundedString(spec.title, "title", 200),
+      audience: boundedString(spec.audience, "audience", 300),
+      language: boundedString(spec.language, "language", 80),
+      chapterCount: boundedInteger(spec.chapterCount, "chapterCount", 1, 30),
+      style: boundedString(spec.style, "style", 300),
+      requirements: boundedString(spec.requirements, "requirements", 8000),
+      maxWords: boundedInteger(spec.maxWords, "maxWords", 1000, 50000),
+    },
+  };
 }
 
 const handlers: Record<string, (input: CapabilityInput, runner: CapabilityRunner) => Promise<GeminiTextResult>> = {
   "IIA-0001": async (input, runner) => runner(input.message),
   "IIA-0012": async (input, runner) => {
     const spec = input.bookSpec || {};
-    const chapters = Math.max(1, Math.min(Number(spec.chapterCount || 10), 30));
-    const maxWords = Math.max(1000, Math.min(Number(spec.maxWords || 25000), 50000));
+    const chapters = spec.chapterCount ?? 10;
+    const maxWords = spec.maxWords ?? 25000;
     const prompt = [
       "You are the IIA Book Production Agent.",
       "Create a coherent book manuscript, not an outline.",
       "Return Markdown only. Do not invent citations or claim professional certification.",
-      `Title: ${String(spec.title || "Untitled Book")}`,
-      `Audience: ${String(spec.audience || "general readers")}`,
-      `Language: ${String(spec.language || "English")}`,
+      `Title: ${spec.title || "Untitled Book"}`,
+      `Audience: ${spec.audience || "general readers"}`,
+      `Language: ${spec.language || "English"}`,
       `Chapter count: ${chapters}`,
-      `Style: ${String(spec.style || "clear, practical, structured")}`,
-      `Requirements: ${String(spec.requirements || input.message)}`,
+      `Style: ${spec.style || "clear, practical, structured"}`,
+      `Requirements: ${spec.requirements || input.message}`,
       `Maximum manuscript words: ${maxWords}`,
       "Include title page, contents, introduction, numbered chapters, practical examples where appropriate, conclusion, and references only when sources are actually supplied.",
-      "Clearly label assumptions and limitations. Keep terminology and facts consistent across chapters."
-    ].join("\\n");
+      "Clearly label assumptions and limitations. Keep terminology and facts consistent across chapters.",
+    ].join("\n");
     return runner(prompt);
   },
 };
