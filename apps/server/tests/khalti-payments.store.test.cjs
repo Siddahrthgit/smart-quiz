@@ -26,14 +26,16 @@ test("Khalti fulfilment is idempotent and renewals extend access by 30 days", (t
   const duplicateFulfilment = store.completeKhaltiOrder(firstOrder.id, "txn-first");
   assert.equal(duplicateFulfilment.expiresAt, firstExpiry);
 
-  const secondOrder = store.createKhaltiOrder("user-123", 120000);
+  // Every successful renewal must use the current IIA Pro price.
+  const secondOrder = store.createKhaltiOrder("user-123", 150000);
   store.attachKhaltiCheckout(secondOrder.id, "pidx-second", "https://test-pay.khalti.com/?pidx=pidx-second");
-  const duplicatePidxOrder = store.createKhaltiOrder("user-123", 120000);
+  const duplicatePidxOrder = store.createKhaltiOrder("user-123", 150000);
   assert.equal(
     store.attachKhaltiCheckout(duplicatePidxOrder.id, "pidx-first", "https://test-pay.khalti.com/?pidx=pidx-first"),
     undefined,
   );
   const renewedEntitlement = store.completeKhaltiOrder(secondOrder.id, "txn-second");
+  assert.ok(renewedEntitlement);
   assert.equal(
     Date.parse(renewedEntitlement.expiresAt) - Date.parse(firstExpiry),
     30 * 24 * 60 * 60 * 1000,
