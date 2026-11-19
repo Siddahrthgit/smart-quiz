@@ -68,28 +68,29 @@ export function validateCapabilityInput(input: unknown): CapabilityInput {
   };
 }
 
+export function buildBookPrompt(input: CapabilityInput): string {
+  const spec = input.bookSpec || {};
+  const chapters = spec.chapterCount ?? 8;
+  const maxWords = spec.maxWords ?? 1500;
+  return [
+    "You are the IIA Book Production Agent.",
+    "Create a concise short-form manuscript draft, not a full-length commercial publication or a mere outline.",
+    "Return Markdown only. Do not fabricate bibliography entries or claim professional certification.",
+    `Title: ${spec.title || "Untitled Book"}`,
+    `Audience: ${spec.audience || "general readers"}`,
+    `Language: ${spec.language || "English"}`,
+    `Chapter count: ${chapters}`,
+    `Style: ${spec.style || "clear, practical, structured"}`,
+    `Requirements: ${spec.requirements || input.message}`,
+    `Maximum manuscript words: ${maxWords}`,
+    "Include a title page, contents, introduction, numbered short chapters, practical examples where appropriate, and a conclusion. Add a bibliography only when reading material is provided.",
+    "Stay within the requested word limit and model output capacity. Clearly label assumptions and limitations. Keep terminology consistent. If a full-length book is needed, state that chapter-by-chapter production is a separate next stage.",
+  ].join("\n");
+}
+
 const handlers: Record<string, (input: CapabilityInput, runner: CapabilityRunner) => Promise<GeminiTextResult>> = {
   "IIA-0001": async (input, runner) => runner(input.message),
-  "IIA-0012": async (input, runner) => {
-    const spec = input.bookSpec || {};
-    const chapters = spec.chapterCount ?? 10;
-    const maxWords = spec.maxWords ?? 1500;
-    const prompt = [
-      "You are the IIA Book Production Agent.",
-      "Create a concise short-form manuscript draft, not a full-length commercial publication or a mere outline.",
-      "Return Markdown only. Do not fabricate bibliography entries or claim professional certification.",
-      `Title: ${spec.title || "Untitled Book"}`,
-      `Audience: ${spec.audience || "general readers"}`,
-      `Language: ${spec.language || "English"}`,
-      `Chapter count: ${chapters}`,
-      `Style: ${spec.style || "clear, practical, structured"}`,
-      `Requirements: ${spec.requirements || input.message}`,
-      `Maximum manuscript words: ${maxWords}`,
-      "Include a title page, contents, introduction, numbered short chapters, practical examples where appropriate, and a conclusion. Add a bibliography only when reading material is provided.",
-      "Stay within the requested word limit and model output capacity. Clearly label assumptions and limitations. Keep terminology consistent. If a full-length book is needed, state that chapter-by-chapter production is a separate next stage.",
-    ].join("\n");
-    return runner(prompt);
-  },
+  "IIA-0012": async (input, runner) => runner(buildBookPrompt(input)),
 };
 
 export async function executeCapability(
