@@ -78,25 +78,33 @@ export function validateCapabilityInput(input: unknown): CapabilityInput {
   }
 
   const engineeringSpec = validateEngineeringSpec(record.engineeringSpec);
-  const projectContext = Array.isArray(record.projectContext) ? record.projectContext.slice(0, 50).map((item:any) => ({kind:String(item?.kind||"note"), title:String(item?.title||"").slice(0,200), content:String(item?.content||"").slice(0,20000)})) : undefined;
-  if (record.bookSpec === undefined) return { message: message.trim(), engineeringSpec, projectContext };
+  const projectContext = Array.isArray(record.projectContext)
+    ? record.projectContext.slice(0, 50).map((item: any) => ({
+        kind: String(item?.kind || "note"),
+        title: String(item?.title || "").slice(0, 200),
+        content: String(item?.content || "").slice(0, 20000),
+      }))
+    : undefined;
+
+  const normalized: CapabilityInput = { message: message.trim() };
+  if (engineeringSpec !== undefined) normalized.engineeringSpec = engineeringSpec;
+  if (projectContext !== undefined) normalized.projectContext = projectContext;
+
+  if (record.bookSpec === undefined) return normalized;
   if (!record.bookSpec || typeof record.bookSpec !== "object" || Array.isArray(record.bookSpec)) {
     throw new CapabilityExecutionError("bookSpec must be an object.", 400);
   }
   const spec = record.bookSpec as Record<string, unknown>;
-  return {
-    message: message.trim(),
-    engineeringSpec,
-    bookSpec: {
-      title: boundedString(spec.title, "title", 200),
-      audience: boundedString(spec.audience, "audience", 300),
-      language: boundedString(spec.language, "language", 80),
-      chapterCount: boundedInteger(spec.chapterCount, "chapterCount", 1, 8),
-      style: boundedString(spec.style, "style", 300),
-      requirements: boundedString(spec.requirements, "requirements", 8000),
-      maxWords: boundedInteger(spec.maxWords, "maxWords", 300, 1800),
-    },
+  normalized.bookSpec = {
+    title: boundedString(spec.title, "title", 200),
+    audience: boundedString(spec.audience, "audience", 300),
+    language: boundedString(spec.language, "language", 80),
+    chapterCount: boundedInteger(spec.chapterCount, "chapterCount", 1, 8),
+    style: boundedString(spec.style, "style", 300),
+    requirements: boundedString(spec.requirements, "requirements", 8000),
+    maxWords: boundedInteger(spec.maxWords, "maxWords", 300, 1800),
   };
+  return normalized;
 }
 
 export function buildBookPrompt(input: CapabilityInput): string {
