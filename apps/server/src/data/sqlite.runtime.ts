@@ -191,7 +191,8 @@ export function markRuntimeKhaltiOrderFailed(orderId: string,verificationFailure
   } finally { db.close(); }
 }
 
-export function completeRuntimeKhaltiOrder(orderId: string,transactionId: string|undefined,expectedAmount: number) {
+export function completeRuntimeKhaltiOrder(orderId: string,transactionId: string|undefined,expectedAmount: number | number[]) {
+  const acceptedAmounts=Array.isArray(expectedAmount) ? expectedAmount : [expectedAmount];
   const db=openDatabase();
   try {
     db.exec("BEGIN IMMEDIATE");
@@ -202,7 +203,7 @@ export function completeRuntimeKhaltiOrder(orderId: string,transactionId: string
       db.exec("COMMIT");
       return existing;
     }
-    if (order.status!=="pending" || !order.pidx || order.amount!==expectedAmount) {
+    if (order.status!=="pending" || !order.pidx || !acceptedAmounts.includes(order.amount)) {
       db.exec("COMMIT");
       return undefined;
     }
@@ -215,9 +216,10 @@ export function completeRuntimeKhaltiOrder(orderId: string,transactionId: string
     const updatedAt=new Date(now).toISOString();
     const expiresAt=new Date(extensionStart+30*24*60*60*1000).toISOString();
 
+    const amountPlaceholders=acceptedAmounts.map(() => "?").join(",");
     const update=db.prepare(`UPDATE payment_orders SET status='completed',transaction_id=?,updated_at=?
-      WHERE id=? AND status='pending' AND pidx IS NOT NULL AND amount=?`)
-      .run(transactionId ?? null,updatedAt,orderId,expectedAmount);
+      WHERE id=? AND status='pending' AND pidx IS NOT NULL AND amount IN (${amountPlaceholders})`)
+      .run(transactionId ?? null,updatedAt,orderId,...acceptedAmounts);
     if (update.changes!==1) {
       db.exec("ROLLBACK");
       return undefined;
