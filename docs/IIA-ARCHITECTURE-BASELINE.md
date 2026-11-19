@@ -1,5 +1,7 @@
 # IIA Architecture Baseline and Completion Gates
 
+> **Historical snapshot:** This baseline records the 2026-11-11 state. For the current 2026-11-19 implementation and remaining blockers, use [`IIA-ARCHITECTURE-COMPLETE-MAP.md`](./IIA-ARCHITECTURE-COMPLETE-MAP.md). The baseline table below should not be read as the current branch state.
+
 **Audit date:** 2026-11-11  
 **Audited ref:** `main` at `222340caa5c1a7bbb0f9f39a104d0d866cb95655`  
 **Purpose:** Record what is actually present, separate implemented work from planned work, and define verifiable release gates. This is an evidence-based baseline, not a production certification.
