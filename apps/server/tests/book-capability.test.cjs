@@ -15,7 +15,11 @@ test("book builder is executable and explicitly bound to its control plane", () 
   assert.equal(capability.agentId, "agent.book");
   assert.equal(capability.workflowId, "workflow.book.production.v1");
   assert.equal(capability.verificationPolicy, "non_empty_text");
-  assert.ok(agents.getAgent(capability.agentId));
+  assert.equal(capability.endpoint, "POST /api/projects/:projectId/jobs (requires explicit approval)");
+  const bookAgent = agents.getAgent(capability.agentId);
+  assert.ok(bookAgent);
+  assert.equal(bookAgent.approvalRequired, true);
+  assert.ok(bookAgent.allowedToolIds.includes("tool.gemini.book"));
   assert.ok(tools.getTool("tool.gemini.book"));
   assert.ok(workflows.getWorkflow(capability.workflowId));
 });
@@ -24,6 +28,6 @@ test("book workflow is bounded", () => {
   const workflows = require("../dist/architecture/workflows.js");
   const workflow = workflows.getWorkflowForCapability("IIA-0012");
   assert.ok(workflow);
-  assert.deepEqual(workflow.steps.map((step) => step.kind), ["agent", "tool", "verification"]);
+  assert.deepEqual(workflow.steps.map((step) => step.kind), ["approval", "agent", "tool", "verification"]);
   assert.ok(workflow.maxDurationMs <= 120000);
 });
