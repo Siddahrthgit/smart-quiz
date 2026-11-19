@@ -170,6 +170,12 @@ jobs:
             -H 'content-type: application/json' --data '{"input":{"message":"hello"}}')
           test "$UNKNOWN_CAPABILITY_STATUS" = "404"
 
+          BOOK_DIRECT_EXECUTION_STATUS=$(curl --silent --show-error -o /tmp/iia-book-direct.json -w "%{http_code}" \
+            -X POST http://127.0.0.1:3000/api/capabilities/IIA-0012/execute \
+            -H 'content-type: application/json' --data '{"input":{"message":"create a book","bookSpec":{"title":"CI Book"}}}')
+          test "$BOOK_DIRECT_EXECUTION_STATUS" = "409"
+          grep -q 'IIA_HUMAN_APPROVAL_REQUIRED' /tmp/iia-book-direct.json
+
           UNCONFIGURED_CAPABILITY_STATUS=$(curl --silent --show-error -o /tmp/iia-capability-no-key.json -w "%{http_code}" \
             -X POST http://127.0.0.1:3000/api/capabilities/IIA-0001/execute \
             -H 'content-type: application/json' --data '{"input":{"message":"hello"}}')
