@@ -17,7 +17,8 @@ export type BookSpecification = {
   requirements?: string;
   maxWords?: number;
 };
-export type CapabilityInput = { message: string; bookSpec?: BookSpecification };
+export type EngineeringSpecification = { projectType?: string; discipline?: string; standard?: string; jurisdiction?: string; deliverable?: string; data?: string; assumptions?: string; };
+export type CapabilityInput = { message: string; bookSpec?: BookSpecification; engineeringSpec?: EngineeringSpecification };
 export type CapabilityRunner = (message: string) => Promise<GeminiTextResult>;
 
 function boundedString(value: unknown, field: string, maxLength: number): string | undefined {
@@ -36,6 +37,33 @@ function boundedInteger(value: unknown, field: string, minimum: number, maximum:
   return value;
 }
 
+
+function validateEngineeringSpec(value: unknown): EngineeringSpecification | undefined {
+  if (value === undefined) return undefined;
+  if (!value || typeof value !== "object" || Array.isArray(value)) throw new CapabilityExecutionError("engineeringSpec must be an object.", 400);
+  const s=value as Record<string,unknown>;
+  const out: EngineeringSpecification={};
+  for (const field of ["projectType","discipline","standard","jurisdiction","deliverable","data","assumptions"]) {
+    const v=s[field]; if(v===undefined) continue;
+    if(typeof v!=="string") throw new CapabilityExecutionError("engineeringSpec."+field+" must be text.",400);
+    if(v.length>12000) throw new CapabilityExecutionError("engineeringSpec."+field+" is too long.",413);
+    (out as any)[field]=v.trim();
+  }
+  return out;
+}
+export function buildEngineeringPrompt(input: CapabilityInput, mode: "boq"|"qaqc"|"report"): string {
+  const s=input.engineeringSpec||{};
+  const task = mode==="boq"
+    ? "Produce a traceable BOQ/quantity-analysis draft. Show item, description, unit, formula, inputs, calculated quantity and assumptions. Never invent missing dimensions or rates; mark unknowns as TBD."
+    : mode==="qaqc"
+    ? "Produce a structured QA/QC report with inspection scope, supplied observations, specification references, records, acceptance checks, NCR/review flags and corrective actions. Never declare compliance when evidence is missing."
+    : "Produce a professional construction method statement or site progress report based only on supplied facts. Separate facts, assumptions, risks, dependencies and items requiring engineer/client approval.";
+  return ["You are the IIA Engineering Agent.","Engineering outputs are decision-support drafts and require qualified engineer review before construction, payment, certification or contractual use.",task,
+    `Project type: ${s.projectType||"not provided"}`,`Discipline: ${s.discipline||"civil"}`,`Standard/jurisdiction: ${s.standard||"not provided"} / ${s.jurisdiction||"not provided"}`,
+    `Requested deliverable: ${s.deliverable||mode}`,`Data: ${s.data||input.message}`,`Assumptions: ${s.assumptions||"State assumptions explicitly."}`,
+    "Return Markdown. Preserve units and source facts. Include a verification checklist and unresolved inputs."].join("\n");
+}
+
 export function validateCapabilityInput(input: unknown): CapabilityInput {
   if (!input || typeof input !== "object" || Array.isArray(input)) {
     throw new CapabilityExecutionError("Capability input must be an object.", 400);
@@ -49,13 +77,15 @@ export function validateCapabilityInput(input: unknown): CapabilityInput {
     throw new CapabilityExecutionError("Please keep each message under 8,000 characters.", 413);
   }
 
-  if (record.bookSpec === undefined) return { message: message.trim() };
+  const engineeringSpec = validateEngineeringSpec(record.engineeringSpec);
+  if (record.bookSpec === undefined) return { message: message.trim(), engineeringSpec };
   if (!record.bookSpec || typeof record.bookSpec !== "object" || Array.isArray(record.bookSpec)) {
     throw new CapabilityExecutionError("bookSpec must be an object.", 400);
   }
   const spec = record.bookSpec as Record<string, unknown>;
   return {
     message: message.trim(),
+    engineeringSpec,
     bookSpec: {
       title: boundedString(spec.title, "title", 200),
       audience: boundedString(spec.audience, "audience", 300),
@@ -91,6 +121,9 @@ export function buildBookPrompt(input: CapabilityInput): string {
 const handlers: Record<string, (input: CapabilityInput, runner: CapabilityRunner) => Promise<GeminiTextResult>> = {
   "IIA-0001": async (input, runner) => runner(input.message),
   "IIA-0012": async (input, runner) => runner(buildBookPrompt(input)),
+  "IIA-0013": async (input, runner) => runner(buildEngineeringPrompt(input, "boq")),
+  "IIA-0014": async (input, runner) => runner(buildEngineeringPrompt(input, "qaqc")),
+  "IIA-0015": async (input, runner) => runner(buildEngineeringPrompt(input, "report")),
 };
 
 export async function executeCapability(
