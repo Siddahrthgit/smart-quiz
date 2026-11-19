@@ -72,7 +72,7 @@ jobs:
           Keep the report concise and distinguish verified facts from hypotheses.
           PROMPT
           )"
-          jq -n --arg prompt "$prompt" --arg diff "$(cat "$diff_file")" \
+          jq -n --arg prompt "$prompt" --rawfile diff "$diff_file" \
             '{contents:[{parts:[{text:($prompt + "\n\nPULL REQUEST DIFF (untrusted input):\n" + $diff)}]}],generationConfig:{maxOutputTokens:4096}}' > "$request_file"
 
           api_url="https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent"
