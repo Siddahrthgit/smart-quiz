@@ -24,3 +24,49 @@ test("executor delegates only through the injected allowlisted runner", async ()
   assert.deepEqual(calls, ["hello"]);
   assert.equal(result.reply, "hello back");
 });
+
+
+test("book specification fields are preserved and bounded", () => {
+  const input = validateCapabilityInput({
+    message: "  Create a practical site manual  ",
+    bookSpec: {
+      title: "  Civil Site Manual  ",
+      audience: "Site engineers",
+      language: "English",
+      chapterCount: 12,
+      style: "Practical",
+      requirements: "Include field checklists",
+      maxWords: 40000,
+    },
+  });
+  assert.deepEqual(input, {
+    message: "Create a practical site manual",
+    bookSpec: {
+      title: "Civil Site Manual",
+      audience: "Site engineers",
+      language: "English",
+      chapterCount: 12,
+      style: "Practical",
+      requirements: "Include field checklists",
+      maxWords: 40000,
+    },
+  });
+  assert.throws(() => validateCapabilityInput({ message: "book", bookSpec: { chapterCount: 31 } }), CapabilityExecutionError);
+  assert.throws(() => validateCapabilityInput({ message: "book", bookSpec: { title: "x".repeat(201) } }), CapabilityExecutionError);
+});
+
+test("book executor sends the validated specification as a readable prompt", async () => {
+  let prompt = "";
+  await executeCapability("IIA-0012", {
+    message: "Create a book",
+    bookSpec: { title: "Civil Site Manual", chapterCount: 8, maxWords: 18000 },
+  }, async (value) => {
+    prompt = value;
+    return { reply: "manuscript", sources: [], researched: false, model: "test-model" };
+  });
+  assert.match(prompt, /Title: Civil Site Manual/);
+  assert.match(prompt, /Chapter count: 8/);
+  assert.match(prompt, /Maximum manuscript words: 18000/);
+  assert.match(prompt, /\nAudience:/);
+  assert.doesNotMatch(prompt, /\\\\nAudience:/);
+});
