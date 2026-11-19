@@ -136,7 +136,7 @@ export default function HomePage() {
         </div>
         <div className="portal-platform-grid">
           <article><span>▦</span><h3>Personalized Workflow Dashboard</h3><h4>Your work, your progress, your way.</h4><p>Every user gets a dashboard tailored to their specific workflow. Clear instructions, saved data, and easy navigation make it simpler to stay on track and complete tasks with confidence. Whether you are managing work, learning, or handling daily responsibilities, everything is designed to support your progress.</p></article>
-          <article><span>◇</span><h3>Secure Payments</h3><h4>Simple, secure, and reliable payments.</h4><p>Make transactions with confidence through Stripe-powered payment solutions. Secure checkout is available when the payment integration is configured and enabled for your account.</p></article>
+          <article><span>◇</span><h3>Secure Payments</h3><h4>Simple, secure, and reliable payments.</h4><p>Make transactions with confidence through Server-verified payment processing through the currently enabled provider. Khalti checkout is available only when the server-side provider configuration is enabled and payment verification succeeds.</p></article>
           <article><span>✦</span><h3>Smart Assistance</h3><h4>Guidance that moves you forward.</h4><p>A personal assistant is built into the experience to help users understand next steps, stay informed, and navigate workflows with clarity. Dia helps reduce confusion and saves time across supported tasks.</p></article>
           <article><span>▤</span><h3>Learning Platform</h3><h4>Learn at your own pace.</h4><p>IIA Learn Space helps make education clear and organized. Users can work with study PDFs, practice questions, review answers, and track their learning progress.</p></article>
           <article><span>◉</span><h3>Built for Accessibility</h3><h4>Designed to be easy for everyone.</h4><p>We focus on creating a platform that is clear, accessible, and easy to understand, with intuitive design, simple navigation, and a responsive experience across devices.</p></article>
@@ -144,7 +144,7 @@ export default function HomePage() {
         </div>
         <div className="portal-key-features">
           <div><div className="portal-eyebrow">KEY FEATURES</div><h3>Everything you need <span>in one place.</span></h3></div>
-          <ul><li>Personal dashboard for every workflow</li><li>Clear, step-by-step guidance</li><li>Secure online payments through Stripe when enabled</li><li>Data saving and progress tracking</li><li>Download and export supported files</li><li>Personal assistant support from Dia</li><li>Structured learning platform</li><li>Accessible and user-friendly experience</li></ul>
+          <ul><li>Personal dashboard for every workflow</li><li>Clear, step-by-step guidance</li><li>Server-verified payments through the enabled provider</li><li>Data saving and progress tracking</li><li>Download and export supported files</li><li>Personal assistant support from Dia</li><li>Structured learning platform</li><li>Accessible and user-friendly experience</li></ul>
         </div>
       </section>
       <section className="portal-final-cta">
