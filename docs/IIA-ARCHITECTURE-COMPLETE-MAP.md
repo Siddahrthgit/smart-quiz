@@ -64,7 +64,7 @@ Do not advertise formatted book exports or guaranteed full-length manuscripts un
 ## Payment and data integrity
 
 - Canonical IIA Pro amount in the application payment service: NPR 1,500 (150,000 paisa units).
-- Khalti verification uses server-side provider lookup; browser return parameters alone do not grant access.
+- Khalti verification uses server-side provider lookup with exact pidx, purchase-order ID, amount, non-refunded status and transaction ID checks; production requires an explicit approved API base and never silently falls back to the sandbox. Browser return parameters alone do not grant access.
 - SQLite order creation, checkout attachment, failure updates and fulfilment use row-level SQL operations; entitlement renewal and order completion are committed in one `BEGIN IMMEDIATE` transaction.
 - Replayed fulfilment returns the existing entitlement rather than extending access again.
 - The wider application store still uses whole-snapshot delete/reinsert writes; migrate those domain mutations to targeted repositories before multi-process or high-concurrency operation.
