@@ -24,9 +24,10 @@ const workflows: readonly WorkflowDefinition[] = [
     capabilityId: "IIA-0012",
     maxDurationMs: 120000,
     steps: [
-      { index: 0, kind: "agent", targetId: "agent.book" },
-      { index: 1, kind: "tool", targetId: "tool.gemini.book" },
-      { index: 2, kind: "verification", targetId: "verification.non_empty_text" },
+      { index: 0, kind: "approval", targetId: "approval.user_confirmation" },
+      { index: 1, kind: "agent", targetId: "agent.book" },
+      { index: 2, kind: "tool", targetId: "tool.gemini.book" },
+      { index: 3, kind: "verification", targetId: "verification.non_empty_text" },
     ],
   },
   {
@@ -45,10 +46,28 @@ const workflows: readonly WorkflowDefinition[] = [
 
 function validateWorkflow(workflow: WorkflowDefinition) {
   if (!workflow.id || !workflow.capabilityId || workflow.steps.length === 0) throw new Error("Invalid workflow definition.");
-  for (const step of workflow.steps) {
-    if (step.kind === "agent" && !getAgent(step.targetId)) throw new Error(`Unknown agent ${step.targetId}.`);
-    if (step.kind === "tool" && !getTool(step.targetId)) throw new Error(`Unknown tool ${step.targetId}.`);
-  }
+  const steps = [...workflow.steps].sort((a, b) => a.index - b.index);
+  let activeAgent: ReturnType<typeof getAgent>;
+  steps.forEach((step, position) => {
+    if (step.index !== position || !step.targetId) throw new Error(`Workflow ${workflow.id} has invalid step ordering.`);
+    if (step.kind === "approval" && step.targetId !== "approval.user_confirmation") {
+      throw new Error(`Unknown approval gate ${step.targetId}.`);
+    }
+    if (step.kind === "agent") {
+      activeAgent = getAgent(step.targetId);
+      if (!activeAgent) throw new Error(`Unknown agent ${step.targetId}.`);
+    }
+    if (step.kind === "tool") {
+      const tool = getTool(step.targetId);
+      if (!tool) throw new Error(`Unknown tool ${step.targetId}.`);
+      if (!activeAgent || !activeAgent.allowedToolIds.includes(tool.id)) {
+        throw new Error(`Agent is not authorized to use tool ${step.targetId} in workflow ${workflow.id}.`);
+      }
+    }
+    if (step.kind === "verification" && step.targetId !== "verification.non_empty_text") {
+      throw new Error(`Unknown verification policy ${step.targetId}.`);
+    }
+  });
 }
 
 workflows.forEach(validateWorkflow);
