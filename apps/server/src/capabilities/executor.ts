@@ -60,10 +60,10 @@ export function validateCapabilityInput(input: unknown): CapabilityInput {
       title: boundedString(spec.title, "title", 200),
       audience: boundedString(spec.audience, "audience", 300),
       language: boundedString(spec.language, "language", 80),
-      chapterCount: boundedInteger(spec.chapterCount, "chapterCount", 1, 30),
+      chapterCount: boundedInteger(spec.chapterCount, "chapterCount", 1, 8),
       style: boundedString(spec.style, "style", 300),
       requirements: boundedString(spec.requirements, "requirements", 8000),
-      maxWords: boundedInteger(spec.maxWords, "maxWords", 1000, 50000),
+      maxWords: boundedInteger(spec.maxWords, "maxWords", 300, 1800),
     },
   };
 }
@@ -73,11 +73,11 @@ const handlers: Record<string, (input: CapabilityInput, runner: CapabilityRunner
   "IIA-0012": async (input, runner) => {
     const spec = input.bookSpec || {};
     const chapters = spec.chapterCount ?? 10;
-    const maxWords = spec.maxWords ?? 25000;
+    const maxWords = spec.maxWords ?? 1500;
     const prompt = [
       "You are the IIA Book Production Agent.",
-      "Create a coherent book manuscript, not an outline.",
-      "Return Markdown only. Do not invent citations or claim professional certification.",
+      "Create a concise short-form manuscript draft, not a full-length commercial publication or a mere outline.",
+      "Return Markdown only. Do not fabricate bibliography entries or claim professional certification.",
       `Title: ${spec.title || "Untitled Book"}`,
       `Audience: ${spec.audience || "general readers"}`,
       `Language: ${spec.language || "English"}`,
@@ -85,8 +85,8 @@ const handlers: Record<string, (input: CapabilityInput, runner: CapabilityRunner
       `Style: ${spec.style || "clear, practical, structured"}`,
       `Requirements: ${spec.requirements || input.message}`,
       `Maximum manuscript words: ${maxWords}`,
-      "Include title page, contents, introduction, numbered chapters, practical examples where appropriate, conclusion, and references only when sources are actually supplied.",
-      "Clearly label assumptions and limitations. Keep terminology and facts consistent across chapters.",
+      "Include a title page, contents, introduction, numbered short chapters, practical examples where appropriate, and a conclusion. Add a bibliography only when reading material is provided.",
+      "Stay within the requested word limit and model output capacity. Clearly label assumptions and limitations. Keep terminology consistent. If a full-length book is needed, state that chapter-by-chapter production is a separate next stage.",
     ].join("\n");
     return runner(prompt);
   },
