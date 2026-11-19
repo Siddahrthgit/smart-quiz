@@ -19,7 +19,7 @@
 - Khalti is the supported one-time payment path when `KHALTI_SECRET_KEY` and the approved API base URL are configured. The server verifies the provider lookup and grants access only after exact pidx, purchase-order, amount and transaction checks.
 - Khalti renewals are manual; there is no automatic recurring subscription.
 - All Stripe checkout is disabled until signed webhook verification, idempotent event handling, refunds/reconciliation and verified service/entitlement fulfilment are implemented.
-- The 1,000-item catalogue is a roadmap catalogue, not 1,000 live tools. The UI must keep planned entries marked Coming Soon.
+- The former 1,000-item catalogue target has been removed. IIA World must be generated from the actual capability registry and show only registered entries with truthful lifecycle status.
 - Book Builder is currently a bounded Gemini manuscript-draft workflow submitted as a project job with explicit approval. It does not yet provide chapter-by-chapter resumability or PDF/DOCX/EPUB export.
 - CAD/BIM, structural design, engineering drawings, BOQ and custom engineering delivery are not production-verified capabilities.
 
