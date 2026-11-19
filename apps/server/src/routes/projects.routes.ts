@@ -6,7 +6,7 @@ import { CapabilityExecutionError, validateCapabilityInput } from "../capabiliti
 import { requireAuth } from "../middleware/auth.middleware";
 import { requireActiveIIAEntitlement } from "../middleware/entitlement.middleware";
 import {
-  createProject,listProjects,getProject,updateProject,createArtifact,getArtifact,verifyArtifact,createJob,getJob,listJobs,approveJob,recordAudit,
+  createProject,listProjects,getProject,updateProject,createArtifact,getArtifact,verifyArtifact,createJob,getJob,listJobs,approveJob,
 } from "../data/architecture.runtime";
 
 const router=Router();
@@ -111,7 +111,8 @@ router.post("/:id/jobs",(req,res)=>{
 
 router.post("/jobs/:jobId/approval",(req,res)=>{
   const uid=userId(req);if(!uid)return res.status(401).json({message:"Unauthorized"});
-  try{const job=approveJob(req.params.jobId,uid,Boolean(req.body?.approved));return job?res.json(job):res.status(404).json({message:"Job not found."});}
+  if(typeof req.body?.approved!=="boolean")return res.status(400).json({message:"approved must be a boolean."});
+  try{const job=approveJob(req.params.jobId,uid,req.body.approved);return job?res.json(job):res.status(404).json({message:"Job not found."});}
   catch(e){return res.status(409).json({message:e instanceof Error?e.message:"Approval failed."});}
 });
 
@@ -133,9 +134,4 @@ router.post("/:id/artifacts",(req,res)=>{
   catch(e){return res.status(400).json({message:e instanceof Error?e.message:"Artifact creation failed."});}
 });
 
-router.post("/audit", (req,res)=>{
-  const uid=userId(req);if(!uid)return res.status(401).json({message:"Unauthorized"});
-  try{recordAudit({actorUserId:uid,workspaceId:req.body?.workspaceId,action:String(req.body?.action||"unknown"),resourceType:String(req.body?.resourceType||"unknown"),resourceId:String(req.body?.resourceId||"unknown"),outcome:req.body?.outcome==="denied"?"denied":req.body?.outcome==="failure"?"failure":"success",metadata:req.body?.metadata});return res.status(201).json({ok:true});}
-  catch(e){return res.status(400).json({message:e instanceof Error?e.message:"Audit record failed."});}
-});
 export default router;
