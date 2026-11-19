@@ -44,7 +44,7 @@ Illustrative fee assumptions only; these are not quoted processor rates.
 
 | Fee assumption | Monthly fees on NPR 1,500,000 | Surplus after modeled costs and fee |
 |---|---:|---:|
-| 0% | NPR 0 | NPR 940,000 |
+| 0% | NPR 0 | NPR 1,240,000 |
 | 2% | NPR 30,000 | NPR 1,210,000 |
 | 3% | NPR 45,000 | NPR 1,195,000 |
 | 5% | NPR 75,000 | NPR 1,165,000 |
@@ -62,7 +62,8 @@ Assuming 1,000 subscribers, NPR 1,500 price, and NPR 10,000 fixed-plus-marketing
 | NPR 600 | NPR 600,000 | NPR 890,000 |
 | NPR 900 | NPR 900,000 | NPR 590,000 |
 | NPR 1,100 | NPR 1,100,000 | NPR 390,000 |
-| NPR 1,200 | NPR 1,200,000 | NPR 290,000 |\n| NPR 1,500 | NPR 1,500,000 | -NPR 10,000 |
+| NPR 1,200 | NPR 1,200,000 | NPR 290,000 |
+| NPR 1,500 | NPR 1,500,000 | -NPR 10,000 |
 
 This demonstrates why actual per-user usage costs and fair-use controls matter. Heavy users may cost much more than average. "Unlimited" must not be represented as unlimited compute without clear fair-use terms, rate/concurrency controls, abuse prevention, and cost monitoring.
 
