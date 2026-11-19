@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { claimNextJob, completeJob, createArtifact, failJob, verifyArtifact } from "../data/architecture.runtime";
 import { generateGeminiText } from "../services/gemini.service";
 import { buildBookPrompt, validateCapabilityInput } from "../capabilities/executor";
+import { claimDueSchedules } from "../data/scheduler.runtime";
 
 const workerId = `iia-worker-${process.pid}`;
 let running = false;
@@ -56,6 +57,10 @@ async function execute(job: any) {
   }
 }
 
+function tickSchedules() {
+  try { claimDueSchedules(10); } catch (error) { console.error("IIA schedule tick failed", error instanceof Error ? error.message : "unknown error"); }
+}
+
 async function tick() {
   if (running) return;
   running = true;
@@ -72,7 +77,8 @@ async function tick() {
 export function startIiaWorker() {
   if (process.env.NODE_ENV === "test" || process.env.IIA_WORKER_DISABLED === "true" || (process.env.IIA_DATA_BACKEND || "json").trim().toLowerCase() !== "sqlite") return;
   const intervalMs = Math.max(500, Math.min(Number(process.env.IIA_WORKER_INTERVAL_MS || 1500), 10000));
+  tickSchedules();
   void tick();
-  const timer = setInterval(() => { void tick(); }, intervalMs);
+  const timer = setInterval(() => { tickSchedules(); void tick(); }, intervalMs);
   timer.unref?.();
 }
