@@ -96,7 +96,7 @@ export function createKhaltiOrder(userId: string, amount = IIA_PRO_AMOUNT): Khal
     purchaseOrderId: `IIA-${id}`, status: "creating", createdAt: now, updatedAt: now,
   };
   if (sqliteEnabled()) {
-    const created = createRuntimePaymentOrder(order) as KhaltiPaymentOrder;
+    const created = createRuntimePaymentOrder({ ...order, status: "creating" }) as KhaltiPaymentOrder;
     refreshSqliteCache();
     return created;
   }
