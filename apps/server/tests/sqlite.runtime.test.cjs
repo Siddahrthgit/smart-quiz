@@ -64,14 +64,20 @@ test("SQLite runtime preserves store data and uses relational persistence", () =
   assert.equal(Date.parse(renewedEntitlement.expiresAt) - Date.parse(firstExpiry), 30 * 24 * 60 * 60 * 1000);
   assert.equal(payments.findKhaltiOrderForUser(renewal.id, "another-user"), undefined);
 
-  const wrongPrice = payments.createKhaltiOrder("u1", 120000);
-  assert.ok(payments.attachKhaltiCheckout(wrongPrice.id, "sqlite-pidx-wrong-price", "https://test-pay.khalti.com/?pidx=sqlite-pidx-wrong-price"));
-  assert.equal(payments.completeKhaltiOrder(wrongPrice.id, "wrong-price-txn"), undefined);
-  assert.equal(payments.findKhaltiOrderForUser(wrongPrice.id, "u1").status, "pending");
+  // Pending NPR 1,200 orders created before the price change remain verifiable.
+  const legacyOrder = payments.createKhaltiOrder("u1", 120000);
+  assert.ok(payments.attachKhaltiCheckout(legacyOrder.id, "sqlite-pidx-legacy", "https://test-pay.khalti.com/?pidx=sqlite-pidx-legacy"));
+  const legacyEntitlement = payments.completeKhaltiOrder(legacyOrder.id, "legacy-txn");
+  assert.ok(legacyEntitlement);
+  assert.equal(payments.findKhaltiOrderForUser(legacyOrder.id, "u1").status, "completed");
+  assert.equal(
+    Date.parse(legacyEntitlement.expiresAt) - Date.parse(renewedEntitlement.expiresAt),
+    30 * 24 * 60 * 60 * 1000,
+  );
 
   delete require.cache[paymentsModulePath];
   const reloadedPayments = require(paymentsModulePath);
-  assert.equal(reloadedPayments.getUserEntitlement("u1").expiresAt, renewedEntitlement.expiresAt);
+  assert.equal(reloadedPayments.getUserEntitlement("u1").expiresAt, legacyEntitlement.expiresAt);
   assert.equal(reloadedPayments.findKhaltiOrderForUser(firstOrder.id, "u1").status, "completed");
 
   const check = spawnSync(process.execPath, ["-e", `
