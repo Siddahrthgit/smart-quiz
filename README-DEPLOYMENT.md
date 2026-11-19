@@ -1,67 +1,124 @@
-# Single-container deployment
+# IIA deployment and operations
 
-This branch packages the existing Next.js frontend and Express API into one Docker container. IIA and StudyPDF must remain separate services with separate data volumes and host ports.
+**Deployment model:** preserve the existing single-container modular monolith on the current VPS. IIA and StudyPDF remain separate containers, volumes and host ports. Production deployment is manual and must be approved after CI passes.
 
-## Implemented
+## Current runtime
 
-- Root `package-lock.json`; CI and Docker use `npm ci` for reproducible dependency installs.
-- Account signup/sign-in, JWT-protected chat and uploads, and per-account PDF ownership checks.
-- User, quiz, attempt, and upload metadata stored in a JSON file at `DATA_FILE` (default `/app/data/store.json`); uploaded bytes persist in the `uploads_data` Docker volume.
-- Gemini chat endpoint at `POST /api/chat`; configure `GEMINI_API_KEY` and optionally `GEMINI_MODEL`.
-- Trusted server-to-server companion endpoint at `POST /api/assistant/ask`, guarded by `IIA_SHARED_ASSISTANT_KEY`.
-- Selectable-text PDF extraction, page-indexed text, lightweight keyword-based page retrieval, and requested page citations in PDF answers.
-- Optional web research via Gemini Google Search grounding.
-- CI builds backend and frontend, builds the Docker image, and smoke-tests the container/API proxy.
+- Next.js web application and Express/TypeScript API run in the same Docker image.
+- Gemini is the only model provider. Keep credentials server-side in `.env`.
+- Production persistence is SQLite at `/app/data/iia.sqlite`; the JSON files are migration inputs and local compatibility storage, not the production source of truth.
+- Project metadata, durable jobs, artifacts, approval state, audit events and usage records use SQLite.
+- The payment ledger uses targeted SQLite operations in the current architecture branch. Order completion and 30-day entitlement renewal are committed together in a SQLite transaction.
+- The broader legacy user/quiz/document/spreadsheet store still uses snapshot-rewrite persistence in SQLite mode. It remains a concurrency/lost-update risk and must be migrated to targeted repositories before multi-process or high-concurrency operation.
+- Uploaded files and generated artifacts live under `/app/uploads`.
+- The worker processes only explicitly allowlisted capability IDs. A registered/planned catalogue item is not executable merely because it appears in the UI.
+
+## Product and payment boundaries
+
+- IIA Pro is NPR 1,500 for a 30-day entitlement.
+- Khalti is the supported one-time payment path when `KHALTI_SECRET_KEY` and the approved API base URL are configured. The server verifies the provider lookup and grants access only after exact pidx, purchase-order, amount and transaction checks.
+- Khalti renewals are manual; there is no automatic recurring subscription.
+- All Stripe checkout is disabled until signed webhook verification, idempotent event handling, refunds/reconciliation and verified service/entitlement fulfilment are implemented.
+- The 1,000-item catalogue is a roadmap catalogue, not 1,000 live tools. The UI must keep planned entries marked Coming Soon.
+- Book Builder is currently a bounded Gemini manuscript-draft workflow submitted as a project job with explicit approval. It does not yet provide chapter-by-chapter resumability or PDF/DOCX/EPUB export.
+- CAD/BIM, structural design, engineering drawings, BOQ and custom engineering delivery are not production-verified capabilities.
 
 ## Shared VPS port separation
 
-StudyPDF uses host port `3000`; IIA uses host port `3001`. Compose maps the IIA container's internal port 3000 to `127.0.0.1:3001` by default. This prevents an IIA deploy from trying to bind StudyPDF's port. Do not change IIA back to host port 3000 on the shared VPS.
+StudyPDF owns host port `3000`; IIA uses host port `3001`. Compose maps the IIA container's internal port 3000 to `127.0.0.1:3001` by default. Do not change IIA back to host port 3000 on the shared VPS.
 
-The reverse proxy should route `integratedia.duckdns.org` to `127.0.0.1:3001` and `studypdf.duckdns.org` to `127.0.0.1:3000`. Confirm these upstreams on the VPS before deployment; this repository does not edit the host reverse-proxy configuration.
+The reverse proxy should route:
+- `integratedia.duckdns.org` → `127.0.0.1:3001`
+- `studypdf.duckdns.org` → `127.0.0.1:3000`
 
-## Known limitations
+The repository deployment workflow verifies the pinned VPS SSH host fingerprint, but it does not edit Caddy configuration. Confirm the actual upstreams on the VPS before deployment.
 
-- Scanned-PDF OCR fallback uses Poppler + Tesseract (English), bounded to the first 10 pages. OCR quality varies.
-- PDF retrieval is keyword-based, not semantic search; long pages can be truncated. Model-generated citations should be checked against the source.
-- Multi-step task mode can make up to five provider calls per request and does not execute arbitrary tools or external actions.
-- User, quiz, and upload metadata use a JSON file, not a transactional database. It is suitable only for a small single-instance MVP.
-- This remains an MVP, not a security-audited production service.
+## Required production configuration
 
-## Configure and run
+Create `.env` on the VPS. Never commit secrets or paste them into chat.
 
-Create `.env` from `.env.example` on the host. Generate unique secrets locally with `openssl rand -base64 48`; do not share or commit them. For VPS deployment, configure GitHub Actions secrets `VPS_HOST` (hostname/IP only, no `https://`), `VPS_USER`, and `VPS_SSH_KEY` (the complete private SSH key). `VPS_SSH_PORT` is optional and defaults to `22` if your SSH service uses a different port.
+- `NODE_ENV=production`
+- `JWT_SECRET`: unique random secret, at least 32 bytes.
+- `IIA_DATA_BACKEND=sqlite`
+- `SQLITE_DATA_FILE=/app/data/iia.sqlite`
+- `DATA_FILE=/app/data/store.json` (retained as the controlled migration source/fallback path)
+- `PAYMENTS_DATA_FILE=/app/data/payments.json` (legacy payment migration source)
+- `UPLOADS_DIR=/app/uploads`
+- `PORT=5000`, `WEB_PORT=3000`
+- `API_PROXY_TARGET=http://127.0.0.1:5000`
+- `GEMINI_API_KEY`: Gemini provider key; server-side only.
+- `GEMINI_MODEL`: optional approved Gemini model override.
+- `KHALTI_SECRET_KEY`: Khalti secret key, if enabling the 30-day Pro checkout.
+- `KHALTI_API_BASE_URL`: use the approved HTTPS Khalti API base (sandbox or production).
+- `IIA_PUBLIC_URL`: canonical HTTPS IIA return URL.
+- `TRUST_PROXY_HOPS=1` when the app is behind the single trusted Caddy proxy; adjust only after verifying the actual proxy chain.
+- `CORS_ORIGIN`: comma-separated explicit origins only if cross-origin browser access is required.
+- `IIA_WORKER_DISABLED=true` only for a deliberate maintenance/test window.
+- `IIA_WORKER_INTERVAL_MS`: optional worker polling interval; defaults to a bounded 1.5 seconds.
+- `IIA_HOST_PORT=3001`: optional host-side port override. Do not set it to 3000 while StudyPDF uses that port.
+
+The production server refuses startup without a strong JWT secret, the SQLite backend and an existing SQLite database file.
+
+## Controlled migration and manual deployment
+
+The GitHub Actions deployment workflow is deliberately `workflow_dispatch` only. Do not deploy a feature branch directly. Merge only after the latest CI, frontend build, Docker build, smoke tests and security audit pass.
+
+On the VPS, preserve the current `.env`, data volume and uploads volume. The workflow:
+1. verifies the pinned ED25519 host fingerprint and SSH key
+2. checks for tracked local changes and free disk space
+3. fetches and fast-forwards `main`
+4. builds the app image
+5. stops only the IIA app for the short migration window
+6. runs `migrate-json-to-sqlite.cjs` and `migrate-sqlite-v2.cjs`
+7. starts the app and checks internal health plus the shared assistant validation response
+8. checks the public HTTPS health endpoint
+
+Manual equivalent commands, only during an approved maintenance window:
 
 ```sh
-docker compose config -q
-docker compose build
-docker compose up -d
-docker compose logs -f app
-curl -fsS http://127.0.0.1:3001/api/health
-```
-
-Compose binds IIA only to `127.0.0.1:3001` by default. The named volumes `uploads_data` and `iia_data` retain IIA uploaded bytes and records. Avoid `docker compose down -v` because it deletes both volumes.
-
-## Update on VPS
-
-```sh
+cd /home/deploy/iia
+git status --short
 git fetch origin
 git switch main
 git pull --ff-only origin main
 docker compose config -q
-docker compose build
-docker compose up -d
-docker compose logs --tail=200 app
+docker compose build app
+docker compose stop app
+docker compose run --rm --no-deps app node apps/server/scripts/migrate-json-to-sqlite.cjs
+docker compose run --rm --no-deps app node apps/server/scripts/migrate-sqlite-v2.cjs
+docker compose up -d app
+docker compose ps
+docker compose logs --tail=100 app
 curl -fsS http://127.0.0.1:3001/api/health
+curl -fsS https://integratedia.duckdns.org/api/health
 ```
 
-## Runtime variables
+Do not use `docker compose down -v`; it deletes named data volumes. Do not prune volumes or remove the old JSON backups as part of routine deployment.
 
-- `JWT_SECRET`: production-required, unique random value of at least 32 bytes.
-- `NODE_ENV=production`.
-- `API_PROXY_TARGET=http://127.0.0.1:5000`: internal Next.js rewrite target, not a browser setting.
-- `PORT=5000`, `WEB_PORT=3000`, `UPLOADS_DIR=/app/uploads`, and `DATA_FILE=/app/data/store.json` are set in Compose.
-- `IIA_HOST_PORT`: optional host-side IIA port override; defaults to `3001`. Do not set to `3000` while StudyPDF is running on that port.
-- `GEMINI_API_KEY`: required for chat, PDF Q&A, and web research; keep it server-side and never commit the real key.
-- `IIA_SHARED_ASSISTANT_KEY`: random secret of at least 32 bytes for trusted companion backends. Configure the same value only on the IIA and companion server environments. Never expose it in browser code.
+## Backups and recovery
 
-CI and Docker use `npm ci` with the committed lockfile. The Docker base image and CI use Node.js 22 LTS.
+- Back up the SQLite database and uploads volume together. Use SQLite's backup API or a safe checkpoint/consistent-copy procedure; do not assume copying only the main DB file while WAL writes are active is a valid backup.
+- Keep encrypted off-host backups with retention and verify that the backup job actually ran.
+- Restore into an isolated directory/container first; run `PRAGMA integrity_check` and `PRAGMA foreign_key_check`, then verify row counts, project artifacts and entitlement records.
+- The runbook is `docs/IIA-PRODUCTION-RECOVERY-RUNBOOK.md`.
+- A successful CI smoke test is not evidence that the live VPS backup or restore has been tested.
+
+## Health and monitoring
+
+- `GET /api/health` is currently a basic process/API liveness response. It does not prove Gemini availability, payment-provider reachability, queue health, storage headroom or backup status.
+- The uptime workflow checks the public health endpoint, homepage, business page and that unauthenticated uploads are rejected.
+- Monitor disk, memory, CPU, API errors, Gemini quota/latency, payment verification failures, worker retries and backup age.
+- A live deployment, public HTTPS check, provider credentials and recovery drill must be explicitly verified before calling production ready.
+
+## Current known release blockers
+
+1. Replace the broader SQLite snapshot-rewrite mutations with targeted transactional repositories and add concurrent-write tests.
+2. Finish payment refunds, disputes, reconciliation, expiry/cancellation handling and a durable provider event ledger. Stripe remains disabled.
+3. Implement a generic policy-enforced workflow runner with durable per-step state; current worker dispatch is capability-specific.
+4. Complete IIA World with registry-backed capability notes and truthful live/planned states.
+5. Complete Business, Learn and Projects end-to-end journeys.
+6. Build real engineering project/drawing/BOQ deliverables with format validation and qualified human review.
+7. Complete Book Builder chapter orchestration and PDF/DOCX/EPUB output.
+8. Verify production secrets, VPS commit/image, Caddy upstreams, backups, restore and live acceptance checks.
+
+See `docs/IIA-ARCHITECTURE-COMPLETE-MAP.md` for the current architecture status and completion gates.
