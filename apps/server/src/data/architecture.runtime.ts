@@ -201,10 +201,18 @@ export function createJob(input:{
       const p=db.prepare("SELECT 1 FROM projects WHERE id=? AND user_id=? AND workspace_id=?").get(input.projectId,input.userId,input.workspaceId);
       if(!p) throw new Error("Project access denied.");
     }
+    let jobInput: any = input.input ?? {};
+    if (input.projectId) {
+      const context = db.prepare("SELECT kind,title,content FROM project_context WHERE project_id=? ORDER BY updated_at DESC").all(input.projectId);
+      jobInput = {
+        ...(jobInput && typeof jobInput === "object" && !Array.isArray(jobInput) ? jobInput : { message: String(jobInput) }),
+        projectContext: context,
+      };
+    }
     db.prepare(`INSERT INTO jobs
       (id,user_id,workspace_id,project_id,capability_id,status,input_json,attempt,max_attempts,available_at,correlation_id,created_at,updated_at)
       VALUES (?,?,?,?,?,?,?,?,?,?,?, ?, ?)`)
-      .run(id,input.userId,input.workspaceId,input.projectId||null,input.capabilityId,input.requiresApproval ? "waiting_approval" : "queued",JSON.stringify(input.input ?? {}),
+      .run(id,input.userId,input.workspaceId,input.projectId||null,input.capabilityId,input.requiresApproval ? "waiting_approval" : "queued",JSON.stringify(jobInput),
         0,Math.max(1,Math.min(10,input.maxAttempts ?? 3)),timestamp,correlationId,timestamp,timestamp);
     return getJob(id,input.userId);
   } finally { db.close(); }
