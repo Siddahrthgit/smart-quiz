@@ -29,11 +29,11 @@ test("the initial student and business workflow set remains planned until implem
   assert.equal(registry.listCapabilities({ status: "implemented" }).length, 1);
 });
 
-test("capability summary distinguishes registered capabilities from the 1,000 target", () => {
+test("capability summary reports only registered capabilities", () => {
   const summary = registry.getCapabilitySummary();
-  assert.equal(summary.target, 1000);
   assert.equal(summary.registered, registry.listCapabilities().length);
-  assert.equal(summary.remainingToRegister, summary.target - summary.registered);
+  assert.equal("target" in summary, false);
+  assert.equal("remainingToRegister" in summary, false);
   assert.equal(summary.implemented + summary.verified + summary.planned, summary.registered);
   assert.equal(summary.planned, 10);
 });
