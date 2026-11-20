@@ -45,7 +45,7 @@ jobs:
             -e DATA_FILE=/app/data/store.json \
             -e PAYMENTS_DATA_FILE=/app/data/payments.json \
             -e SQLITE_DATA_FILE=/app/data/iia.sqlite \
-            iia-ci sh -lc 'node apps/server/scripts/migrate-json-to-sqlite.cjs && node apps/server/scripts/migrate-sqlite-v2.cjs && chown node:node /app/data/iia.sqlite'
+            iia-ci sh -lc 'node apps/server/scripts/migrate-json-to-sqlite.cjs && node apps/server/scripts/migrate-sqlite-v2.cjs && node apps/server/scripts/migrate-sqlite-v3.cjs && node apps/server/scripts/migrate-sqlite-v4.cjs && chown node:node /app/data/iia.sqlite'
 
           docker run -d --name iia-ci -p 3000:3000 \
             -e NODE_ENV=production \
@@ -71,7 +71,10 @@ jobs:
           grep -q '"ok":true' /tmp/iia-health.json
           docker exec iia-ci sh -lc 'command -v pdftoppm && command -v tesseract'
           curl --fail --silent http://127.0.0.1:3000/ >/tmp/iia-home.html
-          grep -q 'Make intelligence' /tmp/iia-home.html
+          echo "Home page smoke markers:"
+          for marker in "Make intelligence" "Browse AI Shop" "NPR 1,500" "Personalized Workflow Dashboard" "Learning Platform" "Secure Payments" "Built for Accessibility" "Download and Export" "Ready to transform the way you work?" "Start today"; do
+            grep -Fq "$marker" /tmp/iia-home.html || { echo "Missing home marker: $marker"; exit 1; }
+          done
           grep -q 'Browse AI Shop' /tmp/iia-home.html
           grep -q 'NPR 1,500' /tmp/iia-home.html
           grep -q 'Personalized Workflow Dashboard' /tmp/iia-home.html
@@ -115,6 +118,22 @@ jobs:
           PROJECT_ID=$(printf '%s' "$PROJECT_RESPONSE" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>process.stdout.write(JSON.parse(s).id || ""))')
           test -n "$PROJECT_ID"
 
+          CONTEXT_RESPONSE=$(curl --fail --silent -X POST "http://127.0.0.1:3000/api/projects/$PROJECT_ID/context"             -H "authorization: Bearer $TOKEN" -H 'content-type: application/json'             --data '{"kind":"note","title":"CI context","content":"Persistent project context works."}')
+          CONTEXT_ID=$(printf '%s' "$CONTEXT_RESPONSE" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>process.stdout.write(JSON.parse(s).id || ""))')
+          test -n "$CONTEXT_ID"
+          curl --fail --silent "http://127.0.0.1:3000/api/projects/$PROJECT_ID/context" -H "authorization: Bearer $TOKEN" >/tmp/iia-project-context.json
+          grep -q '"CI context"' /tmp/iia-project-context.json
+
+
+
+          SCHEDULE_RESPONSE=$(curl --fail --silent -X POST http://127.0.0.1:3000/api/schedules \
+            -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' \
+            --data '{"workspaceId":"'"$USER_ID"'","name":"CI one-time routine","kind":"once","runAt":"2099-01-01T00:00:00.000Z","capabilityId":"IIA-0001","jobInput":{"message":"CI scheduled execution"}}')
+          SCHEDULE_ID=$(printf '%s' "$SCHEDULE_RESPONSE" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>process.stdout.write(JSON.parse(s).id || ""))')
+          test -n "$SCHEDULE_ID"
+          curl --fail --silent "http://127.0.0.1:3000/api/schedules/$SCHEDULE_ID" -H "authorization: Bearer $TOKEN" >/tmp/iia-schedule.json
+          grep -q '"CI one-time routine"' /tmp/iia-schedule.json
+
           PROJECT_LIST_STATUS=$(curl --silent --show-error -o /tmp/iia-project-list.json -w "%{http_code}"             "http://127.0.0.1:3000/api/projects?workspaceId=$USER_ID"             -H "authorization: Bearer $TOKEN")
           test "$PROJECT_LIST_STATUS" = "200"
           grep -q '"CI Project"' /tmp/iia-project-list.json
@@ -126,6 +145,18 @@ jobs:
           JOB_STATUS_CODE=$(curl --silent --show-error -o /tmp/iia-job.json -w "%{http_code}"             "http://127.0.0.1:3000/api/projects/jobs/$JOB_ID"             -H "authorization: Bearer $TOKEN")
           test "$JOB_STATUS_CODE" = "200"
           grep -Eq '"status":"(queued|running|failed|retrying|completed)"' /tmp/iia-job.json
+
+          INVALID_APPROVAL_STATUS=$(curl --silent --show-error -o /tmp/iia-invalid-approval.json -w "%{http_code}" \
+            -X POST "http://127.0.0.1:3000/api/projects/jobs/$JOB_ID/approval" \
+            -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' \
+            --data '{"approved":"false"}')
+          test "$INVALID_APPROVAL_STATUS" = "400"
+
+          CLIENT_AUDIT_WRITE_STATUS=$(curl --silent --show-error -o /tmp/iia-client-audit.json -w "%{http_code}" \
+            -X POST http://127.0.0.1:3000/api/projects/audit \
+            -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' \
+            --data '{"workspaceId":"'"$USER_ID"'","action":"forged","resourceType":"job","resourceId":"fake","outcome":"success"}')
+          test "$CLIENT_AUDIT_WRITE_STATUS" = "404"
 
           INVALID_ACCEPTANCE_STATUS=$(curl --silent --show-error -o /tmp/iia-project-acceptance.json -w "%{http_code}"             -X PATCH "http://127.0.0.1:3000/api/projects/$PROJECT_ID"             -H "authorization: Bearer $TOKEN" -H 'content-type: application/json'             --data '{"acceptanceStatus":"approved"}')
           test "$INVALID_ACCEPTANCE_STATUS" = "400"
@@ -173,7 +204,7 @@ jobs:
           test "$UNAUTH_CHAT_STATUS" = "401"
 
           curl --fail --silent http://127.0.0.1:3000/api/capabilities >/tmp/iia-capabilities.json
-          grep -q '"registered":11' /tmp/iia-capabilities.json
+          grep -q '"registered":15' /tmp/iia-capabilities.json
 
           INVALID_CAPABILITY_INPUT_STATUS=$(curl --silent --show-error -o /tmp/iia-capability-invalid.json -w "%{http_code}" \
             -X POST http://127.0.0.1:3000/api/capabilities/IIA-0001/execute \

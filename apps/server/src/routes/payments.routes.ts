@@ -1,6 +1,8 @@
 import { Router, Request } from "express";
 import rateLimit from "express-rate-limit";
 import { requireAuth } from "../middleware/auth.middleware";
+import { validateKhaltiLookup, type KhaltiLookupPayload } from "../payments/khalti-verification";
+import { resolveKhaltiApiBaseUrl } from "../payments/khalti-config";
 import {
   attachKhaltiCheckout,
   completeKhaltiOrder,
@@ -10,6 +12,7 @@ import {
   getUserEntitlement,
   hasActiveEntitlement,
   markKhaltiOrderFailed,
+  IIA_PRO_AMOUNT,
 } from "../data/payments.store";
 
 const router = Router();
@@ -29,27 +32,28 @@ const statusLimiter = rateLimit({
   message: { message: "Too many payment status checks. Please wait before trying again." },
 });
 
-const PLAN_AMOUNT = 150000;
+const PLAN_AMOUNT = IIA_PRO_AMOUNT;
 const LEGACY_PLAN_AMOUNT = 120000;
-const PLAN_NAME = "IIA Pro Access - 30 days";
+const PLAN_NAME = "IIA Pro - 30 days";
 
 function getKhaltiConfig() {
   const secretKey = process.env.KHALTI_SECRET_KEY;
-  const apiBase = (process.env.KHALTI_API_BASE_URL || "https://dev.khalti.com/api/v2").replace(/\/+$/, "");
-  if (!secretKey) return undefined;
-  try {
-    const parsed = new URL(apiBase);
-    if (parsed.protocol !== "https:" || !["dev.khalti.com", "khalti.com"].includes(parsed.hostname) || parsed.pathname !== "/api/v2") {
-      return undefined;
-    }
-  } catch { return undefined; }
+  const apiBase = resolveKhaltiApiBaseUrl();
+  if (!secretKey || !apiBase) return undefined;
   return { secretKey, apiBase };
 }
 
 function getPublicUrl() {
   const publicUrl = (process.env.IIA_PUBLIC_URL || "https://dia4ai.com").replace(/\/+$/, "");
   const parsed = new URL(publicUrl);
-  if (parsed.protocol !== "https:" && parsed.hostname !== "localhost") throw new Error("IIA_PUBLIC_URL must use HTTPS.");
+  const localHost = ["localhost", "127.0.0.1", "[::1]"].includes(parsed.hostname);
+  if (parsed.username || parsed.password || parsed.search || parsed.hash) {
+    throw new Error("IIA_PUBLIC_URL must not contain credentials, query parameters or fragments.");
+  }
+  if (process.env.NODE_ENV === "production" && (parsed.protocol !== "https:" || localHost)) {
+    throw new Error("Production IIA_PUBLIC_URL must be a public HTTPS origin.");
+  }
+  if (parsed.protocol !== "https:" && !localHost) throw new Error("IIA_PUBLIC_URL must use HTTPS.");
   return publicUrl;
 }
 
@@ -62,9 +66,7 @@ async function lookupKhaltiPayment(pidx: string) {
     body: JSON.stringify({ pidx }),
     signal: AbortSignal.timeout(12000),
   });
-  const payload = await response.json().catch(() => ({})) as {
-    pidx?: string; total_amount?: number; purchase_order_id?: string; status?: string; transaction_id?: string; refunded?: boolean;
-  };
+  const payload = await response.json().catch(() => ({})) as KhaltiLookupPayload;
   if (!response.ok) {
     const error = new Error(`Khalti lookup failed with HTTP ${response.status}`);
     (error as Error & { status?: number }).status = 502;
@@ -80,19 +82,24 @@ async function verifyAndFulfil(pidx: string) {
   if (order.status !== "pending") return { result: order.status as "failed" | "verification_failed" | "creating", order };
 
   const payment = await lookupKhaltiPayment(pidx);
-  if (payment.pidx !== pidx || (payment.purchase_order_id && payment.purchase_order_id !== order.purchaseOrderId) || Number(payment.total_amount) !== order.amount || ![PLAN_AMOUNT, LEGACY_PLAN_AMOUNT].includes(order.amount) || payment.refunded === true) {
+  const verification = validateKhaltiLookup(payment, {
+    pidx,
+    purchaseOrderId: order.purchaseOrderId,
+    amount: order.amount,
+  });
+  if (![PLAN_AMOUNT, LEGACY_PLAN_AMOUNT].includes(order.amount) || !verification.ok) {
     markKhaltiOrderFailed(order.id, true);
     return { result: "verification_failed" as const, order };
   }
-  if (payment.status === "Completed") {
-    const entitlement = completeKhaltiOrder(order.id, typeof payment.transaction_id === "string" ? payment.transaction_id : undefined);
+  if (verification.status === "Completed") {
+    const entitlement = completeKhaltiOrder(order.id, verification.transactionId);
     if (!entitlement) {
       markKhaltiOrderFailed(order.id, true);
       return { result: "verification_failed" as const, order };
     }
     return { result: "completed" as const, order };
   }
-  if (["Expired", "User canceled", "Refunded"].includes(payment.status || "")) {
+  if (["Expired", "User canceled", "Refunded"].includes(verification.status)) {
     markKhaltiOrderFailed(order.id);
     return { result: "failed" as const, order };
   }

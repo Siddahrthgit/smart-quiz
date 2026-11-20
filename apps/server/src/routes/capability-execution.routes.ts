@@ -21,6 +21,13 @@ router.post("/:id/execute", executeLimiter, (req, res) => {
   if (!capability || capability.status === "planned") {
     return res.status(404).json({ message: "Unknown or unavailable capability." });
   }
+  if (capability.humanApproval) {
+    return res.status(409).json({
+      code: "IIA_HUMAN_APPROVAL_REQUIRED",
+      message: "This capability must be submitted as a project job and explicitly approved before execution.",
+      executionEndpoint: "/api/projects/:projectId/jobs",
+    });
+  }
 
   const run = async () => {
     try {

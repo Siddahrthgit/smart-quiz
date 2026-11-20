@@ -8,7 +8,7 @@ test("capability registry exposes unique, well-formed IDs and honest statuses", 
   const ids = items.map((item) => item.id);
 
   assert.equal(new Set(ids).size, ids.length);
-  assert.equal(items.length, 11);
+  assert.equal(items.length, 15);
   for (const item of items) {
     assert.match(item.id, /^IIA-\d{4}$/);
     assert.ok(item.name.trim());
@@ -26,14 +26,14 @@ test("the initial student and business workflow set remains planned until implem
     "IIA-0002", "IIA-0003", "IIA-0004", "IIA-0005", "IIA-0006",
     "IIA-0007", "IIA-0008", "IIA-0009", "IIA-0010", "IIA-0011",
   ]);
-  assert.equal(registry.listCapabilities({ status: "implemented" }).length, 1);
+  assert.equal(registry.listCapabilities({ status: "implemented" }).length, 5);
 });
 
-test("capability summary distinguishes registered capabilities from the 1,000 target", () => {
+test("capability summary reports only real registry entries without a fabricated catalogue target", () => {
   const summary = registry.getCapabilitySummary();
-  assert.equal(summary.target, 1000);
   assert.equal(summary.registered, registry.listCapabilities().length);
-  assert.equal(summary.remainingToRegister, summary.target - summary.registered);
+  assert.equal("target" in summary, false);
+  assert.equal("remainingToRegister" in summary, false);
   assert.equal(summary.implemented + summary.verified + summary.planned, summary.registered);
   assert.equal(summary.planned, 10);
 });

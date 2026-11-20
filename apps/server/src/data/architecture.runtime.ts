@@ -51,6 +51,60 @@ export function createProject(input: {
   } finally { db.close(); }
 }
 
+export type ProjectContextRecord = {
+  id:string; projectId:string; userId:string; workspaceId:string; kind:"note"|"instruction"|"requirement"|"decision"|"memory";
+  title:string; content:string; createdAt:string; updatedAt:string;
+};
+
+function assertProjectAccess(db:any, projectId:string, userId:string) {
+  const p=db.prepare("SELECT id,workspace_id FROM projects WHERE id=? AND user_id=?").get(projectId,userId);
+  if(!p || !workspaceAccess(db,userId,p.workspace_id)) throw new Error("Project access denied.");
+  return p;
+}
+
+export function listProjectContext(projectId:string,userId:string) {
+  const db=open(); try {
+    const p=assertProjectAccess(db,projectId,userId);
+    return db.prepare("SELECT id,project_id AS projectId,user_id AS userId,workspace_id AS workspaceId,kind,title,content,created_at AS createdAt,updated_at AS updatedAt FROM project_context WHERE project_id=? ORDER BY updated_at DESC")
+      .all(p.id).map((x:any)=>x as ProjectContextRecord);
+  } finally { db.close(); }
+}
+
+export function createProjectContext(input:{projectId:string;userId:string;kind:ProjectContextRecord["kind"];title:string;content:string}) {
+  const db=open(); try {
+    const p=assertProjectAccess(db,input.projectId,input.userId);
+    if(!input.title.trim() || !input.content.trim()) throw new Error("Context title and content are required.");
+    if(input.title.length>200 || input.content.length>20000) throw new Error("Context exceeds allowed size.");
+    const id=randomUUID(), timestamp=now();
+    db.prepare("INSERT INTO project_context (id,project_id,user_id,workspace_id,kind,title,content,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?)")
+      .run(id,p.id,input.userId,p.workspace_id,input.kind,input.title.trim(),input.content.trim(),timestamp,timestamp);
+    return db.prepare("SELECT id,project_id AS projectId,user_id AS userId,workspace_id AS workspaceId,kind,title,content,created_at AS createdAt,updated_at AS updatedAt FROM project_context WHERE id=?").get(id);
+  } finally { db.close(); }
+}
+
+export function updateProjectContext(id:string,userId:string,input:{title?:string;content?:string;kind?:ProjectContextRecord["kind"]}) {
+  const db=open(); try {
+    const row=db.prepare("SELECT * FROM project_context WHERE id=? AND user_id=?").get(id,userId);
+    if(!row || !workspaceAccess(db,userId,row.workspace_id)) return undefined;
+    const title=typeof input.title==="string" ? input.title.trim() : row.title;
+    const content=typeof input.content==="string" ? input.content.trim() : row.content;
+    const kind=input.kind || row.kind;
+    if(!title || !content) throw new Error("Context title and content are required.");
+    if(title.length>200 || content.length>20000) throw new Error("Context exceeds allowed size.");
+    db.prepare("UPDATE project_context SET kind=?,title=?,content=?,updated_at=? WHERE id=? AND user_id=?").run(kind,title,content,now(),id,userId);
+    return db.prepare("SELECT id,project_id AS projectId,user_id AS userId,workspace_id AS workspaceId,kind,title,content,created_at AS createdAt,updated_at AS updatedAt FROM project_context WHERE id=?").get(id);
+  } finally { db.close(); }
+}
+
+export function deleteProjectContext(id:string,userId:string) {
+  const db=open(); try {
+    const row=db.prepare("SELECT * FROM project_context WHERE id=? AND user_id=?").get(id,userId);
+    if(!row || !workspaceAccess(db,userId,row.workspace_id)) return false;
+    db.prepare("DELETE FROM project_context WHERE id=? AND user_id=?").run(id,userId);
+    return true;
+  } finally { db.close(); }
+}
+
 export function listProjects(userId: string, workspaceId: string) {
   const db=open(); try {
     requireAccess(db,userId,workspaceId);
@@ -138,7 +192,7 @@ export function verifyArtifact(id:string,userId:string,status:"verified"|"reject
 }
 
 export function createJob(input:{
-  userId:string;workspaceId:string;projectId?:string;capabilityId:string;input?:unknown;maxAttempts?:number;
+  userId:string;workspaceId:string;projectId?:string;capabilityId:string;input?:unknown;maxAttempts?:number;requiresApproval?:boolean;
 }) {
   const db=open(); try {
     requireAccess(db,input.userId,input.workspaceId);
@@ -147,11 +201,19 @@ export function createJob(input:{
       const p=db.prepare("SELECT 1 FROM projects WHERE id=? AND user_id=? AND workspace_id=?").get(input.projectId,input.userId,input.workspaceId);
       if(!p) throw new Error("Project access denied.");
     }
+    let jobInput: any = input.input ?? {};
+    if (input.projectId) {
+      const context = db.prepare("SELECT kind,title,content FROM project_context WHERE project_id=? ORDER BY updated_at DESC").all(input.projectId);
+      jobInput = {
+        ...(jobInput && typeof jobInput === "object" && !Array.isArray(jobInput) ? jobInput : { message: String(jobInput) }),
+        projectContext: context,
+      };
+    }
     db.prepare(`INSERT INTO jobs
       (id,user_id,workspace_id,project_id,capability_id,status,input_json,attempt,max_attempts,available_at,correlation_id,created_at,updated_at)
-      VALUES (?,?,?,?,?,'queued',?,0,?,?,?, ?, ?)`)
-      .run(id,input.userId,input.workspaceId,input.projectId||null,input.capabilityId,JSON.stringify(input.input ?? {}),
-        Math.max(1,Math.min(10,input.maxAttempts ?? 3)),timestamp,correlationId,timestamp,timestamp);
+      VALUES (?,?,?,?,?,?,?,?,?,?,?, ?, ?)`)
+      .run(id,input.userId,input.workspaceId,input.projectId||null,input.capabilityId,input.requiresApproval ? "waiting_approval" : "queued",JSON.stringify(jobInput),
+        0,Math.max(1,Math.min(10,input.maxAttempts ?? 3)),timestamp,correlationId,timestamp,timestamp);
     return getJob(id,input.userId);
   } finally { db.close(); }
 }
@@ -203,23 +265,41 @@ export function claimNextJob(workerId:string) {
 
 export function completeJob(jobId:string,userId:string,artifactId?:string) {
   const db=open(); try {
-    db.prepare(`UPDATE jobs SET status='completed',output_artifact_id=?,completed_at=?,updated_at=? WHERE id=? AND user_id=? AND status='running'`)
-      .run(artifactId||null,now(),now(),jobId,userId);
+    db.exec("BEGIN IMMEDIATE");
+    const job=db.prepare("SELECT * FROM jobs WHERE id=? AND user_id=?").get(jobId,userId);
+    if(!job || job.status!=="running"){db.exec("ROLLBACK");return undefined;}
+    const timestamp=now();
+    const updated=db.prepare(`UPDATE jobs SET status='completed',output_artifact_id=?,completed_at=?,updated_at=?
+      WHERE id=? AND user_id=? AND status='running'`).run(artifactId||null,timestamp,timestamp,jobId,userId);
+    if(updated.changes!==1){db.exec("ROLLBACK");return undefined;}
+    db.prepare("INSERT INTO usage_events (id,user_id,workspace_id,job_id,capability_id,units,unit_type,created_at) VALUES (?,?,?,?,?,1,'job',?)")
+      .run(randomUUID(),userId,job.workspace_id,jobId,job.capability_id,timestamp);
+    db.prepare("INSERT INTO audit_events (id,actor_user_id,workspace_id,action,resource_type,resource_id,outcome,correlation_id,metadata_json,created_at) VALUES (?,?,?,?,?,?,?,?,?,?)")
+      .run(randomUUID(),userId,job.workspace_id,"job.completed","job",jobId,"success",job.correlation_id,
+        JSON.stringify({artifactId:artifactId||null}),timestamp);
+    db.exec("COMMIT");
     return getJob(jobId,userId);
-  } finally{db.close();}
+  } catch(error){try{db.exec("ROLLBACK");}catch{};throw error;} finally{db.close();}
 }
 
 export function failJob(jobId:string,userId:string,code:string,message:string,retry:boolean) {
   const db=open(); try {
+    db.exec("BEGIN IMMEDIATE");
     const job=db.prepare("SELECT * FROM jobs WHERE id=? AND user_id=?").get(jobId,userId);
-    if(!job)return undefined;
+    if(!job || job.status!=="running"){db.exec("ROLLBACK");return undefined;}
     const timestamp=now();
     const nextRetry=retry && job.attempt < job.max_attempts;
-    db.prepare(`UPDATE jobs SET status=?,failure_code=?,failure_message=?,available_at=?,updated_at=? WHERE id=? AND user_id=?`)
+    const updated=db.prepare(`UPDATE jobs SET status=?,failure_code=?,failure_message=?,available_at=?,updated_at=?
+      WHERE id=? AND user_id=? AND status='running'`)
       .run(nextRetry ? "retrying" : "failed",code,message,nextRetry ? new Date(Date.now()+Math.min(300000,2**job.attempt*1000)).toISOString() : timestamp,
         timestamp,jobId,userId);
+    if(updated.changes!==1){db.exec("ROLLBACK");return undefined;}
+    db.prepare("INSERT INTO audit_events (id,actor_user_id,workspace_id,action,resource_type,resource_id,outcome,correlation_id,metadata_json,created_at) VALUES (?,?,?,?,?,?,?,?,?,?)")
+      .run(randomUUID(),userId,job.workspace_id,nextRetry?"job.retry_scheduled":"job.failed","job",jobId,"failure",
+        job.correlation_id,JSON.stringify({failureCode:code,retryable:retry,retryScheduled:nextRetry}),timestamp);
+    db.exec("COMMIT");
     return getJob(jobId,userId);
-  } finally{db.close();}
+  } catch(error){try{db.exec("ROLLBACK");}catch{};throw error;} finally{db.close();}
 }
 
 export function recordUsage(input:{userId:string;workspaceId?:string;jobId?:string;capabilityId:string;units:number;unitType:"job"|"token"|"minute"|"file"|"demo"}) {
@@ -239,12 +319,19 @@ export function recordAudit(input:{actorUserId?:string;workspaceId?:string;actio
 
 export function approveJob(jobId:string,userId:string,approved:boolean) {
   const db=open(); try {
+    db.exec("BEGIN IMMEDIATE");
     const job=db.prepare("SELECT * FROM jobs WHERE id=? AND user_id=?").get(jobId,userId);
-    if(!job || !workspaceAccess(db,userId,job.workspace_id)) return undefined;
-    if(job.status!=="waiting_approval") throw new Error("Job is not waiting for approval.");
+    if(!job || !workspaceAccess(db,userId,job.workspace_id)){db.exec("ROLLBACK");return undefined;}
+    if(job.status!=="waiting_approval"){db.exec("ROLLBACK");throw new Error("Job is not waiting for approval.");}
     const next=approved?"queued":"cancelled";
-    db.prepare("UPDATE jobs SET status=?,available_at=?,updated_at=? WHERE id=?").run(next,now(),now(),jobId);
-    recordAudit({actorUserId:userId,workspaceId:job.workspace_id,action:approved?"job.approved":"job.rejected",resourceType:"job",resourceId:jobId,outcome:"success",correlationId:job.correlation_id});
+    const timestamp=now();
+    const updated=db.prepare("UPDATE jobs SET status=?,available_at=?,updated_at=? WHERE id=? AND user_id=? AND status='waiting_approval'")
+      .run(next,timestamp,timestamp,jobId,userId);
+    if(updated.changes!==1){db.exec("ROLLBACK");throw new Error("Job approval state changed; reload and try again.");}
+    db.prepare("INSERT INTO audit_events (id,actor_user_id,workspace_id,action,resource_type,resource_id,outcome,correlation_id,metadata_json,created_at) VALUES (?,?,?,?,?,?,?,?,?,?)")
+      .run(randomUUID(),userId,job.workspace_id,approved?"job.approved":"job.rejected","job",jobId,"success",
+        job.correlation_id,JSON.stringify({approved}),timestamp);
+    db.exec("COMMIT");
     return getJob(jobId,userId);
-  } finally{db.close();}
+  } catch(error){try{db.exec("ROLLBACK");}catch{};throw error;} finally{db.close();}
 }

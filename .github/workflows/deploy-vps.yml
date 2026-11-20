@@ -150,6 +150,8 @@ jobs:
           docker compose stop app || true
           docker compose run --rm --no-deps app node apps/server/scripts/migrate-json-to-sqlite.cjs
           docker compose run --rm --no-deps app node apps/server/scripts/migrate-sqlite-v2.cjs
+          docker compose run --rm --no-deps app node apps/server/scripts/migrate-sqlite-v3.cjs
+          docker compose run --rm --no-deps app node apps/server/scripts/migrate-sqlite-v4.cjs
           docker compose up -d app
           docker compose ps
           healthy=false
@@ -161,14 +163,17 @@ jobs:
             sleep 2
           done
           test "$healthy" = true
-          docker compose exec -T app node -e "fetch('http://127.0.0.1:5000/api/assistant/ask',{method:'POST',headers:{'content-type':'application/json'},body:'{}'}).then(async r=>{const t=await r.text(); console.log(t); if(!r.ok) process.exitCode=1}).catch(e=>{console.error(e); process.exitCode=1})"
+          # This request deliberately omits the server-to-server shared key.
+          # A 401 (configured key) or 503 (not configured) proves the protected
+          # route is mounted; the deployment must not expect an unauthenticated 2xx.
+          docker compose exec -T app node -e "fetch('http://127.0.0.1:5000/api/assistant/ask',{method:'POST',headers:{'content-type':'application/json'},body:'{}'}).then(async r=>{const t=await r.text(); console.log(t); if(![401,503].includes(r.status)) process.exitCode=1}).catch(e=>{console.error(e); process.exitCode=1})"
           echo "Disk after deployment:"
           df -h /
           docker compose logs --tail=80 app
           REMOTE
           echo "VPS deployment command completed."
-          curl --fail --silent --show-error --retry 4 --retry-all-errors --retry-delay 3 --max-time 30 https://integratedia.duckdns.org/api/health
-          status=$(curl --silent --show-error --retry 2 --retry-all-errors --max-time 30 -o /tmp/iia-shared.json -w '%{http_code}' -H 'content-type: application/json' -X POST --data '{}' https://integratedia.duckdns.org/api/assistant/ask)
+          curl --fail --silent --show-error --retry 4 --retry-all-errors --retry-delay 3 --max-time 30 https://dia4ai.com/api/health
+          status=$(curl --silent --show-error --retry 2 --retry-all-errors --max-time 30 -o /tmp/iia-shared.json -w '%{http_code}' -H 'content-type: application/json' -X POST --data '{}' https://dia4ai.com/api/assistant/ask)
           if [ "$status" != "400" ] && [ "$status" != "401" ] && [ "$status" != "503" ]; then
             echo "Shared assistant route returned HTTP $status instead of expected validation/auth/config response."
             cat /tmp/iia-shared.json

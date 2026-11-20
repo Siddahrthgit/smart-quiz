@@ -1,5 +1,7 @@
 # IIA Architecture Baseline and Completion Gates
 
+> **Historical snapshot:** This baseline records the 2026-11-11 state. For the current 2026-11-19 implementation and remaining blockers, use [`IIA-ARCHITECTURE-COMPLETE-MAP.md`](./IIA-ARCHITECTURE-COMPLETE-MAP.md). The baseline table below should not be read as the current branch state.
+
 **Audit date:** 2026-11-11  
 **Audited ref:** `main` at `222340caa5c1a7bbb0f9f39a104d0d866cb95655`  
 **Purpose:** Record what is actually present, separate implemented work from planned work, and define verifiable release gates. This is an evidence-based baseline, not a production certification.
@@ -40,7 +42,7 @@ Keep the existing modular monolith and current VPS/Docker topology. Do not intro
 2. **Replace JSON snapshot persistence before multi-user scale.** The current store writes a complete JSON snapshot. Atomic rename protects against partial-file replacement, but it does not provide transactions, uniqueness constraints, multi-process coordination, migrations or safe concurrent updates. Introduce a repository interface and SQLite for the current single-instance VPS; retain a documented migration path to PostgreSQL if/when multi-instance operation is required. Back up and migrate existing JSON data with a tested rollback.
 3. **Make authorization tenant-safe.** Define account, workspace, membership and role contracts. Enforce ownership and tenant scope in every server-side read/write/download/export/search/AI action. Add negative cross-user and cross-tenant tests.
 4. **Complete the capability contract and executor.** The allowlisted executor is now integrated, but it currently handles only general AI conversation (`IIA-0001`). Capability discovery must never imply availability. Before adding handlers, define typed input/output schemas, permission declarations, risk classes, timeouts, budgets, audit events, acceptance tests and truthful lifecycle states. Side effects require explicit human approval.
-5. **Finish payment lifecycle.** Khalti currently uses server-side lookup verification and idempotent 30-day entitlement fulfilment, but stores orders and entitlements in a JSON ledger. Add durable transactional storage, reconciliation, refunds, expiry/cancellation handling and operational alerts. Stripe Pro must not accept payments until signed webhook verification and entitlement fulfilment are implemented; never grant access from a browser success redirect alone.
+5. **Finish payment lifecycle.** Khalti currently uses server-side lookup verification and idempotent 30-day entitlement fulfilment, but stores orders and entitlements in a JSON ledger. Add durable transactional storage, reconciliation, refunds, expiry/cancellation handling and operational alerts. All Stripe checkout must remain disabled until signed webhook verification, idempotent event handling, refunds/reconciliation and verified service/entitlement fulfilment are implemented; never grant access from a browser success redirect alone.
 
 ### P1 — Complete product workflows
 

@@ -21,7 +21,7 @@ const offers: {
     cadence: 'one time',
     description: 'Start with one real business problem before spending on a larger build.',
     features: ['Review one repetitive workflow', 'Map the current process and bottlenecks', 'Get integration options and risk notes', 'Receive practical next steps'],
-    button: 'Start with the audit',
+    button: 'Discuss scope',
   },
   {
     key: 'pilot_sprint',
@@ -31,7 +31,7 @@ const offers: {
     description: 'Turn a promising use case into a scoped, measurable pilot plan.',
     features: ['One use case and success measures', 'Integration and data-flow plan', 'Human approval and fallback points', 'Implementation roadmap and handover'],
     featured: true,
-    button: 'Plan my pilot',
+    button: 'Discuss scope',
   },
   {
     key: 'business_support',
@@ -40,7 +40,7 @@ const offers: {
     cadence: 'per month',
     description: 'Ongoing guidance for teams building and improving AI workflows.',
     features: ['Monthly workflow review', 'Practical implementation guidance', 'Reliability and cost review', 'Scope agreed before work starts'],
-    button: 'Choose monthly support',
+    button: 'Discuss scope',
   },
 ];
 
@@ -54,14 +54,13 @@ export default function BusinessPage() {
   const [integration, setIntegration] = useState('Connect to tools we already use');
   const [briefCopied, setBriefCopied] = useState(false);
   const [briefText, setBriefText] = useState('');
-  const [checkoutLoading, setCheckoutLoading] = useState<OfferKey | null>(null);
   const [checkoutError, setCheckoutError] = useState('');
   const [checkoutNotice, setCheckoutNotice] = useState('');
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    if (params.get('checkout') === 'success') setCheckoutNotice('Stripe returned you here after checkout. Keep the Stripe receipt; IIA will confirm the service scope and onboarding details before work begins.');
-    if (params.get('checkout') === 'cancelled') setCheckoutNotice('Checkout was cancelled. No payment was completed through this checkout session. You can try again whenever you are ready.');
+    if (params.get('checkout') === 'success') setCheckoutNotice('A payment provider redirected you here. This redirect alone does not prove payment; IIA must verify the transaction before any service begins.');
+    if (params.get('checkout') === 'cancelled') setCheckoutNotice('The checkout was cancelled. Confirm payment status with the provider before retrying.');
   }, []);
 
   const briefing = [
@@ -83,28 +82,9 @@ export default function BusinessPage() {
     }
   }
 
-  async function startCheckout(productKey: OfferKey) {
-    const token = window.sessionStorage.getItem('iia_token') || '';
-    if (!token) { setCheckoutError('Sign in to IIA before starting checkout.'); return; }
-    setCheckoutLoading(productKey);
-    setCheckoutError('');
-    try {
-      const response = await fetch('/api/business/checkout', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', authorization: `Bearer ${token}` },
-        body: JSON.stringify({ productKey }),
-      });
-      const payload = await response.json();
-      if (!response.ok || typeof payload.url !== 'string') {
-        setCheckoutError(payload.message || 'Checkout could not be started. Please contact IIA.');
-        return;
-      }
-      window.location.assign(payload.url);
-    } catch {
-      setCheckoutError('Could not connect to checkout. Check your connection or contact IIA.');
-    } finally {
-      setCheckoutLoading(null);
-    }
+  function startCheckout(productKey: OfferKey) {
+    const offer = offers.find(item => item.key === productKey);
+    setCheckoutError(`${offer?.name || 'This service'} online checkout is temporarily disabled until verified payment fulfilment is implemented. Contact IIA to confirm scope and availability; do not send payment outside an official checkout.`);
   }
 
   function submitBrief(event: FormEvent<HTMLFormElement>) {
@@ -218,7 +198,7 @@ export default function BusinessPage() {
         <div className="business-section-heading">
           <p className="business-eyebrow">STRAIGHTFORWARD STARTING PRICES</p>
           <h2>Choose the level of help you need</h2>
-          <p>Prices are in USD. Larger builds, third-party subscriptions, AI usage, and unusual compliance needs are quoted separately before you commit.</p>
+          <p>These are optional human-delivered business services, not additional IIA Pro tiers. IIA Pro at NPR 1,500 per 30 days is the only paid platform subscription and includes all currently available platform capabilities. Larger builds, third-party subscriptions, AI usage, and unusual compliance needs are scoped separately.</p>
         </div>
         <div className="business-pricing-grid">
           {offers.map(offer => (
@@ -228,14 +208,14 @@ export default function BusinessPage() {
               <p className="business-plan-description">{offer.description}</p>
               <div className="business-price">{offer.price}<span> / {offer.cadence}</span></div>
               <ul>{offer.features.map(feature => <li key={feature}>{feature}</li>)}</ul>
-              <button className={offer.featured ? 'business-button business-button-primary' : 'business-button business-button-secondary'} onClick={() => void startCheckout(offer.key)} disabled={checkoutLoading !== null}>
-                {checkoutLoading === offer.key ? 'Connecting to Stripe…' : offer.button}
+              <button className={offer.featured ? 'business-button business-button-primary' : 'business-button business-button-secondary'} onClick={() => void startCheckout(offer.key)} disabled={false}>
+                {offer.button}
               </button>
             </article>
           ))}
         </div>
         {checkoutError && <p className="business-error" role="alert">{checkoutError} <a href={instagramUrl} target="_blank" rel="noreferrer">Contact IIA</a>.</p>}
-        <p className="business-payment-note">Payments are handled by Stripe Checkout when enabled. A successful payment reserves the selected service; implementation scope and start date are confirmed with you. No business data or AI provider credentials are collected on this page.</p>
+        <p className="business-payment-note">Online Stripe checkout is temporarily disabled until signed webhook verification, idempotent payment handling and service fulfilment are implemented. Contact IIA to agree scope and availability before any payment. No business data or AI provider credentials are collected on this page.</p>
       </section>
 
       <section className="business-faq-section">
@@ -243,7 +223,7 @@ export default function BusinessPage() {
         <details><summary>Can IIA connect to our current software?</summary><p>It depends on the tools, APIs, permissions, and security requirements. The first step checks what is feasible; no connector is promised before it is assessed.</p></details>
         <details><summary>Will AI always give the right answer?</summary><p>No. A reliable deployment includes testing, monitoring, escalation, and human review where mistakes matter. IIA should measure failure cases as well as successful ones.</p></details>
         <details><summary>Are AI usage and third-party fees included?</summary><p>Not by default. AI provider usage, software subscriptions, hosting, and other third-party fees are identified separately so you can understand the full cost.</p></details>
-        <details><summary>What happens after payment?</summary><p>Keep your Stripe receipt and contact IIA to confirm the scope and onboarding details. The payment does not automatically connect your business systems or grant access to third-party services.</p></details>
+        <details><summary>What happens after I contact IIA?</summary><p>IIA confirms whether the service is available, agrees a written scope and delivery conditions, and provides an official payment route only when fulfilment is ready. Online Stripe checkout is currently disabled.</p></details>
       </section>
 
       <footer className="business-footer"><a className="business-brand" href="/">IIA <span>BUSINESS</span></a><p>Useful AI. Clear scope. Measurable progress.</p><a href={instagramUrl} target="_blank" rel="noreferrer">Instagram: @integratediaa</a><div><a href="/#privacy">Privacy Policy</a><a href="/#terms">Terms of Use</a><a href="/#refund">Refund Policy</a></div></footer>

@@ -1,5 +1,3 @@
-export const IIA_CAPABILITY_TARGET = 1000 as const;
-
 export const CAPABILITY_CATEGORIES = [
   "conversation",
   "documents",
@@ -40,6 +38,71 @@ export interface CapabilityDefinition {
  * route/handler exists, and to verified only after acceptance tests pass.
  */
 const definitions: CapabilityDefinition[] = [
+  {
+    id: "IIA-0013",
+    name: "Engineering BOQ and Quantity Analysis",
+    description: "Analyze user-supplied civil engineering quantities and produce a traceable BOQ-style calculation draft with assumptions and review flags.",
+    category: "engineering",
+    status: "implemented",
+    endpoint: "POST /api/projects/:projectId/jobs (requires explicit approval)",
+    inputModes: ["text", "boq", "quantity-data"],
+    outputModes: ["boq", "quantity-analysis", "assumptions", "review-flags"],
+    requiresAuthentication: true,
+    requiresActiveEntitlement: true,
+    humanApproval: true,
+    agentId: "agent.engineering",
+    workflowId: "workflow.engineering.boq.v1",
+    verificationPolicy: "non_empty_text",
+  },
+  {
+    id: "IIA-0014",
+    name: "Engineering QA/QC Report",
+    description: "Draft a structured civil construction QA/QC report from supplied inspection facts, records, specifications and observations.",
+    category: "engineering",
+    status: "implemented",
+    endpoint: "POST /api/projects/:projectId/jobs (requires explicit approval)",
+    inputModes: ["text", "qa-records", "specification"],
+    outputModes: ["qa-report", "nonconformities", "inspection-checklist"],
+    requiresAuthentication: true,
+    requiresActiveEntitlement: true,
+    humanApproval: true,
+    agentId: "agent.engineering",
+    workflowId: "workflow.engineering.qaqc.v1",
+    verificationPolicy: "non_empty_text",
+  },
+  {
+    id: "IIA-0015",
+    name: "Construction Method and Work Report",
+    description: "Draft a construction method statement or site progress report from supplied project facts, sequence, resources and constraints.",
+    category: "engineering",
+    status: "implemented",
+    endpoint: "POST /api/projects/:projectId/jobs (requires explicit approval)",
+    inputModes: ["text", "project-context"],
+    outputModes: ["method-statement", "progress-report", "assumptions"],
+    requiresAuthentication: true,
+    requiresActiveEntitlement: true,
+    humanApproval: true,
+    agentId: "agent.engineering",
+    workflowId: "workflow.engineering.report.v1",
+    verificationPolicy: "non_empty_text",
+  },
+
+  {
+    id: "IIA-0012",
+    name: "AI Book Builder",
+    description: "Generate a concise short-form manuscript draft within Gemini output limits; full-length chapter-by-chapter publishing remains planned.",
+    category: "writing",
+    status: "implemented",
+    endpoint: "POST /api/projects/:projectId/jobs (requires explicit approval)",
+    inputModes: ["text", "book-spec"],
+    outputModes: ["markdown", "book-manuscript"],
+    requiresAuthentication: true,
+    requiresActiveEntitlement: true,
+    humanApproval: true,
+    agentId: "agent.book",
+    workflowId: "workflow.book.production.v1",
+    verificationPolicy: "non_empty_text",
+  },
   {
     id: "IIA-0001",
     name: "General AI conversation",
@@ -218,6 +281,10 @@ export function listCapabilities(filters: {
   }));
 }
 
+export function getCapability(id: string): CapabilityDefinition | undefined {
+  return definitions.find((item) => item.id === id);
+}
+
 export function getCapabilitySummary() {
   const counts = {
     implemented: definitions.filter((item) => item.status === "implemented").length,
@@ -225,10 +292,8 @@ export function getCapabilitySummary() {
     planned: definitions.filter((item) => item.status === "planned").length,
   };
   return {
-    target: IIA_CAPABILITY_TARGET,
     registered: definitions.length,
     ...counts,
-    remainingToRegister: IIA_CAPABILITY_TARGET - definitions.length,
     categories: [...CAPABILITY_CATEGORIES],
   };
 }

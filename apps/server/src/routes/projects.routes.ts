@@ -2,9 +2,11 @@ import { Router } from "express";
 import fs from "node:fs";
 import path from "node:path";
 import { listCapabilities } from "../capabilities/registry";
+import { CapabilityExecutionError, validateCapabilityInput } from "../capabilities/executor";
 import { requireAuth } from "../middleware/auth.middleware";
+import { requireActiveIIAEntitlement } from "../middleware/entitlement.middleware";
 import {
-  createProject,listProjects,getProject,updateProject,createArtifact,getArtifact,verifyArtifact,createJob,getJob,listJobs,approveJob,recordAudit,
+  createProject,listProjects,getProject,updateProject,listProjectContext,createProjectContext,updateProjectContext,deleteProjectContext,createArtifact,getArtifact,verifyArtifact,createJob,getJob,listJobs,approveJob,
 } from "../data/architecture.runtime";
 
 const router=Router();
@@ -57,6 +59,32 @@ router.get("/artifacts/:artifactId/download",(req,res)=>{
   return res.download(file,artifact.name);
 });
 
+router.get("/:id/context",(req,res)=>{
+  const uid=userId(req); if(!uid)return res.status(401).json({message:"Unauthorized"});
+  try{return res.json(listProjectContext(req.params.id,uid));}catch(e){return res.status(403).json({message:e instanceof Error?e.message:"Access denied."});}
+});
+
+router.post("/:id/context",(req,res)=>{
+  const uid=userId(req); if(!uid)return res.status(401).json({message:"Unauthorized"});
+  const kind=req.body?.kind;
+  if(!["note","instruction","requirement","decision","memory"].includes(kind))return res.status(400).json({message:"kind must be note, instruction, requirement, decision or memory."});
+  if(typeof req.body?.title!=="string"||typeof req.body?.content!=="string")return res.status(400).json({message:"title and content are required."});
+  try{return res.status(201).json(createProjectContext({projectId:req.params.id,userId:uid,kind,title:req.body.title,content:req.body.content}));}
+  catch(e){return res.status(400).json({message:e instanceof Error?e.message:"Context creation failed."});}
+});
+
+router.patch("/:id/context/:contextId",(req,res)=>{
+  const uid=userId(req); if(!uid)return res.status(401).json({message:"Unauthorized"});
+  try{return res.json(updateProjectContext(req.params.contextId,uid,{title:req.body?.title,content:req.body?.content,kind:req.body?.kind}) || {message:"Context not found."});}
+  catch(e){return res.status(400).json({message:e instanceof Error?e.message:"Context update failed."});}
+});
+
+router.delete("/:id/context/:contextId",(req,res)=>{
+  const uid=userId(req); if(!uid)return res.status(401).json({message:"Unauthorized"});
+  try{return deleteProjectContext(req.params.contextId,uid)?res.status(204).end():res.status(404).json({message:"Context not found."});}
+  catch(e){return res.status(400).json({message:e instanceof Error?e.message:"Context deletion failed."});}
+});
+
 router.get("/:id",(req,res)=>{
   const uid=userId(req); if(!uid)return res.status(401).json({message:"Unauthorized"});
   const item=getProject(req.params.id,uid); return item?res.json(item):res.status(404).json({message:"Project not found."});
@@ -87,19 +115,30 @@ router.post("/:id/jobs",(req,res)=>{
   if(typeof req.body?.capabilityId!=="string"||!req.body.capabilityId.trim())return res.status(400).json({message:"capabilityId is required."});
   const capability=listCapabilities().find(item=>item.id===req.body.capabilityId);
   if(!capability || capability.status==="planned") return res.status(404).json({message:"Capability is not executable."});
-  if(capability.requiresActiveEntitlement) return res.status(402).json({message:"An active IIA entitlement is required for this capability."});
-  try{return res.status(202).json(createJob({userId:uid,workspaceId:p.workspace_id,projectId:p.id,capabilityId:req.body.capabilityId,input:req.body.input,maxAttempts:req.body.maxAttempts}));}
-  catch(e){return res.status(400).json({message:e instanceof Error?e.message:"Job creation failed."});}
-});
-
-router.get("/jobs/:jobId",(req,res)=>{
-  const uid=userId(req);if(!uid)return res.status(401).json({message:"Unauthorized"});
-  const job=getJob(req.params.jobId,uid);return job?res.json(job):res.status(404).json({message:"Job not found."});
+  let normalizedInput;
+  try {
+    normalizedInput = validateCapabilityInput(req.body.input);
+  } catch (error) {
+    if (error instanceof CapabilityExecutionError) return res.status(error.status).json({message:error.message});
+    return res.status(400).json({message:"Capability input is invalid."});
+  }
+  const create = () => {
+    try {
+      return res.status(202).json(createJob({userId:uid,workspaceId:p.workspace_id,projectId:p.id,capabilityId:req.body.capabilityId,input:normalizedInput,maxAttempts:req.body.maxAttempts,requiresApproval:capability.humanApproval}));
+    } catch(e) {
+      return res.status(400).json({message:e instanceof Error?e.message:"Job creation failed."});
+    }
+  };
+  if (capability.requiresActiveEntitlement) {
+    return requireActiveIIAEntitlement(req, res, create);
+  }
+  return create();
 });
 
 router.post("/jobs/:jobId/approval",(req,res)=>{
   const uid=userId(req);if(!uid)return res.status(401).json({message:"Unauthorized"});
-  try{const job=approveJob(req.params.jobId,uid,Boolean(req.body?.approved));return job?res.json(job):res.status(404).json({message:"Job not found."});}
+  if(typeof req.body?.approved!=="boolean")return res.status(400).json({message:"approved must be a boolean."});
+  try{const job=approveJob(req.params.jobId,uid,req.body.approved);return job?res.json(job):res.status(404).json({message:"Job not found."});}
   catch(e){return res.status(409).json({message:e instanceof Error?e.message:"Approval failed."});}
 });
 
@@ -121,9 +160,4 @@ router.post("/:id/artifacts",(req,res)=>{
   catch(e){return res.status(400).json({message:e instanceof Error?e.message:"Artifact creation failed."});}
 });
 
-router.post("/audit", (req,res)=>{
-  const uid=userId(req);if(!uid)return res.status(401).json({message:"Unauthorized"});
-  try{recordAudit({actorUserId:uid,workspaceId:req.body?.workspaceId,action:String(req.body?.action||"unknown"),resourceType:String(req.body?.resourceType||"unknown"),resourceId:String(req.body?.resourceId||"unknown"),outcome:req.body?.outcome==="denied"?"denied":req.body?.outcome==="failure"?"failure":"success",metadata:req.body?.metadata});return res.status(201).json({ok:true});}
-  catch(e){return res.status(400).json({message:e instanceof Error?e.message:"Audit record failed."});}
-});
 export default router;

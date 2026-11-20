@@ -1,8 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
-import { claimNextJob, completeJob, createArtifact, failJob, recordAudit, recordUsage, verifyArtifact } from "../data/architecture.runtime";
+import { claimNextJob, completeJob, createArtifact, failJob, verifyArtifact } from "../data/architecture.runtime";
 import { generateGeminiText } from "../services/gemini.service";
+import { buildBookPrompt, buildEngineeringPrompt, validateCapabilityInput } from "../capabilities/executor";
+import { claimDueSchedules } from "../data/scheduler.runtime";
 
 const workerId = `iia-worker-${process.pid}`;
 let running = false;
@@ -15,13 +17,21 @@ function outputDir() {
 }
 
 async function execute(job: any) {
-  if (job.capability_id !== "IIA-0001") {
+  if (!["IIA-0001", "IIA-0012", "IIA-0013", "IIA-0014", "IIA-0015"].includes(job.capability_id)) {
     failJob(job.id, job.user_id, "CAPABILITY_UNAVAILABLE", "The requested capability has no worker handler.", false);
     return;
   }
 
   try {
-    const result = await generateGeminiText(String(job.input?.message || ""));
+    const input = job.input || {};
+    const contextText = Array.isArray(input.projectContext) ? input.projectContext.map((x:any) => `[${x.kind}] ${x.title}: ${x.content}`).join("\n") : "";
+    let prompt = contextText ? `Project context:\n${contextText}\n\nUser task:\n${String(input.message || "")}` : String(input.message || "");
+    const validated = validateCapabilityInput(input);
+    if (job.capability_id === "IIA-0012") prompt = buildBookPrompt(validated);
+    if (job.capability_id === "IIA-0013") prompt = buildEngineeringPrompt(validated, "boq");
+    if (job.capability_id === "IIA-0014") prompt = buildEngineeringPrompt(validated, "qaqc");
+    if (job.capability_id === "IIA-0015") prompt = buildEngineeringPrompt(validated, "report");
+    const result = await generateGeminiText(prompt);
     const body = JSON.stringify(result, null, 2);
     const hash = createHash("sha256").update(body).digest("hex");
     const file = path.join(outputDir(), `${job.id}.json`);
@@ -41,32 +51,17 @@ async function execute(job: any) {
     });
     const verified = verifyArtifact(artifact.id, job.user_id, "verified");
     if (!verified) throw new Error("Artifact verification failed.");
-    completeJob(job.id, job.user_id, artifact.id);
-    recordUsage({ userId: job.user_id, workspaceId: job.workspace_id, jobId: job.id, capabilityId: job.capability_id, units: 1, unitType: "job" });
-    recordAudit({
-      actorUserId: job.user_id,
-      workspaceId: job.workspace_id,
-      action: "job.completed",
-      resourceType: "job",
-      resourceId: job.id,
-      outcome: "success",
-      correlationId: job.correlation_id,
-      metadata: { artifactId: artifact.id },
-    });
+    const completed = completeJob(job.id, job.user_id, artifact.id);
+    if (!completed || completed.status !== "completed") throw new Error("Job state changed before completion.");
   } catch (error) {
     const retryable = error instanceof Error && /Gemini|temporarily|quota|rate limit|could not be reached/i.test(error.message);
     failJob(job.id, job.user_id, retryable ? "PROVIDER_RETRYABLE" : "EXECUTION_FAILED",
       error instanceof Error ? error.message.slice(0, 500) : "Execution failed.", retryable);
-    recordAudit({
-      actorUserId: job.user_id,
-      workspaceId: job.workspace_id,
-      action: "job.failed",
-      resourceType: "job",
-      resourceId: job.id,
-      outcome: "failure",
-      correlationId: job.correlation_id,
-    });
   }
+}
+
+function tickSchedules() {
+  try { claimDueSchedules(10); } catch (error) { console.error("IIA schedule tick failed", error instanceof Error ? error.message : "unknown error"); }
 }
 
 async function tick() {
@@ -85,7 +80,8 @@ async function tick() {
 export function startIiaWorker() {
   if (process.env.NODE_ENV === "test" || process.env.IIA_WORKER_DISABLED === "true" || (process.env.IIA_DATA_BACKEND || "json").trim().toLowerCase() !== "sqlite") return;
   const intervalMs = Math.max(500, Math.min(Number(process.env.IIA_WORKER_INTERVAL_MS || 1500), 10000));
+  tickSchedules();
   void tick();
-  const timer = setInterval(() => { void tick(); }, intervalMs);
+  const timer = setInterval(() => { tickSchedules(); void tick(); }, intervalMs);
   timer.unref?.();
 }

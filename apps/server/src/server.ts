@@ -19,10 +19,12 @@ import capabilityExecutionRoutes from "./routes/capability-execution.routes";
 import spreadsheetsRoutes from "./routes/spreadsheets.routes";
 import paymentsRoutes from "./routes/payments.routes";
 import projectsRoutes from "./routes/projects.routes";
+import schedulesRoutes from "./routes/schedules.routes";
 import { startIiaWorker } from "./jobs/iia.worker";
 import { sqliteEnabled } from "./data/sqlite.runtime";
 import { analyticsMiddleware } from "./analytics/analytics.middleware";
 import { requireAuth } from "./middleware/auth.middleware";
+import { IIA_PRO_AMOUNT } from "./data/payments.store";
 
 dotenv.config();
 
@@ -99,6 +101,7 @@ app.use("/api/capabilities", capabilityExecutionRoutes);
 app.use("/api/spreadsheets", spreadsheetsRoutes);
 app.use("/api/payments", paymentsRoutes);
 app.use("/api/projects", projectsRoutes);
+app.use("/api/schedules", schedulesRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/quiz", quizRoutes);
 app.use("/api/results", resultRoutes);
@@ -136,95 +139,29 @@ const businessOffers = {
     mode: "subscription" as const,
   },
   iia_unlimited: {
-    name: "IIA Unlimited Access",
+    name: "IIA Pro",
     description: "Monthly access to IIA chat, multitasking, and Review & Rewrite tools. Unlimited use is subject to fair-use, safety, and provider availability safeguards; no AI service can guarantee infinite compute.",
-    amount: 120000,
+    amount: IIA_PRO_AMOUNT,
     mode: "subscription" as const,
     currency: "npr",
   },
 };
 
-app.post("/api/business/checkout", requireAuth, businessCheckoutLimiter, async (req, res) => {
+app.post("/api/business/checkout", requireAuth, businessCheckoutLimiter, (req, res) => {
   const userId = (req as express.Request & { user?: { id?: string } }).user?.id;
   if (!userId) return res.status(401).json({ message: "Unauthorized" });
   const productKey = req.body?.productKey as keyof typeof businessOffers | undefined;
-  const offer = productKey ? businessOffers[productKey] : undefined;
-  if (!offer) {
-    return res.status(400).json({ message: "Choose a valid IIA Business plan." });
+  if (!productKey || !businessOffers[productKey]) {
+    return res.status(400).json({ message: "Choose a valid IIA Business service." });
   }
 
-  // Do not accept recurring Pro payments until Stripe webhook verification
-  // and entitlement fulfilment are implemented. Khalti currently provides
-  // the supported verified 30-day Pro payment path.
-  if (productKey === "iia_unlimited") {
-    return res.status(503).json({
-      message: "Stripe IIA Pro checkout is disabled until verified subscription fulfilment is implemented. Use Khalti for supported 30-day Pro access.",
-    });
-  }
-
-  const stripeSecret = process.env.STRIPE_SECRET_KEY;
-  if (!stripeSecret) {
-    return res.status(503).json({
-      message: "Secure checkout is not configured yet. Contact IIA to arrange onboarding.",
-      contactUrl: "https://www.instagram.com/integratediaa/",
-    });
-  }
-
-  const publicUrl = (process.env.IIA_PUBLIC_URL || "https://integratedia.duckdns.org").replace(/\/+$/, "");
-  let parsedUrl: URL;
-  try {
-    parsedUrl = new URL(publicUrl);
-    if (parsedUrl.protocol !== "https:" && parsedUrl.hostname !== "localhost") throw new Error("HTTPS required");
-  } catch {
-    return res.status(500).json({ message: "The checkout return URL is not configured safely." });
-  }
-
-  const form = new URLSearchParams();
-  form.set("mode", offer.mode);
-  const successPath = "/business";
-  form.set("success_url", `${publicUrl}${successPath}?checkout=success&session_id={CHECKOUT_SESSION_ID}`);
-  form.set("cancel_url", `${publicUrl}/business?checkout=cancelled`);
-  form.set("billing_address_collection", "auto");
-  form.set("allow_promotion_codes", "true");
-  form.set("line_items[0][quantity]", "1");
-  const currency: string = "currency" in offer && typeof offer.currency === "string" ? offer.currency : "usd";
-  form.set("line_items[0][price_data][currency]", currency);
-  form.set("line_items[0][price_data][unit_amount]", String(offer.amount));
-  form.set("line_items[0][price_data][product_data][name]", offer.name);
-  form.set("line_items[0][price_data][product_data][description]", offer.description);
-  if (offer.mode === "subscription") {
-    form.set("line_items[0][price_data][recurring][interval]", "month");
-  }
-  // Bind the checkout to the authenticated account. A browser-supplied user ID
-  // is never trusted; fulfillment must still wait for a verified webhook.
-  form.set("client_reference_id", userId);
-  form.set("metadata[user_id]", userId);
-  form.set("metadata[product_key]", String(productKey));
-  form.set("metadata[service]", "iia_business");
-
-  try {
-    const stripeResponse = await fetch("https://api.stripe.com/v1/checkout/sessions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${stripeSecret}`,
-        "Content-Type": "application/x-www-form-urlencoded",
-      },
-      body: form,
-      signal: AbortSignal.timeout(12000),
-    });
-    const stripePayload = await stripeResponse.json() as {
-      url?: string;
-      error?: { message?: string };
-    };
-    if (!stripeResponse.ok || !stripePayload.url) {
-      console.error("Stripe Checkout session creation failed:", stripePayload.error?.message || stripeResponse.status);
-      return res.status(502).json({ message: "Stripe could not start checkout. Please retry or contact IIA." });
-    }
-    return res.json({ url: stripePayload.url });
-  } catch (error) {
-    console.error("Stripe Checkout request failed:", error instanceof Error ? error.message : "unknown error");
-    return res.status(502).json({ message: "Secure checkout is temporarily unavailable. Please retry shortly." });
-  }
+  // No Stripe product may accept money until signed webhook verification,
+  // durable idempotent event handling, refunds/reconciliation and service or
+  // entitlement fulfilment are implemented and tested.
+  return res.status(503).json({
+    message: "Online Stripe checkout is temporarily disabled until verified payment fulfilment is implemented. Contact IIA to confirm scope and availability; do not send payment outside an official checkout.",
+    contactUrl: "https://www.instagram.com/integratediaa/",
+  });
 });
 
 app.get("/api/health", (_req, res) => {

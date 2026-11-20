@@ -1258,8 +1258,8 @@ html{scroll-behavior:smooth}
 }
 
 
-/* Three-tier pricing: Dia stays free; Advanced remains a contact-led service until automated fulfilment exists. */
-.portal-plan-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:24px}
+/* Single paid IIA Pro subscription; basic Dia preview is not a separate paid tier. */
+.portal-plan-grid{display:grid;grid-template-columns:minmax(0,600px);justify-content:center;gap:16px;margin-top:24px}
 .portal-plan-card{min-width:0;display:flex;flex-direction:column;align-items:flex-start;padding:26px;border:1px solid var(--portal-line);border-radius:20px;background:linear-gradient(150deg,rgba(255,255,255,.045),rgba(255,255,255,.015))}
 .portal-plan-card-featured{border-color:rgba(203,187,161,.58);background:radial-gradient(ellipse at 100% 0,rgba(203,187,161,.13),transparent 55%),linear-gradient(145deg,#211b14,#120f0c)}
 .portal-plan-card h3{margin:16px 0 8px;font:400 clamp(1.7rem,3vw,2.3rem)/1 Georgia,"Times New Roman",serif;color:var(--portal-text)}
@@ -1270,5 +1270,6 @@ html{scroll-behavior:smooth}
 .portal-plan-card li::marker{color:#cbbba1}
 .portal-plan-card .portal-button{margin-top:auto;text-decoration:none}
 .portal-plan-card small{display:block;margin-top:14px;color:#a9a096;line-height:1.65;font-size:.75rem}
-@media(max-width:900px){.portal-plan-grid{grid-template-columns:1fr 1fr}}
+.portal-pricing-note{max-width:600px;margin:16px auto 0;color:var(--portal-muted);font-size:.82rem;line-height:1.7;text-align:center}
+@media(max-width:900px){.portal-plan-grid{grid-template-columns:minmax(0,600px);justify-content:center}}
 @media(max-width:650px){.portal-plan-grid{grid-template-columns:1fr}.portal-plan-card>p{min-height:0}.portal-plan-card .portal-button{width:100%;justify-content:center}}
