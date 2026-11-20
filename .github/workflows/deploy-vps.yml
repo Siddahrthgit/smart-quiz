@@ -23,13 +23,13 @@ jobs:
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
-          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_SSH_KEY_B64: ${{ secrets.VPS_SSH_KEY_B64 }}
         run: |
-          if [ -z "$VPS_HOST" ] || [ -z "$VPS_USER" ] || [ -z "$VPS_SSH_KEY" ]; then
+          if [ -z "$VPS_HOST" ] || [ -z "$VPS_USER" ] || [ -z "$VPS_SSH_KEY_B64" ]; then
             echo "ready=false" >> "$GITHUB_OUTPUT"
             {
               echo "## VPS deployment skipped"
-              echo "Configure repository secrets VPS_HOST, VPS_USER, and VPS_SSH_KEY before retrying."
+              echo "Configure repository secrets VPS_HOST, VPS_USER, and VPS_SSH_KEY_B64 before retrying."
               echo "No SSH connection was attempted."
             } >> "$GITHUB_STEP_SUMMARY"
           else
@@ -43,7 +43,7 @@ jobs:
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
-          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_SSH_KEY_B64: ${{ secrets.VPS_SSH_KEY_B64 }}
           VPS_SSH_PORT: ${{ secrets.VPS_SSH_PORT }}
         run: |
           set -euo pipefail
@@ -54,32 +54,32 @@ jobs:
           install -d -m 700 "$HOME/.ssh"
           umask 077
 
-          if [ -z "${VPS_SSH_KEY:-}" ]; then
-            echo "::error title=Missing VPS SSH key::The VPS_SSH_KEY secret is empty. Configure the deploy private key and rerun the workflow."
+          if [ -z "${VPS_SSH_KEY_B64:-}" ]; then
+            echo "::error title=Missing VPS SSH key::The VPS_SSH_KEY_B64 secret is empty. Configure the deploy private key and rerun the workflow."
             exit 1
           fi
 
           private_key_path="$HOME/.ssh/id_ed25519"
-          cleaned_key="${VPS_SSH_KEY//$'\r'/}"
-
-          if ! printf '%s' "$cleaned_key" > "$private_key_path"; then
-            echo "::error title=VPS SSH key write failed::The workflow could not write the private key to disk."
+          # Store the private key as a single-line Base64 GitHub secret to
+          # avoid multiline clipboard/UI corruption. Decode only inside the runner.
+          if ! printf '%s' "$VPS_SSH_KEY_B64" | base64 --decode > "$private_key_path"; then
+            echo "::error title=Invalid Base64 VPS SSH secret::VPS_SSH_KEY_B64 must contain the Base64 encoding of the complete private key file."
             exit 1
           fi
           chmod 600 "$private_key_path"
 
           if grep -Eq 'BEGIN .*ENCRYPTED.*PRIVATE KEY|proc-type:.*ENCRYPTED' "$private_key_path"; then
-            echo "::error title=Encrypted SSH key not supported::VPS_SSH_KEY must be an unencrypted private key. GitHub Actions cannot prompt for a passphrase. Generate a dedicated deployment key without a passphrase and update the secret."
+            echo "::error title=Encrypted SSH key not supported::VPS_SSH_KEY_B64 must be an unencrypted private key. GitHub Actions cannot prompt for a passphrase. Generate a dedicated deployment key without a passphrase and update the secret."
             exit 1
           fi
 
           if ! grep -Eq '^-----BEGIN (OPENSSH|RSA|DSA|EC|PRIVATE) KEY-----' "$private_key_path"; then
-            echo "::error title=Invalid VPS private key::The VPS_SSH_KEY secret does not look like a valid private SSH key. It must contain the full private key, not the public key or a truncated/modified value. Check for CRLF line endings and paste the exact key material from the private key file."
+            echo "::error title=Invalid VPS private key::The Decoded VPS_SSH_KEY_B64 does not look like a valid private SSH key. It must contain the full private key, not the public key or a truncated/modified value. Check for CRLF line endings and paste the exact key material from the private key file."
             exit 1
           fi
 
           if ! env SSH_ASKPASS=/bin/false SSH_ASKPASS_REQUIRE=never ssh-keygen -y -f "$private_key_path" >/dev/null 2>&1; then
-            echo "::error title=Invalid or encrypted private key::VPS_SSH_KEY could not be parsed as an unencrypted SSH private key. This workflow does not support passphrase-protected deploy keys. Use an unencrypted deploy key and update the secret."
+            echo "::error title=Invalid or encrypted private key::Decoded VPS_SSH_KEY_B64 could not be parsed as an unencrypted SSH private key. This workflow does not support passphrase-protected deploy keys. Use an unencrypted deploy key and update the secret."
             exit 1
           fi
 
