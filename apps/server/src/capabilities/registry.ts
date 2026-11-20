@@ -281,6 +281,10 @@ export function listCapabilities(filters: {
   }));
 }
 
+export function getCapability(id: string): CapabilityDefinition | undefined {
+  return definitions.find((item) => item.id === id);
+}
+
 export function getCapabilitySummary() {
   const counts = {
     implemented: definitions.filter((item) => item.status === "implemented").length,
