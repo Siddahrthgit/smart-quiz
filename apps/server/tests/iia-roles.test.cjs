@@ -1,6 +1,12 @@
-import test from "node:test";
-import assert from "node:assert/strict";
-import { assignIiaRoles, canRolePerform, IIA_ROLES, isIiaTaskType, requiresHumanApproval } from "../dist/agents/role-registry.js";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const {
+  assignIiaRoles,
+  canRolePerform,
+  IIA_ROLES,
+  isIiaTaskType,
+  requiresHumanApproval,
+} = require("../dist/agents/role-registry.js");
 
 test("registers the eight permanent IIA engineering roles", () => {
   assert.equal(IIA_ROLES.length, 8);
