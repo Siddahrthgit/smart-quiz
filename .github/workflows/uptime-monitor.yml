@@ -45,17 +45,17 @@ jobs:
             rm -f "$body"
           }
 
-          check_get "https://integratedia.duckdns.org/api/health" "200" '"ok":true'
+          check_get "https://dia4ai.com/api/health" "200" '"ok":true'
           # Match the current production landing page, not the retired StudyPDF title.
-          check_get "https://integratedia.duckdns.org/" "200" "Explore IIA AI products"
-          check_get "https://integratedia.duckdns.org/business" "200" "Make AI useful in your business"
+          check_get "https://dia4ai.com/" "200" "Browse AI Shop"
+          check_get "https://dia4ai.com/business" "200" "Make AI useful in your business"
 
           # A missing login must be rejected. This verifies the upload route is
           # mounted and protected, without creating files or needing credentials.
           body="$(mktemp)"
           status="$(curl --location --silent --show-error --max-time 20 \
             --output "$body" --write-out '%{http_code}' \
-            -X POST "https://integratedia.duckdns.org/api/uploads")" || {
+            -X POST "https://dia4ai.com/api/uploads")" || {
               cat "$body" || true
               rm -f "$body"
               echo "::error title=IIA upload route unreachable::Could not reach the public upload API"
