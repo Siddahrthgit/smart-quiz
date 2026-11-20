@@ -2,7 +2,7 @@
 
 ## Status
 
-These are role profiles inside the existing modular monolith, not eight separate AI models. They share the existing Gemini provider. The assignment API currently returns a deterministic work plan; it does not claim that roles have autonomously executed tasks.
+These are role profiles inside the existing modular monolith, not eight separate AI models. They share the existing Gemini provider. The role workflow now runs as a durable job on the existing SQLite worker. Gemini performs specialist analysis in sequence and an independent QA prompt reviews the findings. This is controlled AI analysis, not an autonomous software agent with repository or shell access.
 
 ## Permanent roles
 
@@ -31,7 +31,7 @@ Supported task types: `general`, `audit`, `backend`, `frontend`, `ci`, `deployme
 ## API
 
 - `GET /api/agents/roles`: role definitions and permission categories.
-- `POST /api/agents/assign`: authenticated; accepts `{ "taskType": "ci", "task": "..." }`; returns a planning-only assignment.
+- `POST /api/agents/assign`: authenticated; accepts `{ "taskType": "ci", "task": "..." }`; returns a role assignment plan.\n- `POST /api/agents/workflows`: authenticated and requires an active IIA entitlement; accepts `{ "projectId": "...", "taskType": "ci", "task": "..." }`; creates a durable `IIA-0090` job in the existing SQLite queue.\n- `GET /api/agents/workflows/:jobId/steps`: returns persisted specialist and independent-QA step statuses for the authenticated job owner.
 
 ## Next integration phase
 
