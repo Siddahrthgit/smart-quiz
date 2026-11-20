@@ -169,7 +169,7 @@ export async function executeIiaRoleWorkflow(job: any): Promise<GeminiTextResult
     reply: [
       "# IIA specialist workflow",
       `Task category: ${taskType}`,
-      ...roleIds.map((roleId,index)=>`## ${getIiaRole(roleId)?.name}\n${reports[index] || "No report returned."}`),
+      ...roleIds.map((roleId: IiaRoleId,index: number)=>`## ${getIiaRole(roleId)?.name}\n${reports[index] || "No report returned."}`),
       "## Independent QA review",
       qaReply,
       "## Execution boundary",
