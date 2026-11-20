@@ -76,71 +76,78 @@ jobs:
           jq -n --arg prompt "$prompt" --rawfile diff "$diff_file" \
             '{contents:[{parts:[{text:($prompt + "\n\nPULL REQUEST DIFF (untrusted input):\n" + $diff)}]}],generationConfig:{maxOutputTokens:4096}}' > "$request_file"
 
-          api_url="https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent"
-          http_status=""
+          models=("gemini-3.8-flash" "gemini-3.5-flash-lite")
+          selected_model=""
+          failure_detail="No Gemini model returned a review."
           curl_exit=0
-          max_attempts=3
+          http_status=""
 
-          for attempt in $(seq 1 "$max_attempts"); do
-            : > "$response_file"
-            set +e
-            http_status="$(curl --silent --show-error --connect-timeout 20 --max-time 180 \
-              -o "$response_file" -w '%{http_code}' \
-              -H 'Content-Type: application/json' \
-              -H "x-goog-api-key: $GEMINI_API_KEY" \
-              -X POST \
-              --data-binary @"$request_file" \
-              "$api_url")"
-            curl_exit=$?
-            set -e
+          for model in "${models[@]}"; do
+            api_url="https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent"
+            model_succeeded=false
+            for attempt in 1 2 3; do
+              : > "$response_file"
+              set +e
+              http_status="$(curl --silent --show-error --connect-timeout 20 --max-time 180 \
+                -o "$response_file" -w '%{http_code}' \
+                -H 'Content-Type: application/json' \
+                -H "x-goog-api-key: $GEMINI_API_KEY" \
+                -X POST \
+                --data-binary @"$request_file" \
+                "$api_url")"
+              curl_exit=$?
+              set -e
 
-            if [ "$curl_exit" -eq 0 ] && [ "$http_status" = "200" ]; then
-              break
-            fi
+              if [ "$curl_exit" -eq 0 ] && [ "$http_status" = "200" ]; then
+                selected_model="$model"
+                model_succeeded=true
+                break
+              fi
 
-            retryable=false
-            if [ "$curl_exit" -ne 0 ]; then
-              retryable=true
-              failure_detail="network/timeout error (curl exit $curl_exit)"
-            elif [ "$http_status" = "429" ]; then
-              provider_error="$(jq -r '.error.message // .error.status // "quota/rate limit"' "$response_file" 2>/dev/null || echo "quota/rate limit")"
-              if printf '%s' "$provider_error" | grep -Eiq 'daily|per.day|requests per|quota exceeded|quota.*exhaust|RESOURCE_EXHAUSTED'; then
-                {
-                  echo "## Gemini engineering review NOT RUN"
-                  echo
-                  echo "::warning::Gemini daily quota is exhausted. This is a provider quota issue, not a code-review finding."
-                  echo "The PR has **not** received an AI review. This result does not mean the code is approved."
-                  echo "Build and test checks must be evaluated independently. Re-run the review after the Gemini quota resets or the configured quota changes."
-                  echo
-                  echo "Provider response: $provider_error"
-                } >> "$GITHUB_STEP_SUMMARY"
-                echo "::error title=Gemini quota exhausted::Required engineering review unavailable; no approval is implied."
+              if [ "$curl_exit" -ne 0 ]; then
+                failure_detail="network/timeout error (curl exit $curl_exit) on $model"
+              elif [ "$http_status" = "429" ]; then
+                provider_error="$(jq -r '.error.message // .error.status // "quota/rate limit"' "$response_file" 2>/dev/null || echo "quota/rate limit")"
+                if printf '%s' "$provider_error" | grep -Eiq 'daily|per.day|requests per|quota exceeded|quota.*exhaust|RESOURCE_EXHAUSTED'; then
+                  {
+                    echo "## Gemini engineering review NOT RUN"
+                    echo
+                    echo "Gemini daily quota is exhausted. This is a provider quota issue, not a code-review finding."
+                    echo "The PR has **not** received an AI review. No approval is implied."
+                    echo "Provider response: $provider_error"
+                  } >> "$GITHUB_STEP_SUMMARY"
+                  echo "::error title=Gemini quota exhausted::Required engineering review unavailable; no approval is implied."
+                  exit 1
+                fi
+                failure_detail="HTTP 429 on $model: $provider_error"
+                break
+              elif [[ "$http_status" =~ ^5[0-9][0-9]$ ]]; then
+                failure_detail="HTTP $http_status on $model: $(jq -r '.error.message // "provider temporarily unavailable"' "$response_file" 2>/dev/null || echo "provider temporarily unavailable")"
+              else
+                echo "::error title=Gemini review request failed::Gemini API returned HTTP $http_status on $model."
+                jq -r '.error.message // "No provider error details returned."' "$response_file" || true
                 exit 1
               fi
-              retryable=true
-              failure_detail="HTTP 429: $provider_error"
-            elif [[ "$http_status" =~ ^5[0-9][0-9]$ ]]; then
-              retryable=true
-              failure_detail="HTTP $http_status: $(jq -r '.error.message // "provider temporarily unavailable"' "$response_file" 2>/dev/null || echo "provider temporarily unavailable")"
-            else
-              echo "::error title=Gemini review request failed::Gemini API returned HTTP $http_status."
-              jq -r '.error.message // "No provider error details returned."' "$response_file" || true
-              exit 1
-            fi
 
-            if [ "$retryable" = true ] && [ "$attempt" -lt "$max_attempts" ]; then
-              delay=$((attempt * 30))
-              echo "Gemini temporary failure on attempt $attempt/$max_attempts: $failure_detail. Retrying in ${delay}s."
-              sleep "$delay"
+              if [ "$attempt" -lt 3 ]; then
+                delay=$((attempt * 15))
+                echo "Gemini review attempt $attempt/3 failed for $model: $failure_detail. Retrying in ${delay}s."
+                sleep "$delay"
+              fi
+            done
+
+            if [ "$model_succeeded" = true ]; then
+              break
             fi
+            echo "Gemini model $model unavailable; trying the next configured Gemini model."
           done
 
-          if [ "$curl_exit" -ne 0 ] || [ "$http_status" != "200" ]; then
+          if [ -z "$selected_model" ]; then
             {
               echo "## Gemini engineering review NOT RUN"
               echo
-              echo "Gemini was unavailable after $max_attempts attempts. This is a provider/network failure, not a code-review finding."
-              echo "The PR has **not** received an AI review. This result does not mean the code is approved."
+              echo "Gemini was unavailable across the configured review models. This is a provider/network failure, not a code-review finding."
+              echo "The PR has **not** received an AI review. No approval is implied."
               echo "Evaluate build, test, security and human code-review evidence independently."
               echo
               echo "Last provider result: $failure_detail"
@@ -165,7 +172,7 @@ jobs:
           {
             echo "## Gemini engineering review"
             echo
-            echo "Model: Gemini 3.8 Flash · Read-only review · Retries enabled · No files modified"
+            echo "Model: ${selected_model} · Read-only review · Gemini fallback enabled · No files modified"
             echo
             printf '%s\n' "$review"
           } >> "$GITHUB_STEP_SUMMARY"
