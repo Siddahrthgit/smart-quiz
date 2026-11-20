@@ -1,5 +1,3 @@
-export const IIA_CAPABILITY_TARGET = 1000 as const;
-
 export const CAPABILITY_CATEGORIES = [
   "conversation",
   "documents",
@@ -26,8 +24,8 @@ export interface CapabilityDefinition {
   inputModes: readonly string[];
   outputModes: readonly string[];
   requiresAuthentication: boolean;
+  requiresActiveEntitlement: boolean;
   humanApproval: boolean;
-  requiresActiveEntitlement?: boolean;
 }
 
 /**
@@ -47,8 +45,8 @@ const definitions: CapabilityDefinition[] = [
     inputModes: ["text"],
     outputModes: ["text", "grounded-sources"],
     requiresAuthentication: false,
-    humanApproval: false,
     requiresActiveEntitlement: false,
+    humanApproval: false,
   },
   {
     id: "IIA-0002",
@@ -59,6 +57,7 @@ const definitions: CapabilityDefinition[] = [
     inputModes: ["pdf", "text"],
     outputModes: ["text", "page-references"],
     requiresAuthentication: true,
+    requiresActiveEntitlement: true,
     humanApproval: false,
   },
   {
@@ -70,6 +69,7 @@ const definitions: CapabilityDefinition[] = [
     inputModes: ["pdf", "text"],
     outputModes: ["quiz", "answer-key", "explanations"],
     requiresAuthentication: true,
+    requiresActiveEntitlement: true,
     humanApproval: false,
   },
   {
@@ -81,6 +81,7 @@ const definitions: CapabilityDefinition[] = [
     inputModes: ["pdf", "text"],
     outputModes: ["flashcards"],
     requiresAuthentication: true,
+    requiresActiveEntitlement: true,
     humanApproval: false,
   },
   {
@@ -92,6 +93,7 @@ const definitions: CapabilityDefinition[] = [
     inputModes: ["text", "schedule"],
     outputModes: ["study-plan", "progress"],
     requiresAuthentication: true,
+    requiresActiveEntitlement: true,
     humanApproval: false,
   },
   {
@@ -103,6 +105,7 @@ const definitions: CapabilityDefinition[] = [
     inputModes: ["quiz", "schedule"],
     outputModes: ["score", "explanations", "topic-analysis"],
     requiresAuthentication: true,
+    requiresActiveEntitlement: true,
     humanApproval: false,
   },
   {
@@ -114,6 +117,7 @@ const definitions: CapabilityDefinition[] = [
     inputModes: ["document", "text"],
     outputModes: ["review", "risk-notes", "recommendations"],
     requiresAuthentication: true,
+    requiresActiveEntitlement: true,
     humanApproval: true,
   },
   {
@@ -125,6 +129,7 @@ const definitions: CapabilityDefinition[] = [
     inputModes: ["document", "text"],
     outputModes: ["document", "change-notes"],
     requiresAuthentication: true,
+    requiresActiveEntitlement: true,
     humanApproval: true,
   },
   {
@@ -136,6 +141,7 @@ const definitions: CapabilityDefinition[] = [
     inputModes: ["text", "document"],
     outputModes: ["document"],
     requiresAuthentication: true,
+    requiresActiveEntitlement: true,
     humanApproval: true,
   },
   {
@@ -147,6 +153,7 @@ const definitions: CapabilityDefinition[] = [
     inputModes: ["text", "document"],
     outputModes: ["action-list", "decisions", "open-questions"],
     requiresAuthentication: true,
+    requiresActiveEntitlement: true,
     humanApproval: true,
   },
   {
@@ -158,6 +165,7 @@ const definitions: CapabilityDefinition[] = [
     inputModes: ["spreadsheet"],
     outputModes: ["analysis", "tables", "data-quality-notes"],
     requiresAuthentication: true,
+    requiresActiveEntitlement: true,
     humanApproval: true,
   },
 ];
@@ -207,10 +215,8 @@ export function getCapabilitySummary() {
     planned: definitions.filter((item) => item.status === "planned").length,
   };
   return {
-    target: IIA_CAPABILITY_TARGET,
     registered: definitions.length,
     ...counts,
-    remainingToRegister: IIA_CAPABILITY_TARGET - definitions.length,
     categories: [...CAPABILITY_CATEGORIES],
   };
 }
