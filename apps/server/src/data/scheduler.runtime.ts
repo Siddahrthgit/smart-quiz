@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
+import { getCapability } from "../capabilities/registry";
 
 declare const require: any;
 const { DatabaseSync } = require("node:sqlite") as { DatabaseSync: new (file: string, options?: { readOnly?: boolean }) => any };
@@ -29,6 +30,14 @@ export function createSchedule(input:{
     if(!workspaceAccess(db,input.userId,input.workspaceId)) throw new Error("Workspace access denied.");
     if(input.projectId && !db.prepare("SELECT 1 FROM projects WHERE id=? AND user_id=? AND workspace_id=?").get(input.projectId,input.userId,input.workspaceId)) throw new Error("Project access denied.");
     if(!input.name.trim()) throw new Error("Schedule name is required.");
+    const capability = getCapability(input.capabilityId);
+    if(!capability || capability.status === "planned") throw new Error("Capability is not executable.");
+    if(capability.requiresAuthentication && !input.userId) throw new Error("Authentication is required for this capability.");
+    if(capability.requiresActiveEntitlement) {
+      const entitlement = db.prepare("SELECT expires_at FROM user_entitlements WHERE user_id=? AND plan_key=?").get(input.userId, "iia_unlimited");
+      if(!entitlement || Date.parse(String(entitlement.expires_at)) <= Date.now()) throw new Error("An active IIA subscription is required for this capability.");
+    }
+    const requiresApproval = capability.humanApproval || input.requiresApproval === true;
     let nextRun: string;
     if(input.kind==="once"){
       if(!input.runAt || Number.isNaN(Date.parse(input.runAt))) throw new Error("A valid runAt timestamp is required.");
@@ -45,7 +54,7 @@ export function createSchedule(input:{
       (id,user_id,workspace_id,project_id,name,kind,status,run_at,interval_minutes,next_run_at,capability_id,job_input_json,requires_approval,created_at,updated_at)
       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(id,input.userId,input.workspaceId,input.projectId||null,input.name.trim(),input.kind,"active",
       input.kind==="once"?nextRun:null,input.kind==="interval"?input.intervalMinutes:null,nextRun,input.capabilityId,
-      JSON.stringify(input.jobInput??{}),input.requiresApproval?1:0,ts,ts);
+      JSON.stringify(input.jobInput??{}),requiresApproval?1:0,ts,ts);
     return getSchedule(id,input.userId);
   } finally { db.close(); }
 }
