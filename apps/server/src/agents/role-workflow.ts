@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 import path from "node:path";
 import fs from "node:fs";
-import { DatabaseSync } from "node:sqlite";
+declare const require: any;
+const { DatabaseSync } = require("node:sqlite") as { DatabaseSync: new (file: string) => any };
 import { assignIiaRoles, getIiaRole, isIiaTaskType, type IiaRoleId, type IiaTaskType } from "./role-registry";
 import { generateGeminiText, type GeminiGroundingSource, type GeminiTextResult } from "../services/gemini.service";
 
