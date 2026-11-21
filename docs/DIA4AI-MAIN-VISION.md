@@ -71,8 +71,10 @@ Core entities: User, Workspace, Membership, Project, Product, Capability, Agent,
 
 ## Product and commercial principles
 
+- The current product direction supersedes older pricing proposals, tier names, and fixed-price assumptions in legacy pages or planning documents. Remove or clearly archive those assumptions rather than carrying them into the new experience.
+
 - Affordability is a product requirement, not a claim of unlimited usage.
-- Keep the existing single unified Pro plan decision at NPR 1,500 per 30 days; do not introduce competing subscription tiers without a deliberate pricing decision.
+- Pricing is intentionally undecided. Do not display, imply, or enforce a fixed subscription price until customer research, Gemini/infrastructure cost modelling, payment fees, and affordability testing support a deliberate decision.
 - Support one-time purchases for clearly scoped Shop products where payment and delivery are automated and verified.
 - Show price, included usage, file/size limits, estimated compute use, delivery scope, and any extra charge before execution.
 - Use task budgets, quotas, fair-use controls, and usage alerts to prevent surprise bills and runaway agent loops.
