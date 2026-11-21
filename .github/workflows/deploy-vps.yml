@@ -218,6 +218,8 @@ jobs:
           echo "Disk after deployment:"
           df -h /
           docker compose logs --tail=80 app
+          app_stopped=false
+          trap - EXIT
           REMOTE
           echo "VPS deployment command completed."
           curl --fail --silent --show-error --retry 4 --retry-all-errors --retry-delay 3 --max-time 30 https://dia4ai.com/api/health
@@ -228,5 +230,3 @@ jobs:
             exit 1
           fi
           echo "Public shared assistant route responds with HTTP $status."
-          app_stopped=false
-          trap - EXIT
