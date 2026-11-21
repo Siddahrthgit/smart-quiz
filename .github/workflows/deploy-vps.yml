@@ -151,7 +151,7 @@ jobs:
           app_stopped=true
           # If any migration or verification fails, make a best-effort attempt
           # to bring the service back instead of leaving the site at HTTP 502.
-          trap 'if [ "${app_stopped:-false}" = true ]; then echo "Deployment interrupted; attempting to restart IIA."; docker compose up -d app || true; fi' EXIT
+          trap 'rc=$?; if [ "${app_stopped:-false}" = true ]; then echo "Deployment failed with exit code $rc; attempting to restart IIA."; docker compose up -d app || echo "WARNING: automatic IIA restart also failed."; fi; exit "$rc"' EXIT
 
           # Bootstrap JSON only for a genuinely new installation. Existing
           # SQLite data is canonical and must never be re-imported on deploy.
