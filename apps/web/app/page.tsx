@@ -55,7 +55,7 @@ export default function HomePage() {
     <main className="portal-page">
       <header className="portal-nav">
         <a className="portal-brand" href="/" aria-label="Dia4AI home"><span className="portal-brand-mark">i</span><span><strong>Dia4AI</strong><small>Your AI. Your work. Your way.</small></span></a>
-        <nav aria-label="Main navigation"><a href="/shop">AI Shop</a><a href="#products">Products</a><a href="/services">Services</a><a href="#pricing">Pricing</a><a href="#business">For Business</a><a href="#dia">Ask Dia</a><a href="/support">Support</a><a className="portal-nav-cta" href="/workspace">Open IIA <span>↗</span></a></nav>
+        <nav aria-label="Main navigation"><a href="/shop">AI Shop</a><a href="#products">Products</a><a href="/services">Services</a><a href="#spaces">How it works</a><a href="#business">For Business</a><a href="#dia">Ask Dia</a><a href="/support">Support</a><a className="portal-nav-cta" href="/workspace">Open IIA <span>↗</span></a></nav>
       </header>
 
       <section className="portal-hero">
@@ -86,24 +86,22 @@ export default function HomePage() {
 
       <section className="portal-pricing" id="pricing">
         <div className="portal-section-heading">
-          <div className="portal-eyebrow">DIA4AI PRO</div>
-          <h2>One platform. <span>One complete subscription.</span></h2>
-          <p>Dia4AI Pro is the single unified subscription. All available Pro-enabled capabilities are included as they are released and verified.</p>
+          <div className="portal-eyebrow">FAIR &amp; ACCESSIBLE BY DESIGN</div>
+          <h2>Useful AI. <span>Pricing that makes sense.</span></h2>
+          <p>We are shaping the business model around real customer needs, transparent usage and sustainable operating costs. No fixed subscription price is being announced yet.</p>
         </div>
         <div className="portal-plan-grid">
           <article className="portal-plan-card portal-plan-card-featured">
-            <span className="portal-product-tag">IIA PRO · 30 DAYS</span>
-            <h3>Dia4AI Pro</h3>
-            <div className="portal-plan-price">NPR 1,500 <span>/ 30 days</span></div>
-            <p>One subscription for currently released Dia4AI capabilities across the Shop, Dia Assistant, learning, creation and supported project workflows.</p>
+            <span className="portal-product-tag">PRICING IN DEVELOPMENT</span>
+            <h3>Choose what you need</h3>
+            <p>Explore available AI Shop products, use Dia for supported tasks, and shape a custom workflow around your goals. Any price or usage limit will be shown clearly before you commit.</p>
             <ul>
-              <li>All currently released Pro-enabled capabilities</li>
-              <li>Dia assistant and supported project workflows</li>
-              <li>New capabilities included as they become available and verified</li>
-              <li>Fair-use, safety, provider-quota and file-size limits apply</li>
+              <li>No unannounced subscription commitment</li>
+              <li>Clear scope and price before a paid service begins</li>
+              <li>Usage and provider limits explained upfront</li>
+              <li>Affordable access is a design goal, not an unlimited-use promise</li>
             </ul>
-            <a className="portal-button portal-button-primary" href="/business/review">Open Dia4AI Pro checkout <span>↗</span></a>
-            <small>Access is activated only after server-side Khalti payment verification. Planned capabilities are not represented as working features.</small>
+            <a className="portal-button portal-button-primary" href="/shop">Explore AI Shop <span>↗</span></a>
           </article>
         </div>
       </section>      <section className="portal-services-teaser" id="spaces">
