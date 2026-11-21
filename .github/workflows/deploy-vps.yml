@@ -62,7 +62,7 @@ jobs:
           private_key_path="$HOME/.ssh/id_ed25519"
           # Store the private key as a single-line Base64 GitHub secret to
           # avoid multiline clipboard/UI corruption. Decode only inside the runner.
-          if ! printf '%s' "$VPS_SSH_KEY_B64" | base64 --decode > "$private_key_path"; then
+          if ! printf '%s' "$VPS_SSH_KEY_B64" | tr -d ' \t\r\n' | base64 --decode > "$private_key_path"; then
             echo "::error title=Invalid Base64 VPS SSH secret::VPS_SSH_KEY_B64 must contain the Base64 encoding of the complete private key file."
             exit 1
           fi
@@ -73,7 +73,7 @@ jobs:
             exit 1
           fi
 
-          if ! grep -Eq '^-----BEGIN (OPENSSH|RSA|DSA|EC|PRIVATE) KEY-----' "$private_key_path"; then
+          if [ "$(head -n 1 "$private_key_path")" != "-----BEGIN OPENSSH PRIVATE KEY-----" ]; then
             echo "::error title=Invalid VPS private key::The Decoded VPS_SSH_KEY_B64 does not look like a valid private SSH key. It must contain the full private key, not the public key or a truncated/modified value. Check for CRLF line endings and paste the exact key material from the private key file."
             exit 1
           fi
