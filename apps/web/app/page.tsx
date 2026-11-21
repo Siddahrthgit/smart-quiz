@@ -109,11 +109,12 @@ export default function HomePage() {
       </section>      <section className="portal-services-teaser" id="spaces">
         <div className="portal-services-copy">
           <div className="portal-eyebrow">CHOOSE YOUR SPACE</div>
-          <h2>One platform. <span>Two spaces to do your best work.</span></h2>
-          <p>Choose the experience that matches your goals. Business Space brings your business workflows together. Learners Space gives you a focused place to study, create, and grow.</p>
+          <h2>One platform. <span>Three ways to get work done.</span></h2>
+          <p>Buy a ready-made product, ask Dia to support your everyday work, or start a project and customize a solution around your needs. Business and learning spaces provide focused work areas within the same ecosystem.</p>
           <div className="portal-services-actions">
-            <a className="portal-button portal-button-primary" href="/business/workspace">Business Space <span>↗</span></a>
-            <a className="portal-button portal-button-quiet" href="/learn">Learners Space <span>↗</span></a>
+            <a className="portal-button portal-button-primary" href="/workspace">Customize a project with Dia <span>↗</span></a>
+            <a className="portal-button portal-button-quiet" href="/business/workspace">Open Business Space <span>↗</span></a>
+            <a className="portal-button portal-button-quiet" href="/learn">Open Learn Space <span>↗</span></a>
           </div>
         </div>
         <div className="portal-services-stats">
