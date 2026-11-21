@@ -1,6 +1,6 @@
 # IIA Architecture Map
 
-**Inspection update:** 2026-11-19  
+**Inspection update:** 2026-11-21  
 **Scope:** repository implementation and CI evidence. This document is not a live VPS or production certification.
 
 ## Product direction
@@ -44,9 +44,12 @@ Planned entries are roadmap records only and must not expose executable endpoint
 | Capability | State | Actual scope |
 |---|---|---|
 | IIA-0001 General AI conversation | Implemented | Shared Gemini-backed conversation handler |
-| IIA-0012 AI Book Builder | Implemented in PR #88; awaiting CI/merge | One bounded Gemini manuscript-draft request, submitted as a project job and held for explicit approval |
+| IIA-0012 AI Book Builder | Implemented | One bounded Gemini manuscript-draft request, submitted as a project job and held for explicit approval |
+| IIA-0013 Engineering BOQ and Quantity Analysis | Implemented | Project job; explicit approval; Gemini draft with assumptions/review flags |
+| IIA-0014 Engineering QA/QC Report | Implemented | Project job; explicit approval; structured QA/QC draft |
+| IIA-0015 Construction Method and Work Report | Implemented | Project job; explicit approval; structured method/progress draft |
 
-The former 1,000-listing target and synthetic service catalogue have been removed. The IIA World catalogue now reads the registered capability API and displays only actual registry entries with their lifecycle status. Current branch registry: 12 registered capabilities, 2 implemented and 10 planned; implemented does not mean acceptance-verified. No capability should be promoted to `verified` until acceptance tests exercise its real execution path.
+The former 1,000-listing target and synthetic service catalogue have been removed. The IIA World catalogue now reads the registered capability API and displays only actual registry entries with their lifecycle status. Current `main` registry: 15 registered capabilities, 5 implemented and 10 planned; implemented does not mean acceptance-verified. No capability should be promoted to `verified` until acceptance tests exercise its real execution path.
 
 ## Book Builder limitations
 
@@ -89,7 +92,7 @@ The frontend must consume this registry model rather than maintain a separate ha
 
 Business and Learn surfaces exist, but complete end-to-end product journeys are not yet proven. The current registered Business/Learn capabilities remain planned unless they have actual handlers and acceptance tests.
 
-The project foundation is present, but actual civil/structural/geotechnical design, CAD/BIM/MEP drawing generation, BOQ, engineering calculations, QA/QC packs, sample-project library, drawing revisions and custom engineering-project delivery are not yet verified executable products. Engineering outputs must remain draft-only and require qualified professional review before construction use.
+The project foundation is present, and BOQ/QA/QC/construction-report draft workflows are now implemented as bounded project jobs. Actual civil/structural/geotechnical design, CAD/BIM/MEP drawing generation, engineering calculations, IFC/issue-for-construction outputs, sample-project library, drawing revisions and end-to-end custom engineering-project delivery are not yet verified executable products. Engineering outputs must remain draft-only and require qualified professional review before construction use.
 
 ## Non-completion conditions
 
@@ -104,4 +107,5 @@ IIA must not be declared production-complete while any of these remain unresolve
 - refunds, reconciliation and complete subscription lifecycle are missing
 - frontend build, Docker smoke tests and the current PR CI are not green
 - production VPS deployment, secrets, public endpoints, backup and restore are not verified
+- `dia4ai.com` DNS/Caddy cutover is not yet complete
 - Gemini credentials/quota and Khalti live configuration have not been production-tested
