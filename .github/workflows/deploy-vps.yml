@@ -147,11 +147,59 @@ jobs:
           docker compose build app
           # Production uses SQLite as canonical state. Stop the old process for the
           # short migration window so JSON snapshots cannot change mid-migration.
-          docker compose stop app || true
-          docker compose run --rm --no-deps app node apps/server/scripts/migrate-json-to-sqlite.cjs
-          docker compose run --rm --no-deps app node apps/server/scripts/migrate-sqlite-v2.cjs
-          docker compose run --rm --no-deps app node apps/server/scripts/migrate-sqlite-v3.cjs
-          docker compose run --rm --no-deps app node apps/server/scripts/migrate-sqlite-v4.cjs
+          docker compose stop app
+          app_stopped=true
+          # If any migration or verification fails, make a best-effort attempt
+          # to bring the service back instead of leaving the site at HTTP 502.
+          trap 'if [ "${app_stopped:-false}" = true ]; then echo "Deployment interrupted; attempting to restart IIA."; docker compose up -d app || true; fi' EXIT
+
+          # Bootstrap JSON only for a genuinely new installation. Existing
+          # SQLite data is canonical and must never be re-imported on deploy.
+          db_state="$(docker compose run --rm --no-deps app node -e "const fs=require('node:fs'); console.log(fs.existsSync('/app/data/iia.sqlite') ? 'EXISTS' : 'MISSING')")"
+          case "$db_state" in
+            MISSING)
+              echo "No SQLite database exists; running the one-time JSON bootstrap."
+              docker compose run --rm --no-deps app node apps/server/scripts/migrate-json-to-sqlite.cjs
+              ;;
+            EXISTS)
+              echo "Existing SQLite database found; preserving it and skipping JSON bootstrap."
+              ;;
+            *)
+              echo "Could not determine SQLite database state; refusing migration."
+              exit 1
+              ;;
+          esac
+
+          sqlite_version() {
+            docker compose run --rm --no-deps app node -e "const {DatabaseSync}=require('node:sqlite'); const db=new DatabaseSync('/app/data/iia.sqlite',{readOnly:true}); try { console.log(db.prepare('PRAGMA user_version').get().user_version); } finally { db.close(); }"
+          }
+          schema_version="$(sqlite_version)"
+          if ! [[ "$schema_version" =~ ^[0-9]+$ ]]; then
+            echo "Could not read a valid SQLite schema version; refusing migration."
+            exit 1
+          fi
+          if [ "$schema_version" -gt 4 ]; then
+            echo "Database schema v$schema_version is newer than this deployment supports; refusing downgrade."
+            exit 1
+          fi
+
+          if [ "$schema_version" -lt 2 ]; then
+            docker compose run --rm --no-deps app node apps/server/scripts/migrate-sqlite-v2.cjs
+          fi
+          schema_version="$(sqlite_version)"
+          if [ "$schema_version" -lt 3 ]; then
+            docker compose run --rm --no-deps app node apps/server/scripts/migrate-sqlite-v3.cjs
+          fi
+          schema_version="$(sqlite_version)"
+          if [ "$schema_version" -lt 4 ]; then
+            docker compose run --rm --no-deps app node apps/server/scripts/migrate-sqlite-v4.cjs
+          fi
+          schema_version="$(sqlite_version)"
+          if [ "$schema_version" -ne 4 ]; then
+            echo "Expected SQLite schema v4 after migration; found v$schema_version."
+            exit 1
+          fi
+
           docker compose up -d app
           docker compose ps
           healthy=false
@@ -180,3 +228,5 @@ jobs:
             exit 1
           fi
           echo "Public shared assistant route responds with HTTP $status."
+          app_stopped=false
+          trap - EXIT
