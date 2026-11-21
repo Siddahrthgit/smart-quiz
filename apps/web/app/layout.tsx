@@ -5,8 +5,8 @@ import './globals.css';
 const GA_MEASUREMENT_ID = 'G-VDS9W3BRB7';
 
 export const metadata: Metadata = {
-  title: 'IIA — Integrated Intelligence Agent',
-  description: 'Make intelligence work for you. Explore the IIA AI Shop, ask Dia, use supported learning and business workspaces, and contact customer support.',
+  title: 'Dia4AI — One AI. Every Possibility.',
+  description: 'An affordable AI ecosystem: shop ready-made AI products, work with Dia as your everyday assistant, and customize workflows and create solutions around your needs.',
 };
 
 export default function RootLayout({
