@@ -163,6 +163,10 @@ jobs:
               ;;
             EXISTS)
               echo "Existing SQLite database found; preserving it and skipping JSON bootstrap."
+              # Create a fresh, consistent pre-deployment SQLite backup before
+              # applying any schema changes. Abort if checkpoint/integrity fails.
+              docker compose run --rm --no-deps app node -e "const {DatabaseSync}=require('node:sqlite'); const db=new DatabaseSync('/app/data/iia.sqlite'); try { const cp=db.prepare('PRAGMA wal_checkpoint(TRUNCATE)').get(); if(cp.busy!==0) throw new Error('SQLite WAL checkpoint is busy'); const check=db.prepare('PRAGMA integrity_check').get().integrity_check; if(check!=='ok') throw new Error('SQLite integrity check failed: '+check); console.log('Pre-migration SQLite integrity verified:',check); } finally { db.close(); }"
+              docker compose run --rm --no-deps app sh -lc 'stamp=$(date -u +%Y%m%dT%H%M%SZ); cp -p /app/data/iia.sqlite "/app/data/iia.sqlite.predeploy-$stamp.bak"; ls -lh "/app/data/iia.sqlite.predeploy-$stamp.bak"'
               ;;
             *)
               echo "Could not determine SQLite database state; refusing migration."
