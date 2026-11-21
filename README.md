@@ -1,6 +1,8 @@
-# IIA — Integrated Intelligence Agent
+# Dia4AI — One AI. Every Possibility.
 
-IIA is the intended unified AI assistant built in this repository. The goal is a self-hostable application with a Next.js frontend and an Express/TypeScript API, packaged into one Docker deployment.
+Dia4AI is the product brand for the existing IIA application: one affordable AI ecosystem built around three connected pillars — AI Shop (ready-made products), Dia Assistant (everyday personal and work support), and AI Customization & Creation (personalized workflows and, as capabilities mature, applications). The existing Next.js frontend and Express/TypeScript API remain a single self-hostable modular monolith in one Docker deployment.
+
+The product vision and phased delivery plan are documented in [Dia4AI Main Vision](docs/DIA4AI-MAIN-VISION.md).
 
 **Important:** the current branch is an active MVP foundation, not a complete production AI agent. Gemini-backed chat and public Dia routes, PDF text extraction/page retrieval, and a narrow allowlisted capability executor exist. User and payment records still rely on JSON-file persistence; semantic document retrieval, broad executable tools, complete tenant isolation, payment lifecycle automation, and end-to-end production assurance remain incomplete.
 
@@ -19,9 +21,9 @@ Check each workspace's scripts if your local environment needs separate web/API 
 
 See [README-DEPLOYMENT.md](README-DEPLOYMENT.md) for the current Docker setup and environment configuration.
 
-## IIA architecture and roadmap
+## Architecture and roadmap
 
-Read [IIA-ROADMAP.md](IIA-ROADMAP.md) for the target architecture, public open-source projects to evaluate, security boundaries, implementation phases, and production acceptance criteria.
+Read [Dia4AI Main Vision](docs/DIA4AI-MAIN-VISION.md) for the product direction, three pillars, customer journeys, affordability principles, controlled-autonomy architecture, research references, and delivery estimates. Read [IIA-ROADMAP.md](IIA-ROADMAP.md) for the existing engineering roadmap, implementation details, security boundaries, and production acceptance criteria.
 
 ## Principles
 
