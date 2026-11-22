@@ -1,6 +1,7 @@
 'use client';
 
 import { FormEvent, useState } from 'react';
+import WorkShowcase from './WorkShowcase';
 
 type DiaSource = { title: string; url: string };
 type Message = { role: 'dia' | 'you'; text: string; sources?: DiaSource[] };
@@ -76,6 +77,8 @@ export default function HomePage() {
       </section>
 
       <section className="portal-value-strip"><div><b>AI Shop</b><span>Ready-made products you can use</span></div><div><b>AI Assistant</b><span>Support across your working day</span></div><div><b>Customize &amp; Create</b><span>Adapt workflows and build solutions</span></div></section>
+
+      <WorkShowcase />
 
       <section className="portal-products" id="products">
         <div className="portal-section-heading"><div className="portal-eyebrow">START WITH YOUR NEED</div><h2>Don’t choose the tool. <span>Tell Dia the job.</span></h2><p>Describe the outcome you want in ordinary language. Dia should help you solve the need first; the Shop and specialized workspaces remain available when you want them.</p></div>
