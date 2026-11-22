@@ -87,24 +87,22 @@ export default function ServicesCataloguePage() {
 
       <section className="service-catalogue-plans" aria-labelledby="service-catalogue-plans-title">
         <div className="service-catalogue-plans-heading">
-          <p className="service-catalogue-eyebrow">ONE IIA SUBSCRIPTION</p>
-          <h2 id="service-catalogue-plans-title">Everything available in IIA Pro. One plan.</h2>
-          <p>One paid platform subscription. Capabilities are included as they become available; planned items are not represented as working products.</p>
+          <p className="service-catalogue-eyebrow">DIA4AI AI CATALOGUE</p>
+          <h2 id="service-catalogue-plans-title">Discover what you can use.</h2>
+          <p>AI Shop lists ready-made products and scoped services. Dia Assistant and customization workflows live in the workspace. Capability status below is the engineering registry, not a promise that every listed item is currently executable.</p>
         </div>
         <div className="service-catalogue-plans-grid">
           <article className="service-catalogue-plan service-catalogue-plan-featured">
-            <span className="service-catalogue-plan-label">ONE COMPLETE PLAN</span>
-            <h3>IIA Pro</h3>
-            <div className="service-catalogue-plan-price">NPR 1,500 <span>/ 30 days</span></div>
-            <p>One subscription for all available IIA platform capabilities across Learn, Create, Implement, Business, Projects, and Dia.</p>
+            <span className="service-catalogue-plan-label">PRICING IN DEVELOPMENT</span>
+            <h3>Choose the work you need</h3>
+            <p>There is no fixed platform subscription price announced on this catalogue. Where a paid product or service is available, scope, availability, usage limits and total price must be clear before commitment.</p>
             <ul>
-              <li>All available IIA Pro capabilities included</li>
-              <li>Dia assistant and supported workflows</li>
-              <li>New capabilities included as they become available</li>
-              <li>Fair-use, safety, provider-quota and file-size limits apply</li>
+              <li>AI Shop: ready-made products and scoped services</li>
+              <li>Dia Assistant: supported everyday work</li>
+              <li>Customize &amp; Create: project-specific workflows and outputs</li>
+              <li>Planned capabilities remain clearly marked until verified</li>
             </ul>
-            <a href="/business/review">Open IIA Pro checkout</a>
-            <small>Access is activated only after server-side Khalti payment verification. Unfinished roadmap items, unlimited compute, and external professional services are not included as guaranteed deliverables.</small>
+            <a href="/shop">Browse AI Shop</a>
           </article>
         </div>
       </section>
