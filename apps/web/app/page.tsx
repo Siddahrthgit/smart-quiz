@@ -1,6 +1,7 @@
 'use client';
 
 import { FormEvent, useState } from 'react';
+import WorkShowcase from './WorkShowcase';
 
 type DiaSource = { title: string; url: string };
 type Message = { role: 'dia' | 'you'; text: string; sources?: DiaSource[] };
@@ -55,7 +56,7 @@ export default function HomePage() {
     <main className="portal-page">
       <header className="portal-nav">
         <a className="portal-brand" href="/" aria-label="Dia4AI home"><span className="portal-brand-mark">i</span><span><strong>Dia4AI</strong><small>Your AI. Your work. Your way.</small></span></a>
-        <nav aria-label="Main navigation"><a href="/shop">AI Shop</a><a href="#products">Products</a><a href="/services">Services</a><a href="#pricing">Pricing</a><a href="#business">For Business</a><a href="/dia">Ask Dia</a><a href="/support">Support</a><a className="portal-nav-cta" href="/dia">Open Dia <span>↗</span></a></nav>
+        <nav aria-label="Main navigation"><a href="/shop">AI Shop</a><a href="#work-examples">Examples</a><a href="#products">Products</a><a href="/services">Services</a><a href="#pricing">Pricing</a><a href="#business">For Business</a><a href="/dia">Ask Dia</a><a href="/support">Support</a><a className="portal-nav-cta" href="/dia">Open Dia <span>↗</span></a></nav>
       </header>
 
       <section className="portal-hero">
@@ -63,8 +64,8 @@ export default function HomePage() {
         <div className="portal-hero-copy">
           <div className="portal-eyebrow"><span className="portal-live-dot" /> DIA4AI · YOUR UNIFIED AI ECOSYSTEM</div>
           <h1>Make intelligence<br /><span>work for you.</span></h1>
-          <p>Tell Dia what you need. Get an answer, a useful first result, or a clear next step. Dia can also connect your request to the right IIA capability when that capability is available.</p>
-          <div className="portal-hero-actions"><a className="portal-button portal-button-primary" href="/dia">Tell Dia what you need <span>↘</span></a><a className="portal-button portal-button-quiet" href="/shop">Browse AI Shop <span>↗</span></a></div>
+          <p>Describe the work you are trying to do. Dia can help with questions, planning and supported tasks, then guide you toward a useful next step. Explore real-looking sample layouts below before you begin.</p>
+          <div className="portal-hero-actions"><a className="portal-button portal-button-primary" href="/dia">Tell Dia what you need <span>↘</span></a><a className="portal-button portal-button-quiet" href="/shop">Browse AI Shop <span>↗</span></a><a className="portal-button portal-button-quiet" href="#work-examples">See example work <span>↓</span></a></div>
           <div className="portal-proof"><span>✦</span> Buy it. Use it. Customize it. Build it.</div>
         </div>
         <div className="portal-hero-visual" aria-label="AI workspace illustration">
@@ -76,6 +77,8 @@ export default function HomePage() {
       </section>
 
       <section className="portal-value-strip"><div><b>AI Shop</b><span>Ready-made products you can use</span></div><div><b>AI Assistant</b><span>Support across your working day</span></div><div><b>Customize &amp; Create</b><span>Adapt workflows and build solutions</span></div></section>
+
+      <WorkShowcase />
 
       <section className="portal-products" id="products">
         <div className="portal-section-heading"><div className="portal-eyebrow">START WITH YOUR NEED</div><h2>Don’t choose the tool. <span>Tell Dia the job.</span></h2><p>Describe the outcome you want in ordinary language. Dia should help you solve the need first; the Shop and specialized workspaces remain available when you want them.</p></div>
