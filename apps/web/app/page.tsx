@@ -6,8 +6,8 @@ type DiaSource = { title: string; url: string };
 type Message = { role: 'dia' | 'you'; text: string; sources?: DiaSource[] };
 const products = [
   { name: 'AI Shop', tag: 'Ready-made AI products', description: 'Discover ready-to-use products, templates, study resources and scoped services. Check what is available, what it includes and its price before you buy.', href: '/shop', action: 'Explore AI Shop', icon: '◇' },
-  { name: 'Dia Assistant', tag: 'Your everyday AI companion', description: 'Plan, learn, research and move supported everyday tasks forward with one assistant and a workspace for your work.', href: '/workspace', action: 'Start with Dia', icon: '✦' },
-  { name: 'AI Customization & Creation', tag: 'Make it work your way', description: 'Describe your project or workflow and let Dia help scope and customize supported outputs. Advanced app generation is being developed and is not yet an unlimited live capability.', href: '/workspace', action: 'Plan a project with Dia', icon: '⌘' },
+  { name: 'Dia Assistant', tag: 'Your everyday AI companion', description: 'Plan, learn, research and move supported everyday tasks forward with one assistant and a workspace for your work.', href: '/dia', action: 'Start with Dia', icon: '✦' },
+  { name: 'AI Customization & Creation', tag: 'Make it work your way', description: 'Describe your project or workflow and let Dia help scope and customize supported outputs. Advanced app generation is being developed and is not yet an unlimited live capability.', href: '/dia', action: 'Plan a project with Dia', icon: '⌘' },
 ];
 
 
@@ -55,7 +55,7 @@ export default function HomePage() {
     <main className="portal-page">
       <header className="portal-nav">
         <a className="portal-brand" href="/" aria-label="Dia4AI home"><span className="portal-brand-mark">i</span><span><strong>Dia4AI</strong><small>Your AI. Your work. Your way.</small></span></a>
-        <nav aria-label="Main navigation"><a href="/shop">AI Shop</a><a href="#products">Products</a><a href="/services">Services</a><a href="#pricing">Pricing</a><a href="#business">For Business</a><a href="#dia">Ask Dia</a><a href="/support">Support</a><a className="portal-nav-cta" href="/workspace">Open IIA <span>↗</span></a></nav>
+        <nav aria-label="Main navigation"><a href="/shop">AI Shop</a><a href="#products">Products</a><a href="/services">Services</a><a href="#pricing">Pricing</a><a href="#business">For Business</a><a href="/dia">Ask Dia</a><a href="/support">Support</a><a className="portal-nav-cta" href="/dia">Open Dia <span>↗</span></a></nav>
       </header>
 
       <section className="portal-hero">
@@ -64,7 +64,7 @@ export default function HomePage() {
           <div className="portal-eyebrow"><span className="portal-live-dot" /> DIA4AI · YOUR UNIFIED AI ECOSYSTEM</div>
           <h1>Make intelligence<br /><span>work for you.</span></h1>
           <p>Tell Dia what you need. Get an answer, a useful first result, or a clear next step. Dia can also connect your request to the right IIA capability when that capability is available.</p>
-          <div className="portal-hero-actions"><a className="portal-button portal-button-primary" href="#dia">Tell Dia what you need <span>↘</span></a><a className="portal-button portal-button-quiet" href="/shop">Browse AI Shop <span>↗</span></a></div>
+          <div className="portal-hero-actions"><a className="portal-button portal-button-primary" href="/dia">Tell Dia what you need <span>↘</span></a><a className="portal-button portal-button-quiet" href="/shop">Browse AI Shop <span>↗</span></a></div>
           <div className="portal-proof"><span>✦</span> Buy it. Use it. Customize it. Build it.</div>
         </div>
         <div className="portal-hero-visual" aria-label="AI workspace illustration">
@@ -112,7 +112,7 @@ export default function HomePage() {
           <h2>One platform. <span>Three ways to get work done.</span></h2>
           <p>Buy a ready-made product, ask Dia to support your everyday work, or start a project and customize a solution around your needs. Business and learning spaces provide focused work areas within the same ecosystem.</p>
           <div className="portal-services-actions">
-            <a className="portal-button portal-button-primary" href="/workspace">Customize a project with Dia <span>↗</span></a>
+            <a className="portal-button portal-button-primary" href="/dia">Customize a project with Dia <span>↗</span></a>
             <a className="portal-button portal-button-quiet" href="/business/workspace">Open Business Space <span>↗</span></a>
             <a className="portal-button portal-button-quiet" href="/learn">Open Learn Space <span>↗</span></a>
           </div>
@@ -149,7 +149,7 @@ export default function HomePage() {
         <div className="portal-eyebrow">YOUR NEXT STEP STARTS HERE</div>
         <h2>Ready to transform the way you work?</h2>
         <p>Bring your workflows, learning, and AI assistance together with Dia4AI.</p>
-        <a className="portal-button portal-button-primary" href="/workspace">Start today <span>↗</span></a>
+        <a className="portal-button portal-button-primary" href="/dia">Start today <span>↗</span></a>
       </section>
 
       <section className="portal-dia-section" id="dia"><div className="portal-dia-intro"><div className="portal-dia-avatar">d<span>✦</span></div><div className="portal-eyebrow">YOUR PRODUCT GUIDE</div><h2>Meet Dia.</h2><p>Not sure which product or service fits your task? Ask Dia to compare the options and guide you to the right starting point.</p><div className="portal-suggested"><span>Try asking</span><button type="button" onClick={() => setQuestion('How can IIA Business help a small company?')}>How can IIA help a business?</button><button type="button" onClick={() => setQuestion('What can I do with IIA Learn Space?')}>What can IIA Learn Space do?</button><button type="button" onClick={() => setQuestion('Which product should I start with?')}>Which product is right for me?</button></div></div>
@@ -198,7 +198,7 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-      <footer className="portal-footer"><a className="portal-brand" href="/"><span className="portal-brand-mark">i</span><span><strong>IIA</strong><small>Integrated Intelligence Agent</small></span></a><p>Your workflow. Your progress. Your growth.</p><div><a href="/workspace">Dia Workspace</a><a href="/shop">AI Shop</a><a href="/business">IIA Business</a><a href="/learn">IIA Learn Space</a><a href="/support">Customer Support</a></div><div className="portal-footer-legal"><a href="#privacy">Privacy Policy</a><a href="#terms">Terms of Use</a><a href="#refund">Refund Policy</a><a href="#legal">Legal &amp; Privacy</a></div><small>© {new Date().getFullYear()} Dia4AI · Operated in Nepal</small></footer>
+      <footer className="portal-footer"><a className="portal-brand" href="/"><span className="portal-brand-mark">i</span><span><strong>IIA</strong><small>Integrated Intelligence Agent</small></span></a><p>Your workflow. Your progress. Your growth.</p><div><a href="/dia">Dia Workspace</a><a href="/shop">AI Shop</a><a href="/business">IIA Business</a><a href="/learn">IIA Learn Space</a><a href="/support">Customer Support</a></div><div className="portal-footer-legal"><a href="#privacy">Privacy Policy</a><a href="#terms">Terms of Use</a><a href="#refund">Refund Policy</a><a href="#legal">Legal &amp; Privacy</a></div><small>© {new Date().getFullYear()} Dia4AI · Operated in Nepal</small></footer>
     </main>
   );
 }
