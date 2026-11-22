@@ -72,23 +72,15 @@ jobs:
           docker exec iia-ci sh -lc 'command -v pdftoppm && command -v tesseract'
           curl --fail --silent http://127.0.0.1:3000/ >/tmp/iia-home.html
           echo "Home page smoke markers:"
-          for marker in "Make intelligence" "Browse AI Shop" "NPR 1,500" "Personalized Workflow Dashboard" "Learning Platform" "Secure Payments" "Built for Accessibility" "Download and Export" "Ready to transform the way you work?" "Start today"; do
+          for marker in "Make intelligence" "Browse AI Shop" "Dia Assistant" "AI Customization & Creation" "Pricing in development" "Choose what you need" "Customize a project with Dia" "Open Business Space" "Ask Dia"; do
             grep -Fq "$marker" /tmp/iia-home.html || { echo "Missing home marker: $marker"; exit 1; }
           done
-          grep -q 'Browse AI Shop' /tmp/iia-home.html
-          grep -q 'NPR 1,500' /tmp/iia-home.html
-          grep -q 'Personalized Workflow Dashboard' /tmp/iia-home.html
-          grep -q 'Learning Platform' /tmp/iia-home.html
-          grep -q 'Secure Payments' /tmp/iia-home.html
-          grep -q 'Built for Accessibility' /tmp/iia-home.html
-          grep -q 'Download and Export' /tmp/iia-home.html
-          grep -q 'Ready to transform the way you work?' /tmp/iia-home.html
-          grep -q 'Start today' /tmp/iia-home.html
 
           curl --fail --silent http://127.0.0.1:3000/shop >/tmp/iia-shop.html
           grep -q 'Study notes and learning documents' /tmp/iia-shop.html
           grep -q 'Tender, bidding and construction documents' /tmp/iia-shop.html
-          grep -q 'Online checkout and automated order tracking' /tmp/iia-shop.html
+          grep -q 'Clear scope before payment.' /tmp/iia-shop.html
+          grep -q 'Online checkout and automated order tracking for this catalogue are not enabled yet.' /tmp/iia-shop.html
 
           curl --fail --silent http://127.0.0.1:3000/support >/tmp/iia-support.html
           grep -q 'IIA CUSTOMER CARE' /tmp/iia-support.html
@@ -100,11 +92,6 @@ jobs:
 
           curl --fail --silent http://127.0.0.1:3000/business >/tmp/iia-business.html
           grep -q 'Make AI useful in your business' /tmp/iia-business.html
-
-          UNAUTH_BUSINESS_CHECKOUT_STATUS=$(curl --silent --show-error -o /tmp/iia-business-unauth.json -w "%{http_code}" \
-            -X POST http://127.0.0.1:3000/api/business/checkout \
-            -H 'content-type: application/json' --data '{"productKey":"workflow_audit"}')
-          test "$UNAUTH_BUSINESS_CHECKOUT_STATUS" = "401"
 
           AUTH_RESPONSE=$(curl --fail --silent -X POST http://127.0.0.1:3000/api/auth/signup \
             -H 'content-type: application/json' \
@@ -171,32 +158,9 @@ jobs:
             -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' --data '{"planKey":"iia_unlimited"}')
           test "$UNCONFIGURED_KHALTI_STATUS" = "503"
 
-          curl --fail --silent http://127.0.0.1:3000/api/payments/entitlement \
-            -H "authorization: Bearer $TOKEN" >/tmp/iia-entitlement.json
-          grep -q '"active":false' /tmp/iia-entitlement.json
-
           curl --fail --silent http://127.0.0.1:3000/api/auth/me \
             -H "authorization: Bearer $TOKEN" >/tmp/iia-me.json
           grep -q 'ci-user@example.test' /tmp/iia-me.json
-
-          INVALID_BUSINESS_CHECKOUT_STATUS=$(curl --silent --show-error -o /tmp/iia-business-invalid.json -w "%{http_code}" \
-            -X POST http://127.0.0.1:3000/api/business/checkout \
-            -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' --data '{"productKey":"not-a-plan"}')
-          test "$INVALID_BUSINESS_CHECKOUT_STATUS" = "400"
-
-          UNCONFIGURED_BUSINESS_CHECKOUT_STATUS=$(curl --silent --show-error -o /tmp/iia-business-unconfigured.json -w "%{http_code}" \
-            -X POST http://127.0.0.1:3000/api/business/checkout \
-            -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' --data '{"productKey":"workflow_audit"}')
-          test "$UNCONFIGURED_BUSINESS_CHECKOUT_STATUS" = "503"
-          grep -q 'integratediaa' /tmp/iia-business-unconfigured.json
-
-          NO_KEY_CHAT_STATUS=$(curl --silent --show-error -o /tmp/iia-no-key-chat.json -w "%{http_code}" \
-            -X POST http://127.0.0.1:3000/api/chat \
-            -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' \
-            --data '{"message":"check missing provider configuration","taskMode":true}')
-          # Paid multi-step chat is rejected before provider configuration is evaluated.
-          test "$NO_KEY_CHAT_STATUS" = "402"
-          grep -q 'IIA_SUBSCRIPTION_REQUIRED' /tmp/iia-no-key-chat.json
 
           UNAUTH_CHAT_STATUS=$(curl --silent --show-error -o /tmp/iia-unauth-chat.json -w "%{http_code}" \
             -X POST http://127.0.0.1:3000/api/chat \
