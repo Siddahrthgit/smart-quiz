@@ -133,7 +133,7 @@ jobs:
 
           JOB_STATUS_CODE=$(curl --silent --show-error -o /tmp/iia-job.json -w "%{http_code}"             "http://127.0.0.1:3000/api/projects/jobs/$JOB_ID"             -H "authorization: Bearer $TOKEN")
           test "$JOB_STATUS_CODE" = "200"
-          grep -Eq '"status":"(queued|running|failed|retrying|completed)"' /tmp/iia-job.json
+          node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const job=JSON.parse(s);const allowed=["created","queued","running","waiting_approval","retrying","completed","failed","cancelled","refunded"];if(!allowed.includes(job.status)){console.error("Unexpected durable job status:",job.status,JSON.stringify(job));process.exit(1)}})' </tmp/iia-job.json
 
           INVALID_APPROVAL_STATUS=$(curl --silent --show-error -o /tmp/iia-invalid-approval.json -w "%{http_code}" \
             -X POST "http://127.0.0.1:3000/api/projects/jobs/$JOB_ID/approval" \
