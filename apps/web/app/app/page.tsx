@@ -16,7 +16,7 @@ type Product = {
 
 const products: Product[] = [
   { name: 'IIA Business', label: 'Pro', description: 'Plan practical AI workflows, review business processes, and explore implementation support for your team.', icon: '▦', tags: ['Business AI', 'Workflows', 'Pro'], href: '/business/workspace', action: 'Explore business', popular: true },
-  { name: 'Dia', label: 'AI Assistant', description: 'Ask questions, clarify ideas, and get help turning a task into clear next steps.', icon: '✦', tags: ['Chat', 'Research', 'Writing'], href: '/workspace', action: 'Start a conversation' },
+  { name: 'Dia', label: 'AI Assistant', description: 'Ask questions, clarify ideas, and get help turning a task into clear next steps.', icon: '✦', tags: ['Chat', 'Research', 'Writing'], href: '/dia', action: 'Start a conversation' },
   { name: 'AI Tools', label: 'Tools & workflows', description: 'Explore available AI services for documents, productivity, engineering, and creative work.', icon: '⌘', tags: ['Productivity', 'Documents', 'Analysis'], href: '/tools', action: 'Browse AI tools' },
   { name: 'Study & Learn', label: 'Study space', description: 'Work with study PDFs, practice quizzes, and review your answers.', icon: '▤', tags: ['PDF study', 'Quizzes', 'Learning'], href: '/learn', action: 'Open study space' },
 ];
@@ -24,7 +24,7 @@ const products: Product[] = [
 const navItems = [
   ['⌂', 'Home', '/app'],
   ['▦', 'IIA Business', '/business/workspace'],
-  ['✦', 'Dia (AI Assistant)', '/workspace'],
+  ['✦', 'Dia (AI Assistant)', '/dia'],
   ['⌘', 'AI Tools', '/tools'],
   ['▤', 'Documents', '/workspace'],
   ['▧', 'Image tools', '/services'],
@@ -36,7 +36,7 @@ const navItems = [
 const quickActions = [
   { icon: '↥', title: 'Upload Document', detail: 'PDF, DOCX, TXT and more', href: '/workspace' },
   { icon: '▧', title: 'Generate Image', detail: 'Create visuals with available tools', href: '/tools' },
-  { icon: '✦', title: 'Start Chat with Dia', detail: 'Ask your AI assistant', href: '/workspace' },
+  { icon: '✦', title: 'Start Chat with Dia', detail: 'Ask your AI assistant', href: '/dia' },
   { icon: '⌘', title: 'Explore AI Tools', detail: 'Browse the service catalogue', href: '/tools' },
 ];
 
