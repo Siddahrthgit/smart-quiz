@@ -14,7 +14,7 @@ const products = [
 export default function HomePage() {
   const [question, setQuestion] = useState('');
   const [messages, setMessages] = useState<Message[]>([
-    { role: 'dia', text: 'Hi, I’m Dia, your guide to Integrated Intelligence Agent. I can explain what each product does and help you choose the right place to start. What would you like to know?' },
+    { role: 'dia', text: 'Hi, I’m Dia. Tell me what you need to get done — a question, problem, document, plan, research task, or project. I’ll work out the best way to help instead of making you choose a tool first.' },
   ]);
   const [busy, setBusy] = useState(false);
   async function send(event: FormEvent<HTMLFormElement>) {
@@ -63,8 +63,8 @@ export default function HomePage() {
         <div className="portal-hero-copy">
           <div className="portal-eyebrow"><span className="portal-live-dot" /> DIA4AI · YOUR UNIFIED AI ECOSYSTEM</div>
           <h1>Make intelligence<br /><span>work for you.</span></h1>
-          <p>One affordable AI ecosystem: buy ready-made AI products, work with Dia throughout your day, or customize workflows and create solutions around your needs.</p>
-          <div className="portal-hero-actions"><a className="portal-button portal-button-primary" href="/shop">Browse AI Shop <span>↗</span></a><a className="portal-button portal-button-quiet" href="#dia">Not sure where to start? Ask Dia. <span>↘</span></a></div>
+          <p>Tell Dia what you need. Get an answer, a useful first result, or a clear next step. Dia can also connect your request to the right IIA capability when that capability is available.</p>
+          <div className="portal-hero-actions"><a className="portal-button portal-button-primary" href="#dia">Tell Dia what you need <span>↘</span></a><a className="portal-button portal-button-quiet" href="/shop">Browse AI Shop <span>↗</span></a></div>
           <div className="portal-proof"><span>✦</span> Buy it. Use it. Customize it. Build it.</div>
         </div>
         <div className="portal-hero-visual" aria-label="AI workspace illustration">
@@ -78,7 +78,7 @@ export default function HomePage() {
       <section className="portal-value-strip"><div><b>AI Shop</b><span>Ready-made products you can use</span></div><div><b>AI Assistant</b><span>Support across your working day</span></div><div><b>Customize &amp; Create</b><span>Adapt workflows and build solutions</span></div></section>
 
       <section className="portal-products" id="products">
-        <div className="portal-section-heading"><div className="portal-eyebrow">CHOOSE YOUR STARTING POINT</div><h2>What would you like <span>to get done?</span></h2><p>Choose a product based on your goal. Each card explains what it is for and takes you directly to that experience.</p></div>
+        <div className="portal-section-heading"><div className="portal-eyebrow">START WITH YOUR NEED</div><h2>Don’t choose the tool. <span>Tell Dia the job.</span></h2><p>Describe the outcome you want in ordinary language. Dia should help you solve the need first; the Shop and specialized workspaces remain available when you want them.</p></div>
         <div className="portal-product-grid">
           {products.map((product, index) => <article className={`portal-product-card ${index === 0 ? 'portal-product-featured' : ''}`} key={product.name}><div className="portal-card-top"><span className="portal-product-icon">{product.icon}</span><span className="portal-product-tag">{product.tag}</span></div><h3>{product.name}</h3><p>{product.description}</p><a href={product.href}>{product.action} <span>↗</span></a></article>)}
         </div>
