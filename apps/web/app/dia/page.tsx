@@ -73,7 +73,7 @@ export default function DiaWorkspacePage() {
         !!item && typeof item === 'object' &&
         typeof (item as { title?: unknown }).title === 'string' &&
         typeof (item as { url?: unknown }).url === 'string' &&
-        /^https?:\\/\\//i.test((item as { url: string }).url)
+        /^https?:\/\//i.test((item as { url: string }).url)
       ) : [];
       setMessages((items) => [...items, {
         id: nextId.current++, role: 'dia',
