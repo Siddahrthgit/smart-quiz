@@ -1273,3 +1273,9 @@ html{scroll-behavior:smooth}
 .portal-pricing-note{max-width:600px;margin:16px auto 0;color:var(--portal-muted);font-size:.82rem;line-height:1.7;text-align:center}
 @media(max-width:900px){.portal-plan-grid{grid-template-columns:minmax(0,600px);justify-content:center}}
 @media(max-width:650px){.portal-plan-grid{grid-template-columns:1fr}.portal-plan-card>p{min-height:0}.portal-plan-card .portal-button{width:100%;justify-content:center}}
+
+
+/* Legacy IntegratedIA hostname notice — rendered only for integratedia.duckdns.org */
+.legacy-transfer-banner{position:relative;z-index:1000;display:flex;justify-content:center;align-items:center;gap:7px;flex-wrap:wrap;padding:10px 14px;background:linear-gradient(90deg,#191322,#21182d,#191322);border-bottom:1px solid #a78bfa55;color:#ddd4f4;text-align:center;font-size:12px;font-weight:600}
+.legacy-transfer-banner a{color:#d5c4ff;font-weight:850;text-decoration:none;text-shadow:0 0 12px #a78bfa99;border-bottom:1px solid #b69cff88}
+.legacy-transfer-banner a:hover{color:#fff;text-shadow:0 0 16px #c4b5fd}
