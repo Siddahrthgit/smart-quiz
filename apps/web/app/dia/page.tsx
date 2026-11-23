@@ -86,21 +86,7 @@ export default function DiaWorkspacePage() {
   }
 
   if (!authChecked) return <main className="dia-loading">Opening your Dia workspace…</main>;
-  if (!user) return (
-    <main className="dia-gate">
-      <section className="dia-gate-card">
-        <a className="dia-brand" href="/"> <span className="dia-mark">d</span><span><b>Dia4AI</b><small>Integrated Intelligence Agent</small></span></a>
-        <div className="dia-kicker">YOUR PERSONAL AI WORKSPACE</div>
-        <h1>Sign in to open Dia.</h1>
-        <p>Your Dia workspace is part of your IIA account. Sign in or create an account to continue to your workspace.</p>
-        <a className="dia-primary" href="/login">Sign in or create account <span>→</span></a>
-        <a className="dia-back" href="/">Back to Dia4AI home</a>
-      </section>
-      <DiaStyles />
-    </main>
-  );
-
-  const displayName = user.name?.trim() || user.email?.split('@')[0] || 'there';
+  const displayName = user?.name?.trim() || user?.email?.split('@')[0] || 'Guest';
   return (
     <main className="dia-shell">
       <aside className="dia-sidebar">
@@ -111,8 +97,8 @@ export default function DiaWorkspacePage() {
           {links.map(([icon, label, href]) => <a key={label} href={href} className={label === 'Dia workspace' ? 'active' : ''}><span>{icon}</span>{label}{label === 'Dia workspace' ? <i>●</i> : null}</a>)}
         </nav>
         <div className="dia-sidebar-bottom">
-          <div className="dia-account"><span>{displayName.slice(0, 1).toUpperCase()}</span><div><b>{displayName}</b><small>{user.email || 'Signed in'}</small></div></div>
-          <a href="/app">Account dashboard ↗</a>
+          <div className="dia-account"><span>{displayName.slice(0, 1).toUpperCase()}</span><div><b>{displayName}</b><small>{user?.email || 'Guest access'}</small></div></div>
+          {user ? <a href="/app">Account dashboard ↗</a> : <a href="/login">Sign in for your saved workspace ↗</a>}
         </div>
       </aside>
 

@@ -1273,3 +1273,65 @@ html{scroll-behavior:smooth}
 .portal-pricing-note{max-width:600px;margin:16px auto 0;color:var(--portal-muted);font-size:.82rem;line-height:1.7;text-align:center}
 @media(max-width:900px){.portal-plan-grid{grid-template-columns:minmax(0,600px);justify-content:center}}
 @media(max-width:650px){.portal-plan-grid{grid-template-columns:1fr}.portal-plan-card>p{min-height:0}.portal-plan-card .portal-button{width:100%;justify-content:center}}
+
+
+/* Dia4AI visual work samples: illustrative previews, not claimed customer deliverables. */
+.work-showcase{max-width:1180px;margin:0 auto;padding:78px 0 84px}
+.work-showcase-heading{text-align:center;max-width:760px;margin:0 auto 34px;padding:0 20px}
+.work-showcase-heading h2{margin:14px 0;font:400 clamp(2rem,4vw,3.1rem)/1.08 Georgia,"Times New Roman",serif;letter-spacing:-.05em;color:var(--portal-text)}
+.work-showcase-heading h2 span{color:#cbbba1}
+.work-showcase-heading p{color:var(--portal-muted);line-height:1.8;font-size:.95rem}
+.work-showcase-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.work-sample-card{min-width:0;overflow:hidden;border:1px solid var(--portal-line);border-radius:20px;background:linear-gradient(145deg,rgba(255,255,255,.04),rgba(255,255,255,.012));}
+.work-sample-topline{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 18px;color:#bdb2a2;font-size:.65rem;letter-spacing:.12em}
+.work-sample-topline b{padding:5px 8px;border:1px solid rgba(203,187,161,.3);border-radius:999px;color:#dfcba9;font-size:.58rem;letter-spacing:.1em}
+.work-sample-paper{position:relative;min-height:238px;margin:0 14px;padding:19px 20px 15px;border-radius:12px;background:#e9e4da;color:#25231f;box-shadow:0 12px 35px #0003;overflow:hidden}
+.work-paper-brand{display:flex;align-items:center;gap:8px;color:#615b51;font-size:.56rem;letter-spacing:.14em}
+.work-paper-brand>span{display:grid;place-items:center;width:23px;height:23px;border-radius:7px;background:#29251f;color:#e9e4da;font:700 .8rem Georgia,serif}
+.work-paper-kicker{margin-top:16px;color:#756b5c;font-size:.58rem;text-transform:uppercase;letter-spacing:.13em}
+.work-paper-title{margin-top:5px;font:400 clamp(1.1rem,2.4vw,1.55rem)/1.1 Georgia,serif;letter-spacing:-.035em}
+.work-paper-rule{height:1px;margin:13px 0;background:#c9c0b2}
+.work-paper-table{display:grid;gap:0}
+.work-paper-row{display:grid;grid-template-columns:1.4fr 1fr .65fr;gap:8px;padding:8px 0;border-bottom:1px solid #d5cec2;font-size:.65rem;color:#4d4942}
+.work-paper-row b{text-align:right;color:#756b5c;font-weight:600}
+.work-paper-foot{margin-top:11px;color:#776f63;font-size:.56rem;line-height:1.5}
+.work-sample-paper-02{background:#e6e9e5}
+.work-sample-paper-03{background:#e9e5df}
+.work-sample-paper-04{background:#eee6d8}
+.work-sample-copy{padding:18px 20px 20px}
+.work-sample-copy h3{margin:0 0 7px;color:#f1ece4;font-size:1.05rem}
+.work-sample-copy p{min-height:48px;margin:0 0 13px;color:#aaa196;font-size:.83rem;line-height:1.65}
+.work-sample-copy a{color:#d9c6a5;font-size:.82rem;font-weight:600;text-decoration:none}
+.work-sample-copy a:hover{color:#f0dfc2}
+.work-showcase-disclaimer{max-width:850px;margin:20px auto 0;padding:0 18px;color:#92897e;text-align:center;font-size:.72rem;line-height:1.7}
+@media(max-width:760px){.work-showcase{padding:58px 18px 62px}.work-showcase-grid{grid-template-columns:1fr;gap:14px}.work-sample-paper{min-height:220px}.work-sample-copy p{min-height:0}}
+@media(prefers-reduced-motion:reduce){.work-sample-card{transition:none}}
+
+
+/* Dia-first public workspace in the homepage hero */
+.portal-hero{grid-template-columns:.78fr 1.22fr;gap:34px;min-height:620px}
+.portal-hero-dia{height:auto;min-height:490px;align-items:center}
+.portal-dia-workspace{position:relative;z-index:1;width:100%;max-width:660px;border:1px solid #b1a7ff35;border-radius:24px;background:radial-gradient(ellipse at 50% 0%,#30264b55,transparent 55%),linear-gradient(145deg,#17131b,#0c0b0c);box-shadow:0 35px 90px #0009,0 0 65px #7564ff13;overflow:hidden;padding-bottom:14px}
+.portal-dia-workspace .portal-window-top{height:48px;padding:0 20px;gap:7px;border-bottom:1px solid #ffffff12}
+.portal-dia-workspace .portal-window-top>span{width:8px;height:8px}
+.portal-dia-workspace .portal-window-top b{font-size:12px;color:#aaa2c9;margin-left:10px}
+.portal-dia-workspace .portal-window-top small{margin-left:auto;font-size:8px;letter-spacing:1.2px;color:#8cdbbc}
+.portal-dia-welcome{text-align:center;padding:26px 22px 12px}
+.portal-dia-welcome .portal-mini-mark{width:48px;height:48px;margin:0 auto 13px;border-radius:15px;font-size:25px}
+.portal-dia-welcome .portal-window-label{margin:0 0 9px;font-size:9px}
+.portal-dia-welcome h2{font-size:clamp(25px,3vw,36px);line-height:1.13;letter-spacing:-1.2px;margin:0;color:#f6f2f8}
+.portal-dia-suggestions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:8px 20px 14px}
+.portal-dia-suggestions button{display:flex;align-items:center;gap:7px;border:1px solid #b5a7ff26;border-radius:30px;background:#ffffff06;color:#b8a8ff;padding:9px 12px;font-size:10px;cursor:pointer}
+.portal-dia-suggestions button span{color:#d4cfdf}
+.portal-dia-suggestions button:hover{border-color:#a99aff88;background:#a99aff12}
+.portal-hero-messages{max-height:125px;min-height:0;padding:8px 20px 10px;gap:8px}
+.portal-hero-messages:empty{display:none}
+.portal-hero-messages .portal-message{max-width:100%}
+.portal-hero-messages .portal-message p{font-size:10px;padding:7px 10px}
+.portal-hero-form{margin:0 18px 8px;border-color:#a99aff66;border-radius:15px;padding:8px;background:#09080de8;box-shadow:0 0 24px #8c7bff14}
+.portal-hero-form input{font-size:13px;padding:12px 10px}
+.portal-hero-form button{width:42px;height:42px;border-radius:12px;font-size:22px;cursor:pointer}
+.portal-dia-workspace .portal-chat-note{padding:0 12px 3px;font-size:9px}
+.portal-hero-dia .portal-float-top{top:12px;right:-8px}
+@media(max-width:900px){.portal-hero{grid-template-columns:1fr;gap:25px;padding-top:52px}.portal-hero-copy{max-width:720px}.portal-hero-dia{min-height:0;height:auto;padding:0 5px 30px}.portal-dia-workspace{max-width:720px}.portal-hero-dia .portal-float-top{right:0;top:-12px}}
+@media(max-width:560px){.portal-hero{padding:42px 16px 34px;gap:22px;min-height:0}.portal-hero h1{font-size:clamp(40px,12vw,58px);letter-spacing:-2.8px}.portal-hero-copy>p{font-size:13px}.portal-hero-actions{margin-top:20px}.portal-hero-dia{padding:0 0 18px}.portal-dia-workspace{border-radius:18px}.portal-dia-workspace .portal-window-top{height:40px;padding:0 13px}.portal-dia-welcome{padding:22px 12px 10px}.portal-dia-welcome h2{font-size:27px}.portal-dia-suggestions{padding:7px 12px 12px;gap:6px}.portal-dia-suggestions button{font-size:9px;padding:8px 10px}.portal-hero-form{margin:0 10px 8px}.portal-hero-messages{padding:7px 12px 9px}.portal-hero-dia .portal-float-top{display:none}}

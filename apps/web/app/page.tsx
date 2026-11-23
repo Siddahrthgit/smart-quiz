@@ -1,6 +1,7 @@
 'use client';
 
 import { FormEvent, useState } from 'react';
+import WorkShowcase from './WorkShowcase';
 
 type DiaSource = { title: string; url: string };
 type Message = { role: 'dia' | 'you'; text: string; sources?: DiaSource[] };
@@ -55,7 +56,7 @@ export default function HomePage() {
     <main className="portal-page">
       <header className="portal-nav">
         <a className="portal-brand" href="/" aria-label="Dia4AI home"><span className="portal-brand-mark">i</span><span><strong>Dia4AI</strong><small>Your AI. Your work. Your way.</small></span></a>
-        <nav aria-label="Main navigation"><a href="/shop">AI Shop</a><a href="#products">Products</a><a href="/services">Services</a><a href="#pricing">Pricing</a><a href="#business">For Business</a><a href="/dia">Ask Dia</a><a href="/support">Support</a><a className="portal-nav-cta" href="/dia">Open Dia <span>↗</span></a></nav>
+        <nav aria-label="Main navigation"><a href="/shop">AI Shop</a><a href="#work-examples">Examples</a><a href="#products">Products</a><a href="/services">Services</a><a href="#pricing">Pricing</a><a href="#business">For Business</a><a href="/dia">Ask Dia</a><a href="/support">Support</a><a className="portal-nav-cta" href="/dia">Open Dia <span>↗</span></a></nav>
       </header>
 
       <section className="portal-hero">
@@ -63,19 +64,31 @@ export default function HomePage() {
         <div className="portal-hero-copy">
           <div className="portal-eyebrow"><span className="portal-live-dot" /> DIA4AI · YOUR UNIFIED AI ECOSYSTEM</div>
           <h1>Make intelligence<br /><span>work for you.</span></h1>
-          <p>Tell Dia what you need. Get an answer, a useful first result, or a clear next step. Dia can also connect your request to the right IIA capability when that capability is available.</p>
-          <div className="portal-hero-actions"><a className="portal-button portal-button-primary" href="/dia">Tell Dia what you need <span>↘</span></a><a className="portal-button portal-button-quiet" href="/shop">Browse AI Shop <span>↗</span></a></div>
+          <p>Describe the work you are trying to do. Dia can help with questions, planning and supported tasks, then guide you toward a useful next step. Explore real-looking sample layouts below before you begin.</p>
+          <div className="portal-hero-actions"><a className="portal-button portal-button-primary" href="/dia">Tell Dia what you need <span>↘</span></a><a className="portal-button portal-button-quiet" href="/shop">Browse AI Shop <span>↗</span></a><a className="portal-button portal-button-quiet" href="#work-examples">See example work <span>↓</span></a></div>
           <div className="portal-proof"><span>✦</span> Buy it. Use it. Customize it. Build it.</div>
         </div>
-        <div className="portal-hero-visual" aria-label="AI workspace illustration">
+        <div className="portal-hero-visual portal-hero-dia" aria-label="Ask Dia AI assistant">
           <div className="portal-glow" />
-          <div className="portal-window"><div className="portal-window-top"><span/><span/><span/><b>IIA / workspace</b></div><div className="portal-window-body"><div className="portal-mini-mark">✦</div><div className="portal-window-label">YOUR AI WORKSPACE</div><div className="portal-window-title">What can we solve<br/>together today?</div><div className="portal-window-line long"/><div className="portal-window-line short"/><div className="portal-window-prompt"><span>Ask IIA anything...</span><b>↑</b></div></div></div>
+          <div className="portal-dia-workspace">
+            <div className="portal-window-top"><span/><span/><span/><b>Dia / workspace</b><small>PUBLIC ACCESS</small></div>
+            <div className="portal-dia-welcome"><div className="portal-mini-mark">✦</div><div className="portal-window-label">YOUR AI WORKSPACE</div><h2>What can we solve<br/>together today?</h2></div>
+            <div className="portal-dia-suggestions">
+              <button type="button" onClick={() => setQuestion('Help me create a BOQ for a 5 km water pipeline.')}>⌂ <span>Create a BOQ for a 5 km water pipeline</span></button>
+              <button type="button" onClick={() => setQuestion('Help me prepare a QA/QC inspection checklist.')}>✓ <span>Prepare a QA/QC inspection checklist</span></button>
+              <button type="button" onClick={() => setQuestion('Help me write a construction method statement.')}>▤ <span>Write a construction method statement</span></button>
+            </div>
+            <div className="portal-chat-messages portal-hero-messages" aria-live="polite">{messages.slice(-4).map((message,index) => <div className={`portal-message portal-message-${message.role}`} key={index}><span>{message.role === 'dia' ? 'd' : 'you'}</span><p>{message.text}</p></div>)}{busy && <div className="portal-message portal-message-dia"><span>d</span><p>Dia is thinking…</p></div>}</div>
+            <form className="portal-chat-form portal-hero-form" onSubmit={send}><input value={question} onChange={(event) => setQuestion(event.target.value)} placeholder="Ask anything to Dia..." aria-label="Ask anything to Dia" maxLength={8000}/><button type="submit" disabled={!question.trim() || busy} aria-label="Send to Dia">{busy ? '…' : '↑'}</button></form>
+            <div className="portal-chat-note">Ask questions without signing in. Sign in only for account-based features.</div>
+          </div>
           <div className="portal-float portal-float-top"><span>✦</span><div><b>Think clearly</b><small>Understand complex ideas</small></div></div>
-          <div className="portal-float portal-float-bottom"><span>↗</span><div><b>Do meaningful work</b><small>Turn ideas into next steps</small></div></div>
         </div>
       </section>
 
       <section className="portal-value-strip"><div><b>AI Shop</b><span>Ready-made products you can use</span></div><div><b>AI Assistant</b><span>Support across your working day</span></div><div><b>Customize &amp; Create</b><span>Adapt workflows and build solutions</span></div></section>
+
+      <WorkShowcase />
 
       <section className="portal-products" id="products">
         <div className="portal-section-heading"><div className="portal-eyebrow">START WITH YOUR NEED</div><h2>Don’t choose the tool. <span>Tell Dia the job.</span></h2><p>Describe the outcome you want in ordinary language. Dia should help you solve the need first; the Shop and specialized workspaces remain available when you want them.</p></div>
@@ -152,9 +165,7 @@ export default function HomePage() {
         <a className="portal-button portal-button-primary" href="/dia">Start today <span>↗</span></a>
       </section>
 
-      <section className="portal-dia-section" id="dia"><div className="portal-dia-intro"><div className="portal-dia-avatar">d<span>✦</span></div><div className="portal-eyebrow">YOUR PRODUCT GUIDE</div><h2>Meet Dia.</h2><p>Not sure which product or service fits your task? Ask Dia to compare the options and guide you to the right starting point.</p><div className="portal-suggested"><span>Try asking</span><button type="button" onClick={() => setQuestion('How can IIA Business help a small company?')}>How can IIA help a business?</button><button type="button" onClick={() => setQuestion('What can I do with IIA Learn Space?')}>What can IIA Learn Space do?</button><button type="button" onClick={() => setQuestion('Which product should I start with?')}>Which product is right for me?</button></div></div>
-        <div className="portal-chat"><div className="portal-chat-head"><div className="portal-chat-avatar">d</div><div><b>Dia</b><span><i/> Product guide · Ready to help</span></div><span className="portal-chat-spark">✦</span></div><div className="portal-chat-messages" aria-live="polite">{messages.map((message, index) => <div className={`portal-message portal-message-${message.role}`} key={index}><span>{message.role === 'dia' ? 'd' : 'you'}</span><p>{message.text}</p>{message.sources && message.sources.length > 0 && <div className="portal-dia-sources"><b>Sources</b>{message.sources.map((source) => <a key={source.url} href={source.url} target="_blank" rel="noreferrer">{source.title} ↗</a>)}</div>}</div>)}{busy && <div className="portal-message portal-message-dia"><span>d</span><p>Let me think…</p></div>}</div><form className="portal-chat-form" onSubmit={send}><input value={question} onChange={(event) => setQuestion(event.target.value)} placeholder="Ask Dia about your work..." aria-label="Ask Dia a question" maxLength={500}/><button type="submit" disabled={!question.trim() || busy} aria-label="Send question">↑</button></form><div className="portal-chat-note">Dia is powered by Gemini. Research answers may include web sources; verify important claims before acting.</div></div>
-      </section>
+
       <section className="portal-legal" id="legal">
         <div className="portal-section-heading">
           <div className="portal-eyebrow">LEGAL &amp; PRIVACY</div>
