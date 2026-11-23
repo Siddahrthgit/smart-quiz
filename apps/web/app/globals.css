@@ -1306,3 +1306,32 @@ html{scroll-behavior:smooth}
 .work-showcase-disclaimer{max-width:850px;margin:20px auto 0;padding:0 18px;color:#92897e;text-align:center;font-size:.72rem;line-height:1.7}
 @media(max-width:760px){.work-showcase{padding:58px 18px 62px}.work-showcase-grid{grid-template-columns:1fr;gap:14px}.work-sample-paper{min-height:220px}.work-sample-copy p{min-height:0}}
 @media(prefers-reduced-motion:reduce){.work-sample-card{transition:none}}
+
+
+/* Dia-first public workspace in the homepage hero */
+.portal-hero{grid-template-columns:.78fr 1.22fr;gap:34px;min-height:620px}
+.portal-hero-dia{height:auto;min-height:490px;align-items:center}
+.portal-dia-workspace{position:relative;z-index:1;width:100%;max-width:660px;border:1px solid #b1a7ff35;border-radius:24px;background:radial-gradient(ellipse at 50% 0%,#30264b55,transparent 55%),linear-gradient(145deg,#17131b,#0c0b0c);box-shadow:0 35px 90px #0009,0 0 65px #7564ff13;overflow:hidden;padding-bottom:14px}
+.portal-dia-workspace .portal-window-top{height:48px;padding:0 20px;gap:7px;border-bottom:1px solid #ffffff12}
+.portal-dia-workspace .portal-window-top>span{width:8px;height:8px}
+.portal-dia-workspace .portal-window-top b{font-size:12px;color:#aaa2c9;margin-left:10px}
+.portal-dia-workspace .portal-window-top small{margin-left:auto;font-size:8px;letter-spacing:1.2px;color:#8cdbbc}
+.portal-dia-welcome{text-align:center;padding:26px 22px 12px}
+.portal-dia-welcome .portal-mini-mark{width:48px;height:48px;margin:0 auto 13px;border-radius:15px;font-size:25px}
+.portal-dia-welcome .portal-window-label{margin:0 0 9px;font-size:9px}
+.portal-dia-welcome h2{font-size:clamp(25px,3vw,36px);line-height:1.13;letter-spacing:-1.2px;margin:0;color:#f6f2f8}
+.portal-dia-suggestions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:8px 20px 14px}
+.portal-dia-suggestions button{display:flex;align-items:center;gap:7px;border:1px solid #b5a7ff26;border-radius:30px;background:#ffffff06;color:#b8a8ff;padding:9px 12px;font-size:10px;cursor:pointer}
+.portal-dia-suggestions button span{color:#d4cfdf}
+.portal-dia-suggestions button:hover{border-color:#a99aff88;background:#a99aff12}
+.portal-hero-messages{max-height:125px;min-height:0;padding:8px 20px 10px;gap:8px}
+.portal-hero-messages:empty{display:none}
+.portal-hero-messages .portal-message{max-width:100%}
+.portal-hero-messages .portal-message p{font-size:10px;padding:7px 10px}
+.portal-hero-form{margin:0 18px 8px;border-color:#a99aff66;border-radius:15px;padding:8px;background:#09080de8;box-shadow:0 0 24px #8c7bff14}
+.portal-hero-form input{font-size:13px;padding:12px 10px}
+.portal-hero-form button{width:42px;height:42px;border-radius:12px;font-size:22px;cursor:pointer}
+.portal-dia-workspace .portal-chat-note{padding:0 12px 3px;font-size:9px}
+.portal-hero-dia .portal-float-top{top:12px;right:-8px}
+@media(max-width:900px){.portal-hero{grid-template-columns:1fr;gap:25px;padding-top:52px}.portal-hero-copy{max-width:720px}.portal-hero-dia{min-height:0;height:auto;padding:0 5px 30px}.portal-dia-workspace{max-width:720px}.portal-hero-dia .portal-float-top{right:0;top:-12px}}
+@media(max-width:560px){.portal-hero{padding:42px 16px 34px;gap:22px;min-height:0}.portal-hero h1{font-size:clamp(40px,12vw,58px);letter-spacing:-2.8px}.portal-hero-copy>p{font-size:13px}.portal-hero-actions{margin-top:20px}.portal-hero-dia{padding:0 0 18px}.portal-dia-workspace{border-radius:18px}.portal-dia-workspace .portal-window-top{height:40px;padding:0 13px}.portal-dia-welcome{padding:22px 12px 10px}.portal-dia-welcome h2{font-size:27px}.portal-dia-suggestions{padding:7px 12px 12px;gap:6px}.portal-dia-suggestions button{font-size:9px;padding:8px 10px}.portal-hero-form{margin:0 10px 8px}.portal-hero-messages{padding:7px 12px 9px}.portal-hero-dia .portal-float-top{display:none}}
