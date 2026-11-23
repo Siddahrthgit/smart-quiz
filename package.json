@@ -1,7 +1,10 @@
 {
   "name": "smart-quiz",
   "private": true,
-  "workspaces": ["apps/*", "packages/*"],
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
     "dev:web": "npm --workspace @smart-quiz/web run dev",
     "dev:server": "npm --workspace @smart-quiz/server run dev",
@@ -11,5 +14,14 @@
     "build": "npm run build:server && npm run build:web",
     "start": "node scripts/start.cjs"
   },
-  "devDependencies": {"concurrently": "^8.0.0", "typescript": "^5.5.0"}
+  "devDependencies": {
+    "concurrently": "^8.0.0",
+    "typescript": "^5.5.0"
+  },
+  "overrides": {
+    "pdf-parse": {
+      "pdfjs-dist": "6.2.108",
+      "@napi-rs/canvas": "1.0.10"
+    }
+  }
 }
