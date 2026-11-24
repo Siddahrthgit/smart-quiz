@@ -9,6 +9,8 @@ const GA_MEASUREMENT_ID = 'G-VDS9W3BRB7';
 export const metadata: Metadata = {
   title: 'Dia4AI — One AI. Every Possibility.',
   description: 'An affordable AI ecosystem: shop ready-made AI products, work with Dia as your everyday assistant, and customize workflows and create solutions around your needs.',
+  manifest: '/manifest.webmanifest',
+  icons: { icon: '/icon.svg', apple: '/icon.svg' },
 };
 
 export default async function RootLayout({
