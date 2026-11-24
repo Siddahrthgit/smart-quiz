@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Script from 'next/script';
 import { headers } from 'next/headers';
 import './globals.css';
+import PwaRegister from './PwaRegister';
 
 const GA_MEASUREMENT_ID = 'G-VDS9W3BRB7';
 
@@ -22,6 +23,7 @@ export default async function RootLayout({
   return (
     <html lang="en">
       <body>
+        <PwaRegister />
         {isLegacyIntegratediaHost && (
           <div className="legacy-transfer-banner" role="status">
             <span>This website has been transferred to</span>
