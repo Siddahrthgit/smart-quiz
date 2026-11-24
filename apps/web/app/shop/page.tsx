@@ -108,7 +108,7 @@ export default function ShopPage() {
       <section className="shop-process">
         <p className="eyebrow">HOW ORDERING WORKS</p><h2>Clear scope before payment.</h2>
         <div className="shop-steps"><article><b>01</b><h3>Choose</h3><p>Browse one service at a time and send your requirements.</p></article><article><b>02</b><h3>Confirm</h3><p>IIA confirms availability, deliverables, final price and timing.</p></article><article><b>03</b><h3>Pay and receive</h3><p>Use the payment instructions provided for the confirmed order. Work begins after payment and scope are agreed.</p></article></div>
-        <p className="shop-disclaimer">Individual Shop checkout and automated order tracking are not enabled yet. The current Khalti checkout supports IIA Pro subscription payments only, not these one-time service orders.</p>
+        <p className="shop-disclaimer">Online checkout and automated order tracking for individual Shop orders are not enabled yet. The current Khalti checkout supports IIA Pro subscription payments only, not these one-time service orders.</p>
       </section>
 
       <footer className="shop-footer">
