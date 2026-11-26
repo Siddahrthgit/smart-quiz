@@ -13,6 +13,9 @@ export type SeoProduct = {
   metaDescription: string;
   summary: string;
   indexable: boolean;
+  searchIntent: 'informational' | 'commercial-investigation';
+  audience: string;
+  imageAlt: string;
 };
 
 export const seoProducts = rawProducts as SeoProduct[];
