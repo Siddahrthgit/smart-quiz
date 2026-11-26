@@ -7,6 +7,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const staticPages: MetadataRoute.Sitemap = [
     { url: siteUrl, changeFrequency: 'weekly', priority: 1 },
     { url: `${siteUrl}/shop`, changeFrequency: 'weekly', priority: 0.9 },
+    { url: `${siteUrl}/shop/catalogue`, changeFrequency: 'weekly', priority: 0.85 },
   ];
 
   // Only pages explicitly approved as indexable are submitted to search engines.
