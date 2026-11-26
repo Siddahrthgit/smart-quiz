@@ -2,11 +2,13 @@ import type { Metadata } from 'next';
 import Script from 'next/script';
 import { headers } from 'next/headers';
 import './globals.css';
+import './seo-products.css';
 
 const GA_MEASUREMENT_ID = 'G-VDS9W3BRB7';
 
 export const metadata: Metadata = {
-  title: 'Dia4AI — One AI. Every Possibility.',
+  metadataBase: new URL('https://dia4ai.com'),
+  title: { default: 'Dia4AI — One AI. Every Possibility.', template: '%s' },
   description: 'An affordable AI ecosystem: shop ready-made AI products, work with Dia as your everyday assistant, and customize workflows and create solutions around your needs.',
 };
 
