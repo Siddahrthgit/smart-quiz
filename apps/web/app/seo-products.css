@@ -1,0 +1,29 @@
+
+/* Product SEO landing pages */
+.seo-product-page { width: min(980px, calc(100% - 36px)); margin: 0 auto; padding: 28px 0 64px; color: #f3f6ff; }
+.seo-breadcrumb { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; color: rgba(223,228,255,.62); font-size: .86rem; line-height: 1.6; }
+.seo-breadcrumb a, .seo-related-list a { color: #b9c6ff; text-decoration: underline; text-underline-offset: 3px; }
+.seo-product-hero { margin: 42px 0 34px; padding: clamp(24px,5vw,52px); border: 1px solid rgba(168,180,255,.2); border-radius: 24px; background: linear-gradient(145deg,rgba(123,108,255,.12),rgba(76,183,255,.045)); }
+.seo-eyebrow { margin: 0 0 10px; color: #aab5ff; font-size: .76rem; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+.seo-status { display: inline-flex; margin: 0 0 14px; padding: 6px 10px; border: 1px solid rgba(168,180,255,.25); border-radius: 999px; color: #d7ddff; font-size: .8rem; }
+.seo-product-hero h1 { max-width: 800px; margin: 0; font-size: clamp(2rem,5vw,3.6rem); line-height: 1.08; letter-spacing: -.045em; }
+.seo-product-summary { max-width: 760px; margin: 18px 0 0; color: rgba(223,228,255,.78); font-size: 1.08rem; line-height: 1.7; }
+.seo-product-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+.seo-primary-link, .seo-secondary-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 11px 17px; border-radius: 999px; text-decoration: none; font-weight: 700; }
+.seo-primary-link { background: #7568ed; color: white; }
+.seo-secondary-link { border: 1px solid rgba(168,180,255,.28); color: #e5eaff; }
+.seo-content-section { margin: 28px 0; padding: clamp(20px,4vw,34px); border: 1px solid rgba(168,180,255,.15); border-radius: 20px; background: rgba(11,17,32,.56); }
+.seo-content-section h2 { margin: 0 0 13px; font-size: clamp(1.25rem,3vw,1.7rem); letter-spacing: -.025em; }
+.seo-content-section h2:not(:first-child) { margin-top: 26px; }
+.seo-content-section h3 { margin: 0 0 8px; font-size: 1.05rem; }
+.seo-content-section p, .seo-content-section li { color: rgba(223,228,255,.76); line-height: 1.75; }
+.seo-content-section ul { padding-left: 22px; }
+.seo-faq-section article { padding: 17px 0; border-top: 1px solid rgba(168,180,255,.14); }
+.seo-faq-section article:first-of-type { border-top: 0; }
+.seo-faq-section article p { margin-bottom: 0; }
+.seo-related-list { display: grid; gap: 12px; padding: 0; list-style: none; }
+.seo-related-list li { display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.seo-related-list span { color: rgba(223,228,255,.55); font-size: .85rem; }
+.seo-product-footer { margin: 34px 0 0; padding: 26px; border-radius: 20px; background: rgba(123,108,255,.08); }
+.seo-product-footer p { color: rgba(223,228,255,.78); line-height: 1.65; }
+@media (max-width: 600px) { .seo-product-page { width: min(100% - 24px, 980px); padding-top: 18px; } .seo-product-hero { margin-top: 26px; } .seo-product-actions > a { width: 100%; } }
