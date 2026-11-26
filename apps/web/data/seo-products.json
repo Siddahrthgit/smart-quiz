@@ -19,7 +19,10 @@
     "metaTitle": "civil engineering book | Dia4AI",
     "metaDescription": "Complete Civil Engineering Fundamentals: A structured guide to core civil engineering concepts, practical examples and professional workflows. Explore the sco",
     "summary": "A structured guide to core civil engineering concepts, practical examples and professional workflows.",
-    "indexable": false
+    "indexable": false,
+    "searchIntent": "informational",
+    "audience": "Students, beginners and working professionals",
+    "imageAlt": "Complete Civil Engineering Fundamentals learning resource from Dia4AI"
   },
   {
     "slug": "structural-analysis-and-design-fundamentals",
@@ -41,7 +44,10 @@
     "metaTitle": "structural engineering book | Dia4AI",
     "metaDescription": "Structural Analysis and Design Fundamentals: A learning guide to structural behavior, analysis methods, design concepts and worked examples. Explore the scope",
     "summary": "A learning guide to structural behavior, analysis methods, design concepts and worked examples.",
-    "indexable": false
+    "indexable": false,
+    "searchIntent": "informational",
+    "audience": "Students, beginners and working professionals",
+    "imageAlt": "Structural Analysis and Design Fundamentals learning resource from Dia4AI"
   },
   {
     "slug": "revit-architecture-beginner-to-professional",
@@ -63,7 +69,10 @@
     "metaTitle": "Revit book | Guide | Dia4AI",
     "metaDescription": "Revit Architecture: Beginner to Professional: A practical learning path for Revit architecture, BIM modeling workflows and exercises. Explore the scope and cu",
     "summary": "A practical learning path for Revit architecture, BIM modeling workflows and exercises.",
-    "indexable": false
+    "indexable": false,
+    "searchIntent": "informational",
+    "audience": "Students, beginners and working professionals",
+    "imageAlt": "Revit Architecture: Beginner to Professional learning resource from Dia4AI"
   },
   {
     "slug": "civil-3d-practical-road-design",
@@ -85,7 +94,10 @@
     "metaTitle": "Civil 3D book | Guide | Dia4AI",
     "metaDescription": "Civil 3D: Practical Road Design: A practical guide to survey data, surfaces, alignments, profiles, corridors and drawing production. Explore the scope and cur",
     "summary": "A practical guide to survey data, surfaces, alignments, profiles, corridors and drawing production.",
-    "indexable": false
+    "indexable": false,
+    "searchIntent": "informational",
+    "audience": "Students, beginners and working professionals",
+    "imageAlt": "Civil 3D: Practical Road Design learning resource from Dia4AI"
   },
   {
     "slug": "gis-arcgis-pro-qgis-practical-guide",
@@ -107,7 +119,10 @@
     "metaTitle": "GIS book | Guide | Dia4AI",
     "metaDescription": "GIS, ArcGIS Pro and QGIS Practical Guide: A hands-on guide to spatial data, mapping, geoprocessing and geographic analysis. Explore the scope and current plan",
     "summary": "A hands-on guide to spatial data, mapping, geoprocessing and geographic analysis.",
-    "indexable": false
+    "indexable": false,
+    "searchIntent": "informational",
+    "audience": "Students, beginners and working professionals",
+    "imageAlt": "GIS, ArcGIS Pro and QGIS Practical Guide learning resource from Dia4AI"
   },
   {
     "slug": "mechanical-engineering-fundamentals",
@@ -129,7 +144,10 @@
     "metaTitle": "mechanical engineering book | Dia4AI",
     "metaDescription": "Mechanical Engineering Fundamentals: A foundation in mechanics, materials, thermodynamics, machine elements and worked problems. Explore the scope and current",
     "summary": "A foundation in mechanics, materials, thermodynamics, machine elements and worked problems.",
-    "indexable": false
+    "indexable": false,
+    "searchIntent": "informational",
+    "audience": "Students, beginners and working professionals",
+    "imageAlt": "Mechanical Engineering Fundamentals learning resource from Dia4AI"
   },
   {
     "slug": "electrical-systems-fundamentals",
@@ -151,7 +169,10 @@
     "metaTitle": "electrical engineering book | Dia4AI",
     "metaDescription": "Electrical Systems Fundamentals: A structured introduction to circuits, electrical machines, power systems, safety and calculations. Explore the scope and cur",
     "summary": "A structured introduction to circuits, electrical machines, power systems, safety and calculations.",
-    "indexable": false
+    "indexable": false,
+    "searchIntent": "informational",
+    "audience": "Students, beginners and working professionals",
+    "imageAlt": "Electrical Systems Fundamentals learning resource from Dia4AI"
   },
   {
     "slug": "python-programming-beginner-to-practical",
@@ -173,7 +194,10 @@
     "metaTitle": "Python programming book | Dia4AI",
     "metaDescription": "Python Programming: Beginner to Practical: A beginner-friendly path through Python foundations, debugging, examples and practical projects. Explore the scope ",
     "summary": "A beginner-friendly path through Python foundations, debugging, examples and practical projects.",
-    "indexable": false
+    "indexable": false,
+    "searchIntent": "informational",
+    "audience": "Students, beginners and working professionals",
+    "imageAlt": "Python Programming: Beginner to Practical learning resource from Dia4AI"
   },
   {
     "slug": "artificial-intelligence-and-machine-learning",
@@ -195,7 +219,10 @@
     "metaTitle": "artificial intelligence book | Dia4AI",
     "metaDescription": "Artificial Intelligence and Machine Learning: An introduction to AI concepts, machine-learning workflows, evaluation and responsible use. Explore the scope an",
     "summary": "An introduction to AI concepts, machine-learning workflows, evaluation and responsible use.",
-    "indexable": false
+    "indexable": false,
+    "searchIntent": "informational",
+    "audience": "Students, beginners and working professionals",
+    "imageAlt": "Artificial Intelligence and Machine Learning learning resource from Dia4AI"
   },
   {
     "slug": "cybersecurity-fundamentals",
@@ -217,7 +244,10 @@
     "metaTitle": "cybersecurity book | Dia4AI",
     "metaDescription": "Cybersecurity Fundamentals: A practical introduction to security principles, threat awareness and defensive practices. Explore the scope and current planned s",
     "summary": "A practical introduction to security principles, threat awareness and defensive practices.",
-    "indexable": false
+    "indexable": false,
+    "searchIntent": "informational",
+    "audience": "Students, beginners and working professionals",
+    "imageAlt": "Cybersecurity Fundamentals learning resource from Dia4AI"
   },
   {
     "slug": "full-stack-software-development",
@@ -239,7 +269,10 @@
     "metaTitle": "full stack development book | Dia4AI",
     "metaDescription": "Full-Stack Software Development: A project-led guide to web foundations, APIs, databases, testing and deployment. Explore the scope and current planned status",
     "summary": "A project-led guide to web foundations, APIs, databases, testing and deployment.",
-    "indexable": false
+    "indexable": false,
+    "searchIntent": "informational",
+    "audience": "Students, beginners and working professionals",
+    "imageAlt": "Full-Stack Software Development learning resource from Dia4AI"
   },
   {
     "slug": "entrepreneurship-and-business-management",
@@ -261,7 +294,10 @@
     "metaTitle": "business management book | Dia4AI",
     "metaDescription": "Entrepreneurship and Business Management: A practical guide to business models, customer discovery, operations and strategy. Explore the scope and current pla",
     "summary": "A practical guide to business models, customer discovery, operations and strategy.",
-    "indexable": false
+    "indexable": false,
+    "searchIntent": "informational",
+    "audience": "Students, beginners and working professionals",
+    "imageAlt": "Entrepreneurship and Business Management learning resource from Dia4AI"
   },
   {
     "slug": "practical-accounting-and-bookkeeping",
@@ -283,7 +319,10 @@
     "metaTitle": "accounting book | Guide | Dia4AI",
     "metaDescription": "Practical Accounting and Bookkeeping: A clear guide to accounting principles, journal entries, financial statements and practice. Explore the scope and curren",
     "summary": "A clear guide to accounting principles, journal entries, financial statements and practice.",
-    "indexable": false
+    "indexable": false,
+    "searchIntent": "informational",
+    "audience": "Students, beginners and working professionals",
+    "imageAlt": "Practical Accounting and Bookkeeping learning resource from Dia4AI"
   },
   {
     "slug": "financial-management-fundamentals",
@@ -305,7 +344,10 @@
     "metaTitle": "financial management book | Dia4AI",
     "metaDescription": "Financial Management Fundamentals: A learning resource for budgeting, cash flow, financial analysis and business decisions. Explore the scope and current plan",
     "summary": "A learning resource for budgeting, cash flow, financial analysis and business decisions.",
-    "indexable": false
+    "indexable": false,
+    "searchIntent": "informational",
+    "audience": "Students, beginners and working professionals",
+    "imageAlt": "Financial Management Fundamentals learning resource from Dia4AI"
   },
   {
     "slug": "digital-marketing-practical-handbook",
@@ -327,7 +369,10 @@
     "metaTitle": "digital marketing book | Dia4AI",
     "metaDescription": "Digital Marketing: Practical Handbook: A practical handbook covering content, search, social campaigns, measurement and exercises. Explore the scope and curre",
     "summary": "A practical handbook covering content, search, social campaigns, measurement and exercises.",
-    "indexable": false
+    "indexable": false,
+    "searchIntent": "informational",
+    "audience": "Students, beginners and working professionals",
+    "imageAlt": "Digital Marketing: Practical Handbook learning resource from Dia4AI"
   },
   {
     "slug": "modern-agriculture-and-farm-management",
@@ -349,7 +394,10 @@
     "metaTitle": "agriculture book | Dia4AI",
     "metaDescription": "Modern Agriculture and Farm Management: A guide to crop planning, soil, water, farm operations and sustainable practices. Explore the scope and current planne",
     "summary": "A guide to crop planning, soil, water, farm operations and sustainable practices.",
-    "indexable": false
+    "indexable": false,
+    "searchIntent": "informational",
+    "audience": "Students, beginners and working professionals",
+    "imageAlt": "Modern Agriculture and Farm Management learning resource from Dia4AI"
   },
   {
     "slug": "solar-energy-engineering-fundamentals",
@@ -371,7 +419,10 @@
     "metaTitle": "solar energy engineering book | Dia4AI",
     "metaDescription": "Solar Energy Engineering Fundamentals: An introduction to photovoltaic components, system concepts, installation and maintenance. Explore the scope and curren",
     "summary": "An introduction to photovoltaic components, system concepts, installation and maintenance.",
-    "indexable": false
+    "indexable": false,
+    "searchIntent": "informational",
+    "audience": "Students, beginners and working professionals",
+    "imageAlt": "Solar Energy Engineering Fundamentals learning resource from Dia4AI"
   },
   {
     "slug": "mathematics-physics-and-chemistry-guides",
@@ -393,7 +444,10 @@
     "metaTitle": "science study guide | Dia4AI",
     "metaDescription": "Mathematics, Physics and Chemistry Guides: Structured science and mathematics guides with worked examples, revision and practice. Explore the scope and curren",
     "summary": "Structured science and mathematics guides with worked examples, revision and practice.",
-    "indexable": false
+    "indexable": false,
+    "searchIntent": "informational",
+    "audience": "Students, beginners and working professionals",
+    "imageAlt": "Mathematics, Physics and Chemistry Guides learning resource from Dia4AI"
   },
   {
     "slug": "graphic-design-and-ui-ux-fundamentals",
@@ -415,7 +469,10 @@
     "metaTitle": "graphic design book | Dia4AI",
     "metaDescription": "Graphic Design and UI/UX Fundamentals: A practical guide to visual principles, design systems, interfaces and portfolio exercises. Explore the scope and curre",
     "summary": "A practical guide to visual principles, design systems, interfaces and portfolio exercises.",
-    "indexable": false
+    "indexable": false,
+    "searchIntent": "informational",
+    "audience": "Students, beginners and working professionals",
+    "imageAlt": "Graphic Design and UI/UX Fundamentals learning resource from Dia4AI"
   },
   {
     "slug": "photography-and-video-production",
@@ -437,7 +494,10 @@
     "metaTitle": "photography book | Dia4AI",
     "metaDescription": "Photography and Video Production: A guide to camera basics, lighting, composition, editing and production workflows. Explore the scope and current planned sta",
     "summary": "A guide to camera basics, lighting, composition, editing and production workflows.",
-    "indexable": false
+    "indexable": false,
+    "searchIntent": "informational",
+    "audience": "Students, beginners and working professionals",
+    "imageAlt": "Photography and Video Production learning resource from Dia4AI"
   },
   {
     "slug": "english-communication-and-professional-writing",
@@ -459,7 +519,10 @@
     "metaTitle": "professional English book | Dia4AI",
     "metaDescription": "English Communication and Professional Writing: A practical resource for grammar, vocabulary, workplace communication and writing. Explore the scope and curre",
     "summary": "A practical resource for grammar, vocabulary, workplace communication and writing.",
-    "indexable": false
+    "indexable": false,
+    "searchIntent": "informational",
+    "audience": "Students, beginners and working professionals",
+    "imageAlt": "English Communication and Professional Writing learning resource from Dia4AI"
   },
   {
     "slug": "research-methods-and-academic-writing",
@@ -481,7 +544,10 @@
     "metaTitle": "research methods book | Dia4AI",
     "metaDescription": "Research Methods and Academic Writing: A guide to research questions, source evaluation, methods, citations and ethical writing. Explore the scope and current",
     "summary": "A guide to research questions, source evaluation, methods, citations and ethical writing.",
-    "indexable": false
+    "indexable": false,
+    "searchIntent": "informational",
+    "audience": "Students, beginners and working professionals",
+    "imageAlt": "Research Methods and Academic Writing learning resource from Dia4AI"
   },
   {
     "slug": "quantity-calculation-and-takeoff",
@@ -502,7 +568,10 @@
     "metaTitle": "AI quantity takeoff | Dia4AI",
     "metaDescription": "Quantity calculation and takeoff: Measured quantities from supplied drawings and stated assumptions, with a calculation sheet. Explore the scope and current e",
     "summary": "Measured quantities from supplied drawings and stated assumptions, with a calculation sheet.",
-    "indexable": false
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "Quantity calculation and takeoff service overview from Dia4AI"
   },
   {
     "slug": "boq-preparation",
@@ -523,7 +592,10 @@
     "metaTitle": "AI BOQ generator | Dia4AI",
     "metaDescription": "BOQ preparation: A bill of quantities organized by agreed work sections, units and project information. Explore the scope and current enquiry status with Dia4",
     "summary": "A bill of quantities organized by agreed work sections, units and project information.",
-    "indexable": false
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "BOQ preparation service overview from Dia4AI"
   },
   {
     "slug": "construction-cost-estimation",
@@ -544,7 +616,10 @@
     "metaTitle": "construction cost estimator | Dia4AI",
     "metaDescription": "Construction cost estimation: An estimate structure, rate assumptions and cost summary for a defined project scope. Explore the scope and current enquiry stat",
     "summary": "An estimate structure, rate assumptions and cost summary for a defined project scope.",
-    "indexable": false
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "Construction cost estimation service overview from Dia4AI"
   },
   {
     "slug": "cad-drafting-assistance",
@@ -565,7 +640,10 @@
     "metaTitle": "AI CAD drafting assistant | Dia4AI",
     "metaDescription": "CAD drafting assistance: Drafting support based on supplied sketches, dimensions and references; technical review is required. Explore the scope and current e",
     "summary": "Drafting support based on supplied sketches, dimensions and references; technical review is required.",
-    "indexable": false
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "CAD drafting assistance service overview from Dia4AI"
   },
   {
     "slug": "revit-bim-modelling-support",
@@ -586,7 +664,10 @@
     "metaTitle": "Revit BIM modelling service | Dia4AI",
     "metaDescription": "Revit / BIM modelling support: Scoped model development, schedules or coordination support using supplied project information. Explore the scope and current e",
     "summary": "Scoped model development, schedules or coordination support using supplied project information.",
-    "indexable": false
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "Revit / BIM modelling support service overview from Dia4AI"
   },
   {
     "slug": "civil-3d-road-design-support",
@@ -607,7 +688,10 @@
     "metaTitle": "Civil 3D road design service | Dia4AI",
     "metaDescription": "Civil 3D road design support: Surface, alignment, profile and corridor workflow assistance for defined road-design inputs. Explore the scope and current enqui",
     "summary": "Surface, alignment, profile and corridor workflow assistance for defined road-design inputs.",
-    "indexable": false
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "Civil 3D road design support service overview from Dia4AI"
   },
   {
     "slug": "gis-mapping-and-spatial-analysis",
@@ -628,7 +712,10 @@
     "metaTitle": "GIS mapping service | Dia4AI",
     "metaDescription": "GIS mapping and spatial analysis: Map preparation and spatial analysis using supplied or approved geospatial datasets. Explore the scope and current enquiry s",
     "summary": "Map preparation and spatial analysis using supplied or approved geospatial datasets.",
-    "indexable": false
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "GIS mapping and spatial analysis service overview from Dia4AI"
   },
   {
     "slug": "qa-qc-hse-method-statement-documents",
@@ -649,7 +736,10 @@
     "metaTitle": "AI QA QC report generator | Dia4AI",
     "metaDescription": "QA/QC, HSE and method statement documents: Draft inspection checklists, method statements, registers and project documents for qualified review. Explore the s",
     "summary": "Draft inspection checklists, method statements, registers and project documents for qualified review.",
-    "indexable": false
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "QA/QC, HSE and method statement documents service overview from Dia4AI"
   },
   {
     "slug": "website-development",
@@ -670,7 +760,10 @@
     "metaTitle": "AI website development | Dia4AI",
     "metaDescription": "Website development: A scoped website project; hosting, domain, integrations and maintenance are quoted separately. Explore the scope and current enquiry stat",
     "summary": "A scoped website project; hosting, domain, integrations and maintenance are quoted separately.",
-    "indexable": false
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "Website development service overview from Dia4AI"
   },
   {
     "slug": "business-website",
@@ -691,7 +784,10 @@
     "metaTitle": "business website development | Dia4AI",
     "metaDescription": "Business website: A multi-page responsive business website with agreed content and handover requirements. Explore the scope and current enquiry status with Di",
     "summary": "A multi-page responsive business website with agreed content and handover requirements.",
-    "indexable": false
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "Business website service overview from Dia4AI"
   },
   {
     "slug": "web-or-mobile-app-prototype",
@@ -712,7 +808,10 @@
     "metaTitle": "AI app prototype builder | Dia4AI",
     "metaDescription": "Web or mobile app prototype: A prototype with defined screens, user flows and acceptance criteria. Explore the scope and current enquiry status with Dia4AI.",
     "summary": "A prototype with defined screens, user flows and acceptance criteria.",
-    "indexable": false
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "Web or mobile app prototype service overview from Dia4AI"
   },
   {
     "slug": "custom-application-development",
@@ -733,7 +832,10 @@
     "metaTitle": "custom application development | Dia4AI",
     "metaDescription": "Custom application development: A scoped application build with features, integrations, hosting and support agreed in advance. Explore the scope and current e",
     "summary": "A scoped application build with features, integrations, hosting and support agreed in advance.",
-    "indexable": false
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "Custom application development service overview from Dia4AI"
   },
   {
     "slug": "ai-chatbot-or-agent-prototype",
@@ -754,7 +856,10 @@
     "metaTitle": "AI chatbot development | Dia4AI",
     "metaDescription": "AI chatbot or agent prototype: A bounded assistant workflow with defined knowledge, tools, safety limits and evaluation. Explore the scope and current enquiry",
     "summary": "A bounded assistant workflow with defined knowledge, tools, safety limits and evaluation.",
-    "indexable": false
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "AI chatbot or agent prototype service overview from Dia4AI"
   },
   {
     "slug": "business-workflow-automation",
@@ -775,7 +880,10 @@
     "metaTitle": "AI workflow automation | Dia4AI",
     "metaDescription": "Business workflow automation: Automation for a repetitive workflow with triggers, approvals and exception handling. Explore the scope and current enquiry stat",
     "summary": "Automation for a repetitive workflow with triggers, approvals and exception handling.",
-    "indexable": false
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "Business workflow automation service overview from Dia4AI"
   },
   {
     "slug": "api-integration",
@@ -796,7 +904,10 @@
     "metaTitle": "API integration service | Dia4AI",
     "metaDescription": "API integration: Connect supported systems with documented data flow and error handling. Explore the scope and current enquiry status with Dia4AI.",
     "summary": "Connect supported systems with documented data flow and error handling.",
-    "indexable": false
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "API integration service overview from Dia4AI"
   },
   {
     "slug": "custom-dashboard-or-spreadsheet-system",
@@ -817,7 +928,10 @@
     "metaTitle": "AI dashboard builder | Dia4AI",
     "metaDescription": "Custom dashboard or spreadsheet system: A scoped spreadsheet, dashboard, inventory, billing or reporting workflow. Explore the scope and current enquiry statu",
     "summary": "A scoped spreadsheet, dashboard, inventory, billing or reporting workflow.",
-    "indexable": false
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "Custom dashboard or spreadsheet system service overview from Dia4AI"
   },
   {
     "slug": "business-plan-and-market-research",
@@ -838,7 +952,10 @@
     "metaTitle": "AI business plan generator | Dia4AI",
     "metaDescription": "Business plan and market research: A structured business plan or market research report based on a defined brief and evidence. Explore the scope and current e",
     "summary": "A structured business plan or market research report based on a defined brief and evidence.",
-    "indexable": false
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "Business plan and market research service overview from Dia4AI"
   },
   {
     "slug": "financial-model-and-budget",
@@ -859,7 +976,10 @@
     "metaTitle": "financial model development | Dia4AI",
     "metaDescription": "Financial model and budget: A practical model with documented assumptions, formulas and scenario analysis. Explore the scope and current enquiry status with D",
     "summary": "A practical model with documented assumptions, formulas and scenario analysis.",
-    "indexable": false
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "Financial model and budget service overview from Dia4AI"
   },
   {
     "slug": "logo-poster-or-social-media-design",
@@ -880,7 +1000,10 @@
     "metaTitle": "AI graphic design service | Dia4AI",
     "metaDescription": "Logo, poster or social media design: A visual asset with agreed dimensions, brand references and revision scope. Explore the scope and current enquiry status ",
     "summary": "A visual asset with agreed dimensions, brand references and revision scope.",
-    "indexable": false
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "Logo, poster or social media design service overview from Dia4AI"
   },
   {
     "slug": "brand-identity-package",
@@ -901,7 +1024,10 @@
     "metaTitle": "brand identity design service | Dia4AI",
     "metaDescription": "Brand identity package: A brand direction with logo, colour and typography guidance and agreed collateral. Explore the scope and current enquiry status with D",
     "summary": "A brand direction with logo, colour and typography guidance and agreed collateral.",
-    "indexable": false
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "Brand identity package service overview from Dia4AI"
   },
   {
     "slug": "presentation-design",
@@ -922,7 +1048,10 @@
     "metaTitle": "AI presentation maker | Dia4AI",
     "metaDescription": "Presentation design: Slide structure and visual design based on supplied content or a defined brief. Explore the scope and current enquiry status with Dia4AI.",
     "summary": "Slide structure and visual design based on supplied content or a defined brief.",
-    "indexable": false
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "Presentation design service overview from Dia4AI"
   },
   {
     "slug": "video-editing-and-short-form-content",
@@ -943,7 +1072,10 @@
     "metaTitle": "AI video editing service | Dia4AI",
     "metaDescription": "Video editing and short-form content: Editing from supplied footage; length, format, captions and revisions are agreed first. Explore the scope and current en",
     "summary": "Editing from supplied footage; length, format, captions and revisions are agreed first.",
-    "indexable": false
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "Video editing and short-form content service overview from Dia4AI"
   },
   {
     "slug": "research-summary-and-literature-review-support",
@@ -964,7 +1096,10 @@
     "metaTitle": "AI literature review assistant | Dia4AI",
     "metaDescription": "Research summary and literature review support: Research synthesis and citation checking with source traceability; references are not fabricated. Explore the ",
     "summary": "Research synthesis and citation checking with source traceability; references are not fabricated.",
-    "indexable": false
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "Research summary and literature review support service overview from Dia4AI"
   },
   {
     "slug": "data-cleaning-and-analysis",
@@ -985,7 +1120,10 @@
     "metaTitle": "AI data analysis service | Dia4AI",
     "metaDescription": "Data cleaning and analysis: Cleaning and analysis of supplied datasets with methods, assumptions and limitations documented. Explore the scope and current enq",
     "summary": "Cleaning and analysis of supplied datasets with methods, assumptions and limitations documented.",
-    "indexable": false
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "Data cleaning and analysis service overview from Dia4AI"
   },
   {
     "slug": "market-and-competitor-analysis",
@@ -1006,7 +1144,10 @@
     "metaTitle": "AI market research | Dia4AI",
     "metaDescription": "Market and competitor analysis: An evidence-based market overview with sources, assumptions and research date. Explore the scope and current enquiry status wi",
     "summary": "An evidence-based market overview with sources, assumptions and research date.",
-    "indexable": false
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "Market and competitor analysis service overview from Dia4AI"
   },
   {
     "slug": "professional-letter-or-email",
@@ -1027,7 +1168,10 @@
     "metaTitle": "AI professional email writer | Dia4AI",
     "metaDescription": "Professional letter or email: A tailored professional draft based on purpose, audience and supplied details. Explore the scope and current enquiry status with",
     "summary": "A tailored professional draft based on purpose, audience and supplied details.",
-    "indexable": false
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "Professional letter or email service overview from Dia4AI"
   },
   {
     "slug": "cv-resume-and-cover-letter",
@@ -1048,7 +1192,10 @@
     "metaTitle": "AI resume builder | Dia4AI",
     "metaDescription": "CV, resume and cover letter: Job application documents based on the customer's real experience and target role. Explore the scope and current enquiry status w",
     "summary": "Job application documents based on the customer's real experience and target role.",
-    "indexable": false
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "CV, resume and cover letter service overview from Dia4AI"
   },
   {
     "slug": "proposal-report-or-tender-document-support",
@@ -1069,7 +1216,10 @@
     "metaTitle": "AI proposal generator | Dia4AI",
     "metaDescription": "Proposal, report or tender document support: Drafting and formatting against supplied requirements and source material. Explore the scope and current enquiry ",
     "summary": "Drafting and formatting against supplied requirements and source material.",
-    "indexable": false
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "Proposal, report or tender document support service overview from Dia4AI"
   },
   {
     "slug": "tutoring-practice-questions-and-skills-assessment",
@@ -1090,7 +1240,10 @@
     "metaTitle": "AI practice question generator | Dia4AI",
     "metaDescription": "Tutoring, practice questions and skills assessment: A scoped learning session, practice pack or assessment; books belong in Learn Skills. Explore the scope an",
     "summary": "A scoped learning session, practice pack or assessment; books belong in Learn Skills.",
-    "indexable": false
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "Tutoring, practice questions and skills assessment service overview from Dia4AI"
   },
   {
     "slug": "farm-solar-or-environmental-planning-report",
@@ -1111,6 +1264,9 @@
     "metaTitle": "AI environmental planning report | Dia4AI",
     "metaDescription": "Farm, solar or environmental planning report: Planning and analysis support with stated assumptions and qualified review where needed. Explore the scope and c",
     "summary": "Planning and analysis support with stated assumptions and qualified review where needed.",
-    "indexable": false
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "Farm, solar or environmental planning report service overview from Dia4AI"
   }
 ]
