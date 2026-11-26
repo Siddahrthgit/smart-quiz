@@ -27,3 +27,11 @@
 .seo-product-footer { margin: 34px 0 0; padding: 26px; border-radius: 20px; background: rgba(123,108,255,.08); }
 .seo-product-footer p { color: rgba(223,228,255,.78); line-height: 1.65; }
 @media (max-width: 600px) { .seo-product-page { width: min(100% - 24px, 980px); padding-top: 18px; } .seo-product-hero { margin-top: 26px; } .seo-product-actions > a { width: 100%; } }
+
+.seo-directory-group { margin-top: 24px; padding-top: 18px; border-top: 1px solid rgba(168,180,255,.12); }
+.seo-directory-group h3 { color: #dce4ff; }
+.seo-directory-group ul { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px 24px; padding: 0; list-style: none; }
+.seo-directory-group li { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgba(168,180,255,.08); }
+.seo-directory-group li a { color: #b9c6ff; line-height: 1.5; text-decoration: underline; text-underline-offset: 3px; }
+.seo-directory-group li span { flex: 0 0 auto; color: rgba(223,228,255,.5); font-size: .78rem; }
+@media(max-width:650px) { .seo-directory-group ul { grid-template-columns: 1fr; } }
