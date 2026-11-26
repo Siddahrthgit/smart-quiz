@@ -11,6 +11,8 @@ assert.equal(products.filter((item) => item.division === 'Do Business').length, 
 
 const slugs = new Set();
 const primaryKeywords = new Set();
+const metaTitles = new Set();
+const metaDescriptions = new Set();
 for (const item of products) {
   assert.match(item.slug, /^[a-z0-9]+(?:-[a-z0-9]+)*$/, `Invalid slug: ${item.slug}`);
   assert.ok(!slugs.has(item.slug), `Duplicate slug: ${item.slug}`);
@@ -18,8 +20,13 @@ for (const item of products) {
 
   assert.ok(item.name && item.category && item.summary, `Missing product content: ${item.slug}`);
   assert.ok(item.primaryKeyword, `Missing primary keyword: ${item.slug}`);
+  assert.ok(item.searchIntent && item.audience && item.imageAlt, `Missing SEO intent, audience or prepared image alt text: ${item.slug}`);
   assert.ok(!primaryKeywords.has(item.primaryKeyword.toLowerCase()), `Duplicate primary keyword: ${item.primaryKeyword}`);
   primaryKeywords.add(item.primaryKeyword.toLowerCase());
+  assert.ok(!metaTitles.has(item.metaTitle.toLowerCase()), `Duplicate SEO title: ${item.metaTitle}`);
+  metaTitles.add(item.metaTitle.toLowerCase());
+  assert.ok(!metaDescriptions.has(item.metaDescription.toLowerCase()), `Duplicate meta description: ${item.slug}`);
+  metaDescriptions.add(item.metaDescription.toLowerCase());
 
   assert.ok(Array.isArray(item.secondaryKeywords) && item.secondaryKeywords.length >= 3, `Insufficient secondary keywords: ${item.slug}`);
   assert.ok(Array.isArray(item.longTailKeywords) && item.longTailKeywords.length >= 2, `Insufficient long-tail keywords: ${item.slug}`);
