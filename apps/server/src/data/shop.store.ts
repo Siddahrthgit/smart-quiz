@@ -126,6 +126,198 @@ export function removeShopCartItem(userId: string, itemId: string) {
   return updateShopCartItem(userId,itemId,0);
 }
 
+
+function mapProduct(row: any) {
+  return {
+    id: row.id, slug: row.slug, name: row.name, category: row.category, description: row.description,
+    productType: row.product_type, fulfillmentStatus: row.fulfillment_status,
+    price: { USD: row.price_usd_cents, NPR: row.price_npr_paisa },
+    currencyUpdatedAt: row.currency_updated_at, sampleAvailable: Boolean(row.sample_asset_key),
+    compatibility: parseJson(row.compatibility_json), limitations: parseJson(row.limitations_json),
+    licenseSummary: row.license_summary, status: row.status, assetKey: row.asset_key || null,
+    sampleAssetKey: row.sample_asset_key || null, externalUrl: row.external_url || null,
+  };
+}
+
+export function getPublishedShopProduct(productId: string) {
+  const db = openShopDatabase();
+  try {
+    const row = db.prepare("SELECT * FROM shop_products WHERE id=? AND status='published'").get(productId);
+    return row ? mapProduct(row) : undefined;
+  } finally { db.close(); }
+}
+
+export function listShopProductsForAdmin() {
+  const db = openShopDatabase();
+  try {
+    return db.prepare("SELECT * FROM shop_products ORDER BY status,category,name").all().map(mapProduct);
+  } finally { db.close(); }
+}
+
+function normalizeProductInput(input: any) {
+  const productType = String(input.productType || "download");
+  const fulfillmentStatus = String(input.fulfillmentStatus || "ready");
+  const status = String(input.status || "draft");
+  const usd = Number(input.priceUsdCents);
+  const npr = Number(input.priceNprPaisa);
+  if (!/^[a-z0-9][a-z0-9-]{2,80}$/.test(String(input.slug || ""))) throw new Error("Invalid product slug.");
+  if (!["download","license","external"].includes(productType)) throw new Error("Invalid product type.");
+  if (!["ready","partner","external"].includes(fulfillmentStatus)) throw new Error("Invalid fulfillment status.");
+  if (!["draft","published","paused"].includes(status)) throw new Error("Invalid product status.");
+  if (!Number.isInteger(usd) || usd < 100 || usd > 200) throw new Error("Standard products must be priced from USD $1 to $2.");
+  if (!Number.isInteger(npr) || npr <= 0) throw new Error("A positive NPR price is required.");
+  const assetKey = input.assetKey ? String(input.assetKey) : null;
+  const externalUrl = input.externalUrl ? String(input.externalUrl) : null;
+  if (productType === "download" && (!assetKey || fulfillmentStatus !== "ready")) throw new Error("Download products require an authorized asset and ready fulfilment.");
+  if (productType === "external" && !externalUrl) throw new Error("External products require an authorized external URL.");
+  if (status === "published" && productType === "download" && !assetKey) throw new Error("Published downloads require an asset.");
+  return {
+    slug: String(input.slug), name: String(input.name || "").trim().slice(0,200),
+    category: String(input.category || "").trim().slice(0,80),
+    description: String(input.description || "").trim().slice(0,4000),
+    productType, fulfillmentStatus, priceUsdCents: usd, priceNprPaisa: npr,
+    currencyUpdatedAt: new Date().toISOString(), assetKey, externalUrl,
+    sampleAssetKey: input.sampleAssetKey ? String(input.sampleAssetKey) : null,
+    compatibilityJson: JSON.stringify(Array.isArray(input.compatibility) ? input.compatibility.filter((x:any)=>typeof x==="string").slice(0,30) : []),
+    limitationsJson: JSON.stringify(Array.isArray(input.limitations) ? input.limitations.filter((x:any)=>typeof x==="string").slice(0,30) : []),
+    licenseSummary: String(input.licenseSummary || "").trim().slice(0,1000),
+    status,
+  };
+}
+
+export function createShopProduct(input: any) {
+  const db = openShopDatabase();
+  try {
+    const p = normalizeProductInput(input);
+    const nowValue = now();
+    const id = randomUUID();
+    db.prepare(`INSERT INTO shop_products
+      (id,slug,name,category,description,product_type,fulfillment_status,price_usd_cents,price_npr_paisa,
+       currency_updated_at,asset_key,external_url,sample_asset_key,compatibility_json,limitations_json,license_summary,status,created_at,updated_at)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(
+      id,p.slug,p.name,p.category,p.description,p.productType,p.fulfillmentStatus,p.priceUsdCents,p.priceNprPaisa,
+      p.currencyUpdatedAt,p.assetKey,p.externalUrl,p.sampleAssetKey,p.compatibilityJson,p.limitationsJson,p.licenseSummary,p.status,nowValue,nowValue
+    );
+    return getPublishedShopProduct(id) || listShopProductsForAdmin().find((x:any)=>x.id===id);
+  } catch (error) {
+    if (error instanceof Error && /UNIQUE/.test(error.message)) throw new Error("A product with this slug already exists.");
+    throw error;
+  } finally { db.close(); }
+}
+
+export function updateShopProduct(id: string, input: any) {
+  const db = openShopDatabase();
+  try {
+    const current = db.prepare("SELECT * FROM shop_products WHERE id=?").get(id);
+    if (!current) return undefined;
+    const merged = normalizeProductInput({
+      slug: input.slug ?? current.slug, name: input.name ?? current.name, category: input.category ?? current.category,
+      description: input.description ?? current.description, productType: input.productType ?? current.product_type,
+      fulfillmentStatus: input.fulfillmentStatus ?? current.fulfillment_status, priceUsdCents: input.priceUsdCents ?? current.price_usd_cents,
+      priceNprPaisa: input.priceNprPaisa ?? current.price_npr_paisa, assetKey: input.assetKey ?? current.asset_key,
+      externalUrl: input.externalUrl ?? current.external_url, sampleAssetKey: input.sampleAssetKey ?? current.sample_asset_key,
+      compatibility: input.compatibility ?? parseJson(current.compatibility_json), limitations: input.limitations ?? parseJson(current.limitations_json),
+      licenseSummary: input.licenseSummary ?? current.license_summary, status: input.status ?? current.status,
+    });
+    db.prepare(`UPDATE shop_products SET slug=?,name=?,category=?,description=?,product_type=?,fulfillment_status=?,
+      price_usd_cents=?,price_npr_paisa=?,currency_updated_at=?,asset_key=?,external_url=?,sample_asset_key=?,
+      compatibility_json=?,limitations_json=?,license_summary=?,status=?,updated_at=? WHERE id=?`).run(
+      merged.slug,merged.name,merged.category,merged.description,merged.productType,merged.fulfillmentStatus,
+      merged.priceUsdCents,merged.priceNprPaisa,merged.currencyUpdatedAt,merged.assetKey,merged.externalUrl,merged.sampleAssetKey,
+      merged.compatibilityJson,merged.limitationsJson,merged.licenseSummary,merged.status,now(),id
+    );
+    return db.prepare("SELECT * FROM shop_products WHERE id=?").get(id) ? mapProduct(db.prepare("SELECT * FROM shop_products WHERE id=?").get(id)) : undefined;
+  } finally { db.close(); }
+}
+
+export function attachShopPayment(orderId: string, pidx: string) {
+  const db = openShopDatabase();
+  try {
+    const order = db.prepare("SELECT * FROM shop_orders WHERE id=? AND status='pending_payment'").get(orderId);
+    if (!order || !pidx) return undefined;
+    const duplicate = db.prepare("SELECT id FROM shop_orders WHERE payment_provider='khalti' AND payment_reference=? AND id<>?").get(pidx,orderId);
+    if (duplicate) return undefined;
+    db.prepare("UPDATE shop_orders SET payment_provider='khalti',payment_reference=?,updated_at=? WHERE id=?").run(pidx,now(),orderId);
+    return db.prepare("SELECT * FROM shop_orders WHERE id=?").get(orderId);
+  } finally { db.close(); }
+}
+
+export function getShopOrderForUser(orderId: string, userId: string) {
+  const db = openShopDatabase();
+  try {
+    const order = db.prepare("SELECT * FROM shop_orders WHERE id=? AND user_id=?").get(orderId,userId);
+    if (!order) return undefined;
+    return { ...order, items: db.prepare("SELECT * FROM shop_order_items WHERE order_id=?").all(orderId) };
+  } finally { db.close(); }
+}
+
+export function findShopOrderByPidx(pidx: string) {
+  const db = openShopDatabase();
+  try { return db.prepare("SELECT * FROM shop_orders WHERE payment_provider='khalti' AND payment_reference=?").get(pidx); }
+  finally { db.close(); }
+}
+
+export function completeShopKhaltiOrder(orderId: string, transactionId: string) {
+  const db = openShopDatabase();
+  try {
+    db.exec("BEGIN IMMEDIATE");
+    const order = db.prepare("SELECT * FROM shop_orders WHERE id=?").get(orderId);
+    if (!order) { db.exec("ROLLBACK"); return undefined; }
+    if (order.status === "paid" || order.status === "fulfilled") {
+      db.exec("COMMIT");
+      return order;
+    }
+    if (order.status !== "pending_payment" || order.payment_provider !== "khalti") { db.exec("ROLLBACK"); return undefined; }
+    const paidAt = now();
+    db.prepare("UPDATE shop_orders SET status='paid',payment_reference=?,paid_at=?,updated_at=? WHERE id=?").run(transactionId,paidAt,paidAt,orderId);
+    for (const item of db.prepare("SELECT * FROM shop_order_items WHERE order_id=?").all(orderId) as any[]) {
+      if (item.product_type_snapshot === "download" && item.asset_key_snapshot) {
+        const existing = db.prepare("SELECT id FROM shop_download_grants WHERE order_item_id=?").get(item.id);
+        if (!existing) db.prepare(`INSERT INTO shop_download_grants
+          (id,order_item_id,user_id,asset_key,max_downloads,download_count,expires_at,created_at)
+          VALUES (?,?,?,?,20,0,?,?)`).run(randomUUID(),item.id,order.user_id,item.asset_key_snapshot,
+          new Date(Date.now()+90*24*60*60*1000).toISOString(),paidAt);
+      }
+    }
+    db.prepare("UPDATE shop_orders SET status='fulfilled',updated_at=? WHERE id=?").run(now(),orderId);
+    db.exec("COMMIT");
+    return db.prepare("SELECT * FROM shop_orders WHERE id=?").get(orderId);
+  } catch (error) { try { db.exec("ROLLBACK"); } catch {} throw error; }
+  finally { db.close(); }
+}
+
+export function getShopDownloadGrant(grantId: string, userId: string) {
+  const db = openShopDatabase();
+  try {
+    return db.prepare(`SELECT g.*,o.status AS order_status,oi.product_name_snapshot
+      FROM shop_download_grants g JOIN shop_order_items oi ON oi.id=g.order_item_id
+      JOIN shop_orders o ON o.id=oi.order_id
+      WHERE g.id=? AND g.user_id=?`).get(grantId,userId);
+  } finally { db.close(); }
+}
+
+export function incrementShopDownload(grantId: string, userId: string) {
+  const db = openShopDatabase();
+  try {
+    db.exec("BEGIN IMMEDIATE");
+    const grant = db.prepare("SELECT * FROM shop_download_grants WHERE id=? AND user_id=?").get(grantId,userId);
+    if (!grant || grant.download_count >= grant.max_downloads || Date.parse(grant.expires_at) <= Date.now()) { db.exec("ROLLBACK"); return undefined; }
+    db.prepare("UPDATE shop_download_grants SET download_count=download_count+1 WHERE id=?").run(grantId);
+    const updated = db.prepare("SELECT * FROM shop_download_grants WHERE id=?").get(grantId);
+    db.exec("COMMIT");
+    return updated;
+  } catch (error) { try { db.exec("ROLLBACK"); } catch {} throw error; }
+  finally { db.close(); }
+}
+
+export function listShopOrdersForUser(userId: string) {
+  const db = openShopDatabase();
+  try {
+    const orders = db.prepare("SELECT * FROM shop_orders WHERE user_id=? ORDER BY created_at DESC").all(userId);
+    return orders.map((order:any)=>({...order,items:db.prepare("SELECT * FROM shop_order_items WHERE order_id=?").all(order.id)}));
+  } finally { db.close(); }
+}
+
 export function createShopOrder(userId: string, currency: "NPR" | "USD", idempotencyKey: string, productId?: string, quantity = 1) {
   const db = openShopDatabase();
   try {
