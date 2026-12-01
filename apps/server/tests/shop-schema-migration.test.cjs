@@ -26,11 +26,14 @@ test("SQLite v5 creates commerce tables and enforces the $1-$2 product price ran
 
   const migrated = new DatabaseSync(database);
   try {
-    assert.equal(Number(migrated.prepare("PRAGMA user_version").get().user_version), 5);
+    assert.equal(Number(migrated.prepare("PRAGMA user_version").get().user_version), 6);
     for (const table of ["shop_products","shopping_carts","shopping_cart_items","shop_orders","shop_order_items","shop_download_grants"]) {
       assert.ok(migrated.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name=?").get(table));
     }
-    assert.equal(Number(migrated.prepare("SELECT schema_version FROM migration_metadata WHERE id=1").get().schema_version),5);
+    assert.equal(Number(migrated.prepare("SELECT schema_version FROM migration_metadata WHERE id=1").get().schema_version),6);
+    assert.ok(migrated.prepare("SELECT name FROM pragma_table_info('shop_products') WHERE name='formats_json'").get());
+    assert.ok(migrated.prepare("SELECT name FROM pragma_table_info('shop_products') WHERE name='delivery_terms'").get());
+    assert.ok(migrated.prepare("SELECT name FROM pragma_table_info('shop_products') WHERE name='support_refund_terms'").get());
     assert.throws(() => migrated.prepare(`INSERT INTO shop_products
       (id,slug,name,category,description,product_type,fulfillment_status,price_usd_cents,price_npr_paisa,currency_updated_at,asset_key,license_summary,status,created_at,updated_at)
       VALUES ('bad','bad','Bad','Test','Bad price','download','ready',99,10000,'2026-12-01T00:00:00Z','assets/bad.zip','Personal use','published','now','now')`).run());
