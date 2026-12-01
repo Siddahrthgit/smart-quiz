@@ -255,14 +255,14 @@ export function attachShopStripeSession(orderId: string, sessionId: string) {
   } finally { db.close(); }
 }
 
-export function completeShopStripeOrder(orderId: string, sessionId: string) {
+export function completeShopStripeOrder(orderId: string, sessionId: string, amountTotalMinor: number) {
   const db = openShopDatabase();
   try {
     db.exec("BEGIN IMMEDIATE");
     const order = db.prepare("SELECT * FROM shop_orders WHERE id=?").get(orderId);
     if (!order) { db.exec("ROLLBACK"); return undefined; }
     if (order.status === "paid" || order.status === "fulfilled") { db.exec("COMMIT"); return order; }
-    if (order.status !== "pending_payment" || order.payment_provider !== "stripe" || order.payment_reference !== sessionId) { db.exec("ROLLBACK"); return undefined; }
+    if (order.status !== "pending_payment" || order.payment_provider !== "stripe" || order.payment_reference !== sessionId || order.currency !== "USD" || order.total_minor !== amountTotalMinor) { db.exec("ROLLBACK"); return undefined; }
     const paidAt=now();
     db.prepare("UPDATE shop_orders SET status='paid',paid_at=?,updated_at=? WHERE id=?").run(paidAt,paidAt,orderId);
     for(const item of db.prepare("SELECT * FROM shop_order_items WHERE order_id=?").all(orderId) as any[]){
