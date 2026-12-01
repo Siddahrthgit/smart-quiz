@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import CommerceStore from './commerce-store';
 import { useEffect, useMemo, useState } from 'react';
 
 type Item = { id: string; name: string; category: string; description: string; kind: 'Ready-made resource' | 'Custom service' };
@@ -41,6 +42,7 @@ export default function ShopPage() {
       <header className="shop-nav"><Link href="/" className="shop-brand"><span>d</span><b>Dia4AI</b><small>One AI. Every Possibility.</small></Link><nav><Link href="/build">Have an idea? Build it</Link><Link href="/dia">Ask Dia</Link><Link href="/login" className="shop-nav-cta">Sign in ↗</Link></nav></header>
       <section className="shop-hero"><p className="eyebrow">DIA4AI · EXPLORE OUR COLLECTION</p><h1>Choose what moves<br/><em>your work forward.</em></h1><p>Explore the full collection. Open any product to inspect its contents, visual overview, deliverables, formats and limitations. Dia can prepare a first-draft plan before you commit.</p>
       <p className="shop-price-policy">Affordable-first pricing: standard ready-made catalogue products are USD $1–$2 maximum. Custom professional services are scoped separately and quoted before payment. NPR equivalents and the full payable amount must be shown before checkout approval.</p><div className="shop-hero-actions"><a className="primary" href="#catalogue">Browse products ↓</a><Link href="/build" className="secondary">Build a custom plan ↗</Link></div></section>
+      <CommerceStore />
       <section className="shop-catalogue" id="catalogue"><div className="catalogue-heading"><div><p className="eyebrow">PRODUCT COLLECTION</p><h2>Find the right starting point.</h2><p>Explore more than three ready-made and custom options. Open a product to see what is included before requesting a plan.</p></div><strong>{filtered.length} listings</strong></div>
         <div className="shop-controls"><label className="shop-search"><span>⌕</span><input value={query} onChange={event=>setQuery(event.target.value)} placeholder="Search study notes, AutoCAD, tender documents…" aria-label="Search products"/></label><div className="shop-filters" aria-label="Filter products">{categories.map(value=><button key={value} type="button" className={category===value?'active':''} onClick={()=>setCategory(value)}>{value}</button>)}</div></div>
         <div className="shop-grid">{filtered.map(item=><article className={selected.includes(item.id)?'shop-card selected':'shop-card'} key={item.id}>
