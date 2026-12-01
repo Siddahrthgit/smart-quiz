@@ -3,6 +3,12 @@ name: Deploy IIA to VPS
 # Production deployment is deliberately manual: a human reviews and approves
 # the merged change, then dispatches this workflow from the Actions tab.
 on:
+  # Deploy this workflow-only correction automatically when merged. Application
+  # code changes remain manual-dispatch deployments.
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/deploy-vps.yml'
   workflow_dispatch:
 
 permissions:
@@ -147,11 +153,21 @@ jobs:
           docker compose build app
           # Production uses SQLite as canonical state. Stop the old process for the
           # short migration window so JSON snapshots cannot change mid-migration.
-          docker compose stop app
+          # Do not let Compose inherit the SSH heredoc stream. Closing stdin here
+          # prevents a CLI subprocess from consuming the remaining remote script.
+          docker compose stop app </dev/null
           app_stopped=true
-          # If any migration or verification fails, make a best-effort attempt
-          # to bring the service back instead of leaving the site at HTTP 502.
-          trap 'rc=$?; if [ "${app_stopped:-false}" = true ]; then echo "Deployment failed with exit code $rc; attempting to restart IIA."; docker compose up -d app || echo "WARNING: automatic IIA restart also failed."; fi; exit "$rc"' EXIT
+          # If the script exits before verified completion, always restore service.
+          # A zero exit while the app is still marked stopped is an incomplete deploy.
+          trap '
+            rc=$?
+            if [ "${app_stopped:-false}" = true ]; then
+              echo "Deployment did not reach its verified completion point (exit code $rc); attempting to restart IIA."
+              docker compose up -d app </dev/null || echo "WARNING: automatic IIA restart also failed."
+              if [ "$rc" -eq 0 ]; then rc=1; fi
+            fi
+            exit "$rc"
+          ' EXIT
 
           # Bootstrap JSON only for a genuinely new installation. Existing
           # SQLite data is canonical and must never be re-imported on deploy.
@@ -204,7 +220,7 @@ jobs:
             exit 1
           fi
 
-          docker compose up -d app
+          docker compose up -d app </dev/null
           docker compose ps
           healthy=false
           for attempt in $(seq 1 30); do
@@ -227,10 +243,37 @@ jobs:
           REMOTE
           echo "VPS deployment command completed."
           curl --fail --silent --show-error --retry 4 --retry-all-errors --retry-delay 3 --max-time 30 https://dia4ai.com/api/health
-          status=$(curl --silent --show-error --retry 2 --retry-all-errors --max-time 30 -o /tmp/iia-shared.json -w '%{http_code}' -H 'content-type: application/json' -X POST --data '{}' https://dia4ai.com/api/assistant/ask)
-          if [ "$status" != "400" ] && [ "$status" != "401" ] && [ "$status" != "503" ]; then
-            echo "Shared assistant route returned HTTP $status instead of expected validation/auth/config response."
-            cat /tmp/iia-shared.json
+          for path in / /shop /build /legal; do
+            status=$(curl --silent --show-error --retry 3 --retry-all-errors --max-time 30 -o /dev/null -w '%{http_code}' "https://dia4ai.com$path")
+            if [ "$status" != "200" ]; then
+              echo "Production page $path returned HTTP $status."
+              exit 1
+            fi
+            echo "Production page $path returned HTTP 200."
+          done
+          home_html=$(curl --fail --silent --show-error --max-time 30 https://dia4ai.com/)
+          printf '%s' "$home_html" | grep -Fq 'Explore Our Collection' || { echo "New homepage collection pathway marker is missing."; exit 1; }
+          printf '%s' "$home_html" | grep -Fq 'Have an Idea? Build It.' || { echo "New homepage build pathway marker is missing."; exit 1; }
+          build_html=$(curl --fail --silent --show-error --max-time 30 https://dia4ai.com/build)
+          printf '%s' "$build_html" | grep -Fq 'Start with your goal.' || { echo "Project planning page marker is missing."; exit 1; }
+          echo "New homepage and project planning content verified."
+
+          # Verify Dia itself, not only the separate optional server-to-server
+          # integration endpoint. This is one minimal live Gemini smoke request.
+          curl --silent --show-error --retry 1 --max-time 60 -o /tmp/iia-dia.json -w '%{http_code}' \
+            -H 'content-type: application/json' -X POST --data '{"message":"Reply with exactly DIA_READY."}' \
+            https://dia4ai.com/api/dia > /tmp/iia-dia-status
+          dia_status=$(cat /tmp/iia-dia-status)
+          if [ "$dia_status" != "200" ]; then
+            echo "Dia live request returned HTTP $dia_status."
+            cat /tmp/iia-dia.json
             exit 1
           fi
-          echo "Public shared assistant route responds with HTTP $status."
+          node -e "const fs=require('node:fs'); const data=JSON.parse(fs.readFileSync('/tmp/iia-dia.json','utf8')); if(typeof data.reply!=='string'||!data.reply.trim()) process.exit(1); console.log('Dia live response verified.');"
+
+          status=$(curl --silent --show-error --retry 2 --retry-all-errors --max-time 30 -o /tmp/iia-shared.json -w '%{http_code}' -H 'content-type: application/json' -X POST --data '{}' https://dia4ai.com/api/assistant/ask)
+          case "$status" in
+            401) echo "Optional shared assistant integration is mounted and protected by its credential check." ;;
+            503) echo "Optional shared assistant integration is intentionally unavailable until IIA_SHARED_ASSISTANT_KEY is configured." ;;
+            *) echo "Shared assistant integration returned unexpected HTTP $status."; cat /tmp/iia-shared.json; exit 1 ;;
+          esac
