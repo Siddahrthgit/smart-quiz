@@ -90,13 +90,11 @@ export default function CommerceStore() {
       },body:JSON.stringify({currency,productId})});
       const payload=await response.json().catch(()=>({}));
       if(!response.ok)throw new Error(payload.message||'Could not prepare your order.');
-      if(currency==='NPR') {
-        const pay=await fetch('/api/shop/payments/khalti/initiate',{method:'POST',headers:{Authorization:'Bearer '+token,'content-type':'application/json'},body:JSON.stringify({orderId:payload.order.id})});
-        const payPayload=await pay.json().catch(()=>({}));
-        if(!pay.ok) throw new Error(payPayload.message||'Khalti checkout could not be started.');
-        window.location.href=payPayload.payment_url; return;
-      }
-      setNotice('Order '+payload.order.id+' is ready. USD payment requires an approved international provider; no money was charged and no download was unlocked.');
+      const paymentEndpoint=currency==='NPR'?'/api/shop/payments/khalti/initiate':'/api/shop/payments/stripe/checkout';
+      const pay=await fetch(paymentEndpoint,{method:'POST',headers:{Authorization:'Bearer '+token,'content-type':'application/json'},body:JSON.stringify({orderId:payload.order.id})});
+      const payPayload=await pay.json().catch(()=>({}));
+      if(!pay.ok) throw new Error(payPayload.message||(currency==='NPR'?'Khalti checkout could not be started.':'International checkout could not be started.'));
+      window.location.href=payPayload.payment_url; return;
     } catch(failure) {setError(failure instanceof Error?failure.message:'Could not prepare your order.');}
     finally {setBusy('');}
   }
@@ -153,7 +151,7 @@ export default function CommerceStore() {
           <div className="commerce-quantity"><button type="button" aria-label="Decrease quantity" onClick={()=>mutateCart('/api/shop/cart/items/'+item.cartItemId,'PATCH',{quantity:Math.max(0,item.quantity-1)})}>−</button><span>{item.quantity}</span><button type="button" aria-label="Increase quantity" onClick={()=>mutateCart('/api/shop/cart/items/'+item.cartItemId,'PATCH',{quantity:Math.min(10,item.quantity+1)})}>+</button><button type="button" onClick={()=>mutateCart('/api/shop/cart/items/'+item.cartItemId,'DELETE')}>Remove</button></div>
         </div>)}</div>:<p>Your cart is empty. Add a published product to get started.</p>}
       <button className="commerce-checkout" type="button" disabled={!cart?.count||Boolean(busy)} onClick={()=>prepareOrder()}>{currency==='NPR'?'Pay cart with Khalti':'Prepare USD cart order'}</button>
-      <small>NPR orders open verified Khalti checkout. Payment is confirmed server-side before any download grant is created. USD checkout remains disabled until an approved international provider is configured.</small>
+      <small>NPR orders use verified Khalti checkout. USD orders use verified Stripe checkout when server-side Stripe keys and webhook verification are configured. Paid downloads are created only after server verification.</small>
     </aside>
 
     {inspection?<section className="commerce-inspection"><div><p className="eyebrow">DIA PRODUCT INSPECTOR</p><h3>Fit score · {inspection.score}/100</h3><p>{inspection.verdict.replaceAll('_',' ')}</p></div><div><b>What Dia checked</b><ul>{inspection.reasons.map((x:string)=><li key={x}>{x}</li>)}</ul></div><div><b>Before buying</b><ul>{inspection.nextQuestions.map((x:string)=><li key={x}>{x}</li>)}</ul></div><small>{inspection.disclaimer}</small></section>:null}    {notice?<p className="commerce-notice" role="status">{notice}</p>:null}
