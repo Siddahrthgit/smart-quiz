@@ -24,8 +24,8 @@ test("Dia4AI cart is user-scoped, persists quantities and creates idempotent cur
   });
   const seed = new DatabaseSync(database);
   seed.prepare(`INSERT INTO shop_products
-    (id,slug,name,category,description,product_type,fulfillment_status,price_usd_cents,price_npr_paisa,currency_updated_at,asset_key,sample_asset_key,compatibility_json,limitations_json,license_summary,status,created_at,updated_at)
-    VALUES (?,?,?,?,?,'download','ready',150,20500,?, ?,NULL,'[]','[]','Personal use','published',?,?)`)
+    (id,slug,name,category,description,product_type,fulfillment_status,price_usd_cents,price_npr_paisa,currency_updated_at,asset_key,sample_asset_key,compatibility_json,limitations_json,license_summary,formats_json,delivery_terms,support_refund_terms,status,created_at,updated_at)
+    VALUES (?,?,?,?,?,'download','ready',150,20500,?, ?,NULL,'["PDF","ZIP"]','[]','[]','Personal use','PDF delivery within 5 minutes','Email support; refund before download','published',?,?)`)
     .run("product-a","product-a","Verified workbook","Engineering","Real downloadable workbook","2026-12-01T00:00:00Z","products/workbook.zip","2026-12-01T00:00:00Z","2026-12-01T00:00:00Z");
   seed.close();
 
@@ -53,6 +53,11 @@ test("Dia4AI cart is user-scoped, persists quantities and creates idempotent cur
     assert.equal(replay.id,order.id);
     assert.equal(replay.reused,true);
     assert.equal(shop.getShopCart("user-b").count,0);
+
+    assert.throws(() => shop.createShopProduct({slug:"incomplete-product",name:"",category:"",description:"",productType:"download",fulfillmentStatus:"ready",priceUsdCents:100,priceNprPaisa:10000,assetKey:"products/a.zip",status:"published"}), /Publication requirements missing/);
+    assert.throws(() => shop.attachShopPayment(order.id,"pidx-1"), /./);
+    assert.ok(shop.attachShopPayment(order.id,"pidx-1"));
+    assert.equal(shop.attachShopPayment(order.id,"pidx-2"),undefined);
   } finally {
     delete require.cache[modulePath];
     if(previous===undefined) delete process.env.SQLITE_DATA_FILE;
