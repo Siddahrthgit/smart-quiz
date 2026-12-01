@@ -32,6 +32,9 @@ export default function CommerceStore() {
   const [error,setError] = useState('');
   const [category,setCategory] = useState('All');
   const [query,setQuery] = useState('');
+  const [lastOrder,setLastOrder] = useState<any>(null);
+  const [inspection,setInspection] = useState<any>(null);
+  const [inspectProductId,setInspectProductId] = useState('');
 
   useEffect(() => {
     const saved = window.sessionStorage.getItem('iia_token') || '';
@@ -69,6 +72,17 @@ export default function CommerceStore() {
     finally {setBusy('');}
   }
 
+  async function inspect(productId:string) {
+    if(!token){setNotice('Sign in to use Dia Product Inspector.');return;}
+    setBusy('inspect:'+productId); setError(''); setNotice(''); setInspectProductId(productId);
+    try {
+      const response=await fetch('/api/shop/inspect',{method:'POST',headers:{Authorization:'Bearer '+token,'content-type':'application/json'},body:JSON.stringify({productId})});
+      const payload=await response.json().catch(()=>({})); if(!response.ok) throw new Error(payload.message||'Inspection failed.');
+      setInspection(payload); setNotice('Dia inspected the published product evidence.');
+    } catch(failure){setError(failure instanceof Error?failure.message:'Inspection failed.');}
+    finally{setBusy('');}
+  }
+
   async function prepareOrder(productId?:string) {
     if(!token){setNotice('Sign in before checkout.');return;}
     setBusy(productId||'cart');setError('');setNotice('');
@@ -78,7 +92,14 @@ export default function CommerceStore() {
       },body:JSON.stringify({currency,productId})});
       const payload=await response.json().catch(()=>({}));
       if(!response.ok)throw new Error(payload.message||'Could not prepare your order.');
-      setNotice('Order draft '+payload.order.id+' is saved. Payment is not connected yet, so no money was charged and no download was unlocked.');
+      setLastOrder(payload.order);
+      if(currency==='NPR') {
+        const pay=await fetch('/api/shop/payments/khalti/initiate',{method:'POST',headers:{Authorization:'Bearer '+token,'content-type':'application/json'},body:JSON.stringify({orderId:payload.order.id})});
+        const payPayload=await pay.json().catch(()=>({}));
+        if(!pay.ok) throw new Error(payPayload.message||'Khalti checkout could not be started.');
+        window.location.href=payPayload.payment_url; return;
+      }
+      setNotice('Order '+payload.order.id+' is ready. USD payment requires an approved international provider; no money was charged and no download was unlocked.');
     } catch(failure) {setError(failure instanceof Error?failure.message:'Could not prepare your order.');}
     finally {setBusy('');}
   }
@@ -122,8 +143,8 @@ export default function CommerceStore() {
           <p className="commerce-license">{product.licenseSummary}</p>
           {product.sampleAvailable?<span className="commerce-sample">Sample available</span>:<span className="commerce-no-sample">No sample published</span>}
           <div className="commerce-actions">
-            <button type="button" disabled={busy===product.id} onClick={()=>mutateCart('/api/shop/cart/items','POST',{productId:product.id,quantity:1})}>{busy===product.id?'Adding…':'Add to cart'}</button>
-            <button type="button" className="commerce-buy" disabled title="Checkout is not connected yet">Buy now · soon</button>
+            <button type="button" disabled={busy===product.id} onClick={()=>mutateCart('/api/shop/cart/items','POST',{productId:product.id,quantity:1})}>{busy===product.id?'Adding…':'Add to cart'}</button><button type="button" onClick={()=>inspect(product.id)} disabled={Boolean(busy)}>Inspect with Dia</button>
+            <button type="button" className="commerce-buy" disabled={!token||Boolean(busy)} onClick={()=>prepareOrder(product.id)}>{busy===product.id?'Opening…':'Buy now'}</button>
           </div>
         </div>
       </article>)}</div>}
@@ -134,10 +155,11 @@ export default function CommerceStore() {
           <div><b>{item.name}</b><small>{money(item.unitPrice[currency],currency)} each</small></div>
           <div className="commerce-quantity"><button type="button" aria-label="Decrease quantity" onClick={()=>mutateCart('/api/shop/cart/items/'+item.cartItemId,'PATCH',{quantity:Math.max(0,item.quantity-1)})}>−</button><span>{item.quantity}</span><button type="button" aria-label="Increase quantity" onClick={()=>mutateCart('/api/shop/cart/items/'+item.cartItemId,'PATCH',{quantity:Math.min(10,item.quantity+1)})}>+</button><button type="button" onClick={()=>mutateCart('/api/shop/cart/items/'+item.cartItemId,'DELETE')}>Remove</button></div>
         </div>)}</div>:<p>Your cart is empty. Add a published product to get started.</p>}
-      <button className="commerce-checkout" type="button" disabled={!cart?.count||Boolean(busy)} onClick={()=>prepareOrder()}>Prepare cart order · payment coming soon</button>
-      <small>Orders are not charged until an approved payment provider verifies the exact amount. Paid downloads remain locked until verification.</small>
+      <button className="commerce-checkout" type="button" disabled={!cart?.count||Boolean(busy)} onClick={()=>prepareOrder()}>{currency==='NPR'?'Pay cart with Khalti':'Prepare USD cart order'}</button>
+      <small>NPR orders open verified Khalti checkout. Payment is confirmed server-side before any download grant is created. USD checkout remains disabled until an approved international provider is configured.</small>
     </aside>
-    {notice?<p className="commerce-notice" role="status">{notice}</p>:null}
+
+    {inspection?<section className="commerce-inspection"><div><p className="eyebrow">DIA PRODUCT INSPECTOR</p><h3>Fit score · {inspection.score}/100</h3><p>{inspection.verdict.replaceAll('_',' ')}</p></div><div><b>What Dia checked</b><ul>{inspection.reasons.map((x:string)=><li key={x}>{x}</li>)}</ul></div><div><b>Before buying</b><ul>{inspection.nextQuestions.map((x:string)=><li key={x}>{x}</li>)}</ul></div><small>{inspection.disclaimer}</small></section>:null}    {notice?<p className="commerce-notice" role="status">{notice}</p>:null}
     {error?<p className="commerce-error" role="alert">{error}</p>:null}
   </section>;
 }
