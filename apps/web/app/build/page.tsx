@@ -8,21 +8,21 @@ type Answer = { reply?: string; message?: string };
 const fields = ['Business', 'Engineering & construction', 'Education & learning', 'Research & writing', 'Digital development', 'Creative work', 'Other'];
 
 const catalogueSnapshot = [
-  'Study notes and learning documents — Study & learning — starting NPR 50',
-  'Ready-made books and study guides — Study & learning — starting NPR 100',
-  'Exam question sets and practice packs — Study & learning — starting NPR 100',
-  'Research and thesis reference packs — Research & writing — starting NPR 100',
-  'Books and learning guides — Study & learning — custom service starting NPR 100',
-  'Exam question research — Study & learning — custom service starting NPR 100',
-  'Research and thesis support — Research & writing — custom service starting NPR 100',
-  'Custom document preparation — Research & writing — custom service starting NPR 100',
-  'Website development — Digital development — custom service starting NPR 200',
-  'AutoCAD drawing service — Engineering — custom service starting NPR 200',
-  'Structural analysis support — Engineering — custom service starting NPR 250',
-  'Tender, bidding and construction documents — Engineering — custom service starting NPR 300',
-  'Complete project with drawings — Engineering — custom service starting NPR 400',
-  'Custom project dashboard — Digital development — custom service starting NPR 450',
-  'Application development — Digital development — custom service starting NPR 500',
+  'Study notes and learning documents — Study & learning — contents and sample availability must be confirmed',
+  'Ready-made books and study guides — Study & learning — title, edition and contents must be confirmed',
+  'Exam question sets and practice packs — Study & learning — syllabus and answer-key availability must be confirmed',
+  'Research and thesis reference packs — Research & writing — source scope and permitted use must be confirmed',
+  'Books and learning guides — Study & learning — custom scope and length must be confirmed',
+  'Exam question research — Study & learning — subject and syllabus must be confirmed',
+  'Research and thesis support — Research & writing — academic integrity boundaries apply',
+  'Custom document preparation — Research & writing — source material and output format must be confirmed',
+  'Website development — Digital development — features, hosting and integrations must be confirmed',
+  'AutoCAD drawing service — Engineering — dimensions, standards and review must be confirmed',
+  'Structural analysis support — Engineering — design basis and professional review must be confirmed',
+  'Tender, bidding and construction documents — Engineering — project inputs and required schedules must be confirmed',
+  'Complete project with drawings — Engineering — drawing list and technical review must be confirmed',
+  'Custom project dashboard — Digital development — data sources and functions must be confirmed',
+  'Application development — Digital development — platform, features and deployment must be confirmed',
 ].join('\\n');
 
 export default function BuildWithDiaPage() {
@@ -50,8 +50,8 @@ export default function BuildWithDiaPage() {
     const prompt = [
       'Help me scope this project for Dia4AI. Do not claim that a product, service, sample, integration, or delivery capability exists unless it is verified in the current product catalogue or system.',
       'Start by restating the desired outcome. Separate confirmed catalogue items from proposed custom work. For each suggested item, explain why it is needed, what is known about its deliverables, and what still needs confirmation.',
-      'Build a phased execution plan, list essential questions only, identify dependencies and risks, and provide a transparent budget structure. Use published catalogue prices only as starting prices where stated; do not invent fixed quotes, taxes, delivery dates, or payment terms. Mark unknown amounts as quote required. If you suggest milestone payments, label them as a proposal requiring agreement, not an enabled checkout feature. Do not request payment at this stage.',
-      'Verified current catalogue snapshot (all prices are starting prices, not fixed quotes):\\n' + catalogueSnapshot,
+      'Build a phased execution plan, list essential questions only, identify dependencies and risks, and provide a transparent budget structure. Do not disclose a price during exploration or invent fixed quotes, taxes, delivery dates, or payment terms. Mark the amount as quote required and ensure the complete price is presented for customer approval before checkout. If you suggest milestone payments, label them as a proposal requiring agreement, not an enabled checkout feature. Do not request payment at this stage.',
+      'Verified current catalogue snapshot (no public prices; confirm scope and capabilities):\\n' + catalogueSnapshot,
       'Project goal: ' + goal.trim(),
       'Field: ' + field,
       'Budget range: ' + (budget || 'Not specified'),
@@ -73,7 +73,7 @@ export default function BuildWithDiaPage() {
   return (
     <main className="build-page">
       <header className="build-nav"><Link href="/" className="brand"><span>d</span><b>Dia4AI</b></Link><nav><Link href="/shop">Explore collection</Link><Link href="/dia">Ask Dia</Link></nav></header>
-      <section className="build-hero"><p className="eyebrow">HAVE AN IDEA? BUILD IT.</p><h1>Start with your goal.<br/><em>Dia helps shape the plan.</em></h1><p>Describe what you want to achieve. Dia will help organize the scope, relevant catalogue options, questions, budget structure and next steps. This is planning only; no payment is taken here.</p></section>
+      <section className="build-hero"><p className="eyebrow">HAVE AN IDEA? BUILD IT.</p><h1>Start with your goal.<br/><em>Dia helps shape the plan.</em></h1><p>Describe what you want to achieve. Dia will help organize the scope, relevant catalogue options, questions, budget structure and next steps. Generate a first-draft plan quickly. This is planning only; no payment is taken here.</p></section>
       <div className="build-layout">
         <form className="build-form" onSubmit={createPlan}>
           <div className="form-title"><span>01</span><div><b>Describe your project</b><small>Give Dia enough context to understand the outcome.</small></div></div>
@@ -87,7 +87,7 @@ export default function BuildWithDiaPage() {
           <button type="submit" disabled={!goal.trim() || busy}>{busy ? 'Preparing your plan…' : 'Prepare my plan with Dia ↗'}</button>
           <p className="privacy-note">Your details are sent to Dia to prepare this response. Do not include passwords, payment-card details or other secrets.</p>
         </form>
-        <aside className="build-aside"><p className="eyebrow">WHAT DIA SHOULD RETURN</p><ol><li><b>Goal and scope</b><span>What outcome is being requested and what is included.</span></li><li><b>Product and work list</b><span>Relevant catalogue items separated from custom work that needs a quote.</span></li><li><b>Budget structure</b><span>Known starting prices, quote-required items and unknown costs clearly marked.</span></li><li><b>Execution roadmap</b><span>Phases, dependencies, risks and decisions needed before starting.</span></li></ol><div className="notice">Dia must not invent availability, samples, fixed prices or delivery promises. Confirmed details come before payment.</div><Link href="/shop">Browse current catalogue ↗</Link></aside>
+        <aside className="build-aside"><p className="eyebrow">WHAT DIA SHOULD RETURN</p><ol><li><b>Goal and scope</b><span>What outcome is being requested and what is included.</span></li><li><b>Product and work list</b><span>Relevant catalogue items separated from custom work that needs a quote.</span></li><li><b>Budget and quote status</b><span>No price during exploration; quote-required items and unknown costs clearly marked.</span></li><li><b>Execution roadmap</b><span>Phases, dependencies, risks and decisions needed before starting.</span></li></ol><div className="notice">Dia must not invent availability, samples, fixed prices or delivery promises. Confirmed details come before payment.</div><Link href="/shop">Browse current catalogue ↗</Link></aside>
       </div>
       {error ? <p className="build-error" role="alert">{error}</p> : null}
       {reply ? <section className="plan-result"><div className="eyebrow">YOUR PROJECT PLAN</div><h2>Dia's first assessment</h2><div className="plan-text">{reply}</div><div className="plan-actions"><button onClick={() => window.print()}>Print / save plan</button><Link href="/support">Ask about scope confirmation ↗</Link></div></section> : null}
