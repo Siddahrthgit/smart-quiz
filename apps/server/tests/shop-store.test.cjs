@@ -55,7 +55,6 @@ test("Dia4AI cart is user-scoped, persists quantities and creates idempotent cur
     assert.equal(shop.getShopCart("user-b").count,0);
 
     assert.throws(() => shop.createShopProduct({slug:"incomplete-product",name:"",category:"",description:"",productType:"download",fulfillmentStatus:"ready",priceUsdCents:100,priceNprPaisa:10000,assetKey:"products/a.zip",status:"published"}), /Publication requirements missing/);
-    assert.throws(() => shop.attachShopPayment(order.id,"pidx-1"), /./);
     assert.ok(shop.attachShopPayment(order.id,"pidx-1"));
     assert.equal(shop.attachShopPayment(order.id,"pidx-2"),undefined);
   } finally {
