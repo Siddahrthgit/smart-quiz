@@ -63,7 +63,7 @@ export function inspectProduct(input: InspectionInput) {
   }
 
   score = Math.max(0, Math.min(100, score));
-  const verdict = suppliedRequirementCount < 2 ? "needs_review" : score >= 80 ? "strong_fit" : score >= 65 ? "consider" : score >= 45 ? "needs_review" : "avoid_until_verified";
+  const verdict = suppliedRequirementCount < 3 ? "needs_review" : score >= 80 ? "strong_fit" : score >= 65 ? "consider" : score >= 45 ? "needs_review" : "avoid_until_verified";
   return {
     score,
     verdict,
