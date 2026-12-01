@@ -1,0 +1,36 @@
+'use client';
+
+import Link from 'next/link';
+
+export default function LegalPage() {
+  return <main className="legal-page">
+    <header><Link href="/" className="brand"><span>d</span><b>Dia4AI</b></Link><Link href="/">← Back to home</Link></header>
+    <section className="intro"><p>LEGAL &amp; PRIVACY</p><h1>Clear terms for using <em>Dia4AI.</em></h1><span>These policies describe the intended operating rules for IIA. They should be reviewed before launch by someone familiar with applicable Nepali consumer, privacy, electronic-commerce and digital-service requirements.</span></section>
+    <article id="privacy"><h2>Privacy Policy</h2>
+      <p><b>Who runs IIA.</b> Integrated Intelligence Agent (IIA) is operated by Siddhartha Yadav in Nepal. For support, contact IIA through the official WhatsApp or Instagram links provided on this website.</p>
+      <p><b>What we collect.</b> Depending on the product and features you use, IIA may process account information such as your name and email address, chat messages and files you choose to submit, usage and technical information needed to operate and secure the service, and payment or transaction information required to provide paid services.</p>
+      <p><b>AI and service providers.</b> IIA uses Google Gemini for supported AI functions. Research requests may use web-grounding. Khalti is the supported IIA Pro checkout provider. Stripe checkout is disabled until its verified subscription lifecycle is implemented. Payment providers can process payment information needed to complete transactions; IIA does not ask users to send card numbers through WhatsApp or ordinary chat.</p>
+      <p><b>How long data is kept.</b> Account information is kept while the account is active and for a limited period after deletion where needed to complete deletion, maintain security, resolve disputes, or meet legal/accounting obligations. Chat and uploaded content is kept only for the period needed for the relevant product, session, security, troubleshooting, or other stated service purpose. Payment records may need to be retained for accounting, fraud prevention, chargeback handling, or legal obligations, while payment-method processing is handled by the applicable payment provider.</p>
+      <p><b>Your choices.</b> You can request access, correction or deletion of personal information by contacting IIA. Requests may require verification of account ownership. Some records may need to be retained where required by law or necessary to establish, exercise, or defend legal claims.</p>
+      <p><b>Security.</b> IIA uses reasonable technical and organizational measures appropriate to the service, but no internet service can guarantee absolute security.</p>
+    </article>
+    <article id="terms"><h2>Terms of Use</h2>
+      <p><b>Using IIA.</b> You may use IIA for lawful personal, educational, professional, and business purposes. You must not use the service to commit fraud, impersonate others, interfere with the service, abuse rate limits, upload malicious material, violate another person's rights, or use AI output as a substitute for qualified professional judgment where the stakes require it.</p>
+      <p><b>AI output.</b> IIA and Dia can make mistakes. You are responsible for reviewing outputs before relying on them, especially for engineering, construction, financial, legal, medical, security, employment, safety, or other high-impact decisions.</p>
+      <p><b>Fair use.</b> IIA features are subject to the limits shown on the current plan and to reasonable abuse-prevention controls. Limits may change as the service and infrastructure develop. Provider quotas, fair-use limits, and any separately disclosed third-party costs apply only where the relevant feature explicitly states them.</p>
+      <p><b>Subscriptions.</b> Dia4AI Pro is NPR 1,500 for 30 days. A subscription becomes active only when IIA confirms the applicable plan and payment. Access is limited to currently released Pro-enabled capabilities and is subject to fair-use, safety and provider quotas. Cancellation and renewal terms are shown at purchase.</p>
+      <p><b>Service changes.</b> IIA may add, remove, suspend, or change features, limits, service listings, and prices. Planned or Coming Soon catalogue entries are not promises that a standalone tool is already operational.</p>
+      <p><b>Governing law.</b> These terms are intended to be governed by the applicable laws of Nepal, subject to any mandatory consumer protections or other rules that apply to a particular user or transaction.</p>
+    </article>
+    <article id="refund"><h2>Refund Policy</h2>
+      <p><b>Paid services.</b> Where a paid service is available, the applicable refund terms shown at checkout or in the service confirmation apply. If IIA cannot deliver a paid service that has been confirmed and paid for, contact IIA promptly so the transaction can be reviewed for an appropriate refund or alternative resolution.</p>
+      <p><b>Subscription cancellation.</b> Cancellation prevents future renewal where the subscription system supports cancellation. Cancellation does not automatically reverse a completed payment unless the applicable refund terms permit it.</p>
+      <p><b>How to request help.</b> Send the transaction reference, account email, service or plan purchased, and a short description of the issue through the official IIA support contact. Do not send card numbers, passwords, or authentication codes.</p>
+      <p><b>Review before launch.</b> Final refund terms should be reviewed against the actual payment provider, checkout flow, service-delivery model, and applicable Nepali consumer and digital rules before accepting payments.</p>
+    </article>
+    <footer><Link href="/support">Contact support ↗</Link><Link href="/shop">Explore collection ↗</Link></footer>
+    <style jsx>{`
+      :global(*){box-sizing:border-box}:global(body){margin:0;background:#0d0b09;color:#f1ece4;font-family:Inter,ui-sans-serif,system-ui,sans-serif}.legal-page{min-height:100vh;padding:0 20px 50px;background:radial-gradient(ellipse at top,#282016,transparent 45%),#0d0b09}.legal-page header,.legal-page article,.intro,.legal-page footer{max-width:850px;margin:auto}.legal-page header{display:flex;justify-content:space-between;align-items:center;padding:20px 0;border-bottom:1px solid #ffffff1b}.legal-page header>a:last-child,.legal-page footer a{color:#d6c3a0;font-size:11px;text-decoration:none}.brand{display:flex;align-items:center;gap:10px;color:#f1ece4;text-decoration:none}.brand span{width:35px;height:35px;border-radius:11px;display:grid;place-items:center;background:#d6c3a0;color:#17120c;font:700 23px Georgia,serif}.intro{padding:58px 0 25px}.intro p{font-size:10px;letter-spacing:2px;color:#cbb995;font-weight:800}.intro h1{font:400 clamp(36px,5vw,54px) Georgia,serif;margin:14px 0}.intro em{font-style:normal;color:#cbb995}.intro>span{font-size:12px;color:#a99f91;line-height:1.8}.legal-page article{padding:25px 0;border-top:1px solid #ffffff1b;scroll-margin-top:20px}.legal-page article h2{font:400 28px Georgia,serif;color:#e5d8c4}.legal-page article p{font-size:12px;color:#b7ad9f;line-height:1.85}.legal-page article b{color:#e1d4c1}.legal-page footer{display:flex;gap:20px;padding-top:25px;border-top:1px solid #ffffff1b}
+    `}</style>
+  </main>;
+}
