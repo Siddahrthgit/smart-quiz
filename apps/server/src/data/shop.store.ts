@@ -134,7 +134,8 @@ function mapProduct(row: any) {
     price: { USD: row.price_usd_cents, NPR: row.price_npr_paisa },
     currencyUpdatedAt: row.currency_updated_at, sampleAvailable: Boolean(row.sample_asset_key),
     compatibility: parseJson(row.compatibility_json), limitations: parseJson(row.limitations_json),
-    licenseSummary: row.license_summary, status: row.status, assetKey: row.asset_key || null,
+    licenseSummary: row.license_summary, formats: parseJson(row.formats_json), deliveryTerms: row.delivery_terms, supportRefundTerms: row.support_refund_terms,
+    status: row.status, assetKey: row.asset_key || null,
     sampleAssetKey: row.sample_asset_key || null, externalUrl: row.external_url || null,
   };
 }
@@ -154,10 +155,28 @@ export function listShopProductsForAdmin() {
   } finally { db.close(); }
 }
 
+function validatePublicationRequirements(product: any) {
+  const missing: string[] = [];
+  if (!product.name) missing.push("name");
+  if (!product.category) missing.push("category");
+  if (!product.description) missing.push("description");
+  if (!product.sampleAssetKey) missing.push("sample/preview");
+  if (!product.compatibilityJson || JSON.parse(product.compatibilityJson).length === 0) missing.push("compatibility");
+  if (!product.limitationsJson || JSON.parse(product.limitationsJson).length === 0) missing.push("limitations");
+  if (!product.licenseSummary) missing.push("licence/usage terms");
+  if (!product.formatsJson || JSON.parse(product.formatsJson).length === 0) missing.push("formats");
+  if (!product.deliveryTerms) missing.push("delivery terms");
+  if (!product.supportRefundTerms) missing.push("support/refund terms");
+  if (missing.length) throw new Error("Publication requirements missing: " + missing.join(", ") + ".");
+}
+
 function normalizeProductInput(input: any) {
   const productType = String(input.productType || "download");
   const fulfillmentStatus = String(input.fulfillmentStatus || "ready");
   const status = String(input.status || "draft");
+  const formats = Array.isArray(input.formats) ? input.formats.filter((x:any)=>typeof x==="string" && x.trim()).map((x:any)=>x.trim()).slice(0,30) : [];
+  const deliveryTerms = String(input.deliveryTerms || "").trim().slice(0,1000);
+  const supportRefundTerms = String(input.supportRefundTerms || "").trim().slice(0,2000);
   const usd = Number(input.priceUsdCents);
   const npr = Number(input.priceNprPaisa);
   if (!/^[a-z0-9][a-z0-9-]{2,80}$/.test(String(input.slug || ""))) throw new Error("Invalid product slug.");
@@ -181,7 +200,8 @@ function normalizeProductInput(input: any) {
     compatibilityJson: JSON.stringify(Array.isArray(input.compatibility) ? input.compatibility.filter((x:any)=>typeof x==="string").slice(0,30) : []),
     limitationsJson: JSON.stringify(Array.isArray(input.limitations) ? input.limitations.filter((x:any)=>typeof x==="string").slice(0,30) : []),
     licenseSummary: String(input.licenseSummary || "").trim().slice(0,1000),
-    status,
+    formatsJson: JSON.stringify(formats), deliveryTerms, supportRefundTerms, status,
+  };
   };
 }
 
@@ -193,10 +213,10 @@ export function createShopProduct(input: any) {
     const id = randomUUID();
     db.prepare(`INSERT INTO shop_products
       (id,slug,name,category,description,product_type,fulfillment_status,price_usd_cents,price_npr_paisa,
-       currency_updated_at,asset_key,external_url,sample_asset_key,compatibility_json,limitations_json,license_summary,status,created_at,updated_at)
-      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(
+       currency_updated_at,asset_key,external_url,sample_asset_key,compatibility_json,limitations_json,license_summary,formats_json,delivery_terms,support_refund_terms,status,created_at,updated_at)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(
       id,p.slug,p.name,p.category,p.description,p.productType,p.fulfillmentStatus,p.priceUsdCents,p.priceNprPaisa,
-      p.currencyUpdatedAt,p.assetKey,p.externalUrl,p.sampleAssetKey,p.compatibilityJson,p.limitationsJson,p.licenseSummary,p.status,nowValue,nowValue
+      p.currencyUpdatedAt,p.assetKey,p.externalUrl,p.sampleAssetKey,p.compatibilityJson,p.limitationsJson,p.licenseSummary,p.formatsJson,p.deliveryTerms,p.supportRefundTerms,p.status,nowValue,nowValue
     );
     return getPublishedShopProduct(id) || listShopProductsForAdmin().find((x:any)=>x.id===id);
   } catch (error) {
@@ -217,14 +237,16 @@ export function updateShopProduct(id: string, input: any) {
       priceNprPaisa: input.priceNprPaisa ?? current.price_npr_paisa, assetKey: input.assetKey ?? current.asset_key,
       externalUrl: input.externalUrl ?? current.external_url, sampleAssetKey: input.sampleAssetKey ?? current.sample_asset_key,
       compatibility: input.compatibility ?? parseJson(current.compatibility_json), limitations: input.limitations ?? parseJson(current.limitations_json),
-      licenseSummary: input.licenseSummary ?? current.license_summary, status: input.status ?? current.status,
+      licenseSummary: input.licenseSummary ?? current.license_summary, formats: input.formats ?? parseJson(current.formats_json),
+      deliveryTerms: input.deliveryTerms ?? current.delivery_terms, supportRefundTerms: input.supportRefundTerms ?? current.support_refund_terms,
+      status: input.status ?? current.status,
     });
     db.prepare(`UPDATE shop_products SET slug=?,name=?,category=?,description=?,product_type=?,fulfillment_status=?,
       price_usd_cents=?,price_npr_paisa=?,currency_updated_at=?,asset_key=?,external_url=?,sample_asset_key=?,
       compatibility_json=?,limitations_json=?,license_summary=?,status=?,updated_at=? WHERE id=?`).run(
       merged.slug,merged.name,merged.category,merged.description,merged.productType,merged.fulfillmentStatus,
       merged.priceUsdCents,merged.priceNprPaisa,merged.currencyUpdatedAt,merged.assetKey,merged.externalUrl,merged.sampleAssetKey,
-      merged.compatibilityJson,merged.limitationsJson,merged.licenseSummary,merged.status,now(),id
+      merged.compatibilityJson,merged.limitationsJson,merged.licenseSummary,merged.formatsJson,merged.deliveryTerms,merged.supportRefundTerms,merged.status,now(),id
     );
     return db.prepare("SELECT * FROM shop_products WHERE id=?").get(id) ? mapProduct(db.prepare("SELECT * FROM shop_products WHERE id=?").get(id)) : undefined;
   } finally { db.close(); }
@@ -234,7 +256,7 @@ export function attachShopPayment(orderId: string, pidx: string) {
   const db = openShopDatabase();
   try {
     const order = db.prepare("SELECT * FROM shop_orders WHERE id=? AND status='pending_payment'").get(orderId);
-    if (!order || !pidx) return undefined;
+    if (!order || !pidx || order.payment_reference) return undefined;
     const duplicate = db.prepare("SELECT id FROM shop_orders WHERE payment_provider='khalti' AND payment_reference=? AND id<>?").get(pidx,orderId);
     if (duplicate) return undefined;
     db.prepare("UPDATE shop_orders SET payment_provider='khalti',payment_reference=?,updated_at=? WHERE id=?").run(pidx,now(),orderId);
@@ -247,7 +269,7 @@ export function attachShopStripeSession(orderId: string, sessionId: string) {
   const db = openShopDatabase();
   try {
     const order = db.prepare("SELECT * FROM shop_orders WHERE id=? AND status='pending_payment'").get(orderId);
-    if (!order || !sessionId) return undefined;
+    if (!order || !sessionId || order.payment_reference) return undefined;
     const duplicate = db.prepare("SELECT id FROM shop_orders WHERE payment_provider='stripe' AND payment_reference=? AND id<>?").get(sessionId,orderId);
     if (duplicate) return undefined;
     db.prepare("UPDATE shop_orders SET payment_provider='stripe',payment_reference=?,updated_at=? WHERE id=?").run(sessionId,now(),orderId);
