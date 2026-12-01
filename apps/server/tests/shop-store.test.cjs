@@ -57,6 +57,16 @@ test("Dia4AI cart is user-scoped, persists quantities and creates idempotent cur
     assert.throws(() => shop.createShopProduct({slug:"incomplete-product",name:"",category:"",description:"",productType:"download",fulfillmentStatus:"ready",priceUsdCents:100,priceNprPaisa:10000,assetKey:"products/a.zip",status:"published"}), /Publication requirements missing/);
     assert.ok(shop.attachShopPayment(order.id,"pidx-1"));
     assert.equal(shop.attachShopPayment(order.id,"pidx-2"),undefined);
+
+    const stripeOrder = shop.createShopOrder("user-a","USD","stripe-attempt-1","product-a",1);
+    assert.ok(shop.attachShopStripeSession(stripeOrder.id,"cs_test_123"));
+    const fulfilled = shop.completeShopStripeOrder(stripeOrder.id,"cs_test_123",150);
+    assert.equal(fulfilled.status,"fulfilled");
+    const duplicateFulfilment = shop.completeShopStripeOrder(stripeOrder.id,"cs_test_123",150);
+    assert.equal(duplicateFulfilment.status,"fulfilled");
+    const grants = new DatabaseSync(database).prepare("SELECT COUNT(*) AS count FROM shop_download_grants WHERE order_item_id=?").get(stripeOrder.items[0].id);
+    assert.equal(grants.count,1);
+    assert.equal(shop.attachShopStripeSession(stripeOrder.id,"cs_test_456"),undefined);
   } finally {
     delete require.cache[modulePath];
     if(previous===undefined) delete process.env.SQLITE_DATA_FILE;
