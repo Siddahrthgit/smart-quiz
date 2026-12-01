@@ -34,6 +34,13 @@ export function inspectProduct(input: InspectionInput) {
   const u = input.usage || {};
   const reasons: string[] = [];
   let score = 50;
+  const missingRequirementFields: string[] = [];
+  if (!u.workload?.trim()) missingRequirementFields.push("workload");
+  if (!u.environment?.trim()) missingRequirementFields.push("environment");
+  if (!u.frequency?.trim()) missingRequirementFields.push("frequency");
+  if (!Number.isFinite(u.budget) || Number(u.budget) <= 0) missingRequirementFields.push("budget");
+  if (!u.mustHave?.some((x) => typeof x === "string" && x.trim())) missingRequirementFields.push("mustHave");
+  const suppliedRequirementCount = 5 - missingRequirementFields.length;
 
   if (p.sampleAvailable) { score += 10; reasons.push("A genuine sample/preview is available."); }
   else { score -= 8; reasons.push("No genuine sample is currently published."); }
@@ -56,11 +63,12 @@ export function inspectProduct(input: InspectionInput) {
   }
 
   score = Math.max(0, Math.min(100, score));
-  const verdict = score >= 80 ? "strong_fit" : score >= 65 ? "consider" : score >= 45 ? "needs_review" : "avoid_until_verified";
+  const verdict = suppliedRequirementCount < 2 ? "needs_review" : score >= 80 ? "strong_fit" : score >= 65 ? "consider" : score >= 45 ? "needs_review" : "avoid_until_verified";
   return {
     score,
     verdict,
     reasons,
+    missingRequirementFields,
     checks: [
       "Exact model/version and compatibility",
       "Real workload and operating environment",
