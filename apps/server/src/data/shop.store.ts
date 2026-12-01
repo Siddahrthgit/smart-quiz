@@ -89,7 +89,7 @@ export function addShopCartItem(userId: string, productId: string, quantity: num
   const db = openShopDatabase();
   try {
     db.exec("BEGIN IMMEDIATE");
-    const product = db.prepare("SELECT id FROM shop_products WHERE id=? AND status='published'").get(productId);
+    const product = db.prepare("SELECT id FROM shop_products WHERE id=? AND status='published' AND product_type='download' AND fulfillment_status='ready'").get(productId);
     if (!product) { db.exec("ROLLBACK"); return undefined; }
     const cart = activeCart(db,userId);
     const existing = db.prepare("SELECT id,quantity FROM shopping_cart_items WHERE cart_id=? AND product_id=?").get(cart.id,productId);
@@ -139,7 +139,7 @@ export function createShopOrder(userId: string, currency: "NPR" | "USD", idempot
     let cartId: string | null = null;
     let sourceItems: any[] = [];
     if (productId) {
-      const product = db.prepare("SELECT * FROM shop_products WHERE id=? AND status='published'").get(productId);
+      const product = db.prepare("SELECT * FROM shop_products WHERE id=? AND status='published' AND product_type='download' AND fulfillment_status='ready'").get(productId);
       if (!product) { db.exec("ROLLBACK"); return undefined; }
       sourceItems = [{ ...product, quantity }];
     } else {
@@ -147,7 +147,7 @@ export function createShopOrder(userId: string, currency: "NPR" | "USD", idempot
       if (!cart) { db.exec("ROLLBACK"); return undefined; }
       cartId = cart.id;
       sourceItems = db.prepare(`SELECT p.*,ci.quantity FROM shopping_cart_items ci
-        JOIN shop_products p ON p.id=ci.product_id WHERE ci.cart_id=? AND p.status='published'`).all(cart.id);
+        JOIN shop_products p ON p.id=ci.product_id WHERE ci.cart_id=? AND p.status='published' AND p.product_type='download' AND p.fulfillment_status='ready'`).all(cart.id);
     }
     if (!sourceItems.length) { db.exec("ROLLBACK"); return undefined; }
     const total = sourceItems.reduce((sum: number, item: any) => {
