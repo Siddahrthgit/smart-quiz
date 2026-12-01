@@ -65,7 +65,8 @@ async function execute(job: any) {
 }
 
 async function tickSchedules() {
-  try { claimDueSchedules(10); } catch (error) { console.error("IIA schedule tick failed", error instanceof Error ? error.message : "unknown error"); }\n  try { await publishDuePosts(); } catch (error) { console.error("Social autopilot tick failed", error instanceof Error ? error.message : "unknown error"); }
+  try { claimDueSchedules(10); } catch (error) { console.error("IIA schedule tick failed", error instanceof Error ? error.message : "unknown error"); }
+  try { await publishDuePosts(); } catch (error) { console.error("Social autopilot tick failed", error instanceof Error ? error.message : "unknown error"); }
 }
 
 async function tick() {
