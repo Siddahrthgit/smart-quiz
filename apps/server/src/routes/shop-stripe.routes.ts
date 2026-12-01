@@ -20,10 +20,13 @@ router.post("/checkout",requireAuth,limiter,async(req,res)=>{
  try{
   const body=new URLSearchParams();
   body.set("mode","payment");body.set("success_url",publicUrl()+"/shop?payment=return&session_id={CHECKOUT_SESSION_ID}");body.set("cancel_url",publicUrl()+"/shop?payment=cancelled");
-  body.set("metadata[order_id]",order.id);body.set("line_items[0][quantity]","1");
-  const item=order.items[0];
-  body.set("line_items[0][price_data][currency]","usd");body.set("line_items[0][price_data][unit_amount]",String(item.unit_amount_minor));body.set("line_items[0][price_data][product_data][name]",item.product_name_snapshot);
-  if(order.items.length>1){return res.status(400).json({message:"USD multi-item checkout requires bundled line-item support; use separate orders for now."});}
+  body.set("metadata[order_id]",order.id);
+  order.items.forEach((item:any,index:number)=>{
+    body.set(`line_items[${index}][quantity]`,String(item.quantity));
+    body.set(`line_items[${index}][price_data][currency]`,"usd");
+    body.set(`line_items[${index}][price_data][unit_amount]`,String(item.unit_amount_minor));
+    body.set(`line_items[${index}][price_data][product_data][name]`,item.product_name_snapshot);
+  });
   const response=await fetch("https://api.stripe.com/v1/checkout/sessions",{method:"POST",headers:{Authorization:basicAuth(c.secret),"Content-Type":"application/x-www-form-urlencoded"},body,signal:AbortSignal.timeout(12000)});
   const payload=await response.json().catch(()=>({})) as any;
   if(!response.ok||typeof payload.id!=="string"||typeof payload.url!=="string")return res.status(502).json({message:"International checkout could not be started."});
@@ -47,7 +50,7 @@ export function stripeWebhookHandler(req:Request,res:Response){
    const orderId=typeof session?.metadata?.order_id==="string"?session.metadata.order_id:"";
    if(!orderId||!session.id||!Number.isSafeInteger(session.amount_total))return res.status(400).json({message:"Incomplete checkout event."});
    // The store re-checks the persisted order, provider and session reference before fulfilment.
-   const order=completeShopStripeOrder(orderId,session.id);
+   const order=completeShopStripeOrder(orderId,session.id,session.amount_total);
    if(!order)return res.status(409).json({message:"Order verification failed."});
   }
   return res.json({received:true});
