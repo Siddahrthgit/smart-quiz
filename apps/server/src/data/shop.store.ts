@@ -67,8 +67,8 @@ function cartSnapshot(db: any, cartId: string) {
     })),
     count: items.reduce((sum: number, item: any) => sum + item.quantity, 0),
     subtotal: {
-      USD: items.reduce((sum: number, item: any) => sum + item.price_usd_cents * item.quantity, 0),
-      NPR: items.reduce((sum: number, item: any) => sum + item.price_npr_paisa * item.quantity, 0),
+      USD: items.reduce((sum: number, item: any) => sum + item.priceUsdCents * item.quantity, 0),
+      NPR: items.reduce((sum: number, item: any) => sum + item.priceNprPaisa * item.quantity, 0),
     },
   };
 }
