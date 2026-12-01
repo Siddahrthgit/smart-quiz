@@ -19,8 +19,14 @@ test("Dia4AI cart is user-scoped, persists quantities and creates idempotent cur
   `);
   db.close();
 
+  const migrationEnv = { ...process.env, SQLITE_DATA_FILE: database };
   execFileSync(process.execPath, [path.join(__dirname,"../scripts/migrate-sqlite-v5.cjs")], {
-    env: { ...process.env, SQLITE_DATA_FILE: database }, stdio: "pipe",
+    env: migrationEnv, stdio: "pipe",
+  });
+  // v5 is a real intermediate schema; the second invocation upgrades it to v6
+  // before this fixture seeds the v6 transparency columns.
+  execFileSync(process.execPath, [path.join(__dirname,"../scripts/migrate-sqlite-v5.cjs")], {
+    env: migrationEnv, stdio: "pipe",
   });
   const seed = new DatabaseSync(database);
   seed.prepare(`INSERT INTO shop_products
