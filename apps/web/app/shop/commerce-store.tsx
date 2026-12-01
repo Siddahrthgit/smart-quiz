@@ -92,6 +92,20 @@ export default function CommerceStore() {
         <button type="button" className={currency==='USD'?'active':''} onClick={()=>setCurrency('USD')}>USD</button>
       </div>
     </div>
+    <div className="commerce-two-options">
+      <Link href="/business/review" className="commerce-pro-card">
+        <span className="commerce-pro-kicker">OPTION 1 · DIA PRO</span>
+        <strong>Dia Product Guide · Builder · Best Suggestion</strong>
+        <b>NPR 500 <small>/ 30 days</small></b>
+        <span>Unlock Dia's advanced product guidance, creation and comparison assistance ↗</span>
+      </Link>
+      <div className="commerce-download-card">
+        <span className="commerce-pro-kicker">OPTION 2 · INDIVIDUAL PRODUCTS</span>
+        <strong>Apps, software, engineering tools and digital products</strong>
+        <b>USD $1–$2 <small>per standard product</small></b>
+        <span>Buy one product or add several to your cart. Downloads unlock only after verified payment.</span>
+      </div>
+    </div>
     <div className="commerce-toolbar">
       <input value={query} onChange={event=>setQuery(event.target.value)} placeholder="Search downloadable products…" aria-label="Search downloadable products"/>
       <select value={category} onChange={event=>setCategory(event.target.value)} aria-label="Filter product category">
