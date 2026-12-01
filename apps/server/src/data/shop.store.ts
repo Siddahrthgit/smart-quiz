@@ -202,7 +202,8 @@ function normalizeProductInput(input: any) {
     licenseSummary: String(input.licenseSummary || "").trim().slice(0,1000),
     formatsJson: JSON.stringify(formats), deliveryTerms, supportRefundTerms, status,
   };
-  };
+  if (status === "published") validatePublicationRequirements(result);
+  return result;
 }
 
 export function createShopProduct(input: any) {
@@ -243,7 +244,7 @@ export function updateShopProduct(id: string, input: any) {
     });
     db.prepare(`UPDATE shop_products SET slug=?,name=?,category=?,description=?,product_type=?,fulfillment_status=?,
       price_usd_cents=?,price_npr_paisa=?,currency_updated_at=?,asset_key=?,external_url=?,sample_asset_key=?,
-      compatibility_json=?,limitations_json=?,license_summary=?,status=?,updated_at=? WHERE id=?`).run(
+      compatibility_json=?,limitations_json=?,license_summary=?,formats_json=?,delivery_terms=?,support_refund_terms=?,status=?,updated_at=? WHERE id=?`).run(
       merged.slug,merged.name,merged.category,merged.description,merged.productType,merged.fulfillmentStatus,
       merged.priceUsdCents,merged.priceNprPaisa,merged.currencyUpdatedAt,merged.assetKey,merged.externalUrl,merged.sampleAssetKey,
       merged.compatibilityJson,merged.limitationsJson,merged.licenseSummary,merged.formatsJson,merged.deliveryTerms,merged.supportRefundTerms,merged.status,now(),id
