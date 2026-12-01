@@ -6,6 +6,7 @@ import { generateGeminiText } from "../services/gemini.service";
 import { buildBookPrompt, buildEngineeringPrompt, validateCapabilityInput } from "../capabilities/executor";
 import { claimDueSchedules } from "../data/scheduler.runtime";
 import { executeIiaRoleWorkflow } from "../agents/role-workflow";
+import { publishDuePosts } from "../services/social-autopilot.service";
 
 const workerId = `iia-worker-${process.pid}`;
 let running = false;
@@ -63,8 +64,8 @@ async function execute(job: any) {
   }
 }
 
-function tickSchedules() {
-  try { claimDueSchedules(10); } catch (error) { console.error("IIA schedule tick failed", error instanceof Error ? error.message : "unknown error"); }
+async function tickSchedules() {
+  try { claimDueSchedules(10); } catch (error) { console.error("IIA schedule tick failed", error instanceof Error ? error.message : "unknown error"); }\n  try { await publishDuePosts(); } catch (error) { console.error("Social autopilot tick failed", error instanceof Error ? error.message : "unknown error"); }
 }
 
 async function tick() {
@@ -85,6 +86,6 @@ export function startIiaWorker() {
   const intervalMs = Math.max(500, Math.min(Number(process.env.IIA_WORKER_INTERVAL_MS || 1500), 10000));
   tickSchedules();
   void tick();
-  const timer = setInterval(() => { tickSchedules(); void tick(); }, intervalMs);
+  const timer = setInterval(() => { void tickSchedules(); void tick(); }, intervalMs);
   timer.unref?.();
 }
