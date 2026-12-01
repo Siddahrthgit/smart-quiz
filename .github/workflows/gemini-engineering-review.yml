@@ -106,6 +106,11 @@ jobs:
 
               if [ "$curl_exit" -ne 0 ]; then
                 failure_detail="network/timeout error (curl exit $curl_exit) on $model"
+              elif [ "$http_status" = "404" ]; then
+                provider_error="$(jq -r '.error.message // .error.status // "model unavailable"' "$response_file" 2>/dev/null || echo "model unavailable")"
+                failure_detail="HTTP 404 on $model: $provider_error"
+                echo "Gemini model $model is unavailable to this API key; trying the next configured model."
+                break
               elif [ "$http_status" = "429" ]; then
                 provider_error="$(jq -r '.error.message // .error.status // "quota/rate limit"' "$response_file" 2>/dev/null || echo "quota/rate limit")"
                 if printf '%s' "$provider_error" | grep -Eiq 'daily|per.day|requests per|quota exceeded|quota.*exhaust|RESOURCE_EXHAUSTED'; then
