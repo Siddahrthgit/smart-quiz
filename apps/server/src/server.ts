@@ -27,6 +27,7 @@ import shopAdminRoutes from "./routes/shop-admin.routes";
 import shopInspectorRoutes from "./routes/shop-inspector.routes";
 import shopPaymentsRoutes from "./routes/shop-payments.routes";
 import shopDownloadsRoutes from "./routes/shop-downloads.routes";
+import shopStripeRoutes, { stripeWebhookHandler } from "./routes/shop-stripe.routes";
 import { startIiaWorker } from "./jobs/iia.worker";
 import { sqliteEnabled } from "./data/sqlite.runtime";
 import { analyticsMiddleware } from "./analytics/analytics.middleware";
@@ -98,6 +99,7 @@ const PORT = Number(process.env.PORT || 5000);
 const uploadsDir = path.resolve(process.env.UPLOADS_DIR || path.join(process.cwd(), "uploads"));
 fs.mkdirSync(uploadsDir, { recursive: true });
 
+app.use("/api/shop/payments/stripe/webhook", express.raw({ type: "application/json", limit: "2mb" }), stripeWebhookHandler);
 app.use(express.json({ limit: "1mb" }));
 // Record privacy-conscious request metrics without storing request bodies or IP addresses.
 app.use(analyticsMiddleware);
@@ -111,6 +113,7 @@ app.use("/api/shop", shopRoutes);
 app.use("/api/shop/admin", shopAdminRoutes);
 app.use("/api/shop/inspect", shopInspectorRoutes);
 app.use("/api/shop/payments", shopPaymentsRoutes);
+app.use("/api/shop/payments/stripe", shopStripeRoutes);
 app.use("/api/shop/downloads", shopDownloadsRoutes);
 app.use("/api/projects", projectsRoutes);
 app.use("/api/schedules", schedulesRoutes);
