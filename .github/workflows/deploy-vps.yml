@@ -153,8 +153,8 @@ jobs:
             echo "Not enough free disk space to build safely. No running container was replaced."
             exit 1
           fi
-          docker compose config -q
-          docker compose build app
+          docker compose config -q </dev/null
+          docker compose build app </dev/null
           # Production uses SQLite as canonical state. Stop the old process for the
           # short migration window so JSON snapshots cannot change mid-migration.
           # Do not let Compose inherit the SSH heredoc stream. Closing stdin here
@@ -225,10 +225,10 @@ jobs:
           fi
 
           docker compose up -d app </dev/null
-          docker compose ps
+          docker compose ps </dev/null
           healthy=false
           for attempt in $(seq 1 30); do
-            if docker compose exec -T app node -e "fetch('http://127.0.0.1:5000/api/health').then(async r=>{const t=await r.text(); console.log(t); if(!r.ok) process.exitCode=1}).catch(e=>{console.error(e); process.exitCode=1})"; then
+            if docker compose exec -T app node -e "fetch('http://127.0.0.1:5000/api/health').then(async r=>{const t=await r.text(); console.log(t); if(!r.ok) process.exitCode=1}).catch(e=>{console.error(e); process.exitCode=1})" </dev/null; then
               healthy=true
               break
             fi
@@ -238,10 +238,10 @@ jobs:
           # This request deliberately omits the server-to-server shared key.
           # A 401 (configured key) or 503 (not configured) proves the protected
           # route is mounted; the deployment must not expect an unauthenticated 2xx.
-          docker compose exec -T app node -e "fetch('http://127.0.0.1:5000/api/assistant/ask',{method:'POST',headers:{'content-type':'application/json'},body:'{}'}).then(async r=>{const t=await r.text(); console.log(t); if(![401,503].includes(r.status)) process.exitCode=1}).catch(e=>{console.error(e); process.exitCode=1})"
+          docker compose exec -T app node -e "fetch('http://127.0.0.1:5000/api/assistant/ask',{method:'POST',headers:{'content-type':'application/json'},body:'{}'}).then(async r=>{const t=await r.text(); console.log(t); if(![401,503].includes(r.status)) process.exitCode=1}).catch(e=>{console.error(e); process.exitCode=1})" </dev/null
           echo "Disk after deployment:"
           df -h /
-          docker compose logs --tail=80 app
+          docker compose logs --tail=80 app </dev/null
           app_stopped=false
           trap - EXIT
           REMOTE
