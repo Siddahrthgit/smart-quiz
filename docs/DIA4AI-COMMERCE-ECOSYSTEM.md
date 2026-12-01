@@ -6,7 +6,7 @@ Status: foundation design and persistent cart/order ledger. This document is not
 
 Dia4AI has two separate purchase paths:
 
-1. Dia Pro: NPR 500 for 30 days. Pro unlocks Dia Product Guide, Product Builder and Best Suggestion. A Pro subscription does not include separately priced products.
+1. Dia Pro: NPR 500 for 30 days. Pro unlocks Dia Product Guide, Product Builder and Best Suggestion. A Pro subscription does not include separately priced products. The Shop must show this as Option 1 alongside Option 2 (individual products).
 2. Individual products: ready-made products are priced at USD 1–2, with a separately maintained NPR price for Nepal. Customers can use Buy Now, add multiple products to a cart, update quantities, remove items, or checkout the cart as one order.
 
 Custom professional work is not a ready-made $1–$2 product. It requires a scoped quote and explicit customer approval before payment.
