@@ -57,9 +57,7 @@ async function callGeminiText(
   const result = await generateGeminiContent({
     apiKey,
     primaryModel: configuredModel,
-    fallbackModels: enableWebSearch
-      ? ["gemini-2.5-flash"]
-      : ["gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-3.1-flash-lite", "gemini-2.5-flash-lite"],
+    fallbackModels: ["gemini-3.5-flash-lite"],
     requestBody,
     timeoutMs: 30_000,
     logContext: "chat-task",
@@ -137,11 +135,10 @@ export const chatWithIIA = async (req: Request, res: Response) => {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) return res.status(503).json({ message: "IIA's AI provider is not configured yet. Set GEMINI_API_KEY on the server, then restart IIA." });
 
-  const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
-  // Keep Search grounding on Gemini 2.5, whose Search grounding is available
-  // on the free tier. Gemini 3.x Search grounding requires paid-tier access.
+  const model = process.env.GEMINI_MODEL || "gemini-3.8-flash";
+  // Use the current Gemini Flash model for both standard and Search-grounded requests.
   const requestModel = useWebSearch
-    ? (process.env.GEMINI_WEB_SEARCH_MODEL || "gemini-2.5-flash-lite")
+    ? (process.env.GEMINI_WEB_SEARCH_MODEL || "gemini-3.8-flash")
     : model;
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(requestModel)}:generateContent`;
   let pdfContext: string | undefined;
