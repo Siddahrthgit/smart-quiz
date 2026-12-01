@@ -1,0 +1,62 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const { execFileSync } = require("node:child_process");
+const { DatabaseSync } = require("node:sqlite");
+
+test("Dia4AI cart is user-scoped, persists quantities and creates idempotent currency-specific order snapshots", (t) => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "dia-shop-store-"));
+  const database = path.join(directory, "shop.sqlite");
+  const db = new DatabaseSync(database);
+  db.exec(`
+    CREATE TABLE users (id TEXT PRIMARY KEY);
+    CREATE TABLE migration_metadata (id INTEGER PRIMARY KEY, schema_version INTEGER NOT NULL);
+    INSERT INTO migration_metadata (id,schema_version) VALUES (1,4);
+    INSERT INTO users (id) VALUES ('user-a'),('user-b');
+    PRAGMA user_version=4;
+  `);
+  db.close();
+
+  execFileSync(process.execPath, [path.join(__dirname,"../scripts/migrate-sqlite-v5.cjs")], {
+    env: { ...process.env, SQLITE_DATA_FILE: database }, stdio: "pipe",
+  });
+  const seed = new DatabaseSync(database);
+  seed.prepare(`INSERT INTO shop_products
+    (id,slug,name,category,description,product_type,fulfillment_status,price_usd_cents,price_npr_paisa,currency_updated_at,asset_key,sample_asset_key,compatibility_json,limitations_json,license_summary,status,created_at,updated_at)
+    VALUES (?,?,?,?,?,'download','ready',150,20500,?, ?,NULL,'[]','[]','Personal use','published',?,?)`)
+    .run("product-a","product-a","Verified workbook","Engineering","Real downloadable workbook","2026-12-01T00:00:00Z","products/workbook.zip","2026-12-01T00:00:00Z","2026-12-01T00:00:00Z");
+  seed.close();
+
+  const previous = process.env.SQLITE_DATA_FILE;
+  process.env.SQLITE_DATA_FILE = database;
+  const modulePath = require.resolve("../dist/data/shop.store.js");
+  delete require.cache[modulePath];
+  const shop = require(modulePath);
+  try {
+    const first = shop.addShopCartItem("user-a","product-a",2);
+    assert.equal(first.count,2);
+    assert.equal(first.subtotal.USD,300);
+    assert.equal(first.subtotal.NPR,41000);
+    const itemId = first.items[0].cartItemId;
+    assert.equal(shop.updateShopCartItem("user-b",itemId,1),undefined);
+    const updated = shop.updateShopCartItem("user-a",itemId,1);
+    assert.equal(updated.count,1);
+    assert.equal(updated.subtotal.USD,150);
+
+    const order = shop.createShopOrder("user-a","USD","checkout-attempt-1");
+    assert.equal(order.status,"pending_payment");
+    assert.equal(order.totalMinor,150);
+    assert.equal(order.items[0].name,"Verified workbook");
+    const replay = shop.createShopOrder("user-a","USD","checkout-attempt-1");
+    assert.equal(replay.id,order.id);
+    assert.equal(replay.reused,true);
+    assert.equal(shop.getShopCart("user-b").count,0);
+  } finally {
+    delete require.cache[modulePath];
+    if(previous===undefined) delete process.env.SQLITE_DATA_FILE;
+    else process.env.SQLITE_DATA_FILE=previous;
+    fs.rmSync(directory,{recursive:true,force:true});
+  }
+});
