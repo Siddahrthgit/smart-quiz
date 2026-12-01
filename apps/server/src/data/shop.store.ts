@@ -190,7 +190,7 @@ function normalizeProductInput(input: any) {
   if (productType === "download" && (!assetKey || fulfillmentStatus !== "ready")) throw new Error("Download products require an authorized asset and ready fulfilment.");
   if (productType === "external" && !externalUrl) throw new Error("External products require an authorized external URL.");
   if (status === "published" && productType === "download" && !assetKey) throw new Error("Published downloads require an asset.");
-  return {
+  const result = {
     slug: String(input.slug), name: String(input.name || "").trim().slice(0,200),
     category: String(input.category || "").trim().slice(0,80),
     description: String(input.description || "").trim().slice(0,4000),
