@@ -32,9 +32,7 @@ export default function CommerceStore() {
   const [error,setError] = useState('');
   const [category,setCategory] = useState('All');
   const [query,setQuery] = useState('');
-  const [lastOrder,setLastOrder] = useState<any>(null);
   const [inspection,setInspection] = useState<any>(null);
-  const [inspectProductId,setInspectProductId] = useState('');
 
   useEffect(() => {
     const saved = window.sessionStorage.getItem('iia_token') || '';
@@ -74,7 +72,7 @@ export default function CommerceStore() {
 
   async function inspect(productId:string) {
     if(!token){setNotice('Sign in to use Dia Product Inspector.');return;}
-    setBusy('inspect:'+productId); setError(''); setNotice(''); setInspectProductId(productId);
+    setBusy('inspect:'+productId); setError(''); setNotice('');
     try {
       const response=await fetch('/api/shop/inspect',{method:'POST',headers:{Authorization:'Bearer '+token,'content-type':'application/json'},body:JSON.stringify({productId})});
       const payload=await response.json().catch(()=>({})); if(!response.ok) throw new Error(payload.message||'Inspection failed.');
@@ -92,7 +90,6 @@ export default function CommerceStore() {
       },body:JSON.stringify({currency,productId})});
       const payload=await response.json().catch(()=>({}));
       if(!response.ok)throw new Error(payload.message||'Could not prepare your order.');
-      setLastOrder(payload.order);
       if(currency==='NPR') {
         const pay=await fetch('/api/shop/payments/khalti/initiate',{method:'POST',headers:{Authorization:'Bearer '+token,'content-type':'application/json'},body:JSON.stringify({orderId:payload.order.id})});
         const payPayload=await pay.json().catch(()=>({}));
