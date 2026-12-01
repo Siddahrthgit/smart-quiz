@@ -28,8 +28,6 @@ const catalogueSnapshot = [
 export default function BuildWithDiaPage() {
   const [goal, setGoal] = useState('');
   const [field, setField] = useState('Engineering & construction');
-  const [budget, setBudget] = useState('');
-  const [deadline, setDeadline] = useState('');
   const [details, setDetails] = useState('');
   const [reply, setReply] = useState('');
   const [error, setError] = useState('');
@@ -54,8 +52,6 @@ export default function BuildWithDiaPage() {
       'Verified current catalogue snapshot (no public prices; confirm scope and capabilities):\\n' + catalogueSnapshot,
       'Project goal: ' + goal.trim(),
       'Field: ' + field,
-      'Budget range: ' + (budget || 'Not specified'),
-      'Target timeline: ' + (deadline || 'Not specified'),
       'Additional details: ' + (details.trim() || 'None supplied'),
     ].join('\n');
     try {
@@ -81,13 +77,13 @@ export default function BuildWithDiaPage() {
           <textarea id="goal" required value={goal} onChange={e => setGoal(e.target.value)} maxLength={3000} rows={5} placeholder="Example: I need a complete tender document package for a small building project, including the required schedules and supporting documents."/>
           <label htmlFor="field">Which field is this for?</label>
           <select id="field" value={field} onChange={e => setField(e.target.value)}>{fields.map(item => <option key={item}>{item}</option>)}</select>
-          <div className="form-pair"><div><label htmlFor="budget">Budget range (optional)</label><select id="budget" value={budget} onChange={e => setBudget(e.target.value)}><option value="">Not decided</option><option>Under NPR 1,000</option><option>NPR 1,000–5,000</option><option>NPR 5,000–20,000</option><option>NPR 20,000–50,000</option><option>Above NPR 50,000</option><option>Need Dia to estimate</option></select></div><div><label htmlFor="deadline">Target timeline (optional)</label><select id="deadline" value={deadline} onChange={e => setDeadline(e.target.value)}><option value="">Flexible / not decided</option><option>Within 2 days</option><option>Within 1 week</option><option>Within 2–4 weeks</option><option>More than 1 month</option></select></div></div>
+          
           <label htmlFor="details">Anything else Dia should know? <small>Optional</small></label>
           <textarea id="details" value={details} onChange={e => setDetails(e.target.value)} maxLength={2000} rows={3} placeholder="Location, standards, audience, file formats, existing materials or constraints…"/>
-          <button type="submit" disabled={!goal.trim() || busy}>{busy ? 'Preparing your plan…' : 'Prepare my plan with Dia ↗'}</button>
+          <button type="submit" disabled={!goal.trim() || busy}>{busy ? 'Preparing your plan…' : 'Generate my first-draft plan ↗'}</button>
           <p className="privacy-note">Your details are sent to Dia to prepare this response. Do not include passwords, payment-card details or other secrets.</p>
         </form>
-        <aside className="build-aside"><p className="eyebrow">WHAT DIA SHOULD RETURN</p><ol><li><b>Goal and scope</b><span>What outcome is being requested and what is included.</span></li><li><b>Product and work list</b><span>Relevant catalogue items separated from custom work that needs a quote.</span></li><li><b>Budget and quote status</b><span>No price during exploration; quote-required items and unknown costs clearly marked.</span></li><li><b>Execution roadmap</b><span>Phases, dependencies, risks and decisions needed before starting.</span></li></ol><div className="notice">Dia must not invent availability, samples, fixed prices or delivery promises. Confirmed details come before payment.</div><Link href="/shop">Browse current catalogue ↗</Link></aside>
+        <aside className="build-aside"><p className="eyebrow">WHAT DIA SHOULD RETURN</p><ol><li><b>Goal and scope</b><span>What outcome is being requested and what is included.</span></li><li><b>Product and work list</b><span>Relevant catalogue items separated from custom work that needs a quote.</span></li><li><b>Budget and quote status</b><span>No price during exploration; identify quote-required work and unknowns.</span></li><li><b>Execution roadmap</b><span>Phases, dependencies, risks and decisions needed before starting.</span></li></ol><div className="notice">Dia must not invent availability, samples, fixed prices or delivery promises. Confirmed details come before payment.</div><Link href="/shop">Browse current catalogue ↗</Link></aside>
       </div>
       {error ? <p className="build-error" role="alert">{error}</p> : null}
       {reply ? <section className="plan-result"><div className="eyebrow">YOUR PROJECT PLAN</div><h2>Dia's first assessment</h2><div className="plan-text">{reply}</div><div className="plan-actions"><button onClick={() => window.print()}>Print / save plan</button><Link href="/support">Ask about scope confirmation ↗</Link></div></section> : null}
