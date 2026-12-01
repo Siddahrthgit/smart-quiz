@@ -144,10 +144,10 @@ try {
   db.exec("PRAGMA user_version=5");
   db.exec("UPDATE migration_metadata SET schema_version=5 WHERE id=1");
   db.exec("COMMIT");
-  console.log(JSON.stringify({ ok: true, alreadyUpgraded: false, schemaVersion: 6 }));
+  console.log(JSON.stringify({ ok: true, alreadyUpgraded: false, schemaVersion: 5 }));
 } catch (error) {
   try { db.exec("ROLLBACK"); } catch {}
-  console.error("SQLite v5 upgrade failed: " + (error instanceof Error ? error.message : "unknown error"));
+  console.error("SQLite v5/v6 upgrade failed: " + (error instanceof Error ? error.message : "unknown error"));
   process.exitCode = 1;
 } finally {
   db.close();

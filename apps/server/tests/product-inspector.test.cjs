@@ -23,6 +23,18 @@ test("Product Inspector never returns strong_fit when customer requirements are 
   assert.ok(result.missingRequirementFields.includes("budget"));
 });
 
+test("Product Inspector requires at least three meaningful requirements for strong_fit", () => {
+  const result = inspectProduct({
+    product,
+    usage: {
+      workload: "Excel quantity takeoff",
+      environment: "Windows desktop",
+    },
+  });
+  assert.notEqual(result.verdict, "strong_fit");
+  assert.equal(result.missingRequirementFields.length, 3);
+});
+
 test("Product Inspector can assess a sufficiently specified request", () => {
   const result = inspectProduct({
     product,
