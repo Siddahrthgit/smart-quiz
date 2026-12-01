@@ -12,11 +12,27 @@ const db = new DatabaseSync(sqliteFile);
 try {
   db.exec("PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000; BEGIN IMMEDIATE");
   const version = Number(db.prepare("PRAGMA user_version").get().user_version);
-  if (version > 5) throw new Error("Database schema version " + version + " is newer than supported version 5.");
+  if (version > 6) throw new Error("Database schema version " + version + " is newer than supported version 6.");
   if (version < 4) throw new Error("Run migrate-sqlite-v4.cjs before v5.");
   if (version === 5) {
+    db.exec(`
+      ALTER TABLE shop_products ADD COLUMN formats_json TEXT NOT NULL DEFAULT '[]';
+      ALTER TABLE shop_products ADD COLUMN delivery_terms TEXT NOT NULL DEFAULT '';
+      ALTER TABLE shop_products ADD COLUMN support_refund_terms TEXT NOT NULL DEFAULT '';
+      UPDATE shop_products SET status='draft' WHERE status='published' AND (
+        TRIM(name)='' OR TRIM(category)='' OR TRIM(description)='' OR sample_asset_key IS NULL OR
+        compatibility_json='[]' OR limitations_json='[]' OR TRIM(license_summary)=''
+      );
+    `);
+    db.exec("PRAGMA user_version=6");
+    db.exec("UPDATE migration_metadata SET schema_version=6 WHERE id=1");
     db.exec("COMMIT");
-    console.log(JSON.stringify({ ok: true, alreadyUpgraded: true, schemaVersion: 5 }));
+    console.log(JSON.stringify({ ok: true, alreadyUpgraded: false, fromVersion: 5, schemaVersion: 6 }));
+    process.exit(0);
+  }
+  if (version === 6) {
+    db.exec("COMMIT");
+    console.log(JSON.stringify({ ok: true, alreadyUpgraded: true, schemaVersion: 6 }));
     process.exit(0);
   }
   db.exec(`
@@ -125,7 +141,7 @@ try {
   db.exec("PRAGMA user_version=5");
   db.exec("UPDATE migration_metadata SET schema_version=5 WHERE id=1");
   db.exec("COMMIT");
-  console.log(JSON.stringify({ ok: true, alreadyUpgraded: false, schemaVersion: 5 }));
+  console.log(JSON.stringify({ ok: true, alreadyUpgraded: false, schemaVersion: 6 }));
 } catch (error) {
   try { db.exec("ROLLBACK"); } catch {}
   console.error("SQLite v5 upgrade failed: " + (error instanceof Error ? error.message : "unknown error"));
