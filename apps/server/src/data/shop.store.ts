@@ -242,6 +242,44 @@ export function attachShopPayment(orderId: string, pidx: string) {
   } finally { db.close(); }
 }
 
+
+export function attachShopStripeSession(orderId: string, sessionId: string) {
+  const db = openShopDatabase();
+  try {
+    const order = db.prepare("SELECT * FROM shop_orders WHERE id=? AND status='pending_payment'").get(orderId);
+    if (!order || !sessionId) return undefined;
+    const duplicate = db.prepare("SELECT id FROM shop_orders WHERE payment_provider='stripe' AND payment_reference=? AND id<>?").get(sessionId,orderId);
+    if (duplicate) return undefined;
+    db.prepare("UPDATE shop_orders SET payment_provider='stripe',payment_reference=?,updated_at=? WHERE id=?").run(sessionId,now(),orderId);
+    return db.prepare("SELECT * FROM shop_orders WHERE id=?").get(orderId);
+  } finally { db.close(); }
+}
+
+export function completeShopStripeOrder(orderId: string, sessionId: string) {
+  const db = openShopDatabase();
+  try {
+    db.exec("BEGIN IMMEDIATE");
+    const order = db.prepare("SELECT * FROM shop_orders WHERE id=?").get(orderId);
+    if (!order) { db.exec("ROLLBACK"); return undefined; }
+    if (order.status === "paid" || order.status === "fulfilled") { db.exec("COMMIT"); return order; }
+    if (order.status !== "pending_payment" || order.payment_provider !== "stripe" || order.payment_reference !== sessionId) { db.exec("ROLLBACK"); return undefined; }
+    const paidAt=now();
+    db.prepare("UPDATE shop_orders SET status='paid',paid_at=?,updated_at=? WHERE id=?").run(paidAt,paidAt,orderId);
+    for(const item of db.prepare("SELECT * FROM shop_order_items WHERE order_id=?").all(orderId) as any[]){
+      if(item.product_type_snapshot==="download" && item.asset_key_snapshot){
+        const existing=db.prepare("SELECT id FROM shop_download_grants WHERE order_item_id=?").get(item.id);
+        if(!existing) db.prepare(`INSERT INTO shop_download_grants
+          (id,order_item_id,user_id,asset_key,max_downloads,download_count,expires_at,created_at)
+          VALUES (?,?,?,?,20,0,?,?)`).run(randomUUID(),item.id,order.user_id,item.asset_key_snapshot,new Date(Date.now()+90*24*60*60*1000).toISOString(),paidAt);
+      }
+    }
+    db.prepare("UPDATE shop_orders SET status='fulfilled',updated_at=? WHERE id=?").run(now(),orderId);
+    db.exec("COMMIT");
+    return db.prepare("SELECT * FROM shop_orders WHERE id=?").get(orderId);
+  } catch(error){try{db.exec("ROLLBACK");}catch{}throw error;}
+  finally{db.close();}
+}
+
 export function getShopOrderForUser(orderId: string, userId: string) {
   const db = openShopDatabase();
   try {
