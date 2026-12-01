@@ -98,7 +98,7 @@ router.post("/orders", requireAuth, writeLimiter, (req, res) => {
     if (!order) return res.status(400).json({ message: productId ? "Published product not found." : "Your cart is empty." });
     return res.status(201).json({
       order,
-      payment: { status: "not_started", message: "This is an order draft only. Payment is not enabled for Shop orders yet; no download is unlocked." },
+      payment: { status: "not_started", message: "Order created. Payment has not been started yet; no download is unlocked." },
     });
   } catch (error) { return unavailable(res,error); }
 });
