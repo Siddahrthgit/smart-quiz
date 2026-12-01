@@ -1,0 +1,88 @@
+'use client';
+
+import { FormEvent, useEffect, useState } from 'react';
+import Link from 'next/link';
+
+type Answer = { reply?: string; message?: string };
+
+const fields = ['Business', 'Engineering & construction', 'Education & learning', 'Research & writing', 'Digital development', 'Creative work', 'Other'];
+
+export default function BuildWithDiaPage() {
+  const [goal, setGoal] = useState('');
+  const [field, setField] = useState('Engineering & construction');
+  const [budget, setBudget] = useState('');
+  const [deadline, setDeadline] = useState('');
+  const [details, setDetails] = useState('');
+  const [reply, setReply] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const initial = params.get('goal');
+    if (initial) setGoal(initial);
+  }, []);
+
+  async function createPlan(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!goal.trim() || busy) return;
+    setBusy(true);
+    setError('');
+    setReply('');
+    const prompt = [
+      'Help me scope this project for Dia4AI. Do not claim that a product, service, sample, integration, or delivery capability exists unless it is verified in the current product catalogue or system.',
+      'Start by restating the desired outcome. Separate confirmed catalogue items from proposed custom work. For each suggested item, explain why it is needed, what is known about its deliverables, and what still needs confirmation.',
+      'Build a phased execution plan, list essential questions only, identify dependencies and risks, and provide a transparent budget structure. Use published catalogue prices only as starting prices where stated; do not invent fixed quotes, taxes, delivery dates, or payment terms. Mark unknown amounts as quote required. Do not request payment at this stage.',
+      'Project goal: ' + goal.trim(),
+      'Field: ' + field,
+      'Budget range: ' + (budget || 'Not specified'),
+      'Target timeline: ' + (deadline || 'Not specified'),
+      'Additional details: ' + (details.trim() || 'None supplied'),
+    ].join('\n');
+    try {
+      const response = await fetch('/api/dia', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ message: prompt }) });
+      const data = await response.json().catch(() => ({})) as Answer;
+      if (!response.ok) throw new Error(typeof data.message === 'string' ? data.message : 'Dia could not prepare a plan. Please try again.');
+      setReply(typeof data.reply === 'string' && data.reply.trim() ? data.reply : 'Dia returned an empty response.');
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : 'Dia could not connect. Please try again.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <main className="build-page">
+      <header className="build-nav"><Link href="/" className="brand"><span>d</span><b>Dia4AI</b></Link><nav><Link href="/shop">Explore collection</Link><Link href="/dia">Ask Dia</Link></nav></header>
+      <section className="build-hero"><p className="eyebrow">HAVE AN IDEA? BUILD IT.</p><h1>Start with your goal.<br/><em>Dia helps shape the plan.</em></h1><p>Describe what you want to achieve. Dia will help organize the scope, relevant catalogue options, questions, budget structure and next steps. This is planning only; no payment is taken here.</p></section>
+      <div className="build-layout">
+        <form className="build-form" onSubmit={createPlan}>
+          <div className="form-title"><span>01</span><div><b>Describe your project</b><small>Give Dia enough context to understand the outcome.</small></div></div>
+          <label htmlFor="goal">What do you want to accomplish? <i>Required</i></label>
+          <textarea id="goal" required value={goal} onChange={e => setGoal(e.target.value)} maxLength={3000} rows={5} placeholder="Example: I need a complete tender document package for a small building project, including the required schedules and supporting documents."/>
+          <label htmlFor="field">Which field is this for?</label>
+          <select id="field" value={field} onChange={e => setField(e.target.value)}>{fields.map(item => <option key={item}>{item}</option>)}</select>
+          <div className="form-pair"><div><label htmlFor="budget">Budget range (optional)</label><select id="budget" value={budget} onChange={e => setBudget(e.target.value)}><option value="">Not decided</option><option>Under NPR 1,000</option><option>NPR 1,000–5,000</option><option>NPR 5,000–20,000</option><option>NPR 20,000–50,000</option><option>Above NPR 50,000</option><option>Need Dia to estimate</option></select></div><div><label htmlFor="deadline">Target timeline (optional)</label><select id="deadline" value={deadline} onChange={e => setDeadline(e.target.value)}><option value="">Flexible / not decided</option><option>Within 2 days</option><option>Within 1 week</option><option>Within 2–4 weeks</option><option>More than 1 month</option></select></div></div>
+          <label htmlFor="details">Anything else Dia should know? <small>Optional</small></label>
+          <textarea id="details" value={details} onChange={e => setDetails(e.target.value)} maxLength={2000} rows={3} placeholder="Location, standards, audience, file formats, existing materials or constraints…"/>
+          <button type="submit" disabled={!goal.trim() || busy}>{busy ? 'Preparing your plan…' : 'Prepare my plan with Dia ↗'}</button>
+          <p className="privacy-note">Your details are sent to Dia to prepare this response. Do not include passwords, payment-card details or other secrets.</p>
+        </form>
+        <aside className="build-aside"><p className="eyebrow">WHAT DIA SHOULD RETURN</p><ol><li><b>Goal and scope</b><span>What outcome is being requested and what is included.</span></li><li><b>Product and work list</b><span>Relevant catalogue items separated from custom work that needs a quote.</span></li><li><b>Budget structure</b><span>Known starting prices, quote-required items and unknown costs clearly marked.</span></li><li><b>Execution roadmap</b><span>Phases, dependencies, risks and decisions needed before starting.</span></li></ol><div className="notice">Dia must not invent availability, samples, fixed prices or delivery promises. Confirmed details come before payment.</div><Link href="/shop">Browse current catalogue ↗</Link></aside>
+      </div>
+      {error ? <p className="build-error" role="alert">{error}</p> : null}
+      {reply ? <section className="plan-result"><div className="eyebrow">YOUR PROJECT PLAN</div><h2>Dia's first assessment</h2><div className="plan-text">{reply}</div><div className="plan-actions"><button onClick={() => window.print()}>Print / save plan</button><Link href="/support">Ask about scope confirmation ↗</Link></div></section> : null}
+      <footer className="build-footer"><Link href="/">← Back to Dia4AI</Link><span>Planning is not a quote or a confirmed order.</span></footer>
+      <style jsx>{`
+        :global(*){box-sizing:border-box}:global(body){margin:0;background:#0d0b09;color:#f2ede5;font-family:Inter,ui-sans-serif,system-ui,sans-serif}
+        .build-page{min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#292117,transparent 50%),#0d0b09;padding-bottom:35px}.build-nav{max-width:1120px;margin:auto;padding:18px 24px;border-bottom:1px solid #ffffff18;display:flex;justify-content:space-between;align-items:center}.brand{display:flex;align-items:center;gap:10px;color:#f2ede5;text-decoration:none}.brand span{width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:#d3c09d;color:#17120c;font:700 23px Georgia,serif}.brand b{font-size:15px}.build-nav nav{display:flex;gap:22px;font-size:11px;color:#c9bda9}.build-nav a{text-decoration:none}
+        .build-hero{max-width:1120px;margin:auto;padding:65px 24px 35px}.eyebrow{font-size:10px;letter-spacing:2px;color:#cbb995;font-weight:800}.build-hero h1{font:400 clamp(40px,6vw,64px)/1.05 Georgia,serif;letter-spacing:-2px;margin:18px 0}.build-hero h1 em{font-style:normal;color:#cbb995}.build-hero>p:last-child{max-width:690px;color:#aaa093;font-size:13px;line-height:1.85}
+        .build-layout{max-width:1120px;margin:auto;padding:0 24px;display:grid;grid-template-columns:1.35fr .75fr;gap:18px;align-items:start}.build-form,.build-aside{border:1px solid #443929;border-radius:17px;background:#17130f;padding:24px}.form-title{display:flex;gap:12px;align-items:center;padding-bottom:20px;margin-bottom:20px;border-bottom:1px solid #ffffff15}.form-title>span{color:#cbb995;font-size:12px}.form-title div{display:grid;gap:4px}.form-title b{font:400 22px Georgia,serif}.form-title small{font-size:10px;color:#9f9587}
+        label{display:block;margin:17px 0 8px;font-size:11px;font-weight:700;color:#e4d9c8}label i,label small{font-style:normal;font-weight:400;color:#a18f70;margin-left:6px;font-size:9px}.build-form textarea,.build-form select{width:100%;border:1px solid #403629;border-radius:9px;background:#100e0b;color:#eee7dc;padding:12px;font:12px/1.7 inherit;outline:none}.build-form textarea:focus,.build-form select:focus{border-color:#a88c60}.build-form textarea{resize:vertical}.form-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.build-form button{width:100%;margin-top:20px;padding:14px;border:0;border-radius:9px;background:#d6c3a0;color:#1a150e;font-size:12px;font-weight:800;cursor:pointer}.build-form button:disabled{opacity:.5;cursor:not-allowed}.privacy-note{font-size:9px;color:#81786d;line-height:1.6}
+        .build-aside{position:sticky;top:16px}.build-aside ol{padding:0;margin:22px 0;list-style:none;display:grid;gap:20px}.build-aside li{display:grid;gap:5px}.build-aside li>b{font-size:12px;color:#e1d3bc}.build-aside li>span{font-size:10px;color:#a69b8d;line-height:1.6}.notice{padding:13px;border-left:2px solid #b99b6c;background:#211a12;color:#b7aa96;font-size:10px;line-height:1.7}.build-aside>a{display:block;margin-top:20px;color:#d7c39f;font-size:11px;text-decoration:none}
+        .build-error,.plan-result{max-width:1072px;margin:20px auto;padding:0 24px}.build-error{color:#f0a99b;font-size:12px}.plan-result{padding:24px;border:1px solid #6a573b;border-radius:16px;background:#17130f}.plan-result h2{font:400 28px Georgia,serif;margin:12px 0 20px}.plan-text{white-space:pre-wrap;color:#d9d0c3;font-size:13px;line-height:1.85}.plan-actions{display:flex;gap:15px;align-items:center;margin-top:22px}.plan-actions button{padding:10px 14px;border:1px solid #7b684b;border-radius:8px;background:transparent;color:#e0cfb2}.plan-actions a{color:#d7c39f;font-size:11px;text-decoration:none}.build-footer{max-width:1120px;margin:30px auto 0;padding:20px 24px;border-top:1px solid #ffffff15;display:flex;justify-content:space-between;color:#8f8578;font-size:10px}.build-footer a{color:#d7c39f;text-decoration:none}
+        @media(max-width:760px){.build-layout{grid-template-columns:1fr;padding:0 14px}.build-hero{padding:48px 18px 28px}.build-form,.build-aside{padding:19px}.build-aside{position:static}.form-pair{grid-template-columns:1fr}.build-footer{padding:18px;gap:14px;flex-wrap:wrap}}
+      `}</style>
+    </main>
+  );
+}
