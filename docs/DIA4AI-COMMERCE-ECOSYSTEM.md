@@ -1,6 +1,6 @@
 # Dia4AI Commerce Ecosystem
 
-Status: foundation design and persistent cart/order ledger. This document is not a claim that payment or download fulfilment is live.
+Status: commerce implementation is being completed in staged, verified layers. NPR Shop checkout and protected download fulfilment are implemented on this branch; production activation still requires provider credentials, migration and end-to-end verification.
 
 ## Customer-facing model
 
@@ -43,12 +43,31 @@ Prices are stored in minor units (USD cents, NPR paisa). NPR and USD prices are 
 
 Order creation does not mean payment succeeded. Orders remain pending_payment until a payment provider verifies the exact amount, currency, order reference and successful status server-side.
 
+## Product intelligence layer
+
+Dia Product Inspector evaluates published evidence against the customer's stated workload, environment, frequency, budget and must-have requirements. It intentionally does not invent reviews, failure rates, warranty coverage or future costs. The long-term evidence connector should ingest permitted official sources, partner feeds and licensed research, then attach source and timestamp to each claim.
+
+The product model is therefore:
+
+`Product -> evidence -> capability/limitation inspection -> usage-condition fit -> total-cost analysis -> recommendation -> create/customize`
+
+For physical products such as vehicles or machinery, this is analogous to a mechanic's checklist: age, model, workload, environment, maintenance history, known failure points, parts/service availability and future ownership cost. The software cannot physically inspect a machine unless a trusted diagnostic input is provided, so it must label remote assessments accordingly.
+
+## Payment and fulfilment implemented on the commerce branch
+
+- NPR orders: Khalti initiation and server-side lookup validation against exact pidx, order ID and amount.
+- USD orders: Stripe Checkout Session with server-side signed webhook verification, exact order/session reference and amount validation.
+- Paid downloadable products: atomic order fulfilment creates time-limited download grants.
+- Protected downloads: authenticated user, paid order, grant expiry and download-count checks; storage paths are not exposed publicly.
+- Account order history: persisted Shop orders and immutable item snapshots.
+- Admin catalogue: protected product create/update and asset upload workflow.
+
 ## Required next stages before selling
 
 1. Apply SQLite migration v5 in a controlled backup-first deployment.
 2. Add a protected product administration/import workflow; publish only verified items with exact asset keys or licensed fulfilment details.
 3. Connect Khalti for NPR orders and a supported international provider for USD orders. Use provider webhooks/lookups, idempotency, reconciliation and refunds.
-4. On verified payment only, atomically mark order paid and create download grants for owned files; external and licence products use their authorized fulfilment path.
+4. On verified payment only, atomically mark order paid and create download grants for owned files; external and licence products use their authorized fulfilment path. This branch implements the owned-download path; licence/external fulfilment remains provider-specific.
 5. Serve downloads through an authenticated endpoint that checks user, paid order, grant expiry and download limit. Never expose storage paths or permanent public asset URLs.
 6. Add account purchase history, re-downloads, receipt, support/refund flow and order notifications.
 7. Test concurrency, replayed callbacks, wrong currency/amount, duplicate payment, expired grant, cross-user access and abandoned carts.
