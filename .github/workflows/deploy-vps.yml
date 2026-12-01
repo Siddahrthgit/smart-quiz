@@ -1,7 +1,7 @@
 name: Deploy IIA to VPS
 
-# Production deployment is deliberately manual: a human reviews and approves
-# the merged change, then dispatches this workflow from the Actions tab.
+# Application deployments are manually dispatched after review. Changes to this
+# workflow itself are deployed on merge so workflow-only safety fixes take effect.
 on:
   # Deploy this workflow-only correction automatically when merged. Application
   # code changes remain manual-dispatch deployments.
