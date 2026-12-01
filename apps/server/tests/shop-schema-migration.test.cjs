@@ -15,7 +15,7 @@ function runMigration(database) {
   });
 }
 
-test("SQLite v5 creates commerce tables and enforces the $1-$2 product price range", () => {
+test("SQLite v4 -> v5 -> v6 commerce migration preserves the intermediate schema and enforces the $1-$2 product price range", () => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "dia-shop-migrations-"));
   const database = path.join(directory, "shop.sqlite");
   const db = new DatabaseSync(database);
