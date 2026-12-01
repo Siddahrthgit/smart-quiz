@@ -100,6 +100,7 @@ export default function ServicesCataloguePage() {
             <ul>
               <li>All available Dia Pro capabilities included</li>
               <li>Dia assistant and supported workflows</li>
+              <li>Dia Product Guide, Product Builder and Best Suggestion reserved for Pro; not yet released</li>
               <li>New capabilities included as they become available</li>
               <li>Fair-use, safety, provider-quota and file-size limits apply</li>
             </ul>
