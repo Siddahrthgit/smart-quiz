@@ -69,7 +69,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <footer className="footer"><Link className="brand" href="/"><span className="mark">d</span><span><b>Dia4AI</b><small>One AI. Every Possibility.</small></span></Link><div><Link href="/shop">Collection</Link><Link href="/build">Build with Dia</Link><Link href="/support">Support</Link><Link href="/#terms">Terms</Link></div><small>Dia4AI Pro: NPR 1,500 / 30 days. Access and usage depend on currently released capabilities and fair-use limits.</small></footer>
+      <footer className="footer"><Link className="brand" href="/"><span className="mark">d</span><span><b>Dia4AI</b><small>One AI. Every Possibility.</small></span></Link><div><Link href="/shop">Collection</Link><Link href="/build">Build with Dia</Link><Link href="/support">Support</Link><Link href="/legal#privacy">Privacy</Link><Link href="/legal#terms">Terms</Link><Link href="/legal#refund">Refunds</Link></div><small>Dia4AI Pro: NPR 1,500 / 30 days. Access and usage depend on currently released capabilities and fair-use limits.</small></footer>
 
       <style jsx>{`
         :global(*){box-sizing:border-box}:global(body){margin:0;background:#0d0b09;color:#f3eee6;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
