@@ -50,7 +50,7 @@ test("SQLite runtime preserves store data and uses relational persistence", () =
   delete require.cache[paymentsModulePath];
   const payments = require(paymentsModulePath);
   const firstOrder = payments.createKhaltiOrder("u1");
-  assert.equal(firstOrder.amount, 150000);
+  assert.equal(firstOrder.amount, 50000);
   assert.ok(payments.attachKhaltiCheckout(firstOrder.id, "sqlite-pidx-1", "https://test-pay.khalti.com/?pidx=sqlite-pidx-1"));
   const firstEntitlement = payments.completeKhaltiOrder(firstOrder.id, "sqlite-txn-1");
   assert.ok(firstEntitlement);
@@ -64,7 +64,7 @@ test("SQLite runtime preserves store data and uses relational persistence", () =
   assert.equal(Date.parse(renewedEntitlement.expiresAt) - Date.parse(firstExpiry), 30 * 24 * 60 * 60 * 1000);
   assert.equal(payments.findKhaltiOrderForUser(renewal.id, "another-user"), undefined);
 
-  // Pending NPR 1,200 orders created before the price change remain verifiable.
+  // Pending NPR 1,500 and NPR 1,200 orders created before the price change remain verifiable.
   const legacyOrder = payments.createKhaltiOrder("u1", 120000);
   assert.ok(payments.attachKhaltiCheckout(legacyOrder.id, "sqlite-pidx-legacy", "https://test-pay.khalti.com/?pidx=sqlite-pidx-legacy"));
   const legacyEntitlement = payments.completeKhaltiOrder(legacyOrder.id, "legacy-txn");
