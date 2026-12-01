@@ -7,6 +7,24 @@ type Answer = { reply?: string; message?: string };
 
 const fields = ['Business', 'Engineering & construction', 'Education & learning', 'Research & writing', 'Digital development', 'Creative work', 'Other'];
 
+const catalogueSnapshot = [
+  'Study notes and learning documents — Study & learning — starting NPR 50',
+  'Ready-made books and study guides — Study & learning — starting NPR 100',
+  'Exam question sets and practice packs — Study & learning — starting NPR 100',
+  'Research and thesis reference packs — Research & writing — starting NPR 100',
+  'Books and learning guides — Study & learning — custom service starting NPR 100',
+  'Exam question research — Study & learning — custom service starting NPR 100',
+  'Research and thesis support — Research & writing — custom service starting NPR 100',
+  'Custom document preparation — Research & writing — custom service starting NPR 100',
+  'Website development — Digital development — custom service starting NPR 200',
+  'AutoCAD drawing service — Engineering — custom service starting NPR 200',
+  'Structural analysis support — Engineering — custom service starting NPR 250',
+  'Tender, bidding and construction documents — Engineering — custom service starting NPR 300',
+  'Complete project with drawings — Engineering — custom service starting NPR 400',
+  'Custom project dashboard — Digital development — custom service starting NPR 450',
+  'Application development — Digital development — custom service starting NPR 500',
+].join('\\n');
+
 export default function BuildWithDiaPage() {
   const [goal, setGoal] = useState('');
   const [field, setField] = useState('Engineering & construction');
@@ -32,7 +50,8 @@ export default function BuildWithDiaPage() {
     const prompt = [
       'Help me scope this project for Dia4AI. Do not claim that a product, service, sample, integration, or delivery capability exists unless it is verified in the current product catalogue or system.',
       'Start by restating the desired outcome. Separate confirmed catalogue items from proposed custom work. For each suggested item, explain why it is needed, what is known about its deliverables, and what still needs confirmation.',
-      'Build a phased execution plan, list essential questions only, identify dependencies and risks, and provide a transparent budget structure. Use published catalogue prices only as starting prices where stated; do not invent fixed quotes, taxes, delivery dates, or payment terms. Mark unknown amounts as quote required. Do not request payment at this stage.',
+      'Build a phased execution plan, list essential questions only, identify dependencies and risks, and provide a transparent budget structure. Use published catalogue prices only as starting prices where stated; do not invent fixed quotes, taxes, delivery dates, or payment terms. Mark unknown amounts as quote required. If you suggest milestone payments, label them as a proposal requiring agreement, not an enabled checkout feature. Do not request payment at this stage.',
+      'Verified current catalogue snapshot (all prices are starting prices, not fixed quotes):\\n' + catalogueSnapshot,
       'Project goal: ' + goal.trim(),
       'Field: ' + field,
       'Budget range: ' + (budget || 'Not specified'),
