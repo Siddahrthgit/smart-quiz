@@ -120,7 +120,7 @@ export function extractGeminiSources(payload: GeminiPayload): GeminiGroundingSou
 export async function generateGeminiText(message: string): Promise<GeminiTextResult> {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new GeminiProviderError("Dia's AI provider is not configured on the server yet.", { status: 503 });
-  const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+  const model = process.env.GEMINI_MODEL || "gemini-3.8-flash";
   const researched = shouldUseGoogleSearch(message);
   const systemPrompt = [
     "You are Dia, the practical AI assistant for Dia4AI.",
@@ -137,7 +137,7 @@ export async function generateGeminiText(message: string): Promise<GeminiTextRes
   ].join(" ");
   const result = await generateGeminiContent({
     apiKey, primaryModel: model,
-    fallbackModels: researched ? ["gemini-2.5-flash"] : ["gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-3.1-flash-lite", "gemini-2.5-flash-lite"],
+    fallbackModels: researched ? ["gemini-3.5-flash-lite"] : ["gemini-3.5-flash-lite"],
     timeoutMs: 45_000, logContext: "dia",
     requestBody: {
       systemInstruction: { parts: [{ text: systemPrompt }] },
