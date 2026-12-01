@@ -123,8 +123,12 @@ jobs:
           install -m 600 "$scanned" "$HOME/.ssh/known_hosts"
           echo "Verified pinned VPS host key on SSH port $ssh_port"
 
+          # Upload the complete remote script to a temporary file before running it.
+          # A script executed with "bash -s" shares its SSH input stream with child
+          # processes; a Compose command can otherwise terminate script input early.
           ssh -p "$ssh_port" -i "$private_key_path" -o BatchMode=yes -o IdentitiesOnly=yes \
-            -o StrictHostKeyChecking=yes -o ConnectTimeout=15 "$VPS_USER@$VPS_HOST" 'bash -s' <<'REMOTE'
+            -o StrictHostKeyChecking=yes -o ConnectTimeout=15 "$VPS_USER@$VPS_HOST" \
+            'tmp=$(mktemp /tmp/iia-deploy.XXXXXX) || exit 1; trap '\''rm -f "$tmp"'\'' EXIT; cat > "$tmp" || exit 1; chmod 700 "$tmp" || exit 1; bash "$tmp"' <<'REMOTE'
           set -euo pipefail
           cd /home/deploy/iia
           test -f .env || { echo "Missing /home/deploy/iia/.env; refusing deployment."; exit 1; }
