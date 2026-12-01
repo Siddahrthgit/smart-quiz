@@ -72,20 +72,20 @@ jobs:
           docker exec iia-ci sh -lc 'command -v pdftoppm && command -v tesseract'
           curl --fail --silent http://127.0.0.1:3000/ >/tmp/iia-home.html
           echo "Home page smoke markers:"
-          for marker in "What do you want" "Explore Our Collection" "Have an Idea? Build It." "Clear scope. Transparent pricing." "What kind of work" "Tell Dia the outcome." "NPR 1,500 / 30 days"; do
+          for marker in "What do you want" "Explore Our Collection" "Have an Idea? Build It." "Clear scope. Transparent pricing." "are you planning?" "Tell Dia the outcome." "NPR 500 / 30 days"; do
             grep -Fq "$marker" /tmp/iia-home.html || { echo "Missing home marker: $marker"; exit 1; }
           done
 
           curl --fail --silent http://127.0.0.1:3000/shop >/tmp/iia-shop.html
           grep -q 'Study notes and learning documents' /tmp/iia-shop.html
           grep -q 'Tender, bidding and construction documents' /tmp/iia-shop.html
-          grep -q 'Published starting price' /tmp/iia-shop.html
-          grep -q 'Ask Dia about this item' /tmp/iia-shop.html
-          grep -q 'What should I confirm before ordering?' /tmp/iia-shop.html
+          grep -q 'View Details' /tmp/iia-shop.html
+          grep -q 'Illustrative overview' /tmp/iia-shop.html
+          grep -q 'download protection require server-side payment verification' /tmp/iia-shop.html
 
           curl --fail --silent http://127.0.0.1:3000/build >/tmp/iia-build.html
           grep -q 'HAVE AN IDEA? BUILD IT.' /tmp/iia-build.html
-          grep -q 'Prepare my plan with Dia' /tmp/iia-build.html
+          grep -q 'Generate my first-draft plan' /tmp/iia-build.html
 
           curl --fail --silent http://127.0.0.1:3000/legal >/tmp/iia-legal.html
           grep -q 'Privacy Policy' /tmp/iia-legal.html
@@ -97,7 +97,7 @@ jobs:
           grep -q 'Orders and delivery' /tmp/iia-support.html
 
           curl --fail --silent http://127.0.0.1:3000/business/review >/tmp/iia-pro.html
-          grep -q 'NPR 1,500' /tmp/iia-pro.html
+          grep -q 'NPR 500' /tmp/iia-pro.html
           grep -q 'Pay once with Khalti' /tmp/iia-pro.html
 
           curl --fail --silent http://127.0.0.1:3000/business >/tmp/iia-business.html
