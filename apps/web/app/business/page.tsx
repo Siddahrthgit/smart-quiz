@@ -17,8 +17,8 @@ const offers: {
   {
     key: 'workflow_audit',
     name: 'AI Workflow Audit',
-    price: '$49',
-    cadence: 'one time',
+    price: 'Custom quote',
+    cadence: 'after scope review',
     description: 'Start with one real business problem before spending on a larger build.',
     features: ['Review one repetitive workflow', 'Map the current process and bottlenecks', 'Get integration options and risk notes', 'Receive practical next steps'],
     button: 'Discuss scope',
@@ -26,8 +26,8 @@ const offers: {
   {
     key: 'pilot_sprint',
     name: 'Business Pilot Sprint',
-    price: '$199',
-    cadence: 'one time',
+    price: 'Custom quote',
+    cadence: 'after scope review',
     description: 'Turn a promising use case into a scoped, measurable pilot plan.',
     features: ['One use case and success measures', 'Integration and data-flow plan', 'Human approval and fallback points', 'Implementation roadmap and handover'],
     featured: true,
@@ -36,8 +36,8 @@ const offers: {
   {
     key: 'business_support',
     name: 'AI Business Support',
-    price: '$99',
-    cadence: 'per month',
+    price: 'Custom quote',
+    cadence: 'after scope review',
     description: 'Ongoing guidance for teams building and improving AI workflows.',
     features: ['Monthly workflow review', 'Practical implementation guidance', 'Reliability and cost review', 'Scope agreed before work starts'],
     button: 'Discuss scope',
