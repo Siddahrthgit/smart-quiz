@@ -88,22 +88,22 @@ export default function ServicesCataloguePage() {
       <section className="service-catalogue-plans" aria-labelledby="service-catalogue-plans-title">
         <div className="service-catalogue-plans-heading">
           <p className="service-catalogue-eyebrow">ONE IIA SUBSCRIPTION</p>
-          <h2 id="service-catalogue-plans-title">Everything available in IIA Pro. One plan.</h2>
+          <h2 id="service-catalogue-plans-title">Everything available in Dia Pro. One plan.</h2>
           <p>One paid platform subscription. Capabilities are included as they become available; planned items are not represented as working products.</p>
         </div>
         <div className="service-catalogue-plans-grid">
           <article className="service-catalogue-plan service-catalogue-plan-featured">
             <span className="service-catalogue-plan-label">ONE COMPLETE PLAN</span>
-            <h3>IIA Pro</h3>
-            <div className="service-catalogue-plan-price">NPR 1,500 <span>/ 30 days</span></div>
+            <h3>Dia Pro</h3>
+            <div className="service-catalogue-plan-price">NPR 500 <span>/ 30 days</span></div>
             <p>One subscription for all available IIA platform capabilities across Learn, Create, Implement, Business, Projects, and Dia.</p>
             <ul>
-              <li>All available IIA Pro capabilities included</li>
+              <li>All available Dia Pro capabilities included</li>
               <li>Dia assistant and supported workflows</li>
               <li>New capabilities included as they become available</li>
               <li>Fair-use, safety, provider-quota and file-size limits apply</li>
             </ul>
-            <a href="/business/review">Open IIA Pro checkout</a>
+            <a href="/business/review">Open Dia Pro checkout</a>
             <small>Access is activated only after server-side Khalti payment verification. Unfinished roadmap items, unlimited compute, and external professional services are not included as guaranteed deliverables.</small>
           </article>
         </div>
@@ -141,7 +141,7 @@ export default function ServicesCataloguePage() {
               <h3>{item.name}</h3>
               <p className="service-catalogue-description">{item.description}</p>
               <div className="service-catalogue-card-bottom">
-                <div><strong>{item.requiresActiveEntitlement ? 'IIA Pro' : 'Preview access'}</strong><span>{item.status === 'planned' ? 'Not executable yet' : item.endpoint ?? 'Execution details'}</span></div>
+                <div><strong>{item.requiresActiveEntitlement ? 'Dia Pro' : 'Preview access'}</strong><span>{item.status === 'planned' ? 'Not executable yet' : item.endpoint ?? 'Execution details'}</span></div>
                 <button type="button" onClick={() => setExpanded(expanded === item.id ? null : item.id)} aria-expanded={expanded === item.id}>ⓘ Notes</button>
               </div>
               {expanded === item.id ? <div className="service-catalogue-notice" role="note">
@@ -151,7 +151,7 @@ export default function ServicesCataloguePage() {
                 <p>Outputs: {item.outputModes.join(', ') || 'Not specified'}</p>
                 <p>Availability: {statusLabel(item.status)}</p>
                 <p>Authentication: {item.requiresAuthentication ? 'Required' : 'Not required'}</p>
-                <p>Entitlement: {item.requiresActiveEntitlement ? 'Active IIA Pro entitlement required' : 'No paid entitlement required'}</p>
+                <p>Entitlement: {item.requiresActiveEntitlement ? 'Active Dia Pro entitlement required' : 'No paid entitlement required'}</p>
                 <p>Human approval: {item.humanApproval ? 'Required' : 'Not required'}</p>
                 <p>Agent: {item.agentId ?? 'Not assigned'}</p>
                 <p>Workflow: {item.workflowId ?? 'Not assigned'}</p>
