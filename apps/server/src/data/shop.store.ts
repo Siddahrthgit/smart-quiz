@@ -303,6 +303,19 @@ export function completeShopStripeOrder(orderId: string, sessionId: string, amou
   finally{db.close();}
 }
 
+export function getPurchasedShopApp(userId: string, slug: string) {
+  const db = openShopDatabase();
+  try {
+    const row = db.prepare(`SELECT o.id AS order_id,o.paid_at
+      FROM shop_orders o
+      JOIN shop_order_items oi ON oi.order_id=o.id
+      JOIN shop_products p ON p.id=oi.product_id
+      WHERE o.user_id=? AND o.status='fulfilled' AND p.slug=? AND p.product_type='license'
+      ORDER BY o.paid_at DESC LIMIT 1`).get(userId, slug);
+    return row ? { orderId: row.order_id, paidAt: row.paid_at } : undefined;
+  } finally { db.close(); }
+}
+
 export function getShopOrderForUser(orderId: string, userId: string) {
   const db = openShopDatabase();
   try {
