@@ -72,7 +72,7 @@ Core entities: User, Workspace, Membership, Project, Product, Capability, Agent,
 ## Product and commercial principles
 
 - Affordability is a product requirement, not a claim of unlimited usage.
-- Keep the existing single unified Pro plan decision at NPR 1,500 per 30 days; do not introduce competing subscription tiers without a deliberate pricing decision.
+- Keep the existing single unified Pro plan decision at NPR 500 per 30 days; do not introduce competing subscription tiers without a deliberate pricing decision.
 - Support one-time purchases for clearly scoped Shop products where payment and delivery are automated and verified.
 - Show price, included usage, file/size limits, estimated compute use, delivery scope, and any extra charge before execution.
 - Use task budgets, quotas, fair-use controls, and usage alerts to prevent surprise bills and runaway agent loops.

@@ -15,7 +15,7 @@
 
 ## Product and payment boundaries
 
-- IIA Pro is NPR 1,500 for a 30-day entitlement.
+- IIA Pro is NPR 500 for a 30-day entitlement.
 - Khalti is the supported one-time payment path when `KHALTI_SECRET_KEY` and the approved API base URL are configured. The server verifies the provider lookup and grants access only after exact pidx, purchase-order, amount and transaction checks.
 - Khalti renewals are manual; there is no automatic recurring subscription.
 - All Stripe checkout is disabled until signed webhook verification, idempotent event handling, refunds/reconciliation and verified service/entitlement fulfilment are implemented.

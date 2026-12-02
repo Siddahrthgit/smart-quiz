@@ -14,7 +14,7 @@ import {
   sqliteEnabled,
 } from "./sqlite.runtime";
 
-export const IIA_PRO_AMOUNT = 150000;
+export const IIA_PRO_AMOUNT = 50000;
 
 export type KhaltiOrderStatus = "creating" | "pending" | "completed" | "failed" | "verification_failed";
 export type KhaltiPaymentOrder = {
@@ -162,7 +162,7 @@ export function hasActiveEntitlement(userId: string, now = Date.now()) {
  */
 export function completeKhaltiOrder(orderId: string, transactionId?: string) {
   if (sqliteEnabled()) {
-    const entitlement = completeRuntimeKhaltiOrder(orderId, transactionId, [IIA_PRO_AMOUNT, 120000]) as UserEntitlement | undefined;
+    const entitlement = completeRuntimeKhaltiOrder(orderId, transactionId, [IIA_PRO_AMOUNT, 150000, 120000]) as UserEntitlement | undefined;
     refreshSqliteCache();
     return entitlement;
   }
@@ -170,7 +170,7 @@ export function completeKhaltiOrder(orderId: string, transactionId?: string) {
   const order = paymentOrders.find((item) => item.id === orderId);
   if (!order) return undefined;
   if (order.status === "completed") return getUserEntitlement(order.userId);
-  if (order.status !== "pending" || !order.pidx || ![IIA_PRO_AMOUNT, 120000].includes(order.amount)) return undefined;
+  if (order.status !== "pending" || !order.pidx || ![IIA_PRO_AMOUNT, 150000, 120000].includes(order.amount)) return undefined;
 
   const now = Date.now();
   const existing = getUserEntitlement(order.userId);

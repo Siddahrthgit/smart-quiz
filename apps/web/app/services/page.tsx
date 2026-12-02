@@ -95,7 +95,7 @@ export default function ServicesCataloguePage() {
           <article className="service-catalogue-plan service-catalogue-plan-featured">
             <span className="service-catalogue-plan-label">ONE COMPLETE PLAN</span>
             <h3>IIA Pro</h3>
-            <div className="service-catalogue-plan-price">NPR 1,500 <span>/ 30 days</span></div>
+            <div className="service-catalogue-plan-price">NPR 500 <span>/ 30 days</span></div>
             <p>One subscription for all available IIA platform capabilities across Learn, Create, Implement, Business, Projects, and Dia.</p>
             <ul>
               <li>All available IIA Pro capabilities included</li>

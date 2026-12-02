@@ -13,7 +13,7 @@ test("Khalti fulfilment is idempotent and renewals extend access by 30 days", (t
   const modulePath = require.resolve("../dist/data/payments.store.js");
   delete require.cache[modulePath];
   const store = require(modulePath);
-  const firstOrder = store.createKhaltiOrder("user-123", 150000);
+  const firstOrder = store.createKhaltiOrder("user-123", 50000);
   assert.equal(firstOrder.status, "creating");
   store.attachKhaltiCheckout(firstOrder.id, "pidx-first", "https://test-pay.khalti.com/?pidx=pidx-first");
 
@@ -27,9 +27,9 @@ test("Khalti fulfilment is idempotent and renewals extend access by 30 days", (t
   assert.equal(duplicateFulfilment.expiresAt, firstExpiry);
 
   // Every successful renewal must use the current IIA Pro price.
-  const secondOrder = store.createKhaltiOrder("user-123", 150000);
+  const secondOrder = store.createKhaltiOrder("user-123", 50000);
   store.attachKhaltiCheckout(secondOrder.id, "pidx-second", "https://test-pay.khalti.com/?pidx=pidx-second");
-  const duplicatePidxOrder = store.createKhaltiOrder("user-123", 150000);
+  const duplicatePidxOrder = store.createKhaltiOrder("user-123", 50000);
   assert.equal(
     store.attachKhaltiCheckout(duplicatePidxOrder.id, "pidx-first", "https://test-pay.khalti.com/?pidx=pidx-first"),
     undefined,
@@ -42,7 +42,12 @@ test("Khalti fulfilment is idempotent and renewals extend access by 30 days", (t
   );
   assert.equal(store.findKhaltiOrderForUser(secondOrder.id, "another-user"), undefined);
 
-  // Existing pending NPR 1,200 orders remain verifiable during the price transition.
+  // Existing pending NPR 1,500 and NPR 1,200 orders remain verifiable after the price change.
+  const legacy1500Order = store.createKhaltiOrder("user-123", 150000);
+  store.attachKhaltiCheckout(legacy1500Order.id, "pidx-legacy-1500", "https://test-pay.khalti.com/?pidx=pidx-legacy-1500");
+  const legacy1500Entitlement = store.completeKhaltiOrder(legacy1500Order.id, "txn-legacy-1500");
+  assert.ok(legacy1500Entitlement);
+  assert.equal(legacy1500Order.status, "completed");
   const legacyOrder = store.createKhaltiOrder("user-123", 120000);
   store.attachKhaltiCheckout(legacyOrder.id, "pidx-legacy", "https://test-pay.khalti.com/?pidx=pidx-legacy");
   const legacyEntitlement = store.completeKhaltiOrder(legacyOrder.id, "txn-legacy");
