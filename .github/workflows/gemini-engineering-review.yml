@@ -123,9 +123,11 @@ jobs:
                 break
               elif [ "$http_status" = "404" ]; then
                 failure_detail="HTTP 404: model $model was not found or is unavailable to this project."
+                echo "::warning::$failure_detail"
                 break
               elif [[ "$http_status" =~ ^5[0-9][0-9]$ ]]; then
                 failure_detail="HTTP $http_status on $model: $(jq -r '.error.message // "provider temporarily unavailable"' "$response_file" 2>/dev/null || echo "provider temporarily unavailable")"
+                echo "::warning::$failure_detail"
               else
                 echo "::error title=Gemini review request failed::Gemini API returned HTTP $http_status on $model."
                 jq -r '.error.message // "No provider error details returned."' "$response_file" || true
@@ -155,7 +157,7 @@ jobs:
               echo
               echo "Last provider result: $failure_detail"
             } >> "$GITHUB_STEP_SUMMARY"
-            echo "::error title=Gemini review unavailable::Required engineering review unavailable; no approval is implied."
+            echo "::error title=Gemini review unavailable::Required engineering review unavailable; no approval is implied. $failure_detail"
             exit 1
           fi
 
