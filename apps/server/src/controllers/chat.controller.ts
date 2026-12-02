@@ -57,7 +57,7 @@ async function callGeminiText(
   const result = await generateGeminiContent({
     apiKey,
     primaryModel: configuredModel,
-    fallbackModels: enableWebSearch ? [] : ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"],
+    fallbackModels: enableWebSearch ? [] : ["gemini-3.8-flash", "gemini-3.1-flash-lite"],
     requestBody,
     timeoutMs: 30_000,
     logContext: "chat-task",
@@ -215,7 +215,7 @@ export const chatWithIIA = async (req: Request, res: Response) => {
       primaryModel: requestModel,
       fallbackModels: useWebSearch
         ? []
-        : ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"],
+        : ["gemini-3.8-flash", "gemini-3.1-flash-lite"],
       requestBody,
       timeoutMs: 30_000,
       logContext: "chat",
