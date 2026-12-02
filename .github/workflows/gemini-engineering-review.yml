@@ -121,6 +121,9 @@ jobs:
                 fi
                 failure_detail="HTTP 429 on $model: $provider_error"
                 break
+              elif [ "$http_status" = "404" ]; then
+                failure_detail="HTTP 404: model $model was not found or is unavailable to this project."
+                break
               elif [[ "$http_status" =~ ^5[0-9][0-9]$ ]]; then
                 failure_detail="HTTP $http_status on $model: $(jq -r '.error.message // "provider temporarily unavailable"' "$response_file" 2>/dev/null || echo "provider temporarily unavailable")"
               else
@@ -139,7 +142,7 @@ jobs:
             if [ "$model_succeeded" = true ]; then
               break
             fi
-            echo "Gemini model $model unavailable; trying the next configured Gemini model."
+            echo "Gemini model $model unavailable: $failure_detail. Trying the next configured Gemini model."
           done
 
           if [ -z "$selected_model" ]; then
