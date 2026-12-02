@@ -50,7 +50,7 @@ test("SQLite runtime preserves store data and uses relational persistence", () =
   delete require.cache[paymentsModulePath];
   const payments = require(paymentsModulePath);
   const firstOrder = payments.createKhaltiOrder("u1");
-  assert.equal(firstOrder.amount, 150000);
+  assert.equal(firstOrder.amount, 50000);
   assert.ok(payments.attachKhaltiCheckout(firstOrder.id, "sqlite-pidx-1", "https://test-pay.khalti.com/?pidx=sqlite-pidx-1"));
   const firstEntitlement = payments.completeKhaltiOrder(firstOrder.id, "sqlite-txn-1");
   assert.ok(firstEntitlement);
@@ -64,14 +64,18 @@ test("SQLite runtime preserves store data and uses relational persistence", () =
   assert.equal(Date.parse(renewedEntitlement.expiresAt) - Date.parse(firstExpiry), 30 * 24 * 60 * 60 * 1000);
   assert.equal(payments.findKhaltiOrderForUser(renewal.id, "another-user"), undefined);
 
-  // Pending NPR 1,200 orders created before the price change remain verifiable.
+  // Pending NPR 1,500 and NPR 1,200 orders created before the price change remain verifiable.
+  const legacy1500Order = payments.createKhaltiOrder("u1", 150000);
+  assert.ok(payments.attachKhaltiCheckout(legacy1500Order.id, "sqlite-pidx-legacy-1500", "https://test-pay.khalti.com/?pidx=sqlite-pidx-legacy-1500"));
+  const legacy1500Entitlement = payments.completeKhaltiOrder(legacy1500Order.id, "legacy-1500-txn");
+  assert.ok(legacy1500Entitlement);
   const legacyOrder = payments.createKhaltiOrder("u1", 120000);
   assert.ok(payments.attachKhaltiCheckout(legacyOrder.id, "sqlite-pidx-legacy", "https://test-pay.khalti.com/?pidx=sqlite-pidx-legacy"));
   const legacyEntitlement = payments.completeKhaltiOrder(legacyOrder.id, "legacy-txn");
   assert.ok(legacyEntitlement);
   assert.equal(payments.findKhaltiOrderForUser(legacyOrder.id, "u1").status, "completed");
   assert.equal(
-    Date.parse(legacyEntitlement.expiresAt) - Date.parse(renewedEntitlement.expiresAt),
+    Date.parse(legacyEntitlement.expiresAt) - Date.parse(legacy1500Entitlement.expiresAt),
     30 * 24 * 60 * 60 * 1000,
   );
 

@@ -7,7 +7,7 @@
 
 **IIA — The Global AI Infrastructure Trained to Do Any Task.**
 
-**IIA Pro:** NPR 1,500 per 30-day access period. The intended product is one inclusive plan, with fair-use, safety, provider-quota and external-cost controls. The repository currently supports a verified Khalti 30-day entitlement path; it does not yet implement a complete recurring subscription lifecycle.
+**IIA Pro:** NPR 500 per 30-day access period. The intended product is one inclusive plan, with fair-use, safety, provider-quota and external-cost controls. The repository currently supports a verified Khalti 30-day entitlement path; it does not yet implement a complete recurring subscription lifecycle.
 
 Gemini remains the only model provider. The current deployment remains a modular monolith on the existing Docker/VPS topology.
 
@@ -66,7 +66,7 @@ Do not advertise formatted book exports or guaranteed full-length manuscripts un
 
 ## Payment and data integrity
 
-- Canonical IIA Pro amount in the application payment service: NPR 1,500 (150,000 paisa units).
+- Canonical IIA Pro amount in the application payment service: NPR 500 (50,000 paisa units).
 - Khalti verification uses server-side provider lookup with exact pidx, purchase-order ID, amount, non-refunded status and transaction ID checks; production requires an explicit approved API base and never silently falls back to the sandbox. Browser return parameters alone do not grant access.
 - SQLite order creation, checkout attachment, failure updates and fulfilment use row-level SQL operations; entitlement renewal and order completion are committed in one `BEGIN IMMEDIATE` transaction.
 - Replayed fulfilment returns the existing entitlement rather than extending access again.

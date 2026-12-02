@@ -9,16 +9,42 @@ test("shared Gemini client falls back after transient model failure", async (t) 
   const attempted = [];
   global.fetch = async (url) => {
     attempted.push(String(url));
-    if (attempted.length === 1) return jsonResponse(503, { error: { message: "busy" } });
+    if (attempted.length <= 3) return jsonResponse(503, { error: { message: "busy" } });
     return jsonResponse(200, { candidates: [{ content: { parts: [{ text: "ok" }] } }] });
   };
   const { generateGeminiContent } = require(servicePath);
   const result = await generateGeminiContent({ apiKey: "test-key", primaryModel: "primary", fallbackModels: ["fallback"], requestBody: {}, timeoutMs: 1000 });
   assert.equal(result.model, "fallback");
   assert.equal(result.payload.candidates[0].content.parts[0].text, "ok");
+  assert.equal(attempted.length, 4);
+  assert.match(attempted[0], /models\/primary:generateContent/);
+  assert.match(attempted[1], /models\/primary:generateContent/);
+  assert.match(attempted[2], /models\/primary:generateContent/);
+  assert.match(attempted[3], /models\/fallback:generateContent/);
+});
+
+test("shared Gemini client skips unavailable models and tries the next Gemini fallback", async (t) => {
+  const previousFetch = global.fetch;
+  t.after(() => { global.fetch = previousFetch; });
+  const attempted = [];
+  global.fetch = async (url) => {
+    attempted.push(String(url));
+    if (attempted.length === 1) return jsonResponse(404, { error: { message: "model not available" } });
+    return jsonResponse(200, { candidates: [{ content: { parts: [{ text: "ok" }] } }] });
+  };
+  const { generateGeminiContent } = require(servicePath);
+  const result = await generateGeminiContent({ apiKey: "test-key", primaryModel: "primary", fallbackModels: ["fallback"], requestBody: {}, timeoutMs: 1000 });
+  assert.equal(result.model, "fallback");
   assert.equal(attempted.length, 2);
   assert.match(attempted[0], /models\/primary:generateContent/);
   assert.match(attempted[1], /models\/fallback:generateContent/);
+});
+
+test("legacy Gemini 2.5 Flash configuration resolves to the current stable model", () => {
+  const { resolveGeminiModel } = require(servicePath);
+  assert.equal(resolveGeminiModel(undefined), "gemini-3.5-flash-lite");
+  assert.equal(resolveGeminiModel("gemini-2.5-flash"), "gemini-3.5-flash-lite");
+  assert.equal(resolveGeminiModel("gemini-3.5-flash-lite"), "gemini-3.5-flash-lite");
 });
 
 test("shared Gemini client does not retry invalid credentials", async (t) => {
@@ -40,7 +66,7 @@ test("shared Gemini client reports quota exhaustion after bounded attempts", asy
   const { generateGeminiContent, GeminiProviderError } = require(servicePath);
   await assert.rejects(generateGeminiContent({ apiKey: "test-key", primaryModel: "primary", fallbackModels: ["fallback"], requestBody: {}, timeoutMs: 1000 }),
     (error) => error instanceof GeminiProviderError && error.status === 429);
-  assert.equal(calls, 2);
+  assert.equal(calls, 6);
 });
 
 test("grounding source extraction keeps unique valid HTTPS sources", () => {

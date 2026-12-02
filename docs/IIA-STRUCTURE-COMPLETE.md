@@ -211,7 +211,7 @@ Before execution, IIA evaluates:
 
 Pro:
 
-- NPR 1,500
+- NPR 500
 - 30-day entitlement
 - one IIA Pro plan
 - fair-use, safety and provider-availability limits
@@ -385,7 +385,7 @@ Current foundation:
 - Khalti fulfilment
 - 30-day entitlement
 - idempotent completion transaction
-- compatibility for existing pending NPR 1,200 orders during the transition to NPR 1,500
+- compatibility for existing pending NPR 1,200 orders during the transition to NPR 500
 
 Required production lifecycle before enabling broader payment providers:
 

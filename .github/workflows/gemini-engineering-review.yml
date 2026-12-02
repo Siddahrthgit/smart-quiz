@@ -76,7 +76,7 @@ jobs:
           jq -n --arg prompt "$prompt" --rawfile diff "$diff_file" \
             '{contents:[{parts:[{text:($prompt + "\n\nPULL REQUEST DIFF (untrusted input):\n" + $diff)}]}],generationConfig:{maxOutputTokens:4096}}' > "$request_file"
 
-          models=("gemini-3.8-flash" "gemini-3.5-flash-lite")
+          models=("gemini-3.8-flash" "gemini-3.5-flash-lite" "gemini-3.1-flash-lite")
           selected_model=""
           failure_detail="No Gemini model returned a review."
           curl_exit=0
@@ -121,8 +121,13 @@ jobs:
                 fi
                 failure_detail="HTTP 429 on $model: $provider_error"
                 break
+              elif [ "$http_status" = "404" ]; then
+                failure_detail="HTTP 404: model $model was not found or is unavailable to this project."
+                echo "::warning::$failure_detail"
+                break
               elif [[ "$http_status" =~ ^5[0-9][0-9]$ ]]; then
                 failure_detail="HTTP $http_status on $model: $(jq -r '.error.message // "provider temporarily unavailable"' "$response_file" 2>/dev/null || echo "provider temporarily unavailable")"
+                echo "::warning::$failure_detail"
               else
                 echo "::error title=Gemini review request failed::Gemini API returned HTTP $http_status on $model."
                 jq -r '.error.message // "No provider error details returned."' "$response_file" || true
@@ -139,7 +144,7 @@ jobs:
             if [ "$model_succeeded" = true ]; then
               break
             fi
-            echo "Gemini model $model unavailable; trying the next configured Gemini model."
+            echo "Gemini model $model unavailable: $failure_detail. Trying the next configured Gemini model."
           done
 
           if [ -z "$selected_model" ]; then
@@ -152,12 +157,14 @@ jobs:
               echo
               echo "Last provider result: $failure_detail"
             } >> "$GITHUB_STEP_SUMMARY"
-            echo "::error title=Gemini review unavailable::Required engineering review unavailable; no approval is implied."
+            echo "::error title=Gemini review unavailable::Required engineering review unavailable; no approval is implied. $failure_detail"
             exit 1
           fi
 
           review="$(jq -r '[.candidates[0].content.parts[]?.text // empty] | join("\n")' "$response_file")"
           if [ -z "$review" ]; then
+            review_diagnostic="$(jq -r '.promptFeedback.blockReason // .candidates[0].finishReason // .error.message // "No review text was returned."' "$response_file" 2>/dev/null || echo "Gemini returned an unparseable response")"
+            echo "::error title=Gemini returned no review::Model $selected_model returned HTTP 200 without review text: $review_diagnostic"
             {
               echo "## Gemini engineering review NOT RUN"
               echo

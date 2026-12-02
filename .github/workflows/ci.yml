@@ -72,20 +72,36 @@ jobs:
           docker exec iia-ci sh -lc 'command -v pdftoppm && command -v tesseract'
           curl --fail --silent http://127.0.0.1:3000/ >/tmp/iia-home.html
           echo "Home page smoke markers:"
-          for marker in "What do you want" "Explore Our Collection" "Have an Idea? Build It." "Clear scope. Transparent pricing." "What kind of work" "Tell Dia the outcome." "NPR 1,500 / 30 days"; do
+          for marker in "What do you want" "Explore Our Collection" "Have an Idea? Build It." "Clear scope. Transparent pricing." "What kind of work" "Tell Dia the outcome." "NPR 500 / 30 days"; do
             grep -Fq "$marker" /tmp/iia-home.html || { echo "Missing home marker: $marker"; exit 1; }
           done
 
+          require_marker() {
+            local file="$1"
+            local marker="$2"
+            if ! grep -Fq -- "$marker" "$file"; then
+              echo "Missing expected marker in $file: $marker"
+              echo "Nearby matching lines (if any):"
+              grep -Fn -- "$marker" "$file" | head -5 || true
+              return 1
+            fi
+          }
+
           curl --fail --silent http://127.0.0.1:3000/shop >/tmp/iia-shop.html
-          grep -q 'Study notes and learning documents' /tmp/iia-shop.html
-          grep -q 'Tender, bidding and construction documents' /tmp/iia-shop.html
-          grep -q 'Published starting price' /tmp/iia-shop.html
-          grep -q 'Ask Dia about this item' /tmp/iia-shop.html
-          grep -q 'What should I confirm before ordering?' /tmp/iia-shop.html
+          echo "Shop page smoke markers:"
+          require_marker /tmp/iia-shop.html "Study notes and learning documents"
+          require_marker /tmp/iia-shop.html "Tender, bidding and construction documents"
+          require_marker /tmp/iia-shop.html "PRODUCT COLLECTION"
+          require_marker /tmp/iia-shop.html "Find the right starting point."
+          require_marker /tmp/iia-shop.html "Explore first. Confirm everything before paying."
+          require_marker /tmp/iia-shop.html "Product exploration and first-draft planning do not take payment."
+          require_marker /tmp/iia-shop.html "Automated Shop checkout and download protection require server-side payment verification and are not yet enabled."
 
           curl --fail --silent http://127.0.0.1:3000/build >/tmp/iia-build.html
-          grep -q 'HAVE AN IDEA? BUILD IT.' /tmp/iia-build.html
-          grep -q 'Prepare my plan with Dia' /tmp/iia-build.html
+          echo "Build page smoke markers:"
+          require_marker /tmp/iia-build.html "HAVE AN IDEA? BUILD IT."
+          require_marker /tmp/iia-build.html "Start with your goal."
+          require_marker /tmp/iia-build.html "Generate my first-draft plan"
 
           curl --fail --silent http://127.0.0.1:3000/legal >/tmp/iia-legal.html
           grep -q 'Privacy Policy' /tmp/iia-legal.html
@@ -97,7 +113,7 @@ jobs:
           grep -q 'Orders and delivery' /tmp/iia-support.html
 
           curl --fail --silent http://127.0.0.1:3000/business/review >/tmp/iia-pro.html
-          grep -q 'NPR 1,500' /tmp/iia-pro.html
+          grep -q 'NPR 500' /tmp/iia-pro.html
           grep -q 'Pay once with Khalti' /tmp/iia-pro.html
 
           curl --fail --silent http://127.0.0.1:3000/business >/tmp/iia-business.html

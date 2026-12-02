@@ -33,7 +33,7 @@ const statusLimiter = rateLimit({
 });
 
 const PLAN_AMOUNT = IIA_PRO_AMOUNT;
-const LEGACY_PLAN_AMOUNT = 120000;
+const LEGACY_PLAN_AMOUNTS = [150000, 120000];
 const PLAN_NAME = "IIA Pro - 30 days";
 
 function getKhaltiConfig() {
@@ -87,7 +87,7 @@ async function verifyAndFulfil(pidx: string) {
     purchaseOrderId: order.purchaseOrderId,
     amount: order.amount,
   });
-  if (![PLAN_AMOUNT, LEGACY_PLAN_AMOUNT].includes(order.amount) || !verification.ok) {
+  if (![PLAN_AMOUNT, ...LEGACY_PLAN_AMOUNTS].includes(order.amount) || !verification.ok) {
     markKhaltiOrderFailed(order.id, true);
     return { result: "verification_failed" as const, order };
   }
