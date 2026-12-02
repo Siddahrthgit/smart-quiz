@@ -23,6 +23,23 @@ test("shared Gemini client falls back after transient model failure", async (t) 
   assert.match(attempted[3], /models\/fallback:generateContent/);
 });
 
+test("shared Gemini client skips unavailable models and tries the next Gemini fallback", async (t) => {
+  const previousFetch = global.fetch;
+  t.after(() => { global.fetch = previousFetch; });
+  const attempted = [];
+  global.fetch = async (url) => {
+    attempted.push(String(url));
+    if (attempted.length === 1) return jsonResponse(404, { error: { message: "model not available" } });
+    return jsonResponse(200, { candidates: [{ content: { parts: [{ text: "ok" }] } }] });
+  };
+  const { generateGeminiContent } = require(servicePath);
+  const result = await generateGeminiContent({ apiKey: "test-key", primaryModel: "primary", fallbackModels: ["fallback"], requestBody: {}, timeoutMs: 1000 });
+  assert.equal(result.model, "fallback");
+  assert.equal(attempted.length, 2);
+  assert.match(attempted[0], /models\/primary:generateContent/);
+  assert.match(attempted[1], /models\/fallback:generateContent/);
+});
+
 test("legacy Gemini 2.5 Flash configuration resolves to the current stable model", () => {
   const { resolveGeminiModel } = require(servicePath);
   assert.equal(resolveGeminiModel(undefined), "gemini-3.8-flash");
