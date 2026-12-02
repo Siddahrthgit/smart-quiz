@@ -76,16 +76,32 @@ jobs:
             grep -Fq "$marker" /tmp/iia-home.html || { echo "Missing home marker: $marker"; exit 1; }
           done
 
+          require_marker() {
+            local file="$1"
+            local marker="$2"
+            if ! grep -Fq -- "$marker" "$file"; then
+              echo "Missing expected marker in $file: $marker"
+              echo "Nearby matching lines (if any):"
+              grep -Fn -- "$marker" "$file" | head -5 || true
+              return 1
+            fi
+          }
+
           curl --fail --silent http://127.0.0.1:3000/shop >/tmp/iia-shop.html
-          grep -q 'Study notes and learning documents' /tmp/iia-shop.html
-          grep -q 'Tender, bidding and construction documents' /tmp/iia-shop.html
-          grep -q 'Published starting price' /tmp/iia-shop.html
-          grep -q 'Ask Dia about this item' /tmp/iia-shop.html
-          grep -q 'What should I confirm before ordering?' /tmp/iia-shop.html
+          echo "Shop page smoke markers:"
+          require_marker /tmp/iia-shop.html "Study notes and learning documents"
+          require_marker /tmp/iia-shop.html "Tender, bidding and construction documents"
+          require_marker /tmp/iia-shop.html "PRODUCT COLLECTION"
+          require_marker /tmp/iia-shop.html "Find the right starting point."
+          require_marker /tmp/iia-shop.html "Explore first. Confirm everything before paying."
+          require_marker /tmp/iia-shop.html "Product exploration and first-draft planning do not take payment."
+          require_marker /tmp/iia-shop.html "Automated Shop checkout and download protection require server-side payment verification and are not yet enabled."
 
           curl --fail --silent http://127.0.0.1:3000/build >/tmp/iia-build.html
-          grep -q 'HAVE AN IDEA? BUILD IT.' /tmp/iia-build.html
-          grep -q 'Prepare my plan with Dia' /tmp/iia-build.html
+          echo "Build page smoke markers:"
+          require_marker /tmp/iia-build.html "HAVE AN IDEA? BUILD IT."
+          require_marker /tmp/iia-build.html "Start with your goal."
+          require_marker /tmp/iia-build.html "Generate my first-draft plan"
 
           curl --fail --silent http://127.0.0.1:3000/legal >/tmp/iia-legal.html
           grep -q 'Privacy Policy' /tmp/iia-legal.html
