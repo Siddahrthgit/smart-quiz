@@ -54,7 +54,7 @@ test("Khalti fulfilment is idempotent and renewals extend access by 30 days", (t
   assert.ok(legacyEntitlement);
   assert.equal(legacyOrder.status, "completed");
   assert.equal(
-    Date.parse(legacyEntitlement.expiresAt) - Date.parse(renewedEntitlement.expiresAt),
+    Date.parse(legacyEntitlement.expiresAt) - Date.parse(legacy1500Entitlement.expiresAt),
     30 * 24 * 60 * 60 * 1000,
   );
 
