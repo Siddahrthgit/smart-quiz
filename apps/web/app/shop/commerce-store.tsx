@@ -102,7 +102,7 @@ export default function CommerceStore() {
   return <section className="commerce-store" id="digital-products">
     <div className="commerce-heading">
       <div><p className="eyebrow">DIA4AI DIGITAL STORE</p><h2>Buy products individually or together.</h2>
-        <p>Verified downloadable products, software licences and authorized partner offers. Add products to your cart and review the full total before payment.</p></div>
+        <p>Verified ready-to-use apps, software licences and authorized digital products. Each app can include samples, resources and an in-product Dia assistant. Add products to your cart and review the full total before payment.</p></div>
       <div className="commerce-currency" aria-label="Display currency">
         <button type="button" className={currency==='NPR'?'active':''} onClick={()=>setCurrency('NPR')}>NPR</button>
         <button type="button" className={currency==='USD'?'active':''} onClick={()=>setCurrency('USD')}>USD</button>
@@ -117,13 +117,13 @@ export default function CommerceStore() {
       </Link>
       <div className="commerce-download-card">
         <span className="commerce-pro-kicker">OPTION 2 · INDIVIDUAL PRODUCTS</span>
-        <strong>Apps, software, engineering tools and digital products</strong>
+        <strong>Ready-to-use apps + Dia assistant + resources</strong>
         <b>USD $1–$2 <small>per standard product</small></b>
-        <span>Buy one product or add several to your cart. Downloads unlock only after verified payment.</span>
+        <span>Buy a ready product, then open the app, use its samples/resources and ask Dia how to use it. Access unlocks only after verified payment.</span>
       </div>
     </div>
     <div className="commerce-toolbar">
-      <input value={query} onChange={event=>setQuery(event.target.value)} placeholder="Search downloadable products…" aria-label="Search downloadable products"/>
+      <input value={query} onChange={event=>setQuery(event.target.value)} placeholder="Search apps, engineering tools, study products…" aria-label="Search downloadable products"/>
       <select value={category} onChange={event=>setCategory(event.target.value)} aria-label="Filter product category">
         {categories.map(value=><option key={value}>{value}</option>)}
       </select>
@@ -136,10 +136,10 @@ export default function CommerceStore() {
         <div className="commerce-product-content"><h3>{product.name}</h3><p>{product.description}</p>
           <div className="commerce-price">{money(product.price[currency],currency)} <small>{currency}</small></div>
           <p className="commerce-license">{product.licenseSummary}</p>
-          {product.sampleAvailable?<span className="commerce-sample">Sample available</span>:<span className="commerce-no-sample">No sample published</span>}
+          {product.sampleAvailable?<span className="commerce-sample">Genuine sample available</span>:<span className="commerce-no-sample">Sample not published</span>}
           <div className="commerce-actions">
-            <button type="button" disabled={busy===product.id} onClick={()=>mutateCart('/api/shop/cart/items','POST',{productId:product.id,quantity:1})}>{busy===product.id?'Adding…':'Add to cart'}</button><button type="button" onClick={()=>inspect(product.id)} disabled={Boolean(busy)}>Inspect with Dia</button>
-            <button type="button" className="commerce-buy" disabled={!token||Boolean(busy)} onClick={()=>prepareOrder(product.id)}>{busy===product.id?'Opening…':'Buy now'}</button>
+            <button type="button" disabled={busy===product.id} onClick={()=>mutateCart('/api/shop/cart/items','POST',{productId:product.id,quantity:1})}>{busy===product.id?'Adding…':'Add to cart'}</button><button type="button" onClick={()=>inspect(product.id)} disabled={Boolean(busy)}>Ask Dia to inspect</button>
+            {product.productType==='license' && product.slug==='civil-qa-qc-workbench' ? <Link className="commerce-buy" href={'/app/products/'+product.slug}>Open app ↗</Link> : <button type="button" className="commerce-buy" disabled={!token||Boolean(busy)} onClick={()=>prepareOrder(product.id)}>{busy===product.id?'Opening…':'Buy now'}</button>}
           </div>
         </div>
       </article>)}</div>}
@@ -151,7 +151,7 @@ export default function CommerceStore() {
           <div className="commerce-quantity"><button type="button" aria-label="Decrease quantity" onClick={()=>mutateCart('/api/shop/cart/items/'+item.cartItemId,'PATCH',{quantity:Math.max(0,item.quantity-1)})}>−</button><span>{item.quantity}</span><button type="button" aria-label="Increase quantity" onClick={()=>mutateCart('/api/shop/cart/items/'+item.cartItemId,'PATCH',{quantity:Math.min(10,item.quantity+1)})}>+</button><button type="button" onClick={()=>mutateCart('/api/shop/cart/items/'+item.cartItemId,'DELETE')}>Remove</button></div>
         </div>)}</div>:<p>Your cart is empty. Add a published product to get started.</p>}
       <button className="commerce-checkout" type="button" disabled={!cart?.count||Boolean(busy)} onClick={()=>prepareOrder()}>{currency==='NPR'?'Pay cart with Khalti':'Prepare USD cart order'}</button>
-      <small>NPR orders use verified Khalti checkout. USD orders use verified Stripe checkout when server-side Stripe keys and webhook verification are configured. Paid downloads are created only after server verification.</small>
+      <small>NPR orders use verified Khalti checkout. USD orders use verified Stripe checkout when server-side Stripe keys and webhook verification are configured. App access or file delivery is created only after server-side payment verification.</small>
     </aside>
 
     {inspection?<section className="commerce-inspection"><div><p className="eyebrow">DIA PRODUCT INSPECTOR</p><h3>Fit score · {inspection.score}/100</h3><p>{inspection.verdict.replaceAll('_',' ')}</p></div><div><b>What Dia checked</b><ul>{inspection.reasons.map((x:string)=><li key={x}>{x}</li>)}</ul></div><div><b>Before buying</b><ul>{inspection.nextQuestions.map((x:string)=><li key={x}>{x}</li>)}</ul></div><small>{inspection.disclaimer}</small></section>:null}    {notice?<p className="commerce-notice" role="status">{notice}</p>:null}
