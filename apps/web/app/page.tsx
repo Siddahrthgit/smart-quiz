@@ -4,10 +4,10 @@ import Link from 'next/link';
 import { useState } from 'react';
 
 const collections = [
-  { title: 'Study & learning', detail: 'Notes, guides, practice packs', href: '/shop?category=Study%20%26%20learning' },
-  { title: 'Engineering', detail: 'Drawings and project documents', href: '/shop?category=Engineering' },
-  { title: 'Research & writing', detail: 'Reports, references and documents', href: '/shop?category=Research%20%26%20writing' },
-  { title: 'Digital products', detail: 'Websites, apps and dashboards', href: '/shop?category=Digital%20development' },
+  { title: 'Study & learning', detail: 'Apps, notes, guides and exam resources', href: '/shop?category=Study%20%26%20learning' },
+  { title: 'Engineering', detail: 'Engineering apps, drawings and QA/QC tools', href: '/shop?category=Engineering' },
+  { title: 'Research & writing', detail: 'Research apps, references and workspaces', href: '/shop?category=Research%20%26%20writing' },
+  { title: 'Digital products', detail: 'Ready-made apps, dashboards and software', href: '/shop?category=Digital%20development' },
 ];
 
 export default function HomePage() {
@@ -25,18 +25,18 @@ export default function HomePage() {
       <section className="hero">
         <div className="eyebrow"><i /> ONE PLACE TO TURN NEEDS INTO RESULTS</div>
         <h1>What do you want<br /><em>to get done?</em></h1>
-        <p className="intro">Start with a ready-made product or tell Dia what you want to achieve. See what is included, understand the cost, and agree on the plan before you pay.</p>
+        <p className="intro">Start with a ready-made product or tell Dia what you want to achieve. See what is included, understand the cost, and agree on the plan before you pay. Purchased apps keep Dia beside you as the product assistant.</p>
         <div className="paths">
           <article className="path path-shop">
             <div className="path-top"><span className="path-icon">◇</span><span className="path-number">01 / READY-MADE</span></div>
             <h2>Explore Our Collection</h2>
-            <p>Browse useful products and resources. Preview the actual contents, check deliverables and see the price before ordering.</p>
+            <p>Browse ready-to-use apps and digital products. Review genuine samples, included resources, limitations and price before ordering. Open the purchased app and ask Dia how to use it.</p>
             <Link className="action primary" href="/shop">Explore the collection <span>↗</span></Link>
           </article>
           <article className="path path-build">
             <div className="path-top"><span className="path-icon">✳</span><span className="path-number">02 / YOUR IDEA</span></div>
             <h2>Have an Idea? Build It.</h2>
-            <p>Describe your goal. Dia helps break it into the products, work, budget and practical steps needed to move forward.</p>
+            <p>Describe your goal. Dia can scope the application, resources and workflow, then plan development, testing and QA/QC against your requirements.</p>
             <Link className="action secondary" href="/build">Build a plan with Dia <span>↗</span></Link>
           </article>
         </div>
