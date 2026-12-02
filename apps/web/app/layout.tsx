@@ -4,6 +4,7 @@ import { headers } from 'next/headers';
 import './globals.css';
 
 const GA_MEASUREMENT_ID = 'G-VDS9W3BRB7';
+const ADSENSE_PUBLISHER_ID = 'ca-pub-7982762771578832';
 
 export const metadata: Metadata = {
   title: 'Dia4AI — One AI. Every Possibility.',
@@ -42,6 +43,11 @@ export default async function RootLayout({
             window.gtag('config', '${GA_MEASUREMENT_ID}');
           `}
         </Script>
+        <Script
+          async
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_PUBLISHER_ID}`}
+          crossOrigin="anonymous"
+        />
       </body>
     </html>
   );
