@@ -19,13 +19,19 @@ test("Dia4AI cart is user-scoped, persists quantities and creates idempotent cur
   `);
   db.close();
 
+  const migrationEnv = { ...process.env, SQLITE_DATA_FILE: database };
   execFileSync(process.execPath, [path.join(__dirname,"../scripts/migrate-sqlite-v5.cjs")], {
-    env: { ...process.env, SQLITE_DATA_FILE: database }, stdio: "pipe",
+    env: migrationEnv, stdio: "pipe",
+  });
+  // v5 is a real intermediate schema; the second invocation upgrades it to v6
+  // before this fixture seeds the v6 transparency columns.
+  execFileSync(process.execPath, [path.join(__dirname,"../scripts/migrate-sqlite-v5.cjs")], {
+    env: migrationEnv, stdio: "pipe",
   });
   const seed = new DatabaseSync(database);
   seed.prepare(`INSERT INTO shop_products
-    (id,slug,name,category,description,product_type,fulfillment_status,price_usd_cents,price_npr_paisa,currency_updated_at,asset_key,sample_asset_key,compatibility_json,limitations_json,license_summary,status,created_at,updated_at)
-    VALUES (?,?,?,?,?,'download','ready',150,20500,?, ?,NULL,'[]','[]','Personal use','published',?,?)`)
+    (id,slug,name,category,description,product_type,fulfillment_status,price_usd_cents,price_npr_paisa,currency_updated_at,asset_key,sample_asset_key,compatibility_json,limitations_json,license_summary,formats_json,delivery_terms,support_refund_terms,status,created_at,updated_at)
+    VALUES (?,?,?,?,?,'download','ready',150,20500,?, ?,NULL,'["PDF","ZIP"]','[]','[]','Personal use','PDF delivery within 5 minutes','Email support; refund before download','published',?,?)`)
     .run("product-a","product-a","Verified workbook","Engineering","Real downloadable workbook","2026-12-01T00:00:00Z","products/workbook.zip","2026-12-01T00:00:00Z","2026-12-01T00:00:00Z");
   seed.close();
 
@@ -53,6 +59,20 @@ test("Dia4AI cart is user-scoped, persists quantities and creates idempotent cur
     assert.equal(replay.id,order.id);
     assert.equal(replay.reused,true);
     assert.equal(shop.getShopCart("user-b").count,0);
+
+    assert.throws(() => shop.createShopProduct({slug:"incomplete-product",name:"",category:"",description:"",productType:"download",fulfillmentStatus:"ready",priceUsdCents:100,priceNprPaisa:10000,assetKey:"products/a.zip",status:"published"}), /Publication requirements missing/);
+    assert.ok(shop.attachShopPayment(order.id,"pidx-1"));
+    assert.equal(shop.attachShopPayment(order.id,"pidx-2"),undefined);
+
+    const stripeOrder = shop.createShopOrder("user-a","USD","stripe-attempt-1","product-a",1);
+    assert.ok(shop.attachShopStripeSession(stripeOrder.id,"cs_test_123"));
+    const fulfilled = shop.completeShopStripeOrder(stripeOrder.id,"cs_test_123",150);
+    assert.equal(fulfilled.status,"fulfilled");
+    const duplicateFulfilment = shop.completeShopStripeOrder(stripeOrder.id,"cs_test_123",150);
+    assert.equal(duplicateFulfilment.status,"fulfilled");
+    const grants = new DatabaseSync(database).prepare("SELECT COUNT(*) AS count FROM shop_download_grants WHERE order_item_id=?").get(stripeOrder.items[0].id);
+    assert.equal(grants.count,1);
+    assert.equal(shop.attachShopStripeSession(stripeOrder.id,"cs_test_456"),undefined);
   } finally {
     delete require.cache[modulePath];
     if(previous===undefined) delete process.env.SQLITE_DATA_FILE;

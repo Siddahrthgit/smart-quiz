@@ -27,7 +27,7 @@ router.post("/checkout",requireAuth,limiter,async(req,res)=>{
     body.set(`line_items[${index}][price_data][unit_amount]`,String(item.unit_amount_minor));
     body.set(`line_items[${index}][price_data][product_data][name]`,item.product_name_snapshot);
   });
-  const response=await fetch("https://api.stripe.com/v1/checkout/sessions",{method:"POST",headers:{Authorization:basicAuth(c.secret),"Content-Type":"application/x-www-form-urlencoded"},body,signal:AbortSignal.timeout(12000)});
+  const response=await fetch("https://api.stripe.com/v1/checkout/sessions",{method:"POST",headers:{Authorization:basicAuth(c.secret),"Content-Type":"application/x-www-form-urlencoded","Idempotency-Key":"dia4ai-shop-"+order.id},body,signal:AbortSignal.timeout(12000)});
   const payload=await response.json().catch(()=>({})) as any;
   if(!response.ok||typeof payload.id!=="string"||typeof payload.url!=="string")return res.status(502).json({message:"International checkout could not be started."});
   const saved=attachShopStripeSession(order.id,payload.id);if(!saved)return res.status(409).json({message:"Stripe session could not be reserved safely."});
