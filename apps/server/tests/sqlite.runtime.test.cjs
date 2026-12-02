@@ -75,7 +75,7 @@ test("SQLite runtime preserves store data and uses relational persistence", () =
   assert.ok(legacyEntitlement);
   assert.equal(payments.findKhaltiOrderForUser(legacyOrder.id, "u1").status, "completed");
   assert.equal(
-    Date.parse(legacyEntitlement.expiresAt) - Date.parse(renewedEntitlement.expiresAt),
+    Date.parse(legacyEntitlement.expiresAt) - Date.parse(legacy1500Entitlement.expiresAt),
     30 * 24 * 60 * 60 * 1000,
   );
 
