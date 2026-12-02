@@ -42,8 +42,8 @@ test("shared Gemini client skips unavailable models and tries the next Gemini fa
 
 test("legacy Gemini 2.5 Flash configuration resolves to the current stable model", () => {
   const { resolveGeminiModel } = require(servicePath);
-  assert.equal(resolveGeminiModel(undefined), "gemini-3.8-flash");
-  assert.equal(resolveGeminiModel("gemini-2.5-flash"), "gemini-3.8-flash");
+  assert.equal(resolveGeminiModel(undefined), "gemini-3.5-flash-lite");
+  assert.equal(resolveGeminiModel("gemini-2.5-flash"), "gemini-3.5-flash-lite");
   assert.equal(resolveGeminiModel("gemini-3.5-flash-lite"), "gemini-3.5-flash-lite");
 });
 
