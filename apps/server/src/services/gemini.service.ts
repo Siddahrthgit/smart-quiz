@@ -37,7 +37,7 @@ export class GeminiProviderError extends Error {
 const RETRYABLE_HTTP_STATUSES = new Set([429, 500, 502, 503, 504]);
 const MAX_RETRIES_PER_MODEL = 2;
 
-export function resolveGeminiModel(configured: string | undefined, fallback = "gemini-3.8-flash"): string {
+export function resolveGeminiModel(configured: string | undefined, fallback = "gemini-3.5-flash-lite"): string {
   const model = configured?.trim();
   return !model || model === "gemini-2.5-flash" ? fallback : model;
 }
@@ -176,7 +176,7 @@ export async function generateGeminiText(message: string): Promise<GeminiTextRes
   ].join(" ");
   const result = await generateGeminiContent({
     apiKey, primaryModel: researched ? webSearchModel : model,
-    fallbackModels: researched ? [] : ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"],
+    fallbackModels: researched ? [] : ["gemini-3.8-flash", "gemini-3.1-flash-lite"],
     timeoutMs: 45_000, logContext: "dia",
     requestBody: {
       systemInstruction: { parts: [{ text: systemPrompt }] },
