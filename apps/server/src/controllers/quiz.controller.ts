@@ -68,7 +68,7 @@ export const generateQuiz = async (req: Request, res: Response) => {
     const result = await generateGeminiContent({
       apiKey,
       primaryModel: model,
-      fallbackModels: ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"],
+      fallbackModels: ["gemini-3.8-flash", "gemini-3.1-flash-lite"],
       requestBody: {
         contents: [{ role: "user", parts: [{ text: prompt }] }],
         generationConfig: { maxOutputTokens: 7000, thinkingConfig: { thinkingLevel: "low" }, responseMimeType: "application/json" },
