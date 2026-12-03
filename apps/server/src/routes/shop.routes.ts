@@ -5,6 +5,7 @@ import {
   addShopCartItem,
   createShopOrder,
   getShopCart,
+  getPublishedShopProductBySlug,
   listPublishedShopProducts,
   removeShopCartItem,
   updateShopCartItem,
@@ -35,6 +36,15 @@ router.get("/products", (req, res) => {
   try {
     const category = typeof req.query.category === "string" ? req.query.category.slice(0, 80) : undefined;
     return res.json({ products: listPublishedShopProducts(category) });
+  } catch (error) { return unavailable(res,error); }
+});
+
+router.get("/products/:slug", (req, res) => {
+  const slug = String(req.params.slug || "");
+  if (!/^[a-z0-9][a-z0-9-]{2,80}$/.test(slug)) return res.status(400).json({ message: "Invalid product slug." });
+  try {
+    const product = getPublishedShopProductBySlug(slug);
+    return product ? res.json({ product }) : res.status(404).json({ message: "Published product not found." });
   } catch (error) { return unavailable(res,error); }
 });
 
