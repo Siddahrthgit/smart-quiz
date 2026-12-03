@@ -30,10 +30,8 @@ export const metadata: Metadata = {
     template: '%s | Dia4AI',
   },
   description: 'Explore AI apps and digital products for engineering, business, education, research, software and creative work. Plan custom solutions with Dia. One AI. Every Possibility.',
-  alternates: { canonical: '/' },
   openGraph: {
     type: 'website',
-    url: 'https://dia4ai.com/',
     siteName: 'Dia4AI',
     title: 'Dia4AI — AI Apps, Tools & Real Work',
     description: 'Explore AI apps and digital products for engineering, business, education, research, software and creative work. Plan custom solutions with Dia.',
