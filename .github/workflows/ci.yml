@@ -70,7 +70,16 @@ jobs:
           cat /tmp/iia-health.json
           grep -q '"ok":true' /tmp/iia-health.json
           docker exec iia-ci sh -lc 'command -v pdftoppm && command -v tesseract'
-          curl --fail --silent http://127.0.0.1:3000/ >/tmp/iia-home.html
+          HOME_READY=false
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:3000/ >/tmp/iia-home.html \
+              && grep -Fq "Explore Our Collection" /tmp/iia-home.html; then
+              HOME_READY=true
+              break
+            fi
+            sleep 2
+          done
+          test "$HOME_READY" = "true"
           echo "Home page smoke markers:"
           for marker in "What do you want" "Explore Our Collection" "Have an Idea? Build It." "Clear scope. Transparent pricing." "are you planning?" "Tell Dia the outcome." "NPR 500 / 30 days"; do
             grep -Fq "$marker" /tmp/iia-home.html || { echo "Missing home marker: $marker"; exit 1; }
