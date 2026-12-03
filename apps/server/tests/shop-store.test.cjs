@@ -41,6 +41,14 @@ test("Dia4AI cart is user-scoped, persists quantities and creates idempotent cur
   delete require.cache[modulePath];
   const shop = require(modulePath);
   try {
+    const publicProduct = shop.getPublishedShopProductBySlug("product-a");
+    assert.equal(publicProduct.slug,"product-a");
+    assert.equal(publicProduct.name,"Verified workbook");
+    assert.equal(publicProduct.category,"Engineering");
+    assert.equal(publicProduct.sampleAvailable,false);
+    assert.equal(publicProduct.productType,"download");
+    assert.equal(shop.getPublishedShopProductBySlug("missing-product"),undefined);
+
     const first = shop.addShopCartItem("user-a","product-a",2);
     assert.equal(first.count,2);
     assert.equal(first.subtotal.USD,300);
