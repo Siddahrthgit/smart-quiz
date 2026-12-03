@@ -138,6 +138,7 @@ export default function CommerceStore() {
           <p className="commerce-license">{product.licenseSummary}</p>
           {product.sampleAvailable?<span className="commerce-sample">Genuine sample available</span>:<span className="commerce-no-sample">Sample not published</span>}
           <div className="commerce-actions">
+            <Link href={'/products/'+product.slug} style={{fontSize:11,color:'#2056ff',textDecoration:'underline',alignSelf:'center'}}>View product details ↗</Link>
             <button type="button" disabled={busy===product.id} onClick={()=>mutateCart('/api/shop/cart/items','POST',{productId:product.id,quantity:1})}>{busy===product.id?'Adding…':'Add to cart'}</button><button type="button" onClick={()=>inspect(product.id)} disabled={Boolean(busy)}>Ask Dia to inspect</button>
             {product.productType==='license' && product.slug==='civil-qa-qc-workbench' ? <Link className="commerce-buy" href={'/app/products/'+product.slug}>Open app ↗</Link> : <button type="button" className="commerce-buy" disabled={!token||Boolean(busy)} onClick={()=>prepareOrder(product.id)}>{busy===product.id?'Opening…':'Buy now'}</button>}
           </div>
