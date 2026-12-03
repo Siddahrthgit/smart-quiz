@@ -29,11 +29,10 @@ async function getProduct(slug: string): Promise<PublicProduct | null> {
       apiOrigin + '/api/shop/products/' + encodeURIComponent(slug),
       { cache: 'no-store' }
     );
-    if (!response.ok) return null;
+    if (response.status === 404) return null;
+    if (!response.ok) throw new Error('Published product service returned HTTP ' + response.status);
     const payload = await response.json() as { product?: PublicProduct };
     return payload.product || null;
-  } catch {
-    return null;
   }
 }
 
