@@ -24,16 +24,14 @@ const siteUrl = 'https://dia4ai.com';
 
 async function getProduct(slug: string): Promise<PublicProduct | null> {
   const apiOrigin = (process.env.API_PROXY_TARGET || 'http://127.0.0.1:5000').replace(/\/$/, '');
-  try {
-    const response = await fetch(
-      apiOrigin + '/api/shop/products/' + encodeURIComponent(slug),
-      { cache: 'no-store' }
-    );
-    if (response.status === 404) return null;
-    if (!response.ok) throw new Error('Published product service returned HTTP ' + response.status);
-    const payload = await response.json() as { product?: PublicProduct };
-    return payload.product || null;
-  }
+  const response = await fetch(
+    apiOrigin + '/api/shop/products/' + encodeURIComponent(slug),
+    { cache: 'no-store' }
+  );
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error('Published product service returned HTTP ' + response.status);
+  const payload = await response.json() as { product?: PublicProduct };
+  return payload.product || null;
 }
 
 function formatPrice(minor: number, currency: 'NPR' | 'USD') {
