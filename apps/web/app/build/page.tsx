@@ -96,7 +96,7 @@ export default function BuildWithDiaPage() {
       <section className="build-hero"><p className="eyebrow">HAVE AN IDEA? BUILD IT.</p><h1>Start with your goal.<br/><em>Dia helps shape the plan.</em></h1><p>Describe what you want to achieve. Dia will help organize the scope, relevant catalogue options, questions, budget structure and next steps. Generate a first-draft plan quickly. This is planning only; no payment is taken here.</p></section>
       <div className="build-layout">
         <form className="build-form" onSubmit={createPlan}>
-          <div className="form-title"><span>01</span><div><b>Describe your project</b><small>Give Dia enough context to understand the outcome.</small></div></div>
+          <div className="form-title"><span>01</span><div><b>Start your app</b><small>Tell Dia what you want to build. It will turn the idea into a build specification.</small></div></div>
           <label htmlFor="goal">What do you want to accomplish? <i>Required</i></label>
           <textarea id="goal" required value={goal} onChange={e => setGoal(e.target.value)} maxLength={3000} rows={5} placeholder="Example: I need a complete tender document package for a small building project, including the required schedules and supporting documents."/>
           <label htmlFor="field">Which field is this for?</label>
@@ -104,13 +104,14 @@ export default function BuildWithDiaPage() {
           
           <label htmlFor="details">Anything else Dia should know? <small>Optional</small></label>
           <textarea id="details" value={details} onChange={e => setDetails(e.target.value)} maxLength={2000} rows={3} placeholder="Location, standards, audience, file formats, existing materials or constraints…"/>
-          <button type="submit" disabled={!goal.trim() || busy}>{busy ? 'Preparing your plan…' : 'Generate my first-draft plan ↗'}</button>
+          <button type="submit" disabled={!goal.trim() || busy}>{busy ? 'Dia is designing your build…' : 'Start building with Dia ↗'}</button>
           <p className="privacy-note">Your details are sent to Dia to prepare this response. Do not include passwords, payment-card details or other secrets.</p>
         </form>
         <aside className="build-aside"><p className="eyebrow">WHAT DIA SHOULD RETURN</p><ol><li><b>Goal and scope</b><span>What outcome is being requested and what is included.</span></li><li><b>Product and work list</b><span>Relevant catalogue items separated from custom work that needs a quote.</span></li><li><b>Budget and quote status</b><span>No price during exploration; identify quote-required work and unknowns.</span></li><li><b>Build, test and QA/QC roadmap</b><span>Requirements, design, development, testing, QA/QC checks and acceptance evidence.</span></li></ol><div className="notice">Dia must not invent availability, samples, fixed prices or delivery promises. Confirmed details come before payment.</div><Link href="/shop">Browse current catalogue ↗</Link></aside>
       </div>
       {error ? <p className="build-error" role="alert">{error}</p> : null}
-      {reply ? <section className="plan-result"><div className="eyebrow">YOUR PROJECT PLAN</div><h2>Dia's first assessment</h2><div className="plan-text">{reply}</div><div className="plan-actions"><button onClick={() => window.print()}>Print / save plan</button><Link href="/support">Ask about scope confirmation ↗</Link></div></section> : null}
+      <section className="builder-steps"><article><b>01</b><span>Understand</span><small>Requirements and outcome</small></article><article><b>02</b><span>Design</span><small>UX, workflow and architecture</small></article><article><b>03</b><span>Build</span><small>Implementation and integration</small></article><article><b>04</b><span>Test</span><small>Tests, QA/QC and acceptance</small></article></section>
+      {reply ? <section className="plan-result"><div className="eyebrow">BUILD SPECIFICATION</div><h2>Dia has shaped the first build</h2><div className="plan-text">{reply}</div><div className="plan-actions"><button onClick={() => window.print()}>Save build specification</button><Link href="/support">Confirm scope ↗</Link></div></section> : null}
       <footer className="build-footer"><Link href="/">← Back to Dia4AI</Link><span>Planning is not a quote or a confirmed order.</span></footer>
       <style jsx>{`
 :global(*){box-sizing:border-box}:global(body){margin:0;background:#f5f8ff;color:#102044;font-family:Inter,ui-sans-serif,system-ui,sans-serif}
