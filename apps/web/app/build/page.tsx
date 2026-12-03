@@ -5,7 +5,7 @@ import Link from 'next/link';
 
 type Answer = { reply?: string; message?: string };
 
-const fields = ['Business', 'Engineering & construction', 'Education & learning', 'Research & writing', 'Digital development', 'Creative work', 'Other'];
+const fields = ['Engineering', 'Business & Management', 'Education & Study', 'Research & Writing', 'Software & Digital Products', 'Design & Creative', 'Other'];
 
 const catalogueSnapshot = [
   'Study notes and learning documents — Study & learning — contents and sample availability must be confirmed',
@@ -17,17 +17,41 @@ const catalogueSnapshot = [
   'Research and thesis support — Research & writing — academic integrity boundaries apply',
   'Custom document preparation — Research & writing — source material and output format must be confirmed',
   'Website development — Digital development — features, hosting and integrations must be confirmed',
-  'AutoCAD drawing service — Engineering — dimensions, standards and review must be confirmed',
-  'Structural analysis support — Engineering — design basis and professional review must be confirmed',
-  'Tender, bidding and construction documents — Engineering — project inputs and required schedules must be confirmed',
-  'Complete project with drawings — Engineering — drawing list and technical review must be confirmed',
-  'Custom project dashboard — Digital development — data sources and functions must be confirmed',
-  'Application development — Digital development — platform, features and deployment must be confirmed',
+  'Civil QA/QC Workbench — Engineering — inspection, checklist, observation and QA/QC workflow',
+  'Structural Design Workbench — Engineering — structural inputs, calculations and review records',
+  'Geotechnical Engineering Workbench — Engineering — soil, foundation and geotechnical reporting workflow',
+  'Highway & Transportation Workbench — Engineering — road, traffic and pavement workflow',
+  'Water Resources & Hydraulics Workbench — Engineering — hydrology, hydraulics and drainage workflow',
+  'Surveying & Geomatics Workbench — Engineering — survey observations, coordinates and GIS workflow',
+  'Mechanical Design Workbench — Engineering — mechanical design and calculation workflow',
+  'Electrical Design Workbench — Engineering — load, circuit and equipment workflow',
+  'Software Engineering Workbench — Engineering — requirements, architecture and testing workflow',
+  'Renewable Energy & Solar Workbench — Engineering — solar sizing, layout and QA/QC workflow',
+  'Chemical & Process Engineering Workbench — Engineering — process and balance workflow',
+  'Industrial & Manufacturing Workbench — Engineering — production, quality and improvement workflow',
+  'Automotive Engineering Workbench — Engineering — vehicle systems and diagnostics workflow',
+  'Aerospace Engineering Workbench — Engineering — requirements and verification workflow',
+  'Petroleum & Mining Engineering Workbench — Engineering — field and production workflow',
+  'Agricultural Engineering Workbench — Engineering — irrigation and farm engineering workflow',
+  'Biomedical Engineering Workbench — Engineering — device requirements and verification workflow',
+  'Marine & Ocean Engineering Workbench — Engineering — marine design and documentation workflow',
+  'BIM, CAD & CAE Workbench — Engineering — model, drawing and coordination workflow',
+  'Business Planning Workbench — Business & Management — planning, research, budgets and execution',
+  'Tender & Proposal Workbench — Business & Management — requirements, compliance and submissions',
+  'Business Finance & Budget Workbench — Business & Management — budgets, costs and reporting',
+  'Study & Learning Workbench — Education & Study — notes, examples, practice and revision',
+  'Exam Preparation Workbench — Education & Study — syllabus, practice and revision',
+  'Research & Writing Workbench — Research & Writing — sources, evidence, outlines and drafting',
+  'Software Product Workbench — Software & Digital Products — product requirements through testing',
+  'Dashboard & Analytics Workbench — Software & Digital Products — KPIs, data and dashboards',
+  'Design & Creative Workbench — Design & Creative — briefs, concepts and delivery',
+  'Presentation Builder Workbench — Design & Creative — storyline, slides and review',
+  'Custom Application Build — Software & Digital Products — scoped custom app development',
 ].join('\\n');
 
 export default function BuildWithDiaPage() {
   const [goal, setGoal] = useState('');
-  const [field, setField] = useState('Engineering & construction');
+  const [field, setField] = useState('Engineering');
   const [details, setDetails] = useState('');
   const [reply, setReply] = useState('');
   const [error, setError] = useState('');
