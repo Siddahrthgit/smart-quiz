@@ -25,7 +25,7 @@ export default function HomePage() {
       <section className="hero">
         <div className="eyebrow"><i /> ONE PLACE TO TURN NEEDS INTO RESULTS</div>
         <h1>What do you want<br /><em>to get done?</em></h1>
-        <p className="intro">Start with a ready-made product or tell Dia what you want to achieve. See what is included, understand the cost, and agree on the plan before you pay.</p>
+        <p className="intro">Explore AI apps, tools and ready-made digital products for engineering, business, education, research, software and design, or tell Dia what you want to build. See what is included, understand the cost, and agree on the plan before you pay.</p>
         <div className="paths">
           <article className="path path-shop">
             <div className="path-top"><span className="path-icon">◇</span><span className="path-number">01 / READY-MADE</span></div>
@@ -41,6 +41,19 @@ export default function HomePage() {
           </article>
         </div>
         <div className="hero-note"><span>✦</span> Clear scope. Transparent pricing. Your decision before payment.</div>
+      </section>
+
+      <section className="collections" aria-labelledby="ai-apps-heading">
+        <div className="section-head"><div><div className="eyebrow">AI APPS FOR REAL WORK</div><h2 id="ai-apps-heading">Tools for <em>the work you do.</em></h2></div></div>
+        <p style={{maxWidth:'760px',color:'#aaa093',fontSize:'13px',lineHeight:1.8,margin:'-8px 0 24px'}}>Discover practical AI tools and apps for AI engineering, business operations, education and learning, research and writing, software development, data and analytics, presentations, automation and creative work.</p>
+        <div className="collection-grid">
+          {[
+            ['AI engineering tools','Engineering, BIM, CAD, QA/QC and project workflows'],
+            ['Business AI tools','Planning, tenders, finance, proposals and operations'],
+            ['Education & research AI','Study, exam preparation, research and writing'],
+            ['Software & creative AI','Apps, dashboards, coding, presentations and design'],
+          ].map(([title, detail], index) => <Link href="/shop" className="collection" key={title}><span>0{index + 1}</span><div><b>{title}</b><small>{detail}</small></div><i>↗</i></Link>)}
+        </div>
       </section>
 
       <section className="collections">
