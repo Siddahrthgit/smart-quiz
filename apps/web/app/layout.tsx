@@ -50,7 +50,6 @@ const organizationJsonLd = {
   '@type': 'Organization',
   name: 'Dia4AI',
   url: SITE_URL,
-  logo: `${SITE_URL}/icon`,
   description:
     'Unified AI platform and AI app shop for engineering, business, education, research, software and design.',
   brand: {
