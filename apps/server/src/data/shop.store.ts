@@ -140,6 +140,31 @@ function mapProduct(row: any) {
   };
 }
 
+export function getPublishedShopProductBySlug(slug: string) {
+  const db = openShopDatabase();
+  try {
+    const row = db.prepare("SELECT * FROM shop_products WHERE slug=? AND status='published'").get(slug);
+    if (!row) return undefined;
+    return {
+      slug: row.slug,
+      name: row.name,
+      category: row.category,
+      description: row.description,
+      productType: row.product_type,
+      fulfillmentStatus: row.fulfillment_status,
+      price: { USD: row.price_usd_cents, NPR: row.price_npr_paisa },
+      currencyUpdatedAt: row.currency_updated_at,
+      sampleAvailable: Boolean(row.sample_asset_key),
+      compatibility: parseJson(row.compatibility_json),
+      limitations: parseJson(row.limitations_json),
+      licenseSummary: row.license_summary,
+      formats: parseJson(row.formats_json),
+      deliveryTerms: row.delivery_terms,
+      supportRefundTerms: row.support_refund_terms,
+    };
+  } finally { db.close(); }
+}
+
 export function getPublishedShopProduct(productId: string) {
   const db = openShopDatabase();
   try {
