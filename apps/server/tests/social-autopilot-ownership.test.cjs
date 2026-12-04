@@ -14,16 +14,18 @@ test("Social Autopilot queues and lists posts only for their owner", async () =>
   delete require.cache[modulePath];
   try {
     const { enqueuePosts, listPosts } = require(modulePath);
-    const postA = await enqueuePosts("user-a", [{
-      platform: "facebook",
-      text: "Private post A",
-      scheduledAt: new Date(Date.now() + 60_000).toISOString(),
-    }]);
-    const postB = await enqueuePosts("user-b", [{
-      platform: "facebook",
-      text: "Private post B",
-      scheduledAt: new Date(Date.now() + 60_000).toISOString(),
-    }]);
+    const [[postA], [postB]] = await Promise.all([
+      enqueuePosts("user-a", [{
+        platform: "facebook",
+        text: "Private post A",
+        scheduledAt: new Date(Date.now() + 60_000).toISOString(),
+      }]),
+      enqueuePosts("user-b", [{
+        platform: "facebook",
+        text: "Private post B",
+        scheduledAt: new Date(Date.now() + 60_000).toISOString(),
+      }]),
+    ]);
 
     assert.equal(postA.length, 1);
     assert.equal(postB.length, 1);
