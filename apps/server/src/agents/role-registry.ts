@@ -6,7 +6,9 @@ export type IiaRoleId =
   | "security-engineer"
   | "qa-engineer"
   | "database-engineer"
-  | "release-manager";
+  | "release-manager"
+  | "agent-researcher"
+  | "agent-architect";
 
 export type IiaTaskType =
   | "general"
@@ -18,7 +20,8 @@ export type IiaTaskType =
   | "security"
   | "database"
   | "testing"
-  | "release";
+  | "release"
+  | "agent-research";
 
 export type IiaPermission =
   | "inspect"
@@ -111,6 +114,22 @@ export const IIA_ROLES: readonly IiaRole[] = [
     permissions: READ_ONLY,
     requiresHumanApprovalFor: ["merge", "production_deploy", "database_migration", "manage_secrets"],
   },
+  {
+    id: "agent-researcher",
+    name: "AI Agent Researcher",
+    mission: "Investigate real-world tasks, user pain points, workflows, tools, model capabilities and evidence-backed opportunities for new specialist agents.",
+    responsibilities: ["discover unmet needs", "research market and competing solutions", "identify reliable source evidence", "map tasks and workflows", "estimate feasibility and operating costs"],
+    permissions: READ_ONLY,
+    requiresHumanApprovalFor: [],
+  },
+  {
+    id: "agent-architect",
+    name: "AI Agent Architect",
+    mission: "Translate validated research into a safe, testable specialist-agent specification and staged implementation plan.",
+    responsibilities: ["define agent mission and boundaries", "specify model and tool requirements", "design inputs and outputs", "define quality benchmarks", "identify safety, privacy and cost controls"],
+    permissions: READ_ONLY,
+    requiresHumanApprovalFor: ["merge", "production_deploy", "database_migration", "manage_secrets"],
+  },
 ];
 
 const TASK_ROLES: Record<IiaTaskType, readonly IiaRoleId[]> = {
@@ -124,6 +143,7 @@ const TASK_ROLES: Record<IiaTaskType, readonly IiaRoleId[]> = {
   database: ["database-engineer", "security-engineer", "qa-engineer", "release-manager"],
   testing: ["qa-engineer", "system-auditor", "software-engineer"],
   release: ["release-manager", "devops-engineer", "security-engineer", "qa-engineer"],
+  "agent-research": ["agent-researcher", "agent-architect", "qa-engineer"],
 };
 
 const TASK_TYPES = new Set<IiaTaskType>(Object.keys(TASK_ROLES) as IiaTaskType[]);
