@@ -14,6 +14,7 @@ This adds the first production-safe control plane for autonomous publishing to t
 Set:
 
 SOCIAL_AUTOPILOT_ENABLED=true
+SOCIAL_AUTOPILOT_RUNNER_TOKEN=<a unique high-entropy server-side secret>
 
 Then configure the required server-side credentials:
 
@@ -24,12 +25,14 @@ META_PAGE_ID
 INSTAGRAM_USER_ID
 TIKTOK_ACCESS_TOKEN
 
-Never put these credentials in the browser, Git repository, or client-side environment.
+Never put these credentials or the runner token in the browser, Git repository, or client-side environment.
 
-The queue is stored at SOCIAL_DATA_DIR/social-autopilot.json. A scheduler or worker should call POST /api/social/run periodically. The endpoint is authenticated.
+The queue is stored at SOCIAL_DATA_DIR/social-autopilot.json. Each new post is tagged with the authenticated owner's user ID, and the user-facing list endpoint returns only that owner's posts. Legacy queue entries without an owner are intentionally excluded from user views and automated publishing; review or migrate them manually before enabling the worker.
+
+A trusted scheduler or worker calls POST /api/social/run with the x-social-runner-token header. Ordinary user JWTs cannot trigger the global publishing worker. Keep the runner token only in the scheduler's server-side secret store and rotate it if exposed.
 
 ## Important
 
 Autonomous publishing means the owner has explicitly authorized the connected accounts and the server publishes only queued content at the configured time. It does not bypass platform policies, rate limits, review requirements, or content restrictions.
 
-Before enabling production autopilot, verify each platform's app approval, account eligibility, token lifetime/refresh behavior, and media requirements.
+Before enabling production autopilot, verify each platform's app approval, account eligibility, token lifetime/refresh behavior, and media requirements. Keep SOCIAL_AUTOPILOT_ENABLED=false until those checks and tenant-isolation tests pass.
