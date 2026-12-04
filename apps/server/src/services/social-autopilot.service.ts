@@ -31,7 +31,7 @@ async function readQueue(): Promise<SocialPost[]> {
 async function writeQueue(posts: SocialPost[]) {
   await fs.mkdir(dataDir, { recursive: true });
   const temporaryFile = `${queueFile}.tmp`;
-  await fs.writeFile(temporaryFile, JSON.stringify(posts, null, 2), "utf8", { mode: 0o600 });
+  await fs.writeFile(temporaryFile, JSON.stringify(posts, null, 2), { encoding: "utf8", mode: 0o600 });
   await fs.rename(temporaryFile, queueFile);
 }
 
