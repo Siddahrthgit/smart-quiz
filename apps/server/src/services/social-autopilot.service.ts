@@ -17,6 +17,17 @@ export type SocialPost = {
 const dataDir = path.resolve(process.env.SOCIAL_DATA_DIR || path.join(process.cwd(), "data"));
 const queueFile = path.join(dataDir, "social-autopilot.json");
 
+// Serialize read-modify-write operations within this single server process.
+let queueLock: Promise<void> = Promise.resolve();
+async function withQueueLock<T>(operation: () => Promise<T>): Promise<T> {
+  const previous = queueLock;
+  let release!: () => void;
+  queueLock = new Promise<void>((resolve) => { release = resolve; });
+  await previous;
+  try { return await operation(); }
+  finally { release(); }
+}
+
 async function readQueue(): Promise<SocialPost[]> {
   try {
     const value: unknown = JSON.parse(await fs.readFile(queueFile, "utf8"));
@@ -55,15 +66,17 @@ export function getSocialStatus() {
 
 export async function enqueuePosts(userId: string, posts: Omit<SocialPost, "id" | "userId" | "status">[]) {
   if (!userId.trim()) throw new Error("A valid owner is required to enqueue social posts.");
-  const current = await readQueue();
-  const created = posts.map((post) => ({
-    ...post,
-    userId,
-    id: `social_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
-    status: "queued" as const,
-  }));
-  await writeQueue([...current, ...created]);
-  return created;
+  return withQueueLock(async () => {
+    const current = await readQueue();
+    const created = posts.map((post) => ({
+      ...post,
+      userId,
+      id: `social_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+      status: "queued" as const,
+    }));
+    await writeQueue([...current, ...created]);
+    return created;
+  });
 }
 
 export async function listPosts(userId: string) {
@@ -117,24 +130,26 @@ export async function publishPost(post: SocialPost) {
 
 export async function publishDuePosts() {
   if (process.env.SOCIAL_AUTOPILOT_ENABLED !== "true") return { attempted: 0, published: 0 };
-  const posts = await readQueue();
-  const now = Date.now();
-  let published = 0;
-  let attempted = 0;
-  for (const post of posts) {
-    // Legacy queue entries without an owner are intentionally not publishable.
-    if (!post.userId || post.status !== "queued" || new Date(post.scheduledAt).getTime() > now) continue;
-    attempted++;
-    try {
-      await publishPost(post);
-      post.status = "published";
-      post.error = undefined;
-      published++;
-    } catch (error) {
-      post.status = "failed";
-      post.error = error instanceof Error ? error.message : "Unknown publishing error";
+  return withQueueLock(async () => {
+    const posts = await readQueue();
+    const now = Date.now();
+    let published = 0;
+    let attempted = 0;
+    for (const post of posts) {
+      // Legacy queue entries without an owner are intentionally not publishable.
+      if (!post.userId || post.status !== "queued" || new Date(post.scheduledAt).getTime() > now) continue;
+      attempted++;
+      try {
+        await publishPost(post);
+        post.status = "published";
+        post.error = undefined;
+        published++;
+      } catch (error) {
+        post.status = "failed";
+        post.error = error instanceof Error ? error.message : "Unknown publishing error";
+      }
     }
-  }
-  await writeQueue(posts);
-  return { attempted, published };
+    await writeQueue(posts);
+    return { attempted, published };
+  });
 }
