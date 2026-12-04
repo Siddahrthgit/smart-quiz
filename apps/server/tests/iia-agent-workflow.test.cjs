@@ -37,3 +37,18 @@ test("independent QA prompt rejects unsupported claims of executed tests", () =>
   assert.match(prompt, /Do not assume any code was changed or any tests were run/);
   assert.match(prompt, /not proof of correctness or production readiness/);
 });
+
+test("agent research prompt requires evidence, feasibility, quality and cost analysis", () => {
+  const prompt = buildRolePrompt(
+    "agent-researcher",
+    "agent-research",
+    "Discover and design useful drawing agents",
+    "User research notes",
+    [],
+  );
+  assert.match(prompt, /AI Agent Researcher/);
+  assert.match(prompt, /evidence-backed problem/);
+  assert.match(prompt, /quality benchmark/);
+  assert.match(prompt, /operating-cost drivers/);
+  assert.match(prompt, /Separate sourced facts from hypotheses/);
+});
