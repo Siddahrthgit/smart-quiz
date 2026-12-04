@@ -9,6 +9,7 @@ const ADSENSE_PUBLISHER_ID = 'ca-pub-7982762771578832';
 export const metadata: Metadata = {
   title: 'Dia4AI — One AI. Every Possibility.',
   description: 'An affordable AI ecosystem: shop ready-made AI products, work with Dia as your everyday assistant, and customize workflows and create solutions around your needs.',
+  other: { 'google-adsense-account': 'ca-pub-7982762771578832' },
 };
 
 export default async function RootLayout({
