@@ -14,7 +14,7 @@ test("Social Autopilot queues and lists posts only for their owner", async () =>
   delete require.cache[modulePath];
   try {
     const { enqueuePosts, listPosts } = require(modulePath);
-    const [[postA], [postB]] = await Promise.all([
+    const [createdA, createdB] = await Promise.all([
       enqueuePosts("user-a", [{
         platform: "facebook",
         text: "Private post A",
@@ -26,11 +26,13 @@ test("Social Autopilot queues and lists posts only for their owner", async () =>
         scheduledAt: new Date(Date.now() + 60_000).toISOString(),
       }]),
     ]);
+    const [postA] = createdA;
+    const [postB] = createdB;
 
-    assert.equal(postA.length, 1);
-    assert.equal(postB.length, 1);
-    assert.equal(postA[0].userId, "user-a");
-    assert.equal(postB[0].userId, "user-b");
+    assert.equal(createdA.length, 1);
+    assert.equal(createdB.length, 1);
+    assert.equal(postA.userId, "user-a");
+    assert.equal(postB.userId, "user-b");
     assert.deepEqual((await listPosts("user-a")).map((post) => post.text), ["Private post A"]);
     assert.deepEqual((await listPosts("user-b")).map((post) => post.text), ["Private post B"]);
     assert.deepEqual(await listPosts("user-c"), []);
