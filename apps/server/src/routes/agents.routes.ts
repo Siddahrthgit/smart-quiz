@@ -21,7 +21,7 @@ router.post("/assign", requireAuth, (req, res) => {
   const taskType = req.body?.taskType;
   if (!isIiaTaskType(taskType)) return res.status(400).json({
     message: "Provide a supported taskType.",
-    allowedTaskTypes: ["general", "audit", "backend", "frontend", "ci", "deployment", "security", "database", "testing", "release"],
+    allowedTaskTypes: ["general", "audit", "backend", "frontend", "ci", "deployment", "security", "database", "testing", "release", "agent-research"],
   });
   const task = typeof req.body?.task === "string" ? req.body.task.trim() : "";
   if (!task || task.length > 4000) return res.status(400).json({
