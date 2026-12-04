@@ -5,6 +5,7 @@ export type SocialPlatform = "youtube" | "facebook" | "instagram" | "tiktok";
 
 export type SocialPost = {
   id: string;
+  userId: string;
   platform: SocialPlatform;
   text: string;
   mediaUrl?: string;
@@ -17,13 +18,21 @@ const dataDir = path.resolve(process.env.SOCIAL_DATA_DIR || path.join(process.cw
 const queueFile = path.join(dataDir, "social-autopilot.json");
 
 async function readQueue(): Promise<SocialPost[]> {
-  try { return JSON.parse(await fs.readFile(queueFile, "utf8")) as SocialPost[]; }
-  catch { return []; }
+  try {
+    const value: unknown = JSON.parse(await fs.readFile(queueFile, "utf8"));
+    return Array.isArray(value) ? value.filter((post): post is SocialPost =>
+      Boolean(post && typeof post === "object" && typeof (post as SocialPost).id === "string")
+    ) : [];
+  } catch {
+    return [];
+  }
 }
 
 async function writeQueue(posts: SocialPost[]) {
   await fs.mkdir(dataDir, { recursive: true });
-  await fs.writeFile(queueFile, JSON.stringify(posts, null, 2), "utf8");
+  const temporaryFile = `${queueFile}.tmp`;
+  await fs.writeFile(temporaryFile, JSON.stringify(posts, null, 2), "utf8", { mode: 0o600 });
+  await fs.rename(temporaryFile, queueFile);
 }
 
 function configured(platform: SocialPlatform): boolean {
@@ -44,10 +53,12 @@ export function getSocialStatus() {
   };
 }
 
-export async function enqueuePosts(posts: Omit<SocialPost, "id" | "status">[]) {
+export async function enqueuePosts(userId: string, posts: Omit<SocialPost, "id" | "userId" | "status">[]) {
+  if (!userId.trim()) throw new Error("A valid owner is required to enqueue social posts.");
   const current = await readQueue();
   const created = posts.map((post) => ({
     ...post,
+    userId,
     id: `social_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
     status: "queued" as const,
   }));
@@ -55,8 +66,9 @@ export async function enqueuePosts(posts: Omit<SocialPost, "id" | "status">[]) {
   return created;
 }
 
-export async function listPosts() {
-  return readQueue();
+export async function listPosts(userId: string) {
+  if (!userId.trim()) return [];
+  return (await readQueue()).filter((post) => post.userId === userId);
 }
 
 async function publishFacebook(post: SocialPost) {
@@ -91,7 +103,7 @@ async function publishTikTok(post: SocialPost) {
   if (!response.ok) throw new Error(`TikTok publish init failed: ${response.status}`);
 }
 
-async function publishYouTube(post: SocialPost) {
+async function publishYouTube(_post: SocialPost) {
   throw new Error("YouTube video publishing is enabled only after the resumable-upload adapter is configured.");
 }
 
@@ -110,7 +122,8 @@ export async function publishDuePosts() {
   let published = 0;
   let attempted = 0;
   for (const post of posts) {
-    if (post.status !== "queued" || new Date(post.scheduledAt).getTime() > now) continue;
+    // Legacy queue entries without an owner are intentionally not publishable.
+    if (!post.userId || post.status !== "queued" || new Date(post.scheduledAt).getTime() > now) continue;
     attempted++;
     try {
       await publishPost(post);
