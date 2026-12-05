@@ -72,7 +72,8 @@ Core entities: User, Workspace, Membership, Project, Product, Capability, Agent,
 ## Product and commercial principles
 
 - Affordability is a product requirement, not a claim of unlimited usage.
-- Keep the existing single unified Pro plan decision at NPR 500 per 30 days; do not introduce competing subscription tiers without a deliberate pricing decision.
+- Use the agreed app-access model: one app is free, and the ten-app bundle is USD 4.75. The free entry path is supported by advertising. Do not reintroduce the retired NPR 500 / 30-day Pro subscription as the main product pricing model.
+- Enforce app entitlements and ad eligibility on the server; show the exact included apps, limits, exclusions and price before checkout. Do not charge for planned or unavailable capabilities.
 - Support one-time purchases for clearly scoped Shop products where payment and delivery are automated and verified.
 - Show price, included usage, file/size limits, estimated compute use, delivery scope, and any extra charge before execution.
 - Use task budgets, quotas, fair-use controls, and usage alerts to prevent surprise bills and runaway agent loops.
@@ -154,8 +155,7 @@ Do not claim the full vision is live until:
 
 - Google Cloud, agentic architecture components: https://docs.cloud.google.com/architecture/choose-agentic-ai-architecture-components
 - OWASP, AI Agent Security Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html
-- OpenAI Agents API concepts (reference for durable sessions, events, sandbox execution and approvals; not a provider recommendation for Dia4AI): https://developers.openai.com/api/docs/guides/agents-api/overview
-- OpenAI sandbox agents (reference for separating orchestration/control plane from isolated execution plane; not a provider recommendation for Dia4AI): https://developers.openai.com/api/docs/guides/agents/sandboxes
+- Use provider-neutral engineering principles for durable sessions, events, isolated execution, and human approvals; implement model intelligence through Google Gemini only.
 
 ## Current implementation truth
 
