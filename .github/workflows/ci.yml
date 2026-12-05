@@ -187,7 +187,9 @@ jobs:
           UNCONFIGURED_KHALTI_STATUS=$(curl --silent --show-error -o /tmp/iia-khalti-unconfigured.json -w "%{http_code}" \
             -X POST http://127.0.0.1:3000/api/payments/khalti/initiate \
             -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' --data '{"planKey":"iia_unlimited"}')
-          test "$UNCONFIGURED_KHALTI_STATUS" = "503"
+          test "$UNCONFIGURED_KHALTI_STATUS" = "410"
+          grep -q 'LEGACY_PLAN_RETIRED' /tmp/iia-khalti-unconfigured.json
+          grep -q 'No payment has been initiated' /tmp/iia-khalti-unconfigured.json
 
           curl --fail --silent http://127.0.0.1:3000/api/payments/entitlement \
             -H "authorization: Bearer $TOKEN" >/tmp/iia-entitlement.json
