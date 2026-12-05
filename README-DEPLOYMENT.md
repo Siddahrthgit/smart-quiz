@@ -85,6 +85,8 @@ git pull --ff-only origin main
 docker compose config -q
 docker compose build app
 docker compose stop app
+app_stopped=true
+trap 'rc=$?; if [ "$app_stopped" = true ]; then docker compose up -d app || echo "WARNING: app restart failed; inspect the container before proceeding."; fi; exit "$rc"' EXIT
 
 # Bootstrap JSON only when this is a genuinely new installation.
 db_state="$(docker compose run --rm --no-deps app node -e "const fs=require('node:fs'); console.log(fs.existsSync('/app/data/iia.sqlite') ? 'EXISTS' : 'MISSING')")"
@@ -121,6 +123,8 @@ if [ "$schema_version" -lt 5 ]; then docker compose run --rm --no-deps app node 
 test "$(sqlite_version)" = "5"
 
 docker compose up -d app
+app_stopped=false
+trap - EXIT
 docker compose ps
 docker compose logs --tail=100 app
 curl -fsS http://127.0.0.1:3001/api/health
