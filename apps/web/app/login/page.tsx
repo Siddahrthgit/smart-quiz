@@ -26,7 +26,7 @@ export default function LoginPage() {
 
       window.sessionStorage.setItem('iia_token', payload.token);
       window.sessionStorage.setItem('iia_user', JSON.stringify(payload.user));
-      window.location.assign('/workspace');
+      window.location.assign('/app');
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : 'Unable to sign in. Please try again.');
     } finally {
