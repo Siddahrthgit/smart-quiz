@@ -47,11 +47,7 @@ export default async function RootLayout({
             window.gtag('config', '${GA_MEASUREMENT_ID}');
           `}
         </Script>
-        <Script
-          async
-          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_PUBLISHER_ID}`}
-          crossOrigin="anonymous"
-        />
+        <AdSenseLoader />
       </body>
     </html>
   );
