@@ -11,7 +11,7 @@ const navigation = [
   { icon: '⌂', label: 'Overview', href: '/app' },
   { icon: '▦', label: 'Explore collection', href: '/shop' },
   { icon: '✳', label: 'Build with Dia', href: '/build' },
-  { icon: '✦', label: 'Ask Dia', href: '/dia' },
+  { icon: '✦', label: 'Ask Dia', href: '/app#ask-dia' },
   { icon: '▤', label: 'Documents', href: '/workspace' },
   { icon: '◫', label: 'Learning', href: '/learn' },
   { icon: '▧', label: 'Business workspace', href: '/business/workspace' },
@@ -141,7 +141,7 @@ export default function Dia4AIWorkspace() {
         <Link href="/" className="dia-workspace-brand"><span>D</span><b>Dia4AI</b></Link>
         <p className="dia-workspace-eyebrow">YOUR UNIFIED AI WORKSPACE</p>
         <h1>One place for all your work.</h1>
-        <p>Sign in to open your projects, documents, learning tools and Dia assistant. Your account keeps your workspace private.</p>
+        <p>Sign in to open your projects, documents, learning tools and Dia assistant. Your account brings your projects, documents and tools together.</p>
         <Link href="/login" className="dia-primary-action">Sign in or create account <span>↗</span></Link>
         <Link href="/" className="dia-back-link">Return to Dia4AI home</Link>
       </section>
@@ -173,7 +173,7 @@ export default function Dia4AIWorkspace() {
           <div className="dia-hero-orbit" aria-hidden="true"><div className="dia-orbit-ring dia-ring-one"/><div className="dia-orbit-ring dia-ring-two"/><div className="dia-orbit-core">D<span>✦</span></div><i className="dia-orbit-dot dia-dot-one"/><i className="dia-orbit-dot dia-dot-two"/><i className="dia-orbit-dot dia-dot-three"/></div>
         </section>
 
-        <section className="dia-ask-panel">
+        <section id="ask-dia" className="dia-ask-panel">
           <div className="dia-ask-heading"><span className="dia-ask-icon">✦</span><div><h2>Ask Dia</h2><p>Your assistant is here while you work.</p></div><span className="dia-live-label">AI ASSISTANT</span></div>
           <form onSubmit={askDia} className="dia-ask-form"><textarea value={message} onChange={(event) => setMessage(event.target.value)} rows={2} maxLength={8000} placeholder="Describe a question, task or problem you want help with…" aria-label="Message Dia"/><div><small>For complex tasks, access and fair-use limits may apply.</small><button type="submit" disabled={busy || !message.trim()}>{busy ? 'Thinking…' : 'Send to Dia ↑'}</button></div></form>
           {error ? <p className="dia-inline-error" role="alert">{error}</p> : null}
@@ -207,7 +207,7 @@ export default function Dia4AIWorkspace() {
           <div className="dia-roadmap-grid">{integrationRoadmap.map((item) => <article key={item.title}><span>INTEGRATION REVIEW</span><h3>{item.title}</h3><p>{item.detail}</p></article>)}</div>
         </section>
 
-        <footer className="dia-workspace-footer"><span>Dia4AI · One AI. Every Possibility.</span><span>Only verified availability is offered for purchase.</span></footer>
+        <footer className="dia-workspace-footer"><span>Dia4AI · One AI. Every Possibility.</span><span>Purchasable listings must pass availability and delivery checks.</span></footer>
       </div>
 
       <style jsx global>{`
