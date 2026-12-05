@@ -37,6 +37,19 @@ test("SQLite runtime preserves store data and uses relational persistence", () =
   const store = require("../dist/data/store.js");
   assert.equal(store.findUserByEmail("U1@EXAMPLE.COM").id, "u1");
   assert.equal(store.getQuizById("q1").ownerUserId, "u1");
+
+  // Legacy snapshot writes must not cascade-delete records owned by the newer
+  // project/job control plane when they persist an unrelated quiz update.
+  const architecture = require("../dist/data/architecture.runtime.js");
+  const project = architecture.createProject({
+    userId: "u1",
+    workspaceId: "w1",
+    name: "Preservation check",
+    projectType: "engineering",
+    discipline: "civil",
+  });
+  assert.ok(project?.id);
+
   store.createQuiz({
     title: "Persisted",
     description: "SQLite",
@@ -44,6 +57,11 @@ test("SQLite runtime preserves store data and uses relational persistence", () =
     ownerUserId: "u1",
     sourceDocumentId: "",
   });
+  assert.equal(
+    architecture.getProject(project.id, "u1")?.id,
+    project.id,
+    "a legacy store write must preserve projects and their workspace/user parents",
+  );
 
   // Exercise the production SQLite payment path, not only the JSON test adapter.
   const paymentsModulePath = require.resolve("../dist/data/payments.store.js");
