@@ -11,6 +11,7 @@ const navigation = [
   { icon: '⌂', label: 'Overview', href: '/app' },
   { icon: '▦', label: 'Explore collection', href: '/shop' },
   { icon: '✳', label: 'Build with Dia', href: '/build' },
+  { icon: '◇', label: 'My Projects', href: '/projects' },
   { icon: '✦', label: 'Ask Dia', href: '/app#ask-dia' },
   { icon: '▤', label: 'Documents', href: '/workspace' },
   { icon: '◫', label: 'Learning', href: '/learn' },
