@@ -8,13 +8,11 @@ const articleSlugs = [
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
+  // Keep the sitemap focused on public information and editorial pages.
+  // Product catalogues and interactive workspaces are not editorial content.
   const publicPages = [
     '',
     '/about',
-    '/shop',
-    '/build',
-    '/services',
-    '/learn',
     '/insights',
     '/support',
     '/legal',
