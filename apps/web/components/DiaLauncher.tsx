@@ -2,14 +2,19 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useEffect, useState } from 'react';
 
 export default function DiaLauncher() {
   const pathname = usePathname();
+  const [destination, setDestination] = useState('/build');
+  useEffect(() => {
+    setDestination(window.sessionStorage.getItem('iia_token') ? '/app#ask-dia' : '/build');
+  }, []);
   if (pathname === '/dia') return null;
 
   return (
     <>
-      <Link className="dia-global-launcher" href="/dia" aria-label="Open Dia assistant">
+      <Link className="dia-global-launcher" href={destination} aria-label="Open Dia assistant">
         <span className="dia-launcher-mark">D</span>
         <span className="dia-launcher-copy"><b>Ask Dia</b><small>Your AI assistant</small></span>
         <span className="dia-launcher-spark" aria-hidden="true">✦</span>
