@@ -45,7 +45,7 @@ export default function HomePage() {
             <div className="pillar-top"><span className="pillar-icon">D</span><span className="pillar-number">03 / ONE INTEGRATED AI</span></div>
             <h2>One Integrated AI — Dia</h2>
             <p>One assistant connects agents, collection products, projects and workflows. Explain your goal and Dia helps find a solution or shape the work with you.</p>
-            <div className="pillar-actions"><Link className="action primary" href="/dia">Talk to Dia <span>↗</span></Link><Link className="build-link" href="/build">Have an Idea? Build It ↗</Link></div>
+            <div className="pillar-actions"><Link className="action primary" href="/dia">Talk to Dia <span>↗</span></Link><Link className="build-link" href="/build">Have an Idea? Build It. ↗</Link></div>
           </article>
         </div>
         <div className="hero-note"><span>✦</span> Clear scope. Transparent pricing. Your decision before payment.</div>
