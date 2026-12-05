@@ -39,7 +39,7 @@ const MAX_RETRIES_PER_MODEL = 2;
 
 export function resolveGeminiModel(configured: string | undefined, fallback = "gemini-3.5-flash-lite"): string {
   const model = configured?.trim();
-  return !model || model === "gemini-2.5-flash" ? fallback : model;
+  return !model || model === "gemini-2.5-flash" || model === "gemini-2.5-flash-lite" ? fallback : model;
 }
 const BASE_RETRY_DELAY_MS = 250;
 
@@ -160,7 +160,7 @@ export async function generateGeminiText(message: string): Promise<GeminiTextRes
   if (!apiKey) throw new GeminiProviderError("Dia's AI provider is not configured on the server yet.", { status: 503 });
   const model = resolveGeminiModel(process.env.GEMINI_MODEL);
   const researched = shouldUseGoogleSearch(message);
-  const webSearchModel = process.env.GEMINI_WEB_SEARCH_MODEL || "gemini-2.5-flash-lite";
+  const webSearchModel = resolveGeminiModel(process.env.GEMINI_WEB_SEARCH_MODEL, "gemini-3.8-flash");
   const systemPrompt = [
     "You are Dia, the practical AI assistant for Dia4AI.",
     "Start from the user's need, not from the product catalogue. Treat every message as a request to understand, solve, create, improve, research, plan, or explain something unless the user is clearly asking about Dia4AI itself.",
