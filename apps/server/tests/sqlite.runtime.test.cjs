@@ -29,6 +29,17 @@ test("SQLite runtime preserves store data and uses relational persistence", () =
   assert.equal(migration.status, 0, migration.stderr);
   assert.equal(fs.existsSync(sqliteFile), true);
 
+  // Bring the test database to the same schema level used by the application,
+  // including the project/job control-plane tables exercised below.
+  for (const script of ["migrate-sqlite-v2.cjs", "migrate-sqlite-v3.cjs", "migrate-sqlite-v4.cjs"]) {
+    const upgrade = spawnSync(process.execPath, [`scripts/${script}`], {
+      cwd: path.resolve(__dirname, ".."),
+      env: { ...process.env, DATA_FILE: dataFile, PAYMENTS_DATA_FILE: paymentsFile, SQLITE_DATA_FILE: sqliteFile },
+      encoding: "utf8",
+    });
+    assert.equal(upgrade.status, 0, upgrade.stderr);
+  }
+
   process.env.IIA_DATA_BACKEND = "sqlite";
   process.env.DATA_FILE = dataFile;
   process.env.PAYMENTS_DATA_FILE = paymentsFile;
