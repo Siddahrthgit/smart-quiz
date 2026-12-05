@@ -76,6 +76,10 @@ jobs:
             grep -Fq "$marker" /tmp/iia-home.html || { echo "Missing home marker: $marker"; exit 1; }
           done
 
+          curl --fail --silent --location http://127.0.0.1:3000/agents >/tmp/iia-agents.html
+          grep -Fq "Explore Our AI Agents." /tmp/iia-agents.html
+          grep -Fq "Agent capabilities" /tmp/iia-agents.html
+
           require_marker() {
             local file="$1"
             local marker="$2"
