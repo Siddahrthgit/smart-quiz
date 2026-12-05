@@ -87,6 +87,13 @@ jobs:
             fi
           }
 
+          # The signed-in workspace route and global Dia entry must render.
+          curl --fail --silent http://127.0.0.1:3000/app >/tmp/iia-app.html
+          require_marker /tmp/iia-app.html "Opening your Dia4AI workspace"
+          curl --fail --silent http://127.0.0.1:3000/projects >/tmp/iia-projects.html
+          require_marker /tmp/iia-projects.html "Opening your projects…"
+          require_marker /tmp/iia-home.html "Ask Dia"
+
           curl --fail --silent http://127.0.0.1:3000/shop >/tmp/iia-shop.html
           echo "Shop page smoke markers:"
           require_marker /tmp/iia-shop.html "Study notes and learning documents"
