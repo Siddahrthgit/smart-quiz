@@ -1,12 +1,10 @@
-import { Router, Request } from "express";
+import { Router } from "express";
 import rateLimit from "express-rate-limit";
 import { requireAuth } from "../middleware/auth.middleware";
 import { validateKhaltiLookup, type KhaltiLookupPayload } from "../payments/khalti-verification";
 import { resolveKhaltiApiBaseUrl } from "../payments/khalti-config";
 import {
-  attachKhaltiCheckout,
   completeKhaltiOrder,
-  createKhaltiOrder,
   findKhaltiOrderByPidx,
   findKhaltiOrderForUser,
   getUserEntitlement,
@@ -43,19 +41,6 @@ function getKhaltiConfig() {
   return { secretKey, apiBase };
 }
 
-function getPublicUrl() {
-  const publicUrl = (process.env.IIA_PUBLIC_URL || "https://dia4ai.com").replace(/\/+$/, "");
-  const parsed = new URL(publicUrl);
-  const localHost = ["localhost", "127.0.0.1", "[::1]"].includes(parsed.hostname);
-  if (parsed.username || parsed.password || parsed.search || parsed.hash) {
-    throw new Error("IIA_PUBLIC_URL must not contain credentials, query parameters or fragments.");
-  }
-  if (process.env.NODE_ENV === "production" && (parsed.protocol !== "https:" || localHost)) {
-    throw new Error("Production IIA_PUBLIC_URL must be a public HTTPS origin.");
-  }
-  if (parsed.protocol !== "https:" && !localHost) throw new Error("IIA_PUBLIC_URL must use HTTPS.");
-  return publicUrl;
-}
 
 async function lookupKhaltiPayment(pidx: string) {
   const config = getKhaltiConfig();
