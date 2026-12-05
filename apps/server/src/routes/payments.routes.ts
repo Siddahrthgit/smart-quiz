@@ -106,52 +106,14 @@ async function verifyAndFulfil(pidx: string) {
   return { result: "pending" as const, order };
 }
 
-router.post("/khalti/initiate", requireAuth, checkoutLimiter, async (req, res) => {
-  const user = (req as Request & { user?: { id?: string } }).user;
-  const userId = user?.id;
-  if (!userId) return res.status(401).json({ message: "Unauthorized" });
-  const config = getKhaltiConfig();
-  if (!config) return res.status(503).json({ message: "Khalti checkout is not configured. Add a server-side KHALTI_SECRET_KEY and valid KHALTI_API_BASE_URL." });
-
-  let publicUrl: string;
-  try { publicUrl = getPublicUrl(); }
-  catch { return res.status(500).json({ message: "IIA public HTTPS URL is not configured safely." }); }
-
-  const order = createKhaltiOrder(userId, PLAN_AMOUNT);
-  try {
-    const response = await fetch(`${config.apiBase}/epayment/initiate/`, {
-      method: "POST",
-      headers: { Authorization: `key ${config.secretKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        return_url: `${publicUrl}/api/payments/khalti/return`,
-        website_url: publicUrl,
-        amount: PLAN_AMOUNT,
-        purchase_order_id: order.purchaseOrderId,
-        purchase_order_name: PLAN_NAME,
-      }),
-      signal: AbortSignal.timeout(12000),
-    });
-    const payload = await response.json().catch(() => ({})) as { pidx?: string; payment_url?: string; detail?: string; error?: string };
-    let paymentUrl: URL | undefined;
-    try { if (typeof payload.payment_url === "string") paymentUrl = new URL(payload.payment_url); } catch { /* invalid provider URL */ }
-    if (!response.ok || typeof payload.pidx !== "string" || !payload.pidx.trim() || payload.pidx.length > 200 || !paymentUrl || paymentUrl.protocol !== "https:" || !["test-pay.khalti.com", "pay.khalti.com"].includes(paymentUrl.hostname)) {
-      markKhaltiOrderFailed(order.id);
-      console.error("Khalti initiation rejected", { status: response.status, detail: payload.detail || payload.error || "invalid response" });
-      return res.status(502).json({ message: "Khalti could not start checkout. Please retry." });
-    }
-    const saved = attachKhaltiCheckout(order.id, payload.pidx, paymentUrl.toString());
-    if (!saved) {
-      markKhaltiOrderFailed(order.id, true);
-      return res.status(500).json({ message: "Could not safely save the Khalti checkout reference." });
-    }
-    return res.json({ payment_url: saved.paymentUrl, order_id: saved.id, amount: saved.amount, currency: saved.currency });
-  } catch (error) {
-    markKhaltiOrderFailed(order.id);
-    console.error("Khalti initiation request failed", error instanceof Error ? error.message : "unknown error");
-    return res.status(502).json({ message: "Khalti checkout is temporarily unavailable. Please retry." });
-  }
+router.post("/khalti/initiate", requireAuth, checkoutLimiter, (_req, res) => {
+  return res.status(410).json({
+    code: "LEGACY_PLAN_RETIRED",
+    message: "This legacy IIA Pro checkout is retired. No payment has been initiated. App-specific access checkout is not yet available.",
+  });
 });
 
+/* Existing pending orders remain verifiable through the return and status routes. */
 router.get("/khalti/return", async (req, res) => {
   const pidx = typeof req.query.pidx === "string" ? req.query.pidx.slice(0, 200) : "";
   if (!pidx) return res.redirect(303, "/business/review?payment=invalid");
