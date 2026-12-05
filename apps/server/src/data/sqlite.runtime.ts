@@ -74,18 +74,62 @@ export function saveRuntimeStore(snapshot: RuntimeStoreSnapshot) {
   const db = openDatabase();
   try {
     db.exec("BEGIN IMMEDIATE");
-    db.exec("DELETE FROM attempts; DELETE FROM quizzes; DELETE FROM uploaded_documents; DELETE FROM spreadsheets; DELETE FROM workspace_memberships; DELETE FROM workspaces; DELETE FROM users;");
-    const insertUser = db.prepare("INSERT INTO users (id,name,email,password,created_at) VALUES (?,?,?,?,?)");
-    const insertDocument = db.prepare("INSERT INTO uploaded_documents (id,filename,original_name,mime_type,size,url,uploaded_at,extracted_text,pages_json,owner_user_id) VALUES (?,?,?,?,?,?,?,?,?,?)");
-    const insertQuiz = db.prepare("INSERT INTO quizzes (id,title,description,questions_json,owner_user_id,source_document_id,created_at) VALUES (?,?,?,?,?,?,?)");
-    const insertAttempt = db.prepare("INSERT INTO attempts (id,user_id,quiz_id,score,total_questions,percentage,passed,created_at) VALUES (?,?,?,?,?,?,?,?)");
-    const insertWorkspace = db.prepare("INSERT INTO workspaces (id,created_at) VALUES (?,?)");
-    const insertMembership = db.prepare("INSERT INTO workspace_memberships (id,user_id,workspace_id,role,created_at) VALUES (?,?,?,?,?)");
-    const insertSpreadsheet = db.prepare("INSERT INTO spreadsheets (id,name,owner_user_id,workspace_id,sheets_json,version,created_at,updated_at,deleted,versions_json) VALUES (?,?,?,?,?,?,?,?,?,?)");
+
+    // This snapshot is a compatibility adapter for the legacy in-memory store.
+    // Never clear parent tables here: projects, jobs, artifacts and other newer
+    // domain records reference users/workspaces and must survive legacy writes.
+    const insertUser = db.prepare(`
+      INSERT INTO users (id,name,email,password,created_at) VALUES (?,?,?,?,?)
+      ON CONFLICT(id) DO UPDATE SET
+        name=excluded.name,email=excluded.email,password=excluded.password,created_at=excluded.created_at
+    `);
+    const insertDocument = db.prepare(`
+      INSERT INTO uploaded_documents (id,filename,original_name,mime_type,size,url,uploaded_at,extracted_text,pages_json,owner_user_id)
+      VALUES (?,?,?,?,?,?,?,?,?,?)
+      ON CONFLICT(id) DO UPDATE SET
+        filename=excluded.filename,original_name=excluded.original_name,mime_type=excluded.mime_type,
+        size=excluded.size,url=excluded.url,uploaded_at=excluded.uploaded_at,
+        extracted_text=excluded.extracted_text,pages_json=excluded.pages_json,owner_user_id=excluded.owner_user_id
+    `);
+    const insertQuiz = db.prepare(`
+      INSERT INTO quizzes (id,title,description,questions_json,owner_user_id,source_document_id,created_at)
+      VALUES (?,?,?,?,?,?,?)
+      ON CONFLICT(id) DO UPDATE SET
+        title=excluded.title,description=excluded.description,questions_json=excluded.questions_json,
+        owner_user_id=excluded.owner_user_id,source_document_id=excluded.source_document_id,created_at=excluded.created_at
+    `);
+    const insertAttempt = db.prepare(`
+      INSERT INTO attempts (id,user_id,quiz_id,score,total_questions,percentage,passed,created_at)
+      VALUES (?,?,?,?,?,?,?,?)
+      ON CONFLICT(id) DO UPDATE SET
+        user_id=excluded.user_id,quiz_id=excluded.quiz_id,score=excluded.score,
+        total_questions=excluded.total_questions,percentage=excluded.percentage,
+        passed=excluded.passed,created_at=excluded.created_at
+    `);
+    const insertWorkspace = db.prepare(`
+      INSERT INTO workspaces (id,created_at) VALUES (?,?)
+      ON CONFLICT(id) DO NOTHING
+    `);
+    const insertMembership = db.prepare(`
+      INSERT INTO workspace_memberships (id,user_id,workspace_id,role,created_at)
+      VALUES (?,?,?,?,?)
+      ON CONFLICT(id) DO UPDATE SET
+        user_id=excluded.user_id,workspace_id=excluded.workspace_id,role=excluded.role,created_at=excluded.created_at
+    `);
+    const insertSpreadsheet = db.prepare(`
+      INSERT INTO spreadsheets (id,name,owner_user_id,workspace_id,sheets_json,version,created_at,updated_at,deleted,versions_json)
+      VALUES (?,?,?,?,?,?,?,?,?,?)
+      ON CONFLICT(id) DO UPDATE SET
+        name=excluded.name,owner_user_id=excluded.owner_user_id,workspace_id=excluded.workspace_id,
+        sheets_json=excluded.sheets_json,version=excluded.version,created_at=excluded.created_at,
+        updated_at=excluded.updated_at,deleted=excluded.deleted,versions_json=excluded.versions_json
+    `);
+
     for (const u of snapshot.users) insertUser.run(u.id,u.name,u.email,u.password,u.createdAt ?? null);
     for (const d of snapshot.uploadedDocuments) insertDocument.run(d.id,d.filename,d.originalName,d.mimeType,d.size,d.url,d.uploadedAt,d.extractedText ?? null,d.pages ? json(d.pages) : null,d.ownerUserId ?? null);
     for (const q of snapshot.quizzes) insertQuiz.run(q.id,q.title,q.description,json(q.questions ?? []),q.ownerUserId ?? null,(q.sourceDocumentId || null),q.createdAt ?? null);
     for (const a of snapshot.attempts) insertAttempt.run(a.id,a.userId,a.quizId,a.score,a.totalQuestions,a.percentage,a.passed ? 1 : 0,a.createdAt);
+
     const workspaceDates = new Map<string,string>();
     for (const m of snapshot.workspaceMemberships) workspaceDates.set(m.workspaceId,m.createdAt || new Date().toISOString());
     for (const s of snapshot.spreadsheets) workspaceDates.set(s.workspaceId,s.createdAt || new Date().toISOString());

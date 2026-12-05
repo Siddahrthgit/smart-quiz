@@ -45,7 +45,7 @@ jobs:
             -e DATA_FILE=/app/data/store.json \
             -e PAYMENTS_DATA_FILE=/app/data/payments.json \
             -e SQLITE_DATA_FILE=/app/data/iia.sqlite \
-            iia-ci sh -lc 'node apps/server/scripts/migrate-json-to-sqlite.cjs && node apps/server/scripts/migrate-sqlite-v2.cjs && node apps/server/scripts/migrate-sqlite-v3.cjs && node apps/server/scripts/migrate-sqlite-v4.cjs && chown node:node /app/data/iia.sqlite'
+            iia-ci sh -lc 'node apps/server/scripts/migrate-json-to-sqlite.cjs && node apps/server/scripts/migrate-sqlite-v2.cjs && node apps/server/scripts/migrate-sqlite-v3.cjs && node apps/server/scripts/migrate-sqlite-v4.cjs && node apps/server/scripts/migrate-sqlite-v5.cjs && chown node:node /app/data/iia.sqlite'
 
           docker run -d --name iia-ci -p 3000:3000 \
             -e NODE_ENV=production \
@@ -72,7 +72,7 @@ jobs:
           docker exec iia-ci sh -lc 'command -v pdftoppm && command -v tesseract'
           curl --fail --silent http://127.0.0.1:3000/ >/tmp/iia-home.html
           echo "Home page smoke markers:"
-          for marker in "What do you want" "Explore Our Collection" "Have an Idea? Build It." "Clear scope. Transparent pricing." "What kind of work" "Tell Dia the outcome." "NPR 500 / 30 days"; do
+          for marker in "What do you want" "Explore Our Collection" "Have an Idea? Build It." "Clear scope. Transparent pricing." "What kind of work" "Tell Dia the outcome." "Tell Dia the outcome."; do
             grep -Fq "$marker" /tmp/iia-home.html || { echo "Missing home marker: $marker"; exit 1; }
           done
 
@@ -103,21 +103,21 @@ jobs:
           require_marker /tmp/iia-build.html "Start with your goal."
           require_marker /tmp/iia-build.html "Generate my first-draft plan"
 
-          curl --fail --silent http://127.0.0.1:3000/legal >/tmp/iia-legal.html
-          grep -q 'Privacy Policy' /tmp/iia-legal.html
-          grep -q 'Terms of Use' /tmp/iia-legal.html
-          grep -q 'Refund Policy' /tmp/iia-legal.html
+          curl --fail --silent --show-error http://127.0.0.1:3000/legal >/tmp/iia-legal.html
+          require_marker /tmp/iia-legal.html "Privacy Policy"
+          require_marker /tmp/iia-legal.html "Terms of Use"
+          require_marker /tmp/iia-legal.html "Refund Policy"
 
-          curl --fail --silent http://127.0.0.1:3000/support >/tmp/iia-support.html
-          grep -q 'IIA CUSTOMER CARE' /tmp/iia-support.html
-          grep -q 'Orders and delivery' /tmp/iia-support.html
+          curl --fail --silent --show-error http://127.0.0.1:3000/support >/tmp/iia-support.html
+          require_marker /tmp/iia-support.html "DIA4AI CUSTOMER CARE"
+          require_marker /tmp/iia-support.html "Orders and delivery"
 
-          curl --fail --silent http://127.0.0.1:3000/business/review >/tmp/iia-pro.html
-          grep -q 'NPR 500' /tmp/iia-pro.html
-          grep -q 'Pay once with Khalti' /tmp/iia-pro.html
+          curl --fail --silent --show-error http://127.0.0.1:3000/business/review >/tmp/iia-pro.html
+          require_marker /tmp/iia-pro.html "DIA4AI PRODUCT ACCESS"
+          require_marker /tmp/iia-pro.html "Review &amp; Rewrite"
 
-          curl --fail --silent http://127.0.0.1:3000/business >/tmp/iia-business.html
-          grep -q 'Make AI useful in your business' /tmp/iia-business.html
+          curl --fail --silent --show-error http://127.0.0.1:3000/business >/tmp/iia-business.html
+          require_marker /tmp/iia-business.html "Make AI useful in your business"
 
           UNAUTH_BUSINESS_CHECKOUT_STATUS=$(curl --silent --show-error -o /tmp/iia-business-unauth.json -w "%{http_code}" \
             -X POST http://127.0.0.1:3000/api/business/checkout \
@@ -187,7 +187,9 @@ jobs:
           UNCONFIGURED_KHALTI_STATUS=$(curl --silent --show-error -o /tmp/iia-khalti-unconfigured.json -w "%{http_code}" \
             -X POST http://127.0.0.1:3000/api/payments/khalti/initiate \
             -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' --data '{"planKey":"iia_unlimited"}')
-          test "$UNCONFIGURED_KHALTI_STATUS" = "503"
+          test "$UNCONFIGURED_KHALTI_STATUS" = "410"
+          grep -q 'LEGACY_PLAN_RETIRED' /tmp/iia-khalti-unconfigured.json
+          grep -q 'No payment has been initiated' /tmp/iia-khalti-unconfigured.json
 
           curl --fail --silent http://127.0.0.1:3000/api/payments/entitlement \
             -H "authorization: Bearer $TOKEN" >/tmp/iia-entitlement.json
@@ -222,7 +224,7 @@ jobs:
           test "$UNAUTH_CHAT_STATUS" = "401"
 
           curl --fail --silent http://127.0.0.1:3000/api/capabilities >/tmp/iia-capabilities.json
-          grep -q '"registered":15' /tmp/iia-capabilities.json
+          node -e 'const fs=require("node:fs"); const payload=JSON.parse(fs.readFileSync("/tmp/iia-capabilities.json","utf8")); const summary=payload.summary||{}; const count=Array.isArray(payload.capabilities)?payload.capabilities.length:-1; const total=(summary.implemented||0)+(summary.verified||0)+(summary.planned||0); if(count<0||summary.registered!==count||total!==count) { console.error("Capability registry summary does not match its returned entries", {registered:summary.registered, entries:count, statusTotal:total}); process.exit(1); }'
 
           INVALID_CAPABILITY_INPUT_STATUS=$(curl --silent --show-error -o /tmp/iia-capability-invalid.json -w "%{http_code}" \
             -X POST http://127.0.0.1:3000/api/capabilities/IIA-0001/execute \

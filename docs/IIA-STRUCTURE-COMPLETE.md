@@ -209,12 +209,12 @@ Before execution, IIA evaluates:
 - input validation
 - execution limits
 
-Pro:
+Commercial access model (current product direction):
 
-- NPR 500
-- 30-day entitlement
-- one IIA Pro plan
-- fair-use, safety and provider-availability limits
+- Dia Pro is planned at NPR 500 for 30 days for Product Guide, Product Builder and Best Suggestion, subject to fair-use and provider availability.
+- Individual downloadable products are intended to be priced affordably, generally around USD 1–2 with NPR/USD display.
+- Custom work requires a defined scope and quote before payment.
+- Only released, verified products and capabilities may be sold; planned items must not be represented as ready.
 
 The price does not imply unlimited physical compute or guaranteed provider availability.
 

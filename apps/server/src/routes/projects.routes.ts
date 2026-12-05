@@ -52,11 +52,19 @@ router.get("/artifacts/:artifactId/download",(req,res)=>{
   const uid=userId(req);if(!uid)return res.status(401).json({message:"Unauthorized"});
   const artifact=getArtifact(req.params.artifactId,uid);
   if(!artifact || typeof artifact.storage_path!=="string")return res.status(404).json({message:"Artifact file not found."});
+  if (artifact.verification_status !== "verified") {
+    return res.status(409).json({message:"Artifact is not verified and cannot be downloaded."});
+  }
   const root=path.resolve(process.env.UPLOADS_DIR || path.join(process.cwd(),"uploads"));
   const file=path.resolve(artifact.storage_path);
   if(file!==root && !file.startsWith(root + path.sep))return res.status(403).json({message:"Artifact storage path is invalid."});
   if(!fs.existsSync(file))return res.status(404).json({message:"Artifact file not found."});
-  return res.download(file,artifact.name);
+  // Resolve symlinks before sending: a path lexically inside uploads must not
+  // be able to point outside the uploads root.
+  const realRoot=fs.realpathSync(root);
+  const realFile=fs.realpathSync(file);
+  if(realFile!==realRoot && !realFile.startsWith(realRoot + path.sep))return res.status(403).json({message:"Artifact storage path is invalid."});
+  return res.download(realFile,artifact.name);
 });
 
 router.get("/:id/context",(req,res)=>{

@@ -29,6 +29,17 @@ test("SQLite runtime preserves store data and uses relational persistence", () =
   assert.equal(migration.status, 0, migration.stderr);
   assert.equal(fs.existsSync(sqliteFile), true);
 
+  // Bring the test database to the same schema level used by the application,
+  // including the project/job control-plane tables exercised below.
+  for (const script of ["migrate-sqlite-v2.cjs", "migrate-sqlite-v3.cjs", "migrate-sqlite-v4.cjs", "migrate-sqlite-v5.cjs"]) {
+    const upgrade = spawnSync(process.execPath, [`scripts/${script}`], {
+      cwd: path.resolve(__dirname, ".."),
+      env: { ...process.env, DATA_FILE: dataFile, PAYMENTS_DATA_FILE: paymentsFile, SQLITE_DATA_FILE: sqliteFile },
+      encoding: "utf8",
+    });
+    assert.equal(upgrade.status, 0, upgrade.stderr);
+  }
+
   process.env.IIA_DATA_BACKEND = "sqlite";
   process.env.DATA_FILE = dataFile;
   process.env.PAYMENTS_DATA_FILE = paymentsFile;
@@ -37,6 +48,19 @@ test("SQLite runtime preserves store data and uses relational persistence", () =
   const store = require("../dist/data/store.js");
   assert.equal(store.findUserByEmail("U1@EXAMPLE.COM").id, "u1");
   assert.equal(store.getQuizById("q1").ownerUserId, "u1");
+
+  // Legacy snapshot writes must not cascade-delete records owned by the newer
+  // project/job control plane when they persist an unrelated quiz update.
+  const architecture = require("../dist/data/architecture.runtime.js");
+  const project = architecture.createProject({
+    userId: "u1",
+    workspaceId: "w1",
+    name: "Preservation check",
+    projectType: "engineering",
+    discipline: "civil",
+  });
+  assert.ok(project?.id);
+
   store.createQuiz({
     title: "Persisted",
     description: "SQLite",
@@ -44,6 +68,53 @@ test("SQLite runtime preserves store data and uses relational persistence", () =
     ownerUserId: "u1",
     sourceDocumentId: "",
   });
+  assert.equal(
+    architecture.getProject(project.id, "u1")?.id,
+    project.id,
+    "a legacy store write must preserve projects and their workspace/user parents",
+  );
+
+  // Artifact downloads are allowed only after the stored bytes pass SHA-256
+  // and size verification; a changed file must never be marked verified.
+  const { createHash } = require("node:crypto");
+  const artifactFile = path.join(dir, "verified-artifact.txt");
+  const artifactBytes = Buffer.from("verified output");
+  fs.writeFileSync(artifactFile, artifactBytes);
+  const artifact = architecture.createArtifact({
+    userId: "u1",
+    workspaceId: "w1",
+    projectId: project.id,
+    kind: "test",
+    name: "verified-artifact.txt",
+    mimeType: "text/plain",
+    storagePath: artifactFile,
+    contentSha256: createHash("sha256").update(artifactBytes).digest("hex"),
+    sizeBytes: artifactBytes.length,
+  });
+  assert.equal(artifact.verification_status, "unverified");
+  const verifiedArtifact = architecture.verifyArtifact(artifact.id, "u1", "verified");
+  assert.equal(verifiedArtifact.verification_status, "verified");
+
+  const tamperedFile = path.join(dir, "tampered-artifact.txt");
+  fs.writeFileSync(tamperedFile, "original");
+  const tamperedBytes = Buffer.from("original");
+  const tamperedArtifact = architecture.createArtifact({
+    userId: "u1",
+    workspaceId: "w1",
+    projectId: project.id,
+    kind: "test",
+    name: "tampered-artifact.txt",
+    mimeType: "text/plain",
+    storagePath: tamperedFile,
+    contentSha256: createHash("sha256").update(tamperedBytes).digest("hex"),
+    sizeBytes: tamperedBytes.length,
+  });
+  fs.writeFileSync(tamperedFile, "changed");
+  assert.throws(
+    () => architecture.verifyArtifact(tamperedArtifact.id, "u1", "verified"),
+    /content hash verification failed/,
+  );
+  assert.equal(architecture.getArtifact(tamperedArtifact.id, "u1").verification_status, "unverified");
 
   // Exercise the production SQLite payment path, not only the JSON test adapter.
   const paymentsModulePath = require.resolve("../dist/data/payments.store.js");
@@ -83,6 +154,36 @@ test("SQLite runtime preserves store data and uses relational persistence", () =
   const reloadedPayments = require(paymentsModulePath);
   assert.equal(reloadedPayments.getUserEntitlement("u1").expiresAt, legacyEntitlement.expiresAt);
   assert.equal(reloadedPayments.findKhaltiOrderForUser(firstOrder.id, "u1").status, "completed");
+
+  // Expired workers are reclaimed, and fencing prevents a stale worker from completing.
+  const leaseJob = architecture.createJob({
+    userId: "u1",
+    workspaceId: "w1",
+    projectId: project.id,
+    capabilityId: "IIA-0001",
+    input: { message: "lease recovery test" },
+  });
+  const firstClaim = architecture.claimNextJob("worker-one", 15);
+  assert.equal(firstClaim.id, leaseJob.id);
+  assert.ok(firstClaim.claim_token);
+  const leaseDb = new (require("node:sqlite").DatabaseSync)(sqliteFile);
+  leaseDb.prepare("UPDATE jobs SET lease_expires_at=? WHERE id=?")
+    .run(new Date(Date.now() - 1000).toISOString(), leaseJob.id);
+  leaseDb.close();
+
+  const secondClaim = architecture.claimNextJob("worker-two", 15);
+  assert.equal(secondClaim.id, leaseJob.id);
+  assert.notEqual(secondClaim.claim_token, firstClaim.claim_token);
+  assert.equal(
+    architecture.renewJobLease(leaseJob.id, "u1", "worker-one", firstClaim.claim_token, 15),
+    false,
+  );
+  assert.equal(
+    architecture.completeJob(leaseJob.id, "u1", undefined, firstClaim.claim_token),
+    undefined,
+  );
+  const completedLeaseJob = architecture.completeJob(leaseJob.id, "u1", undefined, secondClaim.claim_token);
+  assert.equal(completedLeaseJob.status, "completed");
 
   const check = spawnSync(process.execPath, ["-e", `
     const { DatabaseSync } = require("node:sqlite");

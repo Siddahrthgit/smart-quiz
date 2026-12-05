@@ -1,7 +1,7 @@
+import "dotenv/config";
 import express from "express";
 import rateLimit from "express-rate-limit";
 import cors from "cors";
-import dotenv from "dotenv";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -28,7 +28,6 @@ import { analyticsMiddleware } from "./analytics/analytics.middleware";
 import { requireAuth } from "./middleware/auth.middleware";
 import { IIA_PRO_AMOUNT } from "./data/payments.store";
 
-dotenv.config();
 
 const isProduction = process.env.NODE_ENV === "production";
 const jwtSecret = process.env.JWT_SECRET;

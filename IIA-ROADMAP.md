@@ -8,19 +8,19 @@ Turn this repository into one self-hostable AI assistant named **IIA**, with one
 
 The current repository is materially beyond the original minimal starter, but it is not yet a complete autonomous engineering agent or production-certified platform. See the evidence-based [IIA Architecture Baseline](docs/IIA-ARCHITECTURE-BASELINE.md) for the full status matrix and acceptance gates.
 
-- The API store in `apps/server/src/data/store.ts` persists JSON snapshots to `DATA_FILE` using a temporary file and rename. This survives restarts when its volume is mounted, but is not transactional and is not safe for concurrent multi-process writes. SQLite migration, constraints, migrations, backup and restore remain required before multi-user scale.
+- SQLite is the configured production persistence backend for the current deployment. Project/job/artifact/payment operations have targeted SQLite paths; the legacy user/quiz/document/spreadsheet compatibility store still performs snapshot-style writes and remains a concurrency/lost-update risk. Continue migrating those domains to targeted transactional repositories.
 - PDF upload, text extraction, page-aware content and OCR foundations exist. Semantic retrieval, robust chunking, complete citation validation and broader hostile-file testing remain incomplete.
 - Chat and Dia now use the shared server-side Gemini HTTP adapter in `apps/server/src/services/gemini.service.ts`. Route-specific prompt and response handling remains separate, but the provider transport is consolidated and has mocked fallback/error tests.
-- A capability registry and allowlisted executor are integrated: 11 registered entries, 1 implemented handler (`IIA-0001`) and 10 planned in the audited main branch. A registry entry or catalogue listing is not proof of an executable feature.
+- The current integration branch has 20 registered capability definitions, 10 marked implemented and 10 planned. The allowlisted executor and tests cover the implemented handlers, but `implemented` does not mean independently verified or production-ready. A registry entry or catalogue listing is not proof of a complete deliverable.
 - Authentication, business/learn/workplace pages, spreadsheet persistence, Khalti lookup-based 30-day entitlement fulfilment, Stripe checkout scaffolding, Docker deployment, named data volumes and CI workflows exist. Their presence does not establish complete tenant isolation, full payment lifecycle, engineering drawing generation or end-to-end production readiness.
-- The capability execution engine and shared Gemini service are now integrated into main. The executor currently exposes only the general conversation handler; it is not yet a multi-tool autonomous agent. The controlled engineering-agent proposal remains unverified, and CAD/BIM/drawing workflows must stay marked planned until actual deliverables and acceptance tests exist.
+- The capability execution engine, shared Gemini service, specialist handlers, durable job control plane and SQLite migrations are present on the integration branch. This is still a bounded agent foundation, not an unrestricted autonomous agent. CAD/BIM/drawing workflows must stay clearly limited until actual deliverables, deterministic checks and qualified review pass acceptance tests.
 
 These are the current known gaps. Do not describe the data store as in-memory, or claim that there is no Gemini request path; those statements applied to an earlier repository snapshot.
 
 ## Target experience
 
 1. **Chat:** streaming-ready conversation UI with clear error states.
-2. **Gemini-first model layer:** Google Gemini is the default provider. Keep model calls behind a provider interface so a provider can be changed later without rewriting the app; do not add OpenAI by default.
+2. **Gemini-only model layer:** Google Gemini is the sole enabled model provider. Route specialist tasks to the appropriate Gemini model through one server-side Gemini adapter. Do not add OpenAI, Copilot, Anthropic, or paid helper providers to Dia4AI.
 3. **PDF knowledge:** upload a PDF, validate its actual signature, extract text, chunk it, retrieve relevant passages, and answer using those passages with page/source references. If extraction returns no usable text, tell the user instead of pretending the file was read.
 4. **Research:** add web search only through an explicit, rate-limited tool with source URLs and retrieval timestamps. Do not claim live browsing if the tool is unavailable.
 5. **Agent orchestration:** define typed tools with input schemas, timeouts, bounded retries, per-request budgets, and audit logs. The model may request tools; the server validates and executes them. Never run arbitrary shell/code from a model in the API process.
@@ -32,7 +32,7 @@ These are the current known gaps. Do not describe the data store as in-memory, o
 
 - `apps/web`: Next.js interface; same-origin calls to `/api/*`.
 - `apps/server`: Express API, auth, orchestration, tool permissions, file processing, persistence.
-- `apps/server/src/ai/providers`: provider interface and Gemini adapter.
+- `apps/server/src/ai`: shared server-side Gemini adapter, model selection and bounded fallback policy.
 - `apps/server/src/ai/agent`: task planner/runner and typed tool registry.
 - `apps/server/src/knowledge`: PDF validation, extraction, chunking, retrieval, source references.
 - `apps/server/src/db`: repository interfaces and migrations.

@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
-import { claimNextJob, completeJob, createArtifact, failJob, verifyArtifact } from "../data/architecture.runtime";
+import { claimNextJob, completeJob, createArtifact, failJob, renewJobLease, verifyArtifact } from "../data/architecture.runtime";
 import { generateGeminiText } from "../services/gemini.service";
-import { buildBookPrompt, buildEngineeringPrompt, validateCapabilityInput } from "../capabilities/executor";
+import { buildBookPrompt, buildEngineeringPrompt, buildSpecialistPrompt, validateCapabilityInput } from "../capabilities/executor";
 import { claimDueSchedules } from "../data/scheduler.runtime";
 import { executeIiaRoleWorkflow } from "../agents/role-workflow";
 import { publishDuePosts } from "../services/social-autopilot.service";
@@ -19,12 +19,24 @@ function outputDir() {
 }
 
 async function execute(job: any) {
-  if (!["IIA-0001", "IIA-0012", "IIA-0013", "IIA-0014", "IIA-0015", "IIA-0090"].includes(job.capability_id)) {
-    failJob(job.id, job.user_id, "CAPABILITY_UNAVAILABLE", "The requested capability has no worker handler.", false);
-    return;
-  }
+  const leaseSeconds=Math.max(15,Math.min(300,Math.floor(Number(process.env.IIA_JOB_LEASE_SECONDS||60)||60)));
+  let leaseLost=false;
+  const heartbeat=setInterval(()=>{
+    try {
+      if(!renewJobLease(job.id,job.user_id,workerId,job.claim_token,leaseSeconds)) leaseLost=true;
+    } catch(error) {
+      leaseLost=true;
+      console.error("IIA job lease renewal failed",error instanceof Error?error.message:"unknown error");
+    }
+  },Math.max(5000,Math.floor(leaseSeconds*1000/3)));
+  heartbeat.unref?.();
 
   try {
+    if (!["IIA-0001", "IIA-0012", "IIA-0013", "IIA-0014", "IIA-0015", "IIA-0016", "IIA-0017", "IIA-0018", "IIA-0019", "IIA-0020", "IIA-0090"].includes(job.capability_id)) {
+      failJob(job.id, job.user_id, "CAPABILITY_UNAVAILABLE", "The requested capability has no worker handler.", false, job.claim_token);
+      return;
+    }
+
     const input = job.input || {};
     const contextText = Array.isArray(input.projectContext) ? input.projectContext.map((x:any) => `[${x.kind}] ${x.title}: ${x.content}`).join("\n") : "";
     let prompt = contextText ? `Project context:\n${contextText}\n\nUser task:\n${String(input.message || "")}` : String(input.message || "");
@@ -33,9 +45,13 @@ async function execute(job: any) {
     if (job.capability_id === "IIA-0013") prompt = buildEngineeringPrompt(validated, "boq");
     if (job.capability_id === "IIA-0014") prompt = buildEngineeringPrompt(validated, "qaqc");
     if (job.capability_id === "IIA-0015") prompt = buildEngineeringPrompt(validated, "report");
+    if (["IIA-0016", "IIA-0017", "IIA-0018", "IIA-0019", "IIA-0020"].includes(job.capability_id)) {
+      prompt = buildSpecialistPrompt(validated, job.capability_id);
+    }
     const result = job.capability_id === "IIA-0090"
       ? await executeIiaRoleWorkflow(job)
       : await generateGeminiText(prompt);
+    if(leaseLost) return;
     const body = JSON.stringify(result, null, 2);
     const hash = createHash("sha256").update(body).digest("hex");
     const file = path.join(outputDir(), `${job.id}.json`);
@@ -54,13 +70,17 @@ async function execute(job: any) {
       sizeBytes: Buffer.byteLength(body),
     });
     const verified = verifyArtifact(artifact.id, job.user_id, "verified");
-    if (!verified) throw new Error("Artifact verification failed.");
-    const completed = completeJob(job.id, job.user_id, artifact.id);
+    if (!verified || leaseLost) throw new Error("Artifact verification failed or job lease was lost.");
+    const completed = completeJob(job.id, job.user_id, artifact.id, job.claim_token);
     if (!completed || completed.status !== "completed") throw new Error("Job state changed before completion.");
   } catch (error) {
-    const retryable = error instanceof Error && /Gemini|temporarily|quota|rate limit|could not be reached/i.test(error.message);
-    failJob(job.id, job.user_id, retryable ? "PROVIDER_RETRYABLE" : "EXECUTION_FAILED",
-      error instanceof Error ? error.message.slice(0, 500) : "Execution failed.", retryable);
+    if(!leaseLost) {
+      const retryable = error instanceof Error && /Gemini|temporarily|quota|rate limit|could not be reached/i.test(error.message);
+      failJob(job.id, job.user_id, retryable ? "PROVIDER_RETRYABLE" : "EXECUTION_FAILED",
+        error instanceof Error ? error.message.slice(0, 500) : "Execution failed.", retryable, job.claim_token);
+    }
+  } finally {
+    clearInterval(heartbeat);
   }
 }
 

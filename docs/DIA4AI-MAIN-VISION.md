@@ -10,14 +10,14 @@ Model policy: Google Gemini only; provider credentials stay server-side
 
 Dia4AI is one affordable AI ecosystem that helps people find ready-made solutions, get ongoing assistance with everyday work, and customize or create tools and applications around their own requirements.
 
-The product is not three disconnected apps. It is one account, one Dia assistant, one project/workspace system, one capability catalogue, one billing and usage ledger, and three connected ways to get work done.
+The product is not three disconnected apps. It is one account, one Dia assistant, one project/workspace system, one capability catalogue, and one billing and usage ledger. Customers have two main pathways: Explore Our Collection and Have an Idea? Build It. Dia is available throughout both.
 
 **Positioning:** One AI. Every Possibility.
 **Customer promise:** Buy it. Use it. Customize it. Build it.
 
-## The three pillars
+## The two customer pathways, with Dia integrated throughout
 
-### 1. AI Shop — ready-made products
+### 1. Explore Our Collection — ready-made products
 
 A discoverable catalogue of useful AI products, templates, workflows, documents, and specialized services.
 
@@ -30,7 +30,7 @@ Customer journey:
 
 Catalogue states are mandatory: available, beta, planned, disabled. A listing is purchasable only when its handler, delivery path, price, entitlement, and support process are verified. Never represent a planned feature as a ready-made working product.
 
-### 2. AI Assistant — everyday personal and work companion
+### Dia Assistant — available throughout the platform
 
 Dia supports a user's day through explicit tasks and projects, not by claiming invisible or unlimited background activity.
 
@@ -44,7 +44,7 @@ Initial useful workflows:
 
 Memory must be user-scoped, transparent, editable/deletable through product controls, and never used to cross-contaminate accounts. Dia must not imply it has monitored a user's day or performed work when no scheduled or authorized execution occurred.
 
-### 3. AI Customization & Creation — adapt or build the user's solution
+### 2. Have an Idea? Build It — adapt or build the user's solution
 
 Users describe the outcome in ordinary language, upload source files if relevant, and explain their preferences. Dia should:
 1. Clarify only essential missing requirements and label assumptions.
@@ -72,7 +72,9 @@ Core entities: User, Workspace, Membership, Project, Product, Capability, Agent,
 ## Product and commercial principles
 
 - Affordability is a product requirement, not a claim of unlimited usage.
-- Keep the existing single unified Pro plan decision at NPR 500 per 30 days; do not introduce competing subscription tiers without a deliberate pricing decision.
+- Dia Pro is planned at NPR 500 for 30 days, providing Product Guide, Product Builder and Best Suggestion access within fair-use and provider-availability limits.
+- Individual downloadable products are intended to be affordable, generally around USD 1–2 with NPR/USD display. Custom work receives a scope-based quote before payment.
+- Show exact deliverables, samples, limitations, formats, delivery terms and total price before checkout. Do not charge for planned or unavailable capabilities.
 - Support one-time purchases for clearly scoped Shop products where payment and delivery are automated and verified.
 - Show price, included usage, file/size limits, estimated compute use, delivery scope, and any extra charge before execution.
 - Use task budgets, quotas, fair-use controls, and usage alerts to prevent surprise bills and runaway agent loops.
@@ -154,8 +156,7 @@ Do not claim the full vision is live until:
 
 - Google Cloud, agentic architecture components: https://docs.cloud.google.com/architecture/choose-agentic-ai-architecture-components
 - OWASP, AI Agent Security Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html
-- OpenAI Agents API concepts (reference for durable sessions, events, sandbox execution and approvals; not a provider recommendation for Dia4AI): https://developers.openai.com/api/docs/guides/agents-api/overview
-- OpenAI sandbox agents (reference for separating orchestration/control plane from isolated execution plane; not a provider recommendation for Dia4AI): https://developers.openai.com/api/docs/guides/agents/sandboxes
+- Use provider-neutral engineering principles for durable sessions, events, isolated execution, and human approvals; implement model intelligence through Google Gemini only.
 
 ## Current implementation truth
 

@@ -46,8 +46,9 @@ jobs:
           }
 
           check_get "https://dia4ai.com/api/health" "200" '"ok":true'
-          # Match the current production landing page, not the retired StudyPDF title.
-          check_get "https://dia4ai.com/" "200" "Browse AI Shop"
+          # Verify both canonical Dia4AI journeys on the live homepage.
+          check_get "https://dia4ai.com/" "200" "Explore Our Collection"
+          check_get "https://dia4ai.com/" "200" "Have an Idea? Build It."
           check_get "https://dia4ai.com/business" "200" "Make AI useful in your business"
 
           # A missing login must be rejected. This verifies the upload route is
