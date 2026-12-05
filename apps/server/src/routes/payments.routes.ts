@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { Router, type Request as ExpressRequest } from "express";
 import rateLimit from "express-rate-limit";
 import { requireAuth } from "../middleware/auth.middleware";
 import { validateKhaltiLookup, type KhaltiLookupPayload } from "../payments/khalti-verification";
@@ -111,7 +111,7 @@ router.get("/khalti/return", async (req, res) => {
 });
 
 router.get("/khalti/status/:orderId", requireAuth, statusLimiter, async (req, res) => {
-  const userId = (req as Request & { user?: { id?: string } }).user?.id;
+  const userId = (req as ExpressRequest & { user?: { id?: string } }).user?.id;
   const order = userId ? findKhaltiOrderForUser(req.params.orderId, userId) : undefined;
   if (!order) return res.status(404).json({ message: "Payment order not found." });
   try {
@@ -124,7 +124,7 @@ router.get("/khalti/status/:orderId", requireAuth, statusLimiter, async (req, re
 });
 
 router.get("/entitlement", requireAuth, (req, res) => {
-  const userId = (req as Request & { user?: { id?: string } }).user?.id;
+  const userId = (req as ExpressRequest & { user?: { id?: string } }).user?.id;
   if (!userId) return res.status(401).json({ message: "Unauthorized" });
   const entitlement = getUserEntitlement(userId);
   return res.json({
