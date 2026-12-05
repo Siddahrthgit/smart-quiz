@@ -56,7 +56,7 @@ After reboot or a long shutdown:
 docker compose up -d
 docker compose ps
 docker compose logs --tail=200 app
-curl --fail --show-error https://integratedia.duckdns.org/api/health
+curl --fail --show-error https://dia4ai.com/api/health
 ```
 
 The public health check should be monitored from a service independent of this VPS. An external monitor can detect downtime, but it cannot revive a powered-off VPS unless the hosting provider exposes a supported power-on API and credentials are configured securely.
