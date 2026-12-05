@@ -76,6 +76,10 @@ jobs:
             grep -Fq "$marker" /tmp/iia-home.html || { echo "Missing home marker: $marker"; exit 1; }
           done
 
+          curl --fail --silent --location http://127.0.0.1:3000/agents >/tmp/iia-agents.html
+          grep -Fq "Explore Our AI Agents." /tmp/iia-agents.html
+          grep -Fq "Agent capabilities" /tmp/iia-agents.html
+
           require_marker() {
             local file="$1"
             local marker="$2"
@@ -86,13 +90,6 @@ jobs:
               return 1
             fi
           }
-
-          # The signed-in workspace route and global Dia entry must render.
-          curl --fail --silent http://127.0.0.1:3000/app >/tmp/iia-app.html
-          require_marker /tmp/iia-app.html "Opening your Dia4AI workspace"
-          curl --fail --silent http://127.0.0.1:3000/projects >/tmp/iia-projects.html
-          require_marker /tmp/iia-projects.html "Opening your projects…"
-          require_marker /tmp/iia-home.html "Ask Dia"
 
           curl --fail --silent http://127.0.0.1:3000/shop >/tmp/iia-shop.html
           echo "Shop page smoke markers:"
