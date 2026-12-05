@@ -209,13 +209,12 @@ Before execution, IIA evaluates:
 - input validation
 - execution limits
 
-Commercial access model (current product decision):
+Commercial access model (current product direction):
 
-- One app is available free, supported by advertising.
-- A bundle of ten apps is USD 4.75.
-- App ownership, bundle membership, limits and ad eligibility must be enforced server-side.
-- Only released and verified apps may be sold or included in a paid bundle.
-- The retired NPR 500 / 30-day Pro plan is not the current main pricing model.
+- Dia Pro is planned at NPR 500 for 30 days for Product Guide, Product Builder and Best Suggestion, subject to fair-use and provider availability.
+- Individual downloadable products are intended to be priced affordably, generally around USD 1–2 with NPR/USD display.
+- Custom work requires a defined scope and quote before payment.
+- Only released, verified products and capabilities may be sold; planned items must not be represented as ready.
 
 The price does not imply unlimited physical compute or guaranteed provider availability.
 
