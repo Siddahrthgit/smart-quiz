@@ -209,12 +209,13 @@ Before execution, IIA evaluates:
 - input validation
 - execution limits
 
-Pro:
+Commercial access model (current product decision):
 
-- NPR 500
-- 30-day entitlement
-- one IIA Pro plan
-- fair-use, safety and provider-availability limits
+- One app is available free, supported by advertising.
+- A bundle of ten apps is USD 4.75.
+- App ownership, bundle membership, limits and ad eligibility must be enforced server-side.
+- Only released and verified apps may be sold or included in a paid bundle.
+- The retired NPR 500 / 30-day Pro plan is not the current main pricing model.
 
 The price does not imply unlimited physical compute or guaranteed provider availability.
 
