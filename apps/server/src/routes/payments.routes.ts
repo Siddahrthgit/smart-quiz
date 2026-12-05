@@ -32,7 +32,6 @@ const statusLimiter = rateLimit({
 
 const PLAN_AMOUNT = IIA_PRO_AMOUNT;
 const LEGACY_PLAN_AMOUNTS = [150000, 120000];
-const PLAN_NAME = "IIA Pro - 30 days";
 
 function getKhaltiConfig() {
   const secretKey = process.env.KHALTI_SECRET_KEY;
