@@ -224,7 +224,7 @@ jobs:
           test "$UNAUTH_CHAT_STATUS" = "401"
 
           curl --fail --silent http://127.0.0.1:3000/api/capabilities >/tmp/iia-capabilities.json
-          grep -q '"registered":15' /tmp/iia-capabilities.json
+          node -e 'const fs=require("node:fs"); const payload=JSON.parse(fs.readFileSync("/tmp/iia-capabilities.json","utf8")); const summary=payload.summary||{}; const count=Array.isArray(payload.capabilities)?payload.capabilities.length:-1; const total=(summary.implemented||0)+(summary.verified||0)+(summary.planned||0); if(count<0||summary.registered!==count||total!==count) { console.error("Capability registry summary does not match its returned entries", {registered:summary.registered, entries:count, statusTotal:total}); process.exit(1); }'
 
           INVALID_CAPABILITY_INPUT_STATUS=$(curl --silent --show-error -o /tmp/iia-capability-invalid.json -w "%{http_code}" \
             -X POST http://127.0.0.1:3000/api/capabilities/IIA-0001/execute \
