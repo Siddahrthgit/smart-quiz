@@ -20,7 +20,7 @@ These are the current known gaps. Do not describe the data store as in-memory, o
 ## Target experience
 
 1. **Chat:** streaming-ready conversation UI with clear error states.
-2. **Gemini-first model layer:** Google Gemini is the default provider. Keep model calls behind a provider interface so a provider can be changed later without rewriting the app; do not add OpenAI by default.
+2. **Gemini-only model layer:** Google Gemini is the sole enabled model provider. Route specialist tasks to the appropriate Gemini model through one server-side Gemini adapter. Do not add OpenAI, Copilot, Anthropic, or paid helper providers to Dia4AI.
 3. **PDF knowledge:** upload a PDF, validate its actual signature, extract text, chunk it, retrieve relevant passages, and answer using those passages with page/source references. If extraction returns no usable text, tell the user instead of pretending the file was read.
 4. **Research:** add web search only through an explicit, rate-limited tool with source URLs and retrieval timestamps. Do not claim live browsing if the tool is unavailable.
 5. **Agent orchestration:** define typed tools with input schemas, timeouts, bounded retries, per-request budgets, and audit logs. The model may request tools; the server validates and executes them. Never run arbitrary shell/code from a model in the API process.
@@ -32,7 +32,7 @@ These are the current known gaps. Do not describe the data store as in-memory, o
 
 - `apps/web`: Next.js interface; same-origin calls to `/api/*`.
 - `apps/server`: Express API, auth, orchestration, tool permissions, file processing, persistence.
-- `apps/server/src/ai/providers`: provider interface and Gemini adapter.
+- `apps/server/src/ai`: shared server-side Gemini adapter, model selection and bounded fallback policy.
 - `apps/server/src/ai/agent`: task planner/runner and typed tool registry.
 - `apps/server/src/knowledge`: PDF validation, extraction, chunking, retrieval, source references.
 - `apps/server/src/db`: repository interfaces and migrations.
