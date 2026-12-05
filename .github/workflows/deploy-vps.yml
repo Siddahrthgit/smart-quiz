@@ -202,7 +202,7 @@ jobs:
             echo "Could not read a valid SQLite schema version; refusing migration."
             exit 1
           fi
-          if [ "$schema_version" -gt 4 ]; then
+          if [ "$schema_version" -gt 5 ]; then
             echo "Database schema v$schema_version is newer than this deployment supports; refusing downgrade."
             exit 1
           fi
@@ -219,8 +219,12 @@ jobs:
             docker compose run --rm --no-deps app node apps/server/scripts/migrate-sqlite-v4.cjs </dev/null
           fi
           schema_version="$(sqlite_version)"
-          if [ "$schema_version" -ne 4 ]; then
-            echo "Expected SQLite schema v4 after migration; found v$schema_version."
+          if [ "$schema_version" -lt 5 ]; then
+            docker compose run --rm --no-deps app node apps/server/scripts/migrate-sqlite-v5.cjs </dev/null
+          fi
+          schema_version="$(sqlite_version)"
+          if [ "$schema_version" -ne 5 ]; then
+            echo "Expected SQLite schema v5 after migration; found v$schema_version."
             exit 1
           fi
 

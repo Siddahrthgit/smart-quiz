@@ -242,16 +242,37 @@ export function listJobs(userId:string,workspaceId:string) {
   } finally { db.close(); }
 }
 
-export function claimNextJob(workerId:string) {
+export function claimNextJob(workerId:string, leaseSeconds=60) {
   const db=open(); try {
     db.exec("BEGIN IMMEDIATE");
+    const timestamp=now();
+    const leaseDuration=Math.max(15,Math.min(300,Math.floor(Number(leaseSeconds)||60)));
+    const expired=db.prepare(`SELECT id,user_id,workspace_id,correlation_id,attempt,max_attempts FROM jobs
+      WHERE status='running' AND lease_expires_at IS NOT NULL AND lease_expires_at<=?`).all(timestamp);
+    for(const stale of expired) {
+      const nextStatus=stale.attempt<stale.max_attempts ? "retrying" : "failed";
+      const message="The previous worker stopped renewing its execution lease.";
+      const recovered=db.prepare(`UPDATE jobs SET status=?,failure_code='WORKER_LEASE_EXPIRED',failure_message=?,
+        available_at=?,worker_id=NULL,claim_token=NULL,lease_expires_at=NULL,updated_at=?
+        WHERE id=? AND status='running' AND lease_expires_at<=?`)
+        .run(nextStatus,message,timestamp,timestamp,stale.id,timestamp);
+      if(recovered.changes===1) {
+        db.prepare(`INSERT INTO audit_events
+          (id,actor_user_id,workspace_id,action,resource_type,resource_id,outcome,correlation_id,metadata_json,created_at)
+          VALUES (?,?,?,?,?,?,?,?,?,?)`).run(randomUUID(),stale.user_id,stale.workspace_id,"job.lease_expired","job",stale.id,
+          "failure",stale.correlation_id,JSON.stringify({nextStatus,attempt:stale.attempt}),timestamp);
+      }
+    }
     const job=db.prepare(`SELECT * FROM jobs
       WHERE status IN ('queued','retrying') AND available_at<=?
-      ORDER BY created_at ASC LIMIT 1`).get(now());
+      ORDER BY created_at ASC LIMIT 1`).get(timestamp);
     if(!job){db.exec("COMMIT");return undefined;}
-    const timestamp=now();
-    const result=db.prepare(`UPDATE jobs SET status='running',attempt=attempt+1,started_at=?,updated_at=?
-      WHERE id=? AND status IN ('queued','retrying')`).run(timestamp,timestamp,job.id);
+    const claimToken=randomUUID();
+    const leaseExpiresAt=new Date(Date.now()+leaseDuration*1000).toISOString();
+    const result=db.prepare(`UPDATE jobs SET status='running',attempt=attempt+1,started_at=?,updated_at=?,
+      worker_id=?,claim_token=?,lease_expires_at=?
+      WHERE id=? AND status IN ('queued','retrying')`)
+      .run(timestamp,timestamp,workerId,claimToken,leaseExpiresAt,job.id);
     if(result.changes!==1){db.exec("ROLLBACK");return undefined;}
     db.prepare(`INSERT INTO audit_events
       (id,actor_user_id,workspace_id,action,resource_type,resource_id,outcome,correlation_id,metadata_json,created_at)
@@ -259,18 +280,35 @@ export function claimNextJob(workerId:string) {
       job.correlation_id,JSON.stringify({workerId}),timestamp);
     db.exec("COMMIT");
     return {...job,status:"running",attempt:job.attempt+1,started_at:timestamp,updated_at:timestamp,
-      input:parseJson(job.input_json,{})};
+      worker_id:workerId,claim_token:claimToken,lease_expires_at:leaseExpiresAt,input:parseJson(job.input_json,{})};
   } catch(error){try{db.exec("ROLLBACK");}catch{};throw error;} finally{db.close();}
 }
 
-export function completeJob(jobId:string,userId:string,artifactId?:string) {
+export function renewJobLease(jobId:string,userId:string,workerId:string,claimToken:string,leaseSeconds=60) {
+  if(!claimToken) return false;
+  const db=open(); try {
+    const timestamp=now();
+    const leaseDuration=Math.max(15,Math.min(300,Math.floor(Number(leaseSeconds)||60)));
+    const leaseExpiresAt=new Date(Date.now()+leaseDuration*1000).toISOString();
+    const result=db.prepare(`UPDATE jobs SET lease_expires_at=?,updated_at=?
+      WHERE id=? AND user_id=? AND status='running' AND worker_id=? AND claim_token=?
+      AND lease_expires_at>?`)
+      .run(leaseExpiresAt,timestamp,jobId,userId,workerId,claimToken,timestamp);
+    return result.changes===1;
+  } finally { db.close(); }
+}
+
+export function completeJob(jobId:string,userId:string,artifactId:string|undefined,claimToken:string) {
   const db=open(); try {
     db.exec("BEGIN IMMEDIATE");
     const job=db.prepare("SELECT * FROM jobs WHERE id=? AND user_id=?").get(jobId,userId);
-    if(!job || job.status!=="running"){db.exec("ROLLBACK");return undefined;}
     const timestamp=now();
-    const updated=db.prepare(`UPDATE jobs SET status='completed',output_artifact_id=?,completed_at=?,updated_at=?
-      WHERE id=? AND user_id=? AND status='running'`).run(artifactId||null,timestamp,timestamp,jobId,userId);
+    if(!job || job.status!=="running" || !claimToken || job.claim_token!==claimToken ||
+      !job.lease_expires_at || Date.parse(job.lease_expires_at)<=Date.now()){db.exec("ROLLBACK");return undefined;}
+    const updated=db.prepare(`UPDATE jobs SET status='completed',output_artifact_id=?,completed_at=?,updated_at=?,
+      worker_id=NULL,claim_token=NULL,lease_expires_at=NULL
+      WHERE id=? AND user_id=? AND status='running' AND claim_token=? AND lease_expires_at>?`)
+      .run(artifactId||null,timestamp,timestamp,jobId,userId,claimToken,timestamp);
     if(updated.changes!==1){db.exec("ROLLBACK");return undefined;}
     db.prepare("INSERT INTO usage_events (id,user_id,workspace_id,job_id,capability_id,units,unit_type,created_at) VALUES (?,?,?,?,?,1,'job',?)")
       .run(randomUUID(),userId,job.workspace_id,jobId,job.capability_id,timestamp);
@@ -282,17 +320,19 @@ export function completeJob(jobId:string,userId:string,artifactId?:string) {
   } catch(error){try{db.exec("ROLLBACK");}catch{};throw error;} finally{db.close();}
 }
 
-export function failJob(jobId:string,userId:string,code:string,message:string,retry:boolean) {
+export function failJob(jobId:string,userId:string,code:string,message:string,retry:boolean,claimToken:string) {
   const db=open(); try {
     db.exec("BEGIN IMMEDIATE");
     const job=db.prepare("SELECT * FROM jobs WHERE id=? AND user_id=?").get(jobId,userId);
-    if(!job || job.status!=="running"){db.exec("ROLLBACK");return undefined;}
     const timestamp=now();
+    if(!job || job.status!=="running" || !claimToken || job.claim_token!==claimToken ||
+      !job.lease_expires_at || Date.parse(job.lease_expires_at)<=Date.now()){db.exec("ROLLBACK");return undefined;}
     const nextRetry=retry && job.attempt < job.max_attempts;
-    const updated=db.prepare(`UPDATE jobs SET status=?,failure_code=?,failure_message=?,available_at=?,updated_at=?
-      WHERE id=? AND user_id=? AND status='running'`)
+    const updated=db.prepare(`UPDATE jobs SET status=?,failure_code=?,failure_message=?,available_at=?,updated_at=?,
+      worker_id=NULL,claim_token=NULL,lease_expires_at=NULL
+      WHERE id=? AND user_id=? AND status='running' AND claim_token=? AND lease_expires_at>?`)
       .run(nextRetry ? "retrying" : "failed",code,message,nextRetry ? new Date(Date.now()+Math.min(300000,2**job.attempt*1000)).toISOString() : timestamp,
-        timestamp,jobId,userId);
+        timestamp,jobId,userId,claimToken,timestamp);
     if(updated.changes!==1){db.exec("ROLLBACK");return undefined;}
     db.prepare("INSERT INTO audit_events (id,actor_user_id,workspace_id,action,resource_type,resource_id,outcome,correlation_id,metadata_json,created_at) VALUES (?,?,?,?,?,?,?,?,?,?)")
       .run(randomUUID(),userId,job.workspace_id,nextRetry?"job.retry_scheduled":"job.failed","job",jobId,"failure",

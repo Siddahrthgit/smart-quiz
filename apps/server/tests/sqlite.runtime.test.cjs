@@ -31,7 +31,7 @@ test("SQLite runtime preserves store data and uses relational persistence", () =
 
   // Bring the test database to the same schema level used by the application,
   // including the project/job control-plane tables exercised below.
-  for (const script of ["migrate-sqlite-v2.cjs", "migrate-sqlite-v3.cjs", "migrate-sqlite-v4.cjs"]) {
+  for (const script of ["migrate-sqlite-v2.cjs", "migrate-sqlite-v3.cjs", "migrate-sqlite-v4.cjs", "migrate-sqlite-v5.cjs"]) {
     const upgrade = spawnSync(process.execPath, [`scripts/${script}`], {
       cwd: path.resolve(__dirname, ".."),
       env: { ...process.env, DATA_FILE: dataFile, PAYMENTS_DATA_FILE: paymentsFile, SQLITE_DATA_FILE: sqliteFile },
@@ -154,6 +154,36 @@ test("SQLite runtime preserves store data and uses relational persistence", () =
   const reloadedPayments = require(paymentsModulePath);
   assert.equal(reloadedPayments.getUserEntitlement("u1").expiresAt, legacyEntitlement.expiresAt);
   assert.equal(reloadedPayments.findKhaltiOrderForUser(firstOrder.id, "u1").status, "completed");
+
+  // Expired workers are reclaimed, and fencing prevents a stale worker from completing.
+  const leaseJob = architecture.createJob({
+    userId: "u1",
+    workspaceId: "w1",
+    projectId: project.id,
+    capabilityId: "IIA-0001",
+    input: { message: "lease recovery test" },
+  });
+  const firstClaim = architecture.claimNextJob("worker-one", 15);
+  assert.equal(firstClaim.id, leaseJob.id);
+  assert.ok(firstClaim.claim_token);
+  const leaseDb = new (require("node:sqlite").DatabaseSync)(sqliteFile);
+  leaseDb.prepare("UPDATE jobs SET lease_expires_at=? WHERE id=?")
+    .run(new Date(Date.now() - 1000).toISOString(), leaseJob.id);
+  leaseDb.close();
+
+  const secondClaim = architecture.claimNextJob("worker-two", 15);
+  assert.equal(secondClaim.id, leaseJob.id);
+  assert.notEqual(secondClaim.claim_token, firstClaim.claim_token);
+  assert.equal(
+    architecture.renewJobLease(leaseJob.id, "u1", "worker-one", firstClaim.claim_token, 15),
+    false,
+  );
+  assert.equal(
+    architecture.completeJob(leaseJob.id, "u1", undefined, firstClaim.claim_token),
+    undefined,
+  );
+  const completedLeaseJob = architecture.completeJob(leaseJob.id, "u1", undefined, secondClaim.claim_token);
+  assert.equal(completedLeaseJob.status, "completed");
 
   const check = spawnSync(process.execPath, ["-e", `
     const { DatabaseSync } = require("node:sqlite");
