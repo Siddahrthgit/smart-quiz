@@ -87,24 +87,30 @@ export default function ServicesCataloguePage() {
 
       <section className="service-catalogue-plans" aria-labelledby="service-catalogue-plans-title">
         <div className="service-catalogue-plans-heading">
-          <p className="service-catalogue-eyebrow">ONE IIA SUBSCRIPTION</p>
-          <h2 id="service-catalogue-plans-title">Everything available in IIA Pro. One plan.</h2>
-          <p>One paid platform subscription. Capabilities are included as they become available; planned items are not represented as working products.</p>
+          <p className="service-catalogue-eyebrow">DIA4AI APP ACCESS</p>
+          <h2 id="service-catalogue-plans-title">Start with one. Build with the collection.</h2>
+          <p>Our intended access model is one free application and a ten-application collection. Applications become purchasable only after their individual workflows pass acceptance testing.</p>
         </div>
         <div className="service-catalogue-plans-grid">
+          <article className="service-catalogue-plan">
+            <span className="service-catalogue-plan-label">START HERE</span>
+            <h3>One Free App</h3>
+            <div className="service-catalogue-plan-price">$0</div>
+            <p>One useful application when a verified free app is released. Availability and fair-use limits will be stated on its product page.</p>
+            <small>Sign-up and app access are not being opened by this catalogue.</small>
+          </article>
           <article className="service-catalogue-plan service-catalogue-plan-featured">
-            <span className="service-catalogue-plan-label">ONE COMPLETE PLAN</span>
-            <h3>IIA Pro</h3>
-            <div className="service-catalogue-plan-price">NPR 500 <span>/ 30 days</span></div>
-            <p>One subscription for all available IIA platform capabilities across Learn, Create, Implement, Business, Projects, and Dia.</p>
+            <span className="service-catalogue-plan-label">PLANNED COLLECTION</span>
+            <h3>Ten-App Collection</h3>
+            <div className="service-catalogue-plan-price">$4.75</div>
+            <p>Planned bundle pricing for ten verified applications. The current capability registry is not a promise that ten customer-ready apps are already available.</p>
             <ul>
-              <li>All available IIA Pro capabilities included</li>
-              <li>Dia assistant and supported workflows</li>
-              <li>New capabilities included as they become available</li>
-              <li>Fair-use, safety, provider-quota and file-size limits apply</li>
+              <li>Ten separately acceptance-tested applications before sale</li>
+              <li>Published usage limits and access conditions</li>
+              <li>Clear delivery, support and refund terms</li>
             </ul>
-            <a href="/business/review">Open IIA Pro checkout</a>
-            <small>Access is activated only after server-side Khalti payment verification. Unfinished roadmap items, unlimited compute, and external professional services are not included as guaranteed deliverables.</small>
+            <button type="button" disabled aria-disabled="true">Checkout not yet available</button>
+            <small>No payment is taken here. Checkout remains disabled until app access, entitlements and server-side payment verification are complete.</small>
           </article>
         </div>
       </section>
