@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Script from 'next/script';
 import { headers } from 'next/headers';
 import './globals.css';
+import DiaLauncher from '../components/DiaLauncher';
 
 const GA_MEASUREMENT_ID = 'G-VDS9W3BRB7';
 const ADSENSE_PUBLISHER_ID = 'ca-pub-7982762771578832';
@@ -30,6 +31,7 @@ export default async function RootLayout({
           </div>
         )}
         {children}
+        <DiaLauncher />
         <Script
           src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
           strategy="afterInteractive"
