@@ -251,8 +251,8 @@ jobs:
           REMOTE
           echo "VPS deployment command completed."
           curl --fail --silent --show-error --retry 4 --retry-all-errors --retry-delay 3 --max-time 30 https://dia4ai.com/api/health
-          for path in / /shop /build /legal /app /projects; do
-            status=$(curl --silent --show-error --retry 3 --retry-all-errors --max-time 30 -o /dev/null -w '%{http_code}' "https://dia4ai.com$path")
+          for path in / /shop /build /legal /app /projects /agents; do
+            status=$(curl --silent --show-error --location --retry 3 --retry-all-errors --max-time 30 -o /dev/null -w '%{http_code}' "https://dia4ai.com$path")
             if [ "$status" != "200" ]; then
               echo "Production page $path returned HTTP $status."
               exit 1
@@ -262,6 +262,11 @@ jobs:
           home_html=$(curl --fail --silent --show-error --max-time 30 https://dia4ai.com/)
           printf '%s' "$home_html" | grep -Fq 'Explore Our Collection' || { echo "New homepage collection pathway marker is missing."; exit 1; }
           printf '%s' "$home_html" | grep -Fq 'Have an Idea? Build It.' || { echo "New homepage build pathway marker is missing."; exit 1; }
+          printf '%s' "$home_html" | grep -Fq 'Explore Our AI Agents' || { echo "AI agents pathway is missing from the homepage."; exit 1; }
+          printf '%s' "$home_html" | grep -Fq 'One Integrated AI — Dia' || { echo "Integrated Dia pillar is missing from the homepage."; exit 1; }
+          agents_html=$(curl --fail --silent --show-error --location --max-time 30 https://dia4ai.com/agents)
+          printf '%s' "$agents_html" | grep -Fq 'Explore Our AI Agents.' || { echo "AI agents directory content is missing."; exit 1; }
+          printf '%s' "$agents_html" | grep -Fq 'Agent capabilities' || { echo "AI agents capability registry is missing."; exit 1; }
           printf '%s' "$home_html" | grep -Fq 'Ask Dia' || { echo "Global Dia assistant entry is missing from the homepage."; exit 1; }
           app_html=$(curl --fail --silent --show-error --max-time 30 https://dia4ai.com/app)
           printf '%s' "$app_html" | grep -Fq 'Opening your Dia4AI workspace' || { echo "Unified workspace route marker is missing."; exit 1; }
