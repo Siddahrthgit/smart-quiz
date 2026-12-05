@@ -59,7 +59,12 @@ router.get("/artifacts/:artifactId/download",(req,res)=>{
   const file=path.resolve(artifact.storage_path);
   if(file!==root && !file.startsWith(root + path.sep))return res.status(403).json({message:"Artifact storage path is invalid."});
   if(!fs.existsSync(file))return res.status(404).json({message:"Artifact file not found."});
-  return res.download(file,artifact.name);
+  // Resolve symlinks before sending: a path lexically inside uploads must not
+  // be able to point outside the uploads root.
+  const realRoot=fs.realpathSync(root);
+  const realFile=fs.realpathSync(file);
+  if(realFile!==realRoot && !realFile.startsWith(realRoot + path.sep))return res.status(403).json({message:"Artifact storage path is invalid."});
+  return res.download(realFile,artifact.name);
 });
 
 router.get("/:id/context",(req,res)=>{
