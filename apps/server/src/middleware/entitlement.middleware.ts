@@ -9,7 +9,7 @@ export function requireActiveIIAEntitlement(req: Request, res: Response, next: N
     const entitlement = getUserEntitlement(userId);
     return res.status(402).json({
       code: "IIA_SUBSCRIPTION_REQUIRED",
-      message: "An active IIA subscription is required for this capability. Subscribe for NPR 500 to receive 30 days of access.",
+      message: "An active entitlement is required for this capability. Check the available access options before proceeding.",
       expiresAt: entitlement?.expiresAt || null,
       checkoutUrl: "/business/review",
     });
