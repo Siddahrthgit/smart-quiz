@@ -1,10 +1,10 @@
 # Dia4AI — One AI. Every Possibility.
 
-Dia4AI is the product brand for the existing IIA application: one affordable AI ecosystem built around three connected pillars — AI Shop (ready-made products), Dia Assistant (everyday personal and work support), and AI Customization & Creation (personalized workflows and, as capabilities mature, applications). The existing Next.js frontend and Express/TypeScript API remain a single self-hostable modular monolith in one Docker deployment.
+Dia4AI is the product brand for the existing IIA application: one affordable AI ecosystem with two main customer pathways — Explore Our Collection for ready-made products, and Have an Idea? Build It for custom work and solutions. Dia is the assistant available throughout both pathways. The existing Next.js frontend and Express/TypeScript API remain a single self-hostable modular monolith in one Docker deployment.
 
 The product vision and phased delivery plan are documented in [Dia4AI Main Vision](docs/DIA4AI-MAIN-VISION.md).
 
-**Important:** the current branch is an active MVP foundation, not a complete production AI agent. Gemini-backed chat and public Dia routes, PDF text extraction/page retrieval, and a narrow allowlisted capability executor exist. User and payment records still rely on JSON-file persistence; semantic document retrieval, broad executable tools, complete tenant isolation, payment lifecycle automation, and end-to-end production assurance remain incomplete.
+**Important:** the current branch is an active MVP foundation, not a complete production AI agent. Gemini-backed chat and public Dia planning routes, PDF text extraction/page retrieval, and a narrow allowlisted capability executor exist. Project metadata, jobs, artifacts and payment operations have SQLite foundations; legacy user, quiz, document and spreadsheet compatibility writes still use snapshot-style persistence and need concurrency hardening. Semantic document retrieval, broad executable tools, complete tenant isolation, payment lifecycle automation, and end-to-end production assurance remain incomplete.
 
 ## Start developing
 
@@ -23,7 +23,7 @@ See [README-DEPLOYMENT.md](README-DEPLOYMENT.md) for the current Docker setup an
 
 ## Architecture and roadmap
 
-Read [Dia4AI Main Vision](docs/DIA4AI-MAIN-VISION.md) for the product direction, three pillars, customer journeys, affordability principles, controlled-autonomy architecture, research references, and delivery estimates. Read [IIA-ROADMAP.md](IIA-ROADMAP.md) for the existing engineering roadmap, implementation details, security boundaries, and production acceptance criteria.
+Read [Dia4AI Main Vision](docs/DIA4AI-MAIN-VISION.md) for the product direction, two customer pathways with Dia integrated throughout, affordability principles, controlled-autonomy architecture, research references, and delivery estimates. Read [IIA-ROADMAP.md](IIA-ROADMAP.md) for the existing engineering roadmap, implementation details, security boundaries, and production acceptance criteria.
 
 ## Principles
 
