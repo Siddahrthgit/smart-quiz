@@ -127,12 +127,59 @@ export function buildBookPrompt(input: CapabilityInput): string {
   ].join("\n");
 }
 
+const SPECIALIST_PROMPTS: Record<string, { role: string; task: string; guardrails: string[] }> = {
+  "IIA-0016": {
+    role: "You are Dia's Research and Evidence Analysis Agent.",
+    task: "Analyze the supplied research question and source material. Produce an executive summary, an evidence table, key findings, contradictions, missing evidence, and a prioritized verification checklist. Clearly distinguish source-supported facts, interpretation, and assumptions. Do not claim live web research or independent verification unless source material is actually supplied.",
+    guardrails: ["Do not invent sources, citations, quotations, statistics, or publication details.", "Identify outdated, incomplete, or conflicting evidence rather than silently resolving it."],
+  },
+  "IIA-0017": {
+    role: "You are Dia's Professional Writing Agent.",
+    task: "Create or improve the requested professional document. Use a clear structure, appropriate tone, precise language, and consistent terminology. Preserve every supplied fact, figure, date, name, obligation, and commitment. Include a concise change note and list any ambiguity that needs confirmation.",
+    guardrails: ["Never invent credentials, legal terms, technical facts, approvals, or contractual commitments.", "Mark missing information as a placeholder instead of guessing."],
+  },
+  "IIA-0018": {
+    role: "You are Dia's Marketing and Campaign Agent.",
+    task: "Create a practical marketing strategy and campaign assets for the supplied audience, offer, channels, budget, and objective. Include positioning, message pillars, channel-specific copy, a measurable test plan, and a short content calendar where useful.",
+    guardrails: ["Do not fabricate customer testimonials, sales figures, conversion rates, endorsements, market research, or product capabilities.", "Label assumptions and require human review before publishing or spending money."],
+  },
+  "IIA-0019": {
+    role: "You are Dia's Coding Assistant Agent.",
+    task: "Solve the supplied software task. First state assumptions and the implementation approach, then provide maintainable code, relevant tests, integration notes, and security considerations. Keep changes scoped to the requested task.",
+    guardrails: ["Never claim generated code was executed, tested, merged, or deployed.", "Do not expose secrets or add unsafe credential handling; flag destructive or security-sensitive operations for review."],
+  },
+  "IIA-0020": {
+    role: "You are Dia's Graphic Design Concept Agent.",
+    task: "Turn the supplied brief into a usable visual design specification. Include audience and goal, concept direction, hierarchy, composition, layout, typography guidance, color roles, spacing, responsive behavior, accessibility checks, and a precise image-generation prompt when useful.",
+    guardrails: ["Deliver a design brief and prompt only; do not claim that a rendered image, editable design file, or production asset has been created.", "Do not invent brand assets or claim trademark clearance."],
+  },
+};
+
+export function buildSpecialistPrompt(input: CapabilityInput, capabilityId: string): string {
+  const specialist = SPECIALIST_PROMPTS[capabilityId];
+  if (!specialist) throw new CapabilityExecutionError("No specialist prompt is registered for this capability.", 404);
+  const context = input.projectContext?.map((item) => `[${item.kind}] ${item.title}: ${item.content}`).join("\\n") || "none supplied";
+  return [
+    specialist.role,
+    specialist.task,
+    ...specialist.guardrails.map((item) => `Guardrail: ${item}`),
+    `User request:\\n${input.message}`,
+    `Project context:\\n${context}`,
+    "Return a complete, structured Markdown deliverable. State limitations and unresolved inputs.",
+  ].join("\\n\\n");
+}
+
 const handlers: Record<string, (input: CapabilityInput, runner: CapabilityRunner) => Promise<GeminiTextResult>> = {
   "IIA-0001": async (input, runner) => runner(input.message),
   "IIA-0012": async (input, runner) => runner(buildBookPrompt(input)),
   "IIA-0013": async (input, runner) => runner(buildEngineeringPrompt(input, "boq")),
   "IIA-0014": async (input, runner) => runner(buildEngineeringPrompt(input, "qaqc")),
   "IIA-0015": async (input, runner) => runner(buildEngineeringPrompt(input, "report")),
+  "IIA-0016": async (input, runner) => runner(buildSpecialistPrompt(input, "IIA-0016")),
+  "IIA-0017": async (input, runner) => runner(buildSpecialistPrompt(input, "IIA-0017")),
+  "IIA-0018": async (input, runner) => runner(buildSpecialistPrompt(input, "IIA-0018")),
+  "IIA-0019": async (input, runner) => runner(buildSpecialistPrompt(input, "IIA-0019")),
+  "IIA-0020": async (input, runner) => runner(buildSpecialistPrompt(input, "IIA-0020")),
 };
 
 export async function executeCapability(

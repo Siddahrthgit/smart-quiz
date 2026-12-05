@@ -3,7 +3,7 @@ import path from "node:path";
 import { createHash } from "node:crypto";
 import { claimNextJob, completeJob, createArtifact, failJob, renewJobLease, verifyArtifact } from "../data/architecture.runtime";
 import { generateGeminiText } from "../services/gemini.service";
-import { buildBookPrompt, buildEngineeringPrompt, validateCapabilityInput } from "../capabilities/executor";
+import { buildBookPrompt, buildEngineeringPrompt, buildSpecialistPrompt, validateCapabilityInput } from "../capabilities/executor";
 import { claimDueSchedules } from "../data/scheduler.runtime";
 import { executeIiaRoleWorkflow } from "../agents/role-workflow";
 import { publishDuePosts } from "../services/social-autopilot.service";
@@ -32,7 +32,7 @@ async function execute(job: any) {
   heartbeat.unref?.();
 
   try {
-    if (!["IIA-0001", "IIA-0012", "IIA-0013", "IIA-0014", "IIA-0015", "IIA-0090"].includes(job.capability_id)) {
+    if (!["IIA-0001", "IIA-0012", "IIA-0013", "IIA-0014", "IIA-0015", "IIA-0016", "IIA-0017", "IIA-0018", "IIA-0019", "IIA-0020", "IIA-0090"].includes(job.capability_id)) {
       failJob(job.id, job.user_id, "CAPABILITY_UNAVAILABLE", "The requested capability has no worker handler.", false, job.claim_token);
       return;
     }
@@ -45,6 +45,9 @@ async function execute(job: any) {
     if (job.capability_id === "IIA-0013") prompt = buildEngineeringPrompt(validated, "boq");
     if (job.capability_id === "IIA-0014") prompt = buildEngineeringPrompt(validated, "qaqc");
     if (job.capability_id === "IIA-0015") prompt = buildEngineeringPrompt(validated, "report");
+    if (["IIA-0016", "IIA-0017", "IIA-0018", "IIA-0019", "IIA-0020"].includes(job.capability_id)) {
+      prompt = buildSpecialistPrompt(validated, job.capability_id);
+    }
     const result = job.capability_id === "IIA-0090"
       ? await executeIiaRoleWorkflow(job)
       : await generateGeminiText(prompt);
