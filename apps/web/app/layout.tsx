@@ -9,7 +9,7 @@ const ADSENSE_PUBLISHER_ID = 'ca-pub-7982762771578832';
 
 export const metadata: Metadata = {
   title: 'Dia4AI — One AI. Every Possibility.',
-  description: 'An affordable AI ecosystem: shop ready-made AI products, work with Dia as your everyday assistant, and customize workflows and create solutions around your needs.',
+  description: 'One connected AI ecosystem: explore specialist AI agents, discover ready-made products and work with Dia, the integrated assistant for ideas, projects and custom solutions.',
 };
 
 export default async function RootLayout({
