@@ -28,7 +28,7 @@ Read [Dia4AI Main Vision](docs/DIA4AI-MAIN-VISION.md) for the product direction,
 ## Principles
 
 - Keep the web app and API in one repository.
-- Use Google Gemini as the planned default model provider; keep API keys server-side.
+- Use Google Gemini as the sole AI model provider; specialist agents may route to different Gemini models. Keep API keys server-side.
 - Treat public repositories as references/dependencies, not code to copy blindly.
 - Do not claim a feature works until it is implemented and tested.
 - Keep uploaded documents private by default and persist application data durably before production use.
@@ -42,7 +42,7 @@ The business landing page is available at `/business`. It describes a staged AI 
 To enable payments, configure these server-side environment variables in the deployment environment:
 
 - `STRIPE_SECRET_KEY`: a Stripe secret key. Start with a Stripe test-mode key and test checkout before enabling live payments. Never expose this key in frontend variables or commit it.
-- `IIA_PUBLIC_URL`: the canonical public HTTPS origin used for Stripe success and cancellation redirects (for example, `https://integratedia.duckdns.org`).
+- `IIA_PUBLIC_URL`: the canonical public HTTPS origin used for Stripe success and cancellation redirects (for example, `https://dia4ai.com`).
 
 The server creates Stripe Checkout Sessions for three fixed offers: a $49 one-time AI Workflow Audit, a $199 one-time Business Pilot Sprint, and $99/month AI Business Support. Checkout requests are rate-limited and use server-defined amounts; the browser cannot set the price. If `STRIPE_SECRET_KEY` is absent, checkout returns a clear configuration response and directs users to IIA's contact channel rather than pretending a payment succeeded.
 
