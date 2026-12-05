@@ -76,6 +76,7 @@ On the VPS, preserve the current `.env`, data volume and uploads volume. The wor
 Manual equivalent commands, only during an approved maintenance window:
 
 ```sh
+set -euo pipefail
 cd /home/deploy/iia
 git status --short
 git fetch origin
@@ -84,8 +85,41 @@ git pull --ff-only origin main
 docker compose config -q
 docker compose build app
 docker compose stop app
-docker compose run --rm --no-deps app node apps/server/scripts/migrate-json-to-sqlite.cjs
-docker compose run --rm --no-deps app node apps/server/scripts/migrate-sqlite-v2.cjs
+
+# Bootstrap JSON only when this is a genuinely new installation.
+db_state="$(docker compose run --rm --no-deps app node -e "const fs=require('node:fs'); console.log(fs.existsSync('/app/data/iia.sqlite') ? 'EXISTS' : 'MISSING')")"
+case "$db_state" in
+  MISSING)
+    docker compose run --rm --no-deps app node apps/server/scripts/migrate-json-to-sqlite.cjs
+    ;;
+  EXISTS)
+    # Stop the app first, then checkpoint, verify and back up the existing DB.
+    docker compose run --rm --no-deps app node -e "const {DatabaseSync}=require('node:sqlite'); const db=new DatabaseSync('/app/data/iia.sqlite'); try { const cp=db.prepare('PRAGMA wal_checkpoint(TRUNCATE)').get(); if(cp.busy!==0) throw new Error('WAL checkpoint is busy'); const check=db.prepare('PRAGMA integrity_check').get().integrity_check; if(check!=='ok') throw new Error('SQLite integrity check failed: '+check); console.log(check); } finally { db.close(); }"
+    docker compose run --rm --no-deps app sh -lc 'stamp=$(date -u +%Y%m%dT%H%M%SZ); cp -p /app/data/iia.sqlite "/app/data/iia.sqlite.predeploy-$stamp.bak"'
+    ;;
+  *)
+    echo "Could not determine SQLite database state; refusing migration."
+    exit 1
+    ;;
+esac
+
+sqlite_version() {
+  docker compose run --rm --no-deps app node -e "const {DatabaseSync}=require('node:sqlite'); const db=new DatabaseSync('/app/data/iia.sqlite',{readOnly:true}); try { console.log(db.prepare('PRAGMA user_version').get().user_version); } finally { db.close(); }"
+}
+schema_version="$(sqlite_version)"
+if ! [[ "$schema_version" =~ ^[0-9]+$ ]] || [ "$schema_version" -gt 5 ]; then
+  echo "Invalid or newer SQLite schema version: $schema_version"
+  exit 1
+fi
+if [ "$schema_version" -lt 2 ]; then docker compose run --rm --no-deps app node apps/server/scripts/migrate-sqlite-v2.cjs; fi
+schema_version="$(sqlite_version)"
+if [ "$schema_version" -lt 3 ]; then docker compose run --rm --no-deps app node apps/server/scripts/migrate-sqlite-v3.cjs; fi
+schema_version="$(sqlite_version)"
+if [ "$schema_version" -lt 4 ]; then docker compose run --rm --no-deps app node apps/server/scripts/migrate-sqlite-v4.cjs; fi
+schema_version="$(sqlite_version)"
+if [ "$schema_version" -lt 5 ]; then docker compose run --rm --no-deps app node apps/server/scripts/migrate-sqlite-v5.cjs; fi
+test "$(sqlite_version)" = "5"
+
 docker compose up -d app
 docker compose ps
 docker compose logs --tail=100 app
