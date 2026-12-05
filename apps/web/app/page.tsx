@@ -18,7 +18,7 @@ export default function HomePage() {
       <header className="nav">
         <Link className="brand" href="/" aria-label="Dia4AI home"><span className="mark">d</span><span><b>Dia4AI</b><small>Your AI. Your work. Your way.</small></span></Link>
         <nav aria-label="Main navigation">
-          <Link href="/shop">Collection</Link><Link href="/build">Build with Dia</Link><Link href="/dia">Ask Dia</Link><Link href="/login">Sign in</Link>
+          <Link href="/shop">Collection</Link><Link href="/build">Build with Dia</Link><Link href="/dia">Ask Dia</Link><Link href="/insights">Insights</Link><Link href="/login">Sign in</Link>
         </nav>
       </header>
 
@@ -69,7 +69,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <footer className="footer"><Link className="brand" href="/"><span className="mark">d</span><span><b>Dia4AI</b><small>One AI. Every Possibility.</small></span></Link><div><Link href="/shop">Collection</Link><Link href="/build">Build with Dia</Link><Link href="/support">Support</Link><Link href="/legal#privacy">Privacy</Link><Link href="/legal#terms">Terms</Link><Link href="/legal#refund">Refunds</Link></div><small>Product access, pricing and availability are confirmed for each released app before checkout.</small></footer>
+      <footer className="footer"><Link className="brand" href="/"><span className="mark">d</span><span><b>Dia4AI</b><small>One AI. Every Possibility.</small></span></Link><div><Link href="/shop">Collection</Link><Link href="/build">Build with Dia</Link><Link href="/insights">Insights</Link><Link href="/about">About</Link><Link href="/support">Support</Link><Link href="/legal#privacy">Privacy</Link><Link href="/legal#terms">Terms</Link><Link href="/legal#refund">Refunds</Link></div><small>Product access, pricing and availability are confirmed for each released app before checkout.</small></footer>
 
       <style jsx>{`
         :global(*){box-sizing:border-box}:global(body){margin:0;background:#0d0b09;color:#f3eee6;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}

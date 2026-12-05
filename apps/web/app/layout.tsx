@@ -1,14 +1,18 @@
 import type { Metadata } from 'next';
 import Script from 'next/script';
+import AdSenseLoader from '../components/adsense-loader';
 import { headers } from 'next/headers';
 import './globals.css';
 
 const GA_MEASUREMENT_ID = 'G-VDS9W3BRB7';
-const ADSENSE_PUBLISHER_ID = 'ca-pub-7982762771578832';
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://dia4ai.com'),
   title: 'Dia4AI — One AI. Every Possibility.',
-  description: 'An affordable AI ecosystem: shop ready-made AI products, work with Dia as your everyday assistant, and customize workflows and create solutions around your needs.',
+  description: 'Explore practical AI tools, learning resources and project guides. Plan a custom solution with clear scope, deliverables and pricing before you commit.',
+  alternates: { canonical: 'https://dia4ai.com' },
+  robots: { index: true, follow: true },
+  openGraph: { type: 'website', url: 'https://dia4ai.com', siteName: 'Dia4AI', title: 'Dia4AI — One AI. Every Possibility.', description: 'Practical AI tools, project guides and a clear path from idea to outcome.' },
 };
 
 export default async function RootLayout({
