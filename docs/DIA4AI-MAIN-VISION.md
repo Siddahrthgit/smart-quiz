@@ -10,14 +10,18 @@ Model policy: Google Gemini only; provider credentials stay server-side
 
 Dia4AI is one affordable AI ecosystem that helps people find ready-made solutions, get ongoing assistance with everyday work, and customize or create tools and applications around their own requirements.
 
-The product is not three disconnected apps. It is one account, one Dia assistant, one project/workspace system, one capability catalogue, and one billing and usage ledger. Customers have two main pathways: Explore Our Collection and Have an Idea? Build It. Dia is available throughout both.
+The product is not three disconnected apps. It is one account, one Dia assistant, one project/workspace system, one capability catalogue, and one billing and usage ledger. The customer experience has three connected pillars: Explore Our AI Agents, Explore Our Collection, and One Integrated AI — Dia. The custom-build journey, Have an Idea? Build It, is a core workflow coordinated by Dia and can use both specialist agents and collection products.
 
 **Positioning:** One AI. Every Possibility.
 **Customer promise:** Buy it. Use it. Customize it. Build it.
 
-## The two customer pathways, with Dia integrated throughout
+## The three connected customer pillars
 
-### 1. Explore Our Collection — ready-made products
+### 1. Explore Our AI Agents — specialist capabilities
+
+A discoverable directory of specialist agents and capabilities across engineering, education, business, research, writing, software, productivity, design and marketing. The directory must be driven by the live capability registry and show implemented, verified and planned states honestly. A planned entry is not executable; an implemented entry is not marketed as verified until its acceptance checks pass. Dia can route a user's task to an eligible capability only after server-side authorization, entitlement and quota checks.
+
+### 2. Explore Our Collection — ready-made products
 
 A discoverable catalogue of useful AI products, templates, workflows, documents, and specialized services.
 
@@ -30,7 +34,7 @@ Customer journey:
 
 Catalogue states are mandatory: available, beta, planned, disabled. A listing is purchasable only when its handler, delivery path, price, entitlement, and support process are verified. Never represent a planned feature as a ready-made working product.
 
-### Dia Assistant — available throughout the platform
+### 3. One Integrated AI — Dia, available throughout the platform
 
 Dia supports a user's day through explicit tasks and projects, not by claiming invisible or unlimited background activity.
 
@@ -44,7 +48,7 @@ Initial useful workflows:
 
 Memory must be user-scoped, transparent, editable/deletable through product controls, and never used to cross-contaminate accounts. Dia must not imply it has monitored a user's day or performed work when no scheduled or authorized execution occurred.
 
-### 2. Have an Idea? Build It — adapt or build the user's solution
+### Custom-build workflow — Have an Idea? Build It
 
 Users describe the outcome in ordinary language, upload source files if relevant, and explain their preferences. Dia should:
 1. Clarify only essential missing requirements and label assumptions.
