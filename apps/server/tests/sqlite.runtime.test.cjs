@@ -74,6 +74,48 @@ test("SQLite runtime preserves store data and uses relational persistence", () =
     "a legacy store write must preserve projects and their workspace/user parents",
   );
 
+  // Artifact downloads are allowed only after the stored bytes pass SHA-256
+  // and size verification; a changed file must never be marked verified.
+  const { createHash } = require("node:crypto");
+  const artifactFile = path.join(dir, "verified-artifact.txt");
+  const artifactBytes = Buffer.from("verified output");
+  fs.writeFileSync(artifactFile, artifactBytes);
+  const artifact = architecture.createArtifact({
+    userId: "u1",
+    workspaceId: "w1",
+    projectId: project.id,
+    kind: "test",
+    name: "verified-artifact.txt",
+    mimeType: "text/plain",
+    storagePath: artifactFile,
+    contentSha256: createHash("sha256").update(artifactBytes).digest("hex"),
+    sizeBytes: artifactBytes.length,
+  });
+  assert.equal(artifact.verification_status, "unverified");
+  const verifiedArtifact = architecture.verifyArtifact(artifact.id, "u1", "verified");
+  assert.equal(verifiedArtifact.verification_status, "verified");
+
+  const tamperedFile = path.join(dir, "tampered-artifact.txt");
+  fs.writeFileSync(tamperedFile, "original");
+  const tamperedBytes = Buffer.from("original");
+  const tamperedArtifact = architecture.createArtifact({
+    userId: "u1",
+    workspaceId: "w1",
+    projectId: project.id,
+    kind: "test",
+    name: "tampered-artifact.txt",
+    mimeType: "text/plain",
+    storagePath: tamperedFile,
+    contentSha256: createHash("sha256").update(tamperedBytes).digest("hex"),
+    sizeBytes: tamperedBytes.length,
+  });
+  fs.writeFileSync(tamperedFile, "changed");
+  assert.throws(
+    () => architecture.verifyArtifact(tamperedArtifact.id, "u1", "verified"),
+    /content hash verification failed/,
+  );
+  assert.equal(architecture.getArtifact(tamperedArtifact.id, "u1").verification_status, "unverified");
+
   // Exercise the production SQLite payment path, not only the JSON test adapter.
   const paymentsModulePath = require.resolve("../dist/data/payments.store.js");
   delete require.cache[paymentsModulePath];
