@@ -26,7 +26,7 @@ export default function HomePage() {
 
       <section className="hero">
         <div className="eyebrow"><i /> ONE CONNECTED AI ECOSYSTEM</div>
-        <h1>Bring your ideas.<br /><em>Make them possible.</em></h1>
+        <h1>What do you want<br /><em>to make possible?</em></h1>
         <p className="intro">Explore specialist AI agents, discover ready-made products and resources, or work with Dia — one integrated AI assistant connecting your ideas, tools and projects.</p>
         <div className="pillars">
           <article className="pillar">
