@@ -103,21 +103,21 @@ jobs:
           require_marker /tmp/iia-build.html "Start with your goal."
           require_marker /tmp/iia-build.html "Generate my first-draft plan"
 
-          curl --fail --silent http://127.0.0.1:3000/legal >/tmp/iia-legal.html
-          grep -q 'Privacy Policy' /tmp/iia-legal.html
-          grep -q 'Terms of Use' /tmp/iia-legal.html
-          grep -q 'Refund Policy' /tmp/iia-legal.html
+          curl --fail --silent --show-error http://127.0.0.1:3000/legal >/tmp/iia-legal.html
+          require_marker /tmp/iia-legal.html "Privacy Policy"
+          require_marker /tmp/iia-legal.html "Terms of Use"
+          require_marker /tmp/iia-legal.html "Refund Policy"
 
-          curl --fail --silent http://127.0.0.1:3000/support >/tmp/iia-support.html
-          grep -q 'IIA CUSTOMER CARE' /tmp/iia-support.html
-          grep -q 'Orders and delivery' /tmp/iia-support.html
+          curl --fail --silent --show-error http://127.0.0.1:3000/support >/tmp/iia-support.html
+          require_marker /tmp/iia-support.html "IIA CUSTOMER CARE"
+          require_marker /tmp/iia-support.html "Orders and delivery"
 
-          curl --fail --silent http://127.0.0.1:3000/business/review >/tmp/iia-pro.html
-          grep -q 'DIA4AI PRODUCT ACCESS' /tmp/iia-pro.html
-          grep -q 'Review &amp; Rewrite' /tmp/iia-pro.html
+          curl --fail --silent --show-error http://127.0.0.1:3000/business/review >/tmp/iia-pro.html
+          require_marker /tmp/iia-pro.html "DIA4AI PRODUCT ACCESS"
+          require_marker /tmp/iia-pro.html "Review &amp; Rewrite"
 
-          curl --fail --silent http://127.0.0.1:3000/business >/tmp/iia-business.html
-          grep -q 'Make AI useful in your business' /tmp/iia-business.html
+          curl --fail --silent --show-error http://127.0.0.1:3000/business >/tmp/iia-business.html
+          require_marker /tmp/iia-business.html "Make AI useful in your business"
 
           UNAUTH_BUSINESS_CHECKOUT_STATUS=$(curl --silent --show-error -o /tmp/iia-business-unauth.json -w "%{http_code}" \
             -X POST http://127.0.0.1:3000/api/business/checkout \
