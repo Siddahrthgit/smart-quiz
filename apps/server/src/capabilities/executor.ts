@@ -158,15 +158,15 @@ const SPECIALIST_PROMPTS: Record<string, { role: string; task: string; guardrail
 export function buildSpecialistPrompt(input: CapabilityInput, capabilityId: string): string {
   const specialist = SPECIALIST_PROMPTS[capabilityId];
   if (!specialist) throw new CapabilityExecutionError("No specialist prompt is registered for this capability.", 404);
-  const context = input.projectContext?.map((item) => `[${item.kind}] ${item.title}: ${item.content}`).join("\\n") || "none supplied";
+  const context = input.projectContext?.map((item) => `[${item.kind}] ${item.title}: ${item.content}`).join("\n") || "none supplied";
   return [
     specialist.role,
     specialist.task,
     ...specialist.guardrails.map((item) => `Guardrail: ${item}`),
-    `User request:\\n${input.message}`,
-    `Project context:\\n${context}`,
+    `User request:\n${input.message}`,
+    `Project context:\n${context}`,
     "Return a complete, structured Markdown deliverable. State limitations and unresolved inputs.",
-  ].join("\\n\\n");
+  ].join("\n\n");
 }
 
 const handlers: Record<string, (input: CapabilityInput, runner: CapabilityRunner) => Promise<GeminiTextResult>> = {
