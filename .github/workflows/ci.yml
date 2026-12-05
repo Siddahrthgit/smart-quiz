@@ -109,7 +109,7 @@ jobs:
           require_marker /tmp/iia-legal.html "Refund Policy"
 
           curl --fail --silent --show-error http://127.0.0.1:3000/support >/tmp/iia-support.html
-          require_marker /tmp/iia-support.html "IIA CUSTOMER CARE"
+          require_marker /tmp/iia-support.html "DIA4AI CUSTOMER CARE"
           require_marker /tmp/iia-support.html "Orders and delivery"
 
           curl --fail --silent --show-error http://127.0.0.1:3000/business/review >/tmp/iia-pro.html
