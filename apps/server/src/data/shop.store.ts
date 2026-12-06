@@ -343,7 +343,7 @@ export function getShopOrderForUser(orderId: string, userId: string) {
   try {
     const order = db.prepare("SELECT * FROM shop_orders WHERE id=? AND user_id=?").get(orderId,userId);
     if (!order) return undefined;
-    return { ...order, items: db.prepare("SELECT * FROM shop_order_items WHERE order_id=?").all(orderId).map(withoutPrivateAssetFields) };
+    return { ...withoutPrivateOrderFields(order), items: db.prepare("SELECT * FROM shop_order_items WHERE order_id=?").all(orderId).map(withoutPrivateAssetFields) };
   } finally { db.close(); }
 }
 
@@ -406,6 +406,11 @@ export function incrementShopDownload(grantId: string, userId: string) {
   finally { db.close(); }
 }
 
+function withoutPrivateOrderFields(order: any) {
+  const { user_id: _userId, idempotency_key: _idempotencyKey, payment_reference: _paymentReference, ...safe } = order;
+  return safe;
+}
+
 function withoutPrivateAssetFields(item: any) {
   const { asset_key_snapshot: _assetKeySnapshot, assetKey: _assetKey, ...safe } = item;
   return safe;
@@ -415,7 +420,7 @@ export function listShopOrdersForUser(userId: string) {
   const db = openShopDatabase();
   try {
     const orders = db.prepare("SELECT * FROM shop_orders WHERE user_id=? ORDER BY created_at DESC").all(userId);
-    return orders.map((order:any)=>({...order,items:db.prepare("SELECT * FROM shop_order_items WHERE order_id=?").all(order.id).map(withoutPrivateAssetFields)}));
+    return orders.map((order:any)=>({...withoutPrivateOrderFields(order),items:db.prepare("SELECT * FROM shop_order_items WHERE order_id=?").all(order.id).map(withoutPrivateAssetFields)}));
   } finally { db.close(); }
 }
 
@@ -427,7 +432,7 @@ export function createShopOrder(userId: string, currency: "NPR" | "USD", idempot
     if (existingOrder) {
       const existingItems = db.prepare("SELECT * FROM shop_order_items WHERE order_id=?").all(existingOrder.id);
       db.exec("COMMIT");
-      return { ...existingOrder, items: existingItems.map(withoutPrivateAssetFields), reused: true };
+      return { ...withoutPrivateOrderFields(existingOrder), items: existingItems.map(withoutPrivateAssetFields), reused: true };
     }
     let cartId: string | null = null;
     let sourceItems: any[] = [];
