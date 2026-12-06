@@ -1,14 +1,7 @@
 name: Deploy IIA to VPS
 
-# Application deployments are manually dispatched after review. Changes to this
-# workflow itself are deployed on merge so workflow-only safety fixes take effect.
+# Every production deployment requires an explicit manual dispatch after review.
 on:
-  # Deploy this workflow-only correction automatically when merged. Application
-  # code changes remain manual-dispatch deployments.
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/deploy-vps.yml'
   workflow_dispatch:
 
 permissions:
