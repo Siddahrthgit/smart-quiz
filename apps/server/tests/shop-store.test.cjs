@@ -33,6 +33,10 @@ test("Dia4AI cart is user-scoped, persists quantities and creates idempotent cur
     (id,slug,name,category,description,product_type,fulfillment_status,price_usd_cents,price_npr_paisa,currency_updated_at,asset_key,sample_asset_key,compatibility_json,limitations_json,license_summary,formats_json,delivery_terms,support_refund_terms,status,created_at,updated_at)
     VALUES (?,?,?,?,?,'download','ready',150,20500,?, ?,NULL,'["PDF","ZIP"]','[]','[]','Personal use','PDF delivery within 5 minutes','Email support; refund before download','published',?,?)`)
     .run("product-a","product-a","Verified workbook","Engineering","Real downloadable workbook","2026-12-01T00:00:00Z","products/workbook.zip","2026-12-01T00:00:00Z","2026-12-01T00:00:00Z");
+  seed.prepare(`INSERT INTO shop_products
+    (id,slug,name,category,description,product_type,fulfillment_status,price_usd_cents,price_npr_paisa,currency_updated_at,asset_key,sample_asset_key,compatibility_json,limitations_json,license_summary,formats_json,delivery_terms,support_refund_terms,status,created_at,updated_at)
+    VALUES (?,?,?,?,?,'license','ready',200,27500,?,NULL,'samples/civil-qa-qc.pdf','["Web browser"]','["Engineering review required"]','Single-user app licence','Web app','Access after verified payment','Support by email; refunds reviewed before app use','published',?,?)`)
+    .run("app-license","civil-qa-qc-workbench","Civil QA/QC Workbench","Engineering & construction","QA/QC app workspace","2026-12-01T00:00:00Z","2026-12-01T00:00:00Z","2026-12-01T00:00:00Z");
   seed.close();
 
   const previous = process.env.SQLITE_DATA_FILE;
@@ -73,6 +77,15 @@ test("Dia4AI cart is user-scoped, persists quantities and creates idempotent cur
     const grants = new DatabaseSync(database).prepare("SELECT COUNT(*) AS count FROM shop_download_grants WHERE order_item_id=?").get(stripeOrder.items[0].id);
     assert.equal(grants.count,1);
     assert.equal(shop.attachShopStripeSession(stripeOrder.id,"cs_test_456"),undefined);
+
+    const appOrder = shop.createShopOrder("user-a","USD","app-license-attempt-1","app-license",1);
+    assert.equal(appOrder.status,"pending_payment");
+    assert.equal(appOrder.items[0].productType,"license");
+    assert.ok(shop.attachShopStripeSession(appOrder.id,"cs_test_app_1"));
+    const appFulfilled = shop.completeShopStripeOrder(appOrder.id,"cs_test_app_1",200);
+    assert.equal(appFulfilled.status,"fulfilled");
+    assert.ok(shop.getPurchasedShopApp("user-a","civil-qa-qc-workbench"));
+    assert.equal(shop.getPurchasedShopApp("user-b","civil-qa-qc-workbench"),undefined);
   } finally {
     delete require.cache[modulePath];
     if(previous===undefined) delete process.env.SQLITE_DATA_FILE;
