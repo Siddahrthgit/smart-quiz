@@ -291,6 +291,14 @@ test("SQLite runtime preserves store data and uses relational persistence", asyn
   assert.equal(architecture.claimNextJob("expired-entitlement-worker"), undefined);
   assert.equal(architecture.getJob(paidQueuedJob.id, "u1").status, "failed");
   assert.equal(architecture.getJob(paidQueuedJob.id, "u1").failure_code, "ENTITLEMENT_EXPIRED");
+  const corruptEntitlement = new (require("node:sqlite").DatabaseSync)(sqliteFile);
+  corruptEntitlement.prepare("UPDATE user_entitlements SET expires_at=? WHERE user_id=? AND plan_key=?")
+    .run("not-a-date", "u1", "iia_unlimited");
+  corruptEntitlement.close();
+  assert.throws(() => architecture.createJob({
+    userId: "u1", workspaceId: "w1", projectId: project.id, capabilityId: "IIA-0016",
+    input: { message: "Corrupt expiry must fail closed." },
+  }), /active IIA subscription/i);
   assert.equal(architecture.listJobs("u1", "w1").some((job) => job.capability_id === "IIA-0012" && job.id !== paidApprovalJob.id), false);
 
   const check = spawnSync(process.execPath, ["-e", `
