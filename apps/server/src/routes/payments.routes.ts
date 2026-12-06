@@ -34,7 +34,7 @@ const statusLimiter = rateLimit({
 
 const PLAN_AMOUNT = IIA_PRO_AMOUNT;
 const LEGACY_PLAN_AMOUNTS = [150000, 120000];
-const PLAN_NAME = "IIA Pro - 30 days";
+const PLAN_NAME = "Dia Pro - 30 days";
 
 function getKhaltiConfig() {
   const secretKey = process.env.KHALTI_SECRET_KEY;
@@ -110,6 +110,7 @@ router.post("/khalti/initiate", requireAuth, checkoutLimiter, async (req, res) =
   const user = (req as Request & { user?: { id?: string } }).user;
   const userId = user?.id;
   if (!userId) return res.status(401).json({ message: "Unauthorized" });
+  if (process.env.DIA_PRO_CHECKOUT_ENABLED !== "true") return res.status(503).json({ message: "Dia Pro checkout is disabled until subscription, refund and entitlement verification is approved." });
   const config = getKhaltiConfig();
   if (!config) return res.status(503).json({ message: "Khalti checkout is not configured. Add a server-side KHALTI_SECRET_KEY and valid KHALTI_API_BASE_URL." });
 
