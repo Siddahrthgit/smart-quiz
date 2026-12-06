@@ -105,6 +105,8 @@ test("Dia4AI cart is user-scoped, persists quantities and creates idempotent cur
     assert.equal(fulfilled.status,"fulfilled");
     const duplicateFulfilment = shop.completeShopStripeOrder(stripeOrder.id,"cs_test_123",150);
     assert.equal(duplicateFulfilment.status,"fulfilled");
+    assert.equal(shop.completeShopStripeOrder(stripeOrder.id,"wrong-session",150),undefined);
+    assert.equal(shop.completeShopStripeOrder(stripeOrder.id,"cs_test_123",999),undefined);
     const grants = new DatabaseSync(database).prepare("SELECT COUNT(*) AS count FROM shop_download_grants WHERE order_item_id=?").get(stripeOrder.items[0].id);
     assert.equal(grants.count,1);
     assert.equal(shop.attachShopStripeSession(stripeOrder.id,"cs_test_456"),undefined);
