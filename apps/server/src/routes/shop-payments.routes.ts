@@ -12,6 +12,7 @@ const router = Router();
 const limiter = rateLimit({ windowMs: 15*60*1000, limit: 12, standardHeaders: "draft-8", legacyHeaders: false });
 
 function userId(req: Request) { return (req as Request & { user?: { id?: string } }).user?.id; }
+function checkoutEnabled() { return process.env.SHOP_CHECKOUT_ENABLED === "true"; }
 function config() {
   const secretKey = process.env.KHALTI_SECRET_KEY;
   const apiBase = resolveKhaltiApiBaseUrl();
@@ -42,6 +43,7 @@ router.post("/khalti/initiate", requireAuth, limiter, async (req,res)=>{
   const c=config();
   if(!order || order.status!=="pending_payment") return res.status(404).json({message:"Pending Shop order not found."});
   if(order.currency!=="NPR") return res.status(400).json({message:"Khalti checkout supports NPR Shop orders. Use an approved international provider for USD."});
+  if(!checkoutEnabled()) return res.status(503).json({message:"Shop checkout is disabled until provider and fulfilment verification is approved."});
   if(!c) return res.status(503).json({message:"Khalti checkout is not configured."});
   let origin:string; try{origin=publicUrl();}catch{return res.status(500).json({message:"Public HTTPS URL is not configured safely."});}
   try{
