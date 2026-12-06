@@ -309,6 +309,10 @@ export function claimNextJob(workerId:string, leaseSeconds=60) {
       db.prepare(`UPDATE jobs SET status='failed',failure_code='CAPABILITY_UNAVAILABLE',
         failure_message='The capability is no longer registered as executable.',updated_at=?
         WHERE id=? AND status IN ('queued','retrying')`).run(timestamp,job.id);
+      db.prepare(`INSERT INTO audit_events
+        (id,actor_user_id,workspace_id,action,resource_type,resource_id,outcome,correlation_id,metadata_json,created_at)
+        VALUES (?,?,?,?,?,?,?,?,?,?)`).run(randomUUID(),job.user_id,job.workspace_id,"job.capability_unavailable","job",job.id,
+        "denied",job.correlation_id,JSON.stringify({capabilityId:job.capability_id}),timestamp);
       db.exec("COMMIT");
       return undefined;
     }
