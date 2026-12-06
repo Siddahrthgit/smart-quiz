@@ -267,13 +267,27 @@ test("SQLite runtime preserves store data and uses relational persistence", asyn
     jobInput: { message: "Prepare a short book draft." },
   });
   assert.equal(scheduledPaidJob.status, "active");
+  const paidQueuedJob = architecture.createJob({
+    userId: "u1", workspaceId: "w1", projectId: project.id, capabilityId: "IIA-0016",
+    input: { message: "Prepare an evidence analysis." },
+  });
+  const paidApprovalJob = architecture.createJob({
+    userId: "u1", workspaceId: "w1", projectId: project.id, capabilityId: "IIA-0012",
+    input: { message: "Prepare a short book draft." }, requiresApproval: false,
+  });
+  assert.equal(paidApprovalJob.status, "waiting_approval", "capability policy must enforce approval even if caller omits it");
   const expireEntitlement = new (require("node:sqlite").DatabaseSync)(sqliteFile);
   expireEntitlement.prepare("UPDATE user_entitlements SET expires_at=? WHERE user_id=? AND plan_key=?")
     .run(new Date(Date.now() - 1000).toISOString(), "u1", "iia_unlimited");
   expireEntitlement.close();
   assert.deepEqual(scheduler.claimDueSchedules(10), []);
   assert.equal(scheduler.getSchedule(scheduledPaidJob.id, "u1").status, "paused");
-  assert.equal(architecture.listJobs("u1", "w1").some((job) => job.capability_id === "IIA-0012"), false);
+  assert.throws(() => architecture.approveJob(paidApprovalJob.id, "u1", true), /active IIA subscription/i);
+  assert.equal(architecture.getJob(paidApprovalJob.id, "u1").status, "waiting_approval");
+  assert.equal(architecture.claimNextJob("expired-entitlement-worker"), undefined);
+  assert.equal(architecture.getJob(paidQueuedJob.id, "u1").status, "failed");
+  assert.equal(architecture.getJob(paidQueuedJob.id, "u1").failure_code, "ENTITLEMENT_EXPIRED");
+  assert.equal(architecture.listJobs("u1", "w1").some((job) => job.capability_id === "IIA-0012" && job.id !== paidApprovalJob.id), false);
 
   const check = spawnSync(process.execPath, ["-e", `
     const { DatabaseSync } = require("node:sqlite");
