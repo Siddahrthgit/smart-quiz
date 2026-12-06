@@ -44,14 +44,16 @@ function formatPrice(minor: number, currency: 'NPR' | 'USD') {
 
 function jsonLd(product: PublicProduct) {
   const url = siteUrl + '/products/' + encodeURIComponent(product.slug);
-  const offers = [
+  const canPurchaseOnline = product.productType === 'download' && product.fulfillmentStatus === 'ready';
+  const offers = canPurchaseOnline ? [
     { priceCurrency: 'USD', price: (product.price.USD / 100).toFixed(2) },
     { priceCurrency: 'NPR', price: (product.price.NPR / 100).toFixed(2) },
   ].map(offer => ({
     '@type': 'Offer',
+    availability: 'https://schema.org/InStock',
     ...offer,
     url,
-  }));
+  })) : undefined;
   return {
     '@context': 'https://schema.org',
     '@type': 'Product',
@@ -59,7 +61,7 @@ function jsonLd(product: PublicProduct) {
     description: product.description,
     category: product.category,
     url,
-    offers,
+    ...(offers ? { offers } : {}),
   };
 }
 
