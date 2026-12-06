@@ -1,6 +1,6 @@
 # Dia4AI — One AI. Every Possibility.
 
-Dia4AI is the product brand for the existing IIA application: one affordable AI ecosystem with three connected pillars — Explore Our AI Agents, Explore Our Collection, and One Integrated AI — Dia. The custom-build journey, Have an Idea? Build It, is coordinated by Dia using eligible specialist capabilities and collection products. The existing Next.js frontend and Express/TypeScript API remain a single self-hostable modular monolith in one Docker deployment.
+Dia4AI is the product brand for the existing IIA application: one affordable AI ecosystem with two primary customer pathways — Explore Our Collection for ready-made products and Have an Idea? Build It for custom work. Dia is the integrated assistant available throughout both pathways. The custom-build journey, Have an Idea? Build It, is coordinated by Dia using eligible specialist capabilities and collection products. The existing Next.js frontend and Express/TypeScript API remain a single self-hostable modular monolith in one Docker deployment.
 
 The product vision and phased delivery plan are documented in [Dia4AI Main Vision](docs/DIA4AI-MAIN-VISION.md).
 
