@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   description: 'Browse Dia4AI product guides across engineering, Revit, BIM, GIS, software, automation, research, design, business and professional learning.',
   alternates: { canonical: 'https://dia4ai.com/shop/catalogue' },
   robots: { index: false, follow: true },
+  robots: { index: false, follow: true },
   openGraph: {
     type: 'website',
     url: 'https://dia4ai.com/shop/catalogue',
