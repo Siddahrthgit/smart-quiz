@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import CommerceStore from './commerce-store';
 import { useEffect, useMemo, useState } from 'react';
 
 type Item = { id: string; name: string; category: string; description: string; kind: 'Ready-made resource' | 'Custom service' };
@@ -57,6 +58,7 @@ export default function ShopPage() {
       </section>
       {chosen.length>0?<aside className="selection-bar"><div><b>{chosen.length} selected</b><small>Selected products · first-draft plan</small></div><Link href={buildHref}>Build my combined plan ↗</Link><button type="button" onClick={()=>setSelected([])} aria-label="Clear selection">Clear</button></aside>:null}
       <section className="shop-process"><p className="eyebrow">YOUR PURCHASE PROTECTION</p><h2>Explore first. Confirm everything before paying.</h2><div className="shop-steps"><article><b>01</b><h3>Review</h3><p>Inspect product information and any genuine sample that is available.</p></article><article><b>02</b><h3>Confirm</h3><p>Get a first draft, then confirm scope, delivery, revisions and final price.</p></article><article><b>03</b><h3>Approve</h3><p>See the exact total before payment. Final files are released only after payment confirmation.</p></article></div><p className="shop-disclaimer">Product exploration and first-draft planning do not take payment. Illustrative visuals are not actual samples. Only verified samples and capabilities may be presented as real. Before any payment is requested, the customer must receive and accept the complete price. Automated Shop checkout and download protection require server-side payment verification and are not yet enabled.</p></section>
+      <CommerceStore />
       <footer className="shop-footer"><div><b>Need a complete plan?</b><p>Describe your goal and let Dia organize the products, custom work and budget questions.</p></div><div className="shop-footer-actions"><Link href="/build">Build with Dia</Link><Link href="/support">Customer support</Link></div><small>© {new Date().getFullYear()} Dia4AI</small></footer>
       <style jsx>{`
         .shop-page{min-height:100vh;background:#100d0b;color:#f1ece4;font-family:Arial,Helvetica,sans-serif}a{color:inherit;text-decoration:none}.shop-nav{min-height:72px;max-width:1180px;margin:auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px;border-bottom:1px solid #ffffff18}.shop-brand{display:flex;align-items:center;gap:9px;font-size:16px}.shop-brand span{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:#cbbba1;color:#171310;font:700 23px Georgia,serif}.shop-brand small{font-size:10px;color:#a9a096;font-weight:400}.shop-nav nav{display:flex;gap:22px;align-items:center;flex-wrap:wrap;font-size:12px;color:#c9c0b4}.shop-nav-cta{border:1px solid #ffffff30;border-radius:999px;padding:10px 15px}
