@@ -60,6 +60,10 @@ test("SQLite runtime preserves store data and uses relational persistence", asyn
     discipline: "civil",
   });
   assert.ok(project?.id);
+  assert.throws(() => architecture.createJob({
+    userId: "u1", workspaceId: "w1", projectId: project.id, capabilityId: "IIA-0002",
+    input: { message: "Try a planned capability." },
+  }), /not registered as executable/i);
 
   store.createQuiz({
     title: "Persisted",
