@@ -39,6 +39,7 @@ test("SQLite v5 worker leases upgrade to v6 commerce and v7 transparency without
     const v6 = new DatabaseSync(database);
     try {
       assert.equal(Number(v6.prepare("PRAGMA user_version").get().user_version), 6);
+      assert.ok(v6.prepare("SELECT name FROM sqlite_master WHERE type='index' AND name='shop_orders_provider_reference_unique_idx'").get());
       for (const table of ["shop_products","shopping_carts","shopping_cart_items","shop_orders","shop_order_items","shop_download_grants"]) {
         assert.ok(v6.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name=?").get(table));
       }
