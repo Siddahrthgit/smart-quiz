@@ -244,7 +244,7 @@ export function createJob(input:{
     }
     let jobInput: any = input.input ?? {};
     if (input.projectId) {
-      const context = db.prepare("SELECT kind,title,content FROM project_context WHERE project_id=? ORDER BY updated_at DESC").all(input.projectId);
+      const context = db.prepare("SELECT kind,title,substr(content,1,4000) AS content FROM project_context WHERE project_id=? ORDER BY updated_at DESC LIMIT 30").all(input.projectId);
       jobInput = {
         ...(jobInput && typeof jobInput === "object" && !Array.isArray(jobInput) ? jobInput : { message: String(jobInput) }),
         projectContext: context,
@@ -371,6 +371,11 @@ export function completeJob(jobId:string,userId:string,artifactId:string|undefin
     const timestamp=now();
     if(!job || job.status!=="running" || !claimToken || job.claim_token!==claimToken ||
       !job.lease_expires_at || Date.parse(job.lease_expires_at)<=Date.now()){db.exec("ROLLBACK");return undefined;}
+    if(artifactId){
+      const artifact=db.prepare(`SELECT 1 FROM artifacts WHERE id=? AND user_id=? AND workspace_id=?
+        AND job_id=? AND verification_status='verified'`).get(artifactId,userId,job.workspace_id,jobId);
+      if(!artifact) throw new Error("Job completion requires a verified artifact belonging to this job and workspace.");
+    }
     const updated=db.prepare(`UPDATE jobs SET status='completed',output_artifact_id=?,completed_at=?,updated_at=?,
       worker_id=NULL,claim_token=NULL,lease_expires_at=NULL
       WHERE id=? AND user_id=? AND status='running' AND claim_token=? AND lease_expires_at>?`)
