@@ -7,7 +7,7 @@ import rateLimit from "express-rate-limit";
 const router=Router();
 const limiter=rateLimit({windowMs:15*60*1000,limit:12,standardHeaders:"draft-8",legacyHeaders:false});
 function uid(req:Request){return (req as Request & {user?:{id?:string}}).user?.id;}
-function stripeConfig(){const secret=process.env.STRIPE_SECRET_KEY;const webhook=process.env.STRIPE_WEBHOOK_SECRET;return secret?{secret,webhook}:undefined;}
+function stripeConfig(){const secret=process.env.STRIPE_SECRET_KEY;const webhook=process.env.STRIPE_WEBHOOK_SECRET;return secret&&webhook?{secret,webhook}:undefined;}
 function publicUrl(){const raw=(process.env.IIA_PUBLIC_URL||"https://dia4ai.com").replace(/\/+$/,"");const u=new URL(raw);if(u.protocol!=="https:"||u.username||u.password||u.search||u.hash)throw new Error("Invalid public URL");return raw;}
 function basicAuth(secret:string){return "Basic "+Buffer.from(secret+":").toString("base64");}
 
