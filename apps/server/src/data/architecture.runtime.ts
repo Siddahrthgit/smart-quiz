@@ -225,6 +225,9 @@ export function createJob(input:{
   const db=open(); try {
     requireAccess(db,input.userId,input.workspaceId);
     const capability=getCapability(input.capabilityId);
+    if(input.capabilityId!=="IIA-0090" && (!capability || capability.status==="planned")){
+      throw new Error("Capability is not registered as executable.");
+    }
     if(capability?.requiresActiveEntitlement){
       const entitlement=db.prepare("SELECT expires_at FROM user_entitlements WHERE user_id=? AND plan_key=?").get(input.userId,"iia_unlimited");
       if(!entitlement || Date.parse(String(entitlement.expires_at))<=Date.now()) throw new Error("An active IIA subscription is required to queue this capability.");
@@ -302,6 +305,13 @@ export function claimNextJob(workerId:string, leaseSeconds=60) {
       ORDER BY created_at ASC LIMIT 1`).get(timestamp);
     if(!job){db.exec("COMMIT");return undefined;}
     const capability=getCapability(job.capability_id);
+    if(job.capability_id!=="IIA-0090" && (!capability || capability.status==="planned")){
+      db.prepare(`UPDATE jobs SET status='failed',failure_code='CAPABILITY_UNAVAILABLE',
+        failure_message='The capability is no longer registered as executable.',updated_at=?
+        WHERE id=? AND status IN ('queued','retrying')`).run(timestamp,job.id);
+      db.exec("COMMIT");
+      return undefined;
+    }
     if(capability?.requiresActiveEntitlement){
       const entitlement=db.prepare("SELECT expires_at FROM user_entitlements WHERE user_id=? AND plan_key=?").get(job.user_id,"iia_unlimited");
       if(!entitlement || Date.parse(String(entitlement.expires_at))<=Date.now()){
