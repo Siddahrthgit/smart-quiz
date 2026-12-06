@@ -1,6 +1,6 @@
 # Dia4AI Social Autopilot
 
-This adds the first production-safe control plane for autonomous publishing to the existing Dia4AI server.
+This is an early controlled scheduling foundation for social publishing in the existing Dia4AI server. It is not production-ready until each platform's final status, permissions, retry and recovery behavior are verified.
 
 ## Supported channels
 
