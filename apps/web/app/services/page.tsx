@@ -95,7 +95,7 @@ export default function ServicesCataloguePage() {
           <article className="service-catalogue-plan service-catalogue-plan-featured">
             <span className="service-catalogue-plan-label">ONE COMPLETE PLAN</span>
             <h3>Dia Pro</h3>
-            <div className="service-catalogue-plan-price">NPR 500 <span>/ 30 days</span></div>
+            <div className="service-catalogue-plan-price">NPR 500 <span>/ 30 days · proposed</span></div>
             <p>One subscription for all available IIA platform capabilities across Learn, Create, Implement, Business, Projects, and Dia.</p>
             <ul>
               <li>All available Dia Pro capabilities included</li>
@@ -104,8 +104,8 @@ export default function ServicesCataloguePage() {
               <li>New capabilities included as they become available</li>
               <li>Fair-use, safety, provider-quota and file-size limits apply</li>
             </ul>
-            <a href="/business/review">Open Dia Pro checkout</a>
-            <small>Access is activated only after server-side Khalti payment verification. Unfinished roadmap items, unlimited compute, and external professional services are not included as guaranteed deliverables.</small>
+            <a href="/business/review">View Dia Pro plan status</a>
+            <small>Checkout is currently disabled until payment, entitlement, refund and renewal acceptance tests pass. Unfinished roadmap items, unlimited compute, and external professional services are not included as guaranteed deliverables.</small>
           </article>
         </div>
       </section>
