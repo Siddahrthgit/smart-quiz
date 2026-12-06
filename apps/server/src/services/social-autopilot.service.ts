@@ -125,7 +125,7 @@ async function publishTikTok(post: SocialPost): Promise<{ status: "processing"; 
   return { status: "processing", externalId: payload.data.publish_id };
 }
 
-async function publishYouTube(_post: SocialPost) {
+async function publishYouTube(_post: SocialPost): Promise<never> {
   throw new Error("YouTube video publishing is disabled until the resumable-upload adapter is implemented.");
 }
 
