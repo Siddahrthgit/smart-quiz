@@ -57,7 +57,7 @@ async function execute(job: any) {
     }
     const body = JSON.stringify(result, null, 2);
     const hash = createHash("sha256").update(body).digest("hex");
-    const file = path.join(outputDir(), `${job.id}.json`);
+    const file = path.join(outputDir(), `${job.id}-${job.claim_token}.json`);
     fs.writeFileSync(file, body, { mode: 0o600 });
 
     const artifact = createArtifact({
