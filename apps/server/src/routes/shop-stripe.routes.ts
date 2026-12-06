@@ -7,6 +7,7 @@ import rateLimit from "express-rate-limit";
 const router=Router();
 const limiter=rateLimit({windowMs:15*60*1000,limit:12,standardHeaders:"draft-8",legacyHeaders:false});
 function uid(req:Request){return (req as Request & {user?:{id?:string}}).user?.id;}
+function checkoutEnabled(){return process.env.SHOP_CHECKOUT_ENABLED==="true";}
 function stripeConfig(){const secret=process.env.STRIPE_SECRET_KEY;const webhook=process.env.STRIPE_WEBHOOK_SECRET;return secret&&webhook?{secret,webhook}:undefined;}
 function publicUrl(){const raw=(process.env.IIA_PUBLIC_URL||"https://dia4ai.com").replace(/\/+$/,"");const u=new URL(raw);if(u.protocol!=="https:"||u.username||u.password||u.search||u.hash)throw new Error("Invalid public URL");return raw;}
 function basicAuth(secret:string){return "Basic "+Buffer.from(secret+":").toString("base64");}
@@ -16,6 +17,7 @@ router.post("/checkout",requireAuth,limiter,async(req,res)=>{
  const order=getShopOrderForUser(orderId,id);const c=stripeConfig();
  if(!order||order.status!=="pending_payment")return res.status(404).json({message:"Pending Shop order not found."});
  if(order.currency!=="USD")return res.status(400).json({message:"Stripe Shop checkout is for USD orders."});
+ if(!checkoutEnabled())return res.status(503).json({message:"Shop checkout is disabled until provider and fulfilment verification is approved."});
  if(!c)return res.status(503).json({message:"International checkout is not configured yet."});
  try{
   const body=new URLSearchParams();
