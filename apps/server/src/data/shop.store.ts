@@ -140,11 +140,17 @@ function mapProduct(row: any) {
   };
 }
 
+function publicProduct(row: any) {
+  const product = mapProduct(row);
+  const { assetKey: _assetKey, sampleAssetKey: _sampleAssetKey, externalUrl: _externalUrl, ...safe } = product;
+  return safe;
+}
+
 export function getPublishedShopProduct(productId: string) {
   const db = openShopDatabase();
   try {
     const row = db.prepare("SELECT * FROM shop_products WHERE id=? AND status='published'").get(productId);
-    return row ? mapProduct(row) : undefined;
+    return row ? publicProduct(row) : undefined;
   } finally { db.close(); }
 }
 
@@ -152,7 +158,7 @@ export function getPublishedShopProductBySlug(slug: string) {
   const db = openShopDatabase();
   try {
     const row = db.prepare("SELECT * FROM shop_products WHERE slug=? AND status='published'").get(slug);
-    return row ? mapProduct(row) : undefined;
+    return row ? publicProduct(row) : undefined;
   } finally { db.close(); }
 }
 
