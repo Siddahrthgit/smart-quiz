@@ -63,6 +63,12 @@ test("Dia4AI cart is user-scoped, persists quantities and creates idempotent cur
       status:"published",
     });
     assert.equal(publishedDraft.status,"published");
+    const publicProduct = shop.getPublishedShopProduct("product-a");
+    assert.equal(Object.hasOwn(publicProduct,"assetKey"),false);
+    assert.equal(Object.hasOwn(publicProduct,"sampleAssetKey"),false);
+    assert.equal(Object.hasOwn(publicProduct,"externalUrl"),false);
+    const publicBySlug = shop.getPublishedShopProductBySlug("product-a");
+    assert.equal(Object.hasOwn(publicBySlug,"assetKey"),false);
     const first = shop.addShopCartItem("user-a","product-a",2);
     assert.equal(first.count,2);
     assert.equal(first.subtotal.USD,300);
