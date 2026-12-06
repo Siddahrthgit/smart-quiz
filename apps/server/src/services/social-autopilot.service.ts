@@ -113,6 +113,7 @@ async function publishTikTok(post: SocialPost): Promise<{ status: "processing"; 
     method: "POST",
     headers: { Authorization: `Bearer ${process.env.TIKTOK_ACCESS_TOKEN}`, "Content-Type": "application/json; charset=UTF-8" },
     body: JSON.stringify({ post_info: { title: post.text, privacy_level: "PUBLIC_TO_EVERYONE", disable_duet: false, disable_comment: false, disable_stitch: false }, source_info: { source: "PULL_FROM_URL", video_url: post.mediaUrl } }),
+    signal: AbortSignal.timeout(30_000),
   });
   if (!response.ok) throw new Error(`TikTok publish init failed: ${response.status}`);
   const payload = await response.json() as { data?: { publish_id?: string }; error?: { code?: string; message?: string } };
@@ -137,7 +138,7 @@ export async function publishPost(post: SocialPost): Promise<{ status: "publishe
 }
 
 export async function publishDuePosts() {
-  if (process.env.SOCIAL_AUTOPILOT_ENABLED !== "true") return { attempted: 0, published: 0 };
+  if (process.env.SOCIAL_AUTOPILOT_ENABLED !== "true") return { attempted: 0, published: 0, processing: 0 };
   return withQueueLock(async () => {
     const posts = await readQueue();
     const now = Date.now();
