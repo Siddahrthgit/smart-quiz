@@ -89,7 +89,7 @@ export function addShopCartItem(userId: string, productId: string, quantity: num
   const db = openShopDatabase();
   try {
     db.exec("BEGIN IMMEDIATE");
-    const product = db.prepare("SELECT id FROM shop_products WHERE id=? AND status='published' AND product_type IN ('download','license') AND fulfillment_status='ready'").get(productId);
+    const product = db.prepare("SELECT id FROM shop_products WHERE id=? AND status='published' AND product_type='download' AND fulfillment_status='ready'").get(productId);
     if (!product) { db.exec("ROLLBACK"); return undefined; }
     const cart = activeCart(db,userId);
     const existing = db.prepare("SELECT id,quantity FROM shopping_cart_items WHERE cart_id=? AND product_id=?").get(cart.id,productId);
@@ -405,7 +405,7 @@ export function createShopOrder(userId: string, currency: "NPR" | "USD", idempot
     let cartId: string | null = null;
     let sourceItems: any[] = [];
     if (productId) {
-      const product = db.prepare("SELECT * FROM shop_products WHERE id=? AND status='published' AND product_type='download' AND fulfillment_status='ready'").get(productId);
+      const product = db.prepare("SELECT * FROM shop_products WHERE id=? AND status='published' AND product_type IN ('download','license') AND fulfillment_status='ready'").get(productId);
       if (!product) { db.exec("ROLLBACK"); return undefined; }
       sourceItems = [{ ...product, quantity }];
     } else {
