@@ -12,9 +12,9 @@ const db = new DatabaseSync(sqliteFile);
 try {
   db.exec("PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000; BEGIN IMMEDIATE");
   const version = Number(db.prepare("PRAGMA user_version").get().user_version);
-  if (version > 6) throw new Error("Database schema version " + version + " is newer than supported version 6.");
+  if (version > 7) throw new Error("Database schema version " + version + " is newer than supported version 7.");
   if (version < 5) throw new Error("Run migrate-sqlite-v5.cjs before v6.");
-  if (version === 6) { db.exec("COMMIT"); console.log(JSON.stringify({ ok: true, alreadyUpgraded: true, schemaVersion: 6 })); process.exit(0); }
+  if (version >= 6) { db.exec("COMMIT"); console.log(JSON.stringify({ ok: true, alreadyUpgraded: true, schemaVersion: version })); process.exit(0); }
   db.exec(`
     CREATE TABLE IF NOT EXISTS shop_products (
       id TEXT PRIMARY KEY NOT NULL,
