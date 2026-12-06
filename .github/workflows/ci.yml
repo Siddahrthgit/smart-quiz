@@ -81,7 +81,7 @@ jobs:
           grep -q 'Tender, bidding and construction documents' /tmp/iia-shop.html
           grep -q 'Explore Product' /tmp/iia-shop.html
           grep -q 'Illustrative overview' /tmp/iia-shop.html
-          grep -q 'Paid downloads remain locked until verification succeeds.' /tmp/iia-shop.html
+          grep -q 'Paid downloads must remain locked until server-side payment verification' /tmp/iia-shop.html
 
           curl --fail --silent http://127.0.0.1:3000/build >/tmp/iia-build.html
           grep -q 'HAVE AN IDEA? BUILD IT.' /tmp/iia-build.html
