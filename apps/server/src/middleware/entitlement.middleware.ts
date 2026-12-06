@@ -11,7 +11,7 @@ export function requireActiveIIAEntitlement(req: Request, res: Response, next: N
       code: "IIA_SUBSCRIPTION_REQUIRED",
       message: "An active entitlement is required for this capability. Check the available access options before proceeding.",
       expiresAt: entitlement?.expiresAt || null,
-      checkoutUrl: "/business/review",
+      checkoutUrl: "/support",
     });
   }
   return next();

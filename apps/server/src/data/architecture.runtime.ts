@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { randomUUID, createHash } from "node:crypto";
+import { getCapability } from "../capabilities/registry";
 
 declare const require: any;
 const { DatabaseSync } = require("node:sqlite") as {
@@ -23,6 +24,11 @@ function open() {
   return db;
 }
 function now() { return new Date().toISOString(); }
+function hasActiveIiaEntitlement(db:any,userId:string):boolean {
+  const entitlement=db.prepare("SELECT expires_at FROM user_entitlements WHERE user_id=? AND plan_key=?").get(userId,"iia_unlimited");
+  const expiresAt=Date.parse(String(entitlement?.expires_at ?? ""));
+  return Boolean(entitlement && Number.isFinite(expiresAt) && expiresAt>Date.now());
+}
 function parseJson(value: unknown, fallback: any) {
   if (typeof value !== "string" || !value) return fallback;
   try { return JSON.parse(value); } catch { throw new Error("Invalid persisted JSON."); }
@@ -148,11 +154,19 @@ export function updateProject(id:string,userId:string,input:Partial<{
 }
 
 export function createArtifact(input:{
-  userId:string;workspaceId:string;projectId?:string;jobId?:string;kind:string;name:string;
+  userId:string;workspaceId:string;projectId?:string;jobId?:string;jobClaimToken?:string;kind:string;name:string;
   mimeType:string;storagePath?:string;contentSha256?:string;sizeBytes?:number;
 }) {
-  const db=open(); try {
+  const db=open();
+  const fenced=Boolean(input.jobClaimToken);
+  try {
+    if(fenced) db.exec("BEGIN IMMEDIATE");
     requireAccess(db,input.userId,input.workspaceId);
+    if(fenced) {
+      const claim=db.prepare("SELECT 1 FROM jobs WHERE id=? AND user_id=? AND status='running' AND claim_token=? AND lease_expires_at>?")
+        .get(input.jobId,input.userId,input.jobClaimToken,now());
+      if(!claim) throw new Error("Job execution lease was lost before artifact creation.");
+    }
     if(input.projectId){
       const p=db.prepare("SELECT 1 FROM projects WHERE id=? AND user_id=? AND workspace_id=?").get(input.projectId,input.userId,input.workspaceId);
       if(!p) throw new Error("Project access denied.");
@@ -163,7 +177,11 @@ export function createArtifact(input:{
       VALUES (?,?,?,?,?,?,?,?,?,?,?,1,'unverified',?,?)`)
       .run(id,input.userId,input.workspaceId,input.projectId||null,input.jobId||null,input.kind,input.name,input.mimeType,
         input.storagePath||null,input.contentSha256||null,input.sizeBytes ?? null,timestamp,timestamp);
+    if(fenced) db.exec("COMMIT");
     return db.prepare("SELECT * FROM artifacts WHERE id=?").get(id);
+  } catch(error) {
+    if(fenced) { try { db.exec("ROLLBACK"); } catch {} }
+    throw error;
   } finally { db.close(); }
 }
 
@@ -175,10 +193,21 @@ export function getArtifact(id:string,userId:string) {
   } finally { db.close(); }
 }
 
-export function verifyArtifact(id:string,userId:string,status:"verified"|"rejected") {
-  const db=open(); try {
+export function verifyArtifact(id:string,userId:string,status:"verified"|"rejected",jobClaimToken?:string) {
+  const db=open();
+  const fenced=Boolean(jobClaimToken);
+  try {
+    if(fenced) db.exec("BEGIN IMMEDIATE");
     const artifact=db.prepare("SELECT * FROM artifacts WHERE id=? AND user_id=?").get(id,userId);
-    if(!artifact || !workspaceAccess(db,userId,artifact.workspace_id)) return undefined;
+    if(!artifact || !workspaceAccess(db,userId,artifact.workspace_id)) {
+      if(fenced) db.exec("ROLLBACK");
+      return undefined;
+    }
+    if(fenced) {
+      const claim=db.prepare("SELECT 1 FROM jobs WHERE id=? AND user_id=? AND status='running' AND claim_token=? AND lease_expires_at>?")
+        .get(artifact.job_id,userId,jobClaimToken,now());
+      if(!claim) throw new Error("Job execution lease was lost before artifact verification.");
+    }
     if(status==="verified"){
       if(typeof artifact.storage_path!=="string" || !fs.existsSync(artifact.storage_path)) throw new Error("Artifact file is missing.");
       const digest=createHash("sha256").update(fs.readFileSync(artifact.storage_path)).digest("hex");
@@ -187,7 +216,11 @@ export function verifyArtifact(id:string,userId:string,status:"verified"|"reject
     }
     db.prepare("UPDATE artifacts SET verification_status=?,updated_at=? WHERE id=? AND user_id=?")
       .run(status,now(),id,userId);
+    if(fenced) db.exec("COMMIT");
     return getArtifact(id,userId);
+  } catch(error) {
+    if(fenced) { try { db.exec("ROLLBACK"); } catch {} }
+    throw error;
   } finally { db.close(); }
 }
 
@@ -196,6 +229,14 @@ export function createJob(input:{
 }) {
   const db=open(); try {
     requireAccess(db,input.userId,input.workspaceId);
+    const capability=getCapability(input.capabilityId);
+    if(input.capabilityId!=="IIA-0090" && (!capability || capability.status==="planned")){
+      throw new Error("Capability is not registered as executable.");
+    }
+    if(capability?.requiresActiveEntitlement || input.capabilityId==="IIA-0090"){
+      if(!hasActiveIiaEntitlement(db,input.userId)) throw new Error("An active IIA subscription is required to queue this capability.");
+    }
+    const requiresApproval=Boolean(capability?.humanApproval || input.requiresApproval);
     const id=randomUUID(); const timestamp=now(); const correlationId=randomUUID();
     if(input.projectId){
       const p=db.prepare("SELECT 1 FROM projects WHERE id=? AND user_id=? AND workspace_id=?").get(input.projectId,input.userId,input.workspaceId);
@@ -203,7 +244,7 @@ export function createJob(input:{
     }
     let jobInput: any = input.input ?? {};
     if (input.projectId) {
-      const context = db.prepare("SELECT kind,title,content FROM project_context WHERE project_id=? ORDER BY updated_at DESC").all(input.projectId);
+      const context = db.prepare("SELECT kind,title,substr(content,1,4000) AS content FROM project_context WHERE project_id=? ORDER BY updated_at DESC LIMIT 30").all(input.projectId);
       jobInput = {
         ...(jobInput && typeof jobInput === "object" && !Array.isArray(jobInput) ? jobInput : { message: String(jobInput) }),
         projectContext: context,
@@ -212,7 +253,7 @@ export function createJob(input:{
     db.prepare(`INSERT INTO jobs
       (id,user_id,workspace_id,project_id,capability_id,status,input_json,attempt,max_attempts,available_at,correlation_id,created_at,updated_at)
       VALUES (?,?,?,?,?,?,?,?,?,?,?, ?, ?)`)
-      .run(id,input.userId,input.workspaceId,input.projectId||null,input.capabilityId,input.requiresApproval ? "waiting_approval" : "queued",JSON.stringify(jobInput),
+      .run(id,input.userId,input.workspaceId,input.projectId||null,input.capabilityId,requiresApproval ? "waiting_approval" : "queued",JSON.stringify(jobInput),
         0,Math.max(1,Math.min(10,input.maxAttempts ?? 3)),timestamp,correlationId,timestamp,timestamp);
     return getJob(id,input.userId);
   } finally { db.close(); }
@@ -267,6 +308,31 @@ export function claimNextJob(workerId:string, leaseSeconds=60) {
       WHERE status IN ('queued','retrying') AND available_at<=?
       ORDER BY created_at ASC LIMIT 1`).get(timestamp);
     if(!job){db.exec("COMMIT");return undefined;}
+    const capability=getCapability(job.capability_id);
+    if(job.capability_id!=="IIA-0090" && (!capability || capability.status==="planned")){
+      db.prepare(`UPDATE jobs SET status='failed',failure_code='CAPABILITY_UNAVAILABLE',
+        failure_message='The capability is no longer registered as executable.',updated_at=?
+        WHERE id=? AND status IN ('queued','retrying')`).run(timestamp,job.id);
+      db.prepare(`INSERT INTO audit_events
+        (id,actor_user_id,workspace_id,action,resource_type,resource_id,outcome,correlation_id,metadata_json,created_at)
+        VALUES (?,?,?,?,?,?,?,?,?,?)`).run(randomUUID(),job.user_id,job.workspace_id,"job.capability_unavailable","job",job.id,
+        "denied",job.correlation_id,JSON.stringify({capabilityId:job.capability_id}),timestamp);
+      db.exec("COMMIT");
+      return undefined;
+    }
+    if(capability?.requiresActiveEntitlement || job.capability_id==="IIA-0090"){
+      if(!hasActiveIiaEntitlement(db,job.user_id)){
+        db.prepare(`UPDATE jobs SET status='failed',failure_code='ENTITLEMENT_EXPIRED',
+          failure_message='The required IIA subscription expired before this job could execute.',updated_at=?
+          WHERE id=? AND status IN ('queued','retrying')`).run(timestamp,job.id);
+        db.prepare(`INSERT INTO audit_events
+          (id,actor_user_id,workspace_id,action,resource_type,resource_id,outcome,correlation_id,metadata_json,created_at)
+          VALUES (?,?,?,?,?,?,?,?,?,?)`).run(randomUUID(),job.user_id,job.workspace_id,"job.entitlement_expired","job",job.id,
+          "denied",job.correlation_id,JSON.stringify({capabilityId:job.capability_id}),timestamp);
+        db.exec("COMMIT");
+        return undefined;
+      }
+    }
     const claimToken=randomUUID();
     const leaseExpiresAt=new Date(Date.now()+leaseDuration*1000).toISOString();
     const result=db.prepare(`UPDATE jobs SET status='running',attempt=attempt+1,started_at=?,updated_at=?,
@@ -305,6 +371,11 @@ export function completeJob(jobId:string,userId:string,artifactId:string|undefin
     const timestamp=now();
     if(!job || job.status!=="running" || !claimToken || job.claim_token!==claimToken ||
       !job.lease_expires_at || Date.parse(job.lease_expires_at)<=Date.now()){db.exec("ROLLBACK");return undefined;}
+    if(artifactId){
+      const artifact=db.prepare(`SELECT 1 FROM artifacts WHERE id=? AND user_id=? AND workspace_id=?
+        AND job_id=? AND verification_status='verified'`).get(artifactId,userId,job.workspace_id,jobId);
+      if(!artifact) throw new Error("Job completion requires a verified artifact belonging to this job and workspace.");
+    }
     const updated=db.prepare(`UPDATE jobs SET status='completed',output_artifact_id=?,completed_at=?,updated_at=?,
       worker_id=NULL,claim_token=NULL,lease_expires_at=NULL
       WHERE id=? AND user_id=? AND status='running' AND claim_token=? AND lease_expires_at>?`)
@@ -363,6 +434,15 @@ export function approveJob(jobId:string,userId:string,approved:boolean) {
     const job=db.prepare("SELECT * FROM jobs WHERE id=? AND user_id=?").get(jobId,userId);
     if(!job || !workspaceAccess(db,userId,job.workspace_id)){db.exec("ROLLBACK");return undefined;}
     if(job.status!=="waiting_approval"){db.exec("ROLLBACK");throw new Error("Job is not waiting for approval.");}
+    if(approved){
+      const capability=getCapability(job.capability_id);
+      if(capability?.requiresActiveEntitlement || job.capability_id==="IIA-0090"){
+        if(!hasActiveIiaEntitlement(db,userId)){
+          db.exec("ROLLBACK");
+          throw new Error("An active IIA subscription is required before approving this job.");
+        }
+      }
+    }
     const next=approved?"queued":"cancelled";
     const timestamp=now();
     const updated=db.prepare("UPDATE jobs SET status=?,available_at=?,updated_at=? WHERE id=? AND user_id=? AND status='waiting_approval'")

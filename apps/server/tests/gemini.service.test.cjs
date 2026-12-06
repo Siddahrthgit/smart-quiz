@@ -83,3 +83,30 @@ test("grounding source extraction keeps unique valid HTTPS sources", () => {
     { url: "https://example.com/b", title: "https://example.com/b" },
   ]);
 });
+
+
+test("Gemini search mode follows explicit task intent, not internal prompt context", async (t) => {
+  const previousFetch = global.fetch;
+  const previousKey = process.env.GEMINI_API_KEY;
+  const previousModel = process.env.GEMINI_MODEL;
+  t.after(() => {
+    global.fetch = previousFetch;
+    if (previousKey === undefined) delete process.env.GEMINI_API_KEY; else process.env.GEMINI_API_KEY = previousKey;
+    if (previousModel === undefined) delete process.env.GEMINI_MODEL; else process.env.GEMINI_MODEL = previousModel;
+  });
+  process.env.GEMINI_API_KEY = "test-key";
+  process.env.GEMINI_MODEL = "test-model";
+  let requestBody;
+  global.fetch = async (_url, options) => {
+    requestBody = JSON.parse(options.body);
+    return jsonResponse(200, { candidates: [{ content: { parts: [{ text: "plan ready" }] } }] });
+  };
+  const { generateGeminiText } = require(servicePath);
+  const result = await generateGeminiText(
+    "Prepare a plan. Internal registry includes research, sources and citations.",
+    { useGoogleSearch: false },
+  );
+  assert.equal(result.researched, false);
+  assert.equal(result.model, "test-model");
+  assert.equal(Object.hasOwn(requestBody, "tools"), false);
+});

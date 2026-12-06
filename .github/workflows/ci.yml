@@ -69,6 +69,15 @@ jobs:
           done
           cat /tmp/iia-health.json
           grep -q '"ok":true' /tmp/iia-health.json
+
+          DIA_PLAN_EMPTY_STATUS=$(curl --silent --show-error -o /tmp/iia-plan-empty.json -w "%{http_code}" \
+            -X POST http://127.0.0.1:3000/api/dia/plan \
+            -H 'content-type: application/json' --data '{"task":""}')
+          test "$DIA_PLAN_EMPTY_STATUS" = "400"
+          DIA_PLAN_NO_KEY_STATUS=$(curl --silent --show-error -o /tmp/iia-plan-no-key.json -w "%{http_code}" \
+            -X POST http://127.0.0.1:3000/api/dia/plan \
+            -H 'content-type: application/json' --data '{"task":"Prepare a project scope and milestones."}')
+          test "$DIA_PLAN_NO_KEY_STATUS" = "503"
           docker exec iia-ci sh -lc 'command -v pdftoppm && command -v tesseract'
           curl --fail --silent http://127.0.0.1:3000/ >/tmp/iia-home.html
           echo "Home page smoke markers:"

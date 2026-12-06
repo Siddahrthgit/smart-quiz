@@ -42,9 +42,7 @@ export interface IiaRole {
 }
 
 const READ_ONLY: readonly IiaPermission[] = ["inspect", "diagnose"];
-const IMPLEMENTATION: readonly IiaPermission[] = [
-  ...READ_ONLY, "propose_changes", "edit_branch", "run_tests", "create_pull_request",
-];
+const ANALYSIS: readonly IiaPermission[] = [...READ_ONLY, "propose_changes"];
 
 export const IIA_ROLES: readonly IiaRole[] = [
   {
@@ -66,17 +64,17 @@ export const IIA_ROLES: readonly IiaRole[] = [
   {
     id: "software-engineer",
     name: "Software Engineer",
-    mission: "Implement scoped frontend and backend fixes without bypassing project conventions.",
-    responsibilities: ["frontend changes", "backend changes", "API contracts", "code review"],
-    permissions: IMPLEMENTATION,
+    mission: "Analyze scoped frontend and backend changes and propose fixes; this workflow does not edit repositories or execute code.",
+    responsibilities: ["frontend and backend review", "API contract analysis", "scoped change proposals", "code review"],
+    permissions: ANALYSIS,
     requiresHumanApprovalFor: ["merge", "production_deploy", "database_migration", "manage_secrets"],
   },
   {
     id: "devops-engineer",
     name: "DevOps & CI/CD Engineer",
-    mission: "Maintain reproducible builds, CI workflows, containers, reverse proxy, and deployment automation.",
-    responsibilities: ["CI diagnosis", "Docker configuration", "deployment workflow", "health checks and observability"],
-    permissions: IMPLEMENTATION,
+    mission: "Analyze CI workflows, containers, reverse proxy and deployment configuration, then recommend safe changes.",
+    responsibilities: ["CI diagnosis", "Docker and deployment review", "health-check analysis", "observability recommendations"],
+    permissions: ANALYSIS,
     requiresHumanApprovalFor: ["merge", "production_deploy", "manage_secrets"],
   },
   {
@@ -84,23 +82,23 @@ export const IIA_ROLES: readonly IiaRole[] = [
     name: "Security Engineer",
     mission: "Review identity, access control, secrets handling, dependencies, and security-sensitive changes.",
     responsibilities: ["authentication and authorization review", "secret-handling review", "dependency risk review", "security testing"],
-    permissions: [...READ_ONLY, "run_tests", "propose_changes"],
+    permissions: ANALYSIS,
     requiresHumanApprovalFor: ["merge", "production_deploy", "database_migration", "manage_secrets"],
   },
   {
     id: "qa-engineer",
     name: "QA & Testing Engineer",
     mission: "Independently reproduce defects and verify fixes without approving its own implementation.",
-    responsibilities: ["unit tests", "integration tests", "regression tests", "acceptance evidence"],
-    permissions: [...READ_ONLY, "run_tests", "propose_changes"],
+    responsibilities: ["test-plan design", "regression scenarios", "acceptance criteria", "independent evidence review"],
+    permissions: ANALYSIS,
     requiresHumanApprovalFor: [],
   },
   {
     id: "database-engineer",
     name: "Database Engineer",
-    mission: "Protect data integrity and design tested migrations, backups, and recovery procedures.",
-    responsibilities: ["schema review", "migration design", "backup and restore tests", "query and integrity checks"],
-    permissions: [...READ_ONLY, "propose_changes", "edit_branch", "run_tests"],
+    mission: "Review data integrity and propose migration, backup and recovery procedures without executing them.",
+    responsibilities: ["schema review", "migration proposals", "backup and restore design", "query and integrity review"],
+    permissions: ANALYSIS,
     requiresHumanApprovalFor: ["database_migration", "merge", "production_deploy", "manage_secrets"],
   },
   {

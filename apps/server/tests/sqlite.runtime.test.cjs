@@ -5,7 +5,7 @@ const os = require("node:os");
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 
-test("SQLite runtime preserves store data and uses relational persistence", () => {
+test("SQLite runtime preserves store data and uses relational persistence", async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "iia-sqlite-runtime-"));
   const dataFile = path.join(dir, "store.json");
   const paymentsFile = path.join(dir, "payments.json");
@@ -60,6 +60,10 @@ test("SQLite runtime preserves store data and uses relational persistence", () =
     discipline: "civil",
   });
   assert.ok(project?.id);
+  assert.throws(() => architecture.createJob({
+    userId: "u1", workspaceId: "w1", projectId: project.id, capabilityId: "IIA-0002",
+    input: { message: "Try a planned capability." },
+  }), /not registered as executable/i);
 
   store.createQuiz({
     title: "Persisted",
@@ -155,6 +159,17 @@ test("SQLite runtime preserves store data and uses relational persistence", () =
   assert.equal(reloadedPayments.getUserEntitlement("u1").expiresAt, legacyEntitlement.expiresAt);
   assert.equal(reloadedPayments.findKhaltiOrderForUser(firstOrder.id, "u1").status, "completed");
 
+  // Compatibility snapshot writes may update rows but must not erase newer ledger entries.
+  const sqliteRuntime = require("../dist/data/sqlite.runtime.js");
+  const paymentSnapshotBefore = sqliteRuntime.loadRuntimePayments();
+  sqliteRuntime.saveRuntimePayments({
+    orders: paymentSnapshotBefore.orders.slice(0, 1),
+    entitlements: paymentSnapshotBefore.entitlements,
+  });
+  const paymentSnapshotAfter = sqliteRuntime.loadRuntimePayments();
+  assert.equal(paymentSnapshotAfter.orders.length, paymentSnapshotBefore.orders.length);
+  assert.equal(paymentSnapshotAfter.entitlements.length, paymentSnapshotBefore.entitlements.length);
+
   // Expired workers are reclaimed, and fencing prevents a stale worker from completing.
   const leaseJob = architecture.createJob({
     userId: "u1",
@@ -184,6 +199,115 @@ test("SQLite runtime preserves store data and uses relational persistence", () =
   );
   const completedLeaseJob = architecture.completeJob(leaseJob.id, "u1", undefined, secondClaim.claim_token);
   assert.equal(completedLeaseJob.status, "completed");
+
+  // Specialist sub-steps must be fenced by the parent job's current lease.
+  const roleJob = architecture.createJob({
+    userId: "u1",
+    workspaceId: "w1",
+    projectId: project.id,
+    capabilityId: "IIA-0090",
+    input: {
+      message: "Audit API authorization",
+      agentWorkflow: { taskType: "audit", roleIds: ["system-auditor", "security-engineer"] },
+    },
+    maxAttempts: 2,
+  });
+  const staleRoleClaim = architecture.claimNextJob("role-worker-old", 15);
+  assert.equal(staleRoleClaim.id, roleJob.id);
+  const expireRoleLease = new (require("node:sqlite").DatabaseSync)(sqliteFile);
+  expireRoleLease.prepare("UPDATE jobs SET lease_expires_at=? WHERE id=?")
+    .run(new Date(Date.now() - 1000).toISOString(), roleJob.id);
+  expireRoleLease.close();
+  const freshRoleClaim = architecture.claimNextJob("role-worker-new", 15);
+  assert.equal(freshRoleClaim.id, roleJob.id);
+  const { executeIiaRoleWorkflow, listIiaWorkflowSteps } = require("../dist/agents/role-workflow.js");
+  let staleRunnerCalls = 0;
+  await assert.rejects(
+    executeIiaRoleWorkflow(staleRoleClaim, async () => {
+      staleRunnerCalls += 1;
+      return { reply: "should not run", sources: [], researched: false, model: "test" };
+    }),
+    /lease was lost/i,
+  );
+  assert.equal(staleRunnerCalls, 0, "a stale worker must not start a specialist step");
+  const staleArtifactPath = path.join(dir, "stale-worker-artifact.txt");
+  const staleArtifactBytes = Buffer.from("stale output");
+  fs.writeFileSync(staleArtifactPath, staleArtifactBytes);
+  assert.throws(() => architecture.createArtifact({
+    userId: "u1", workspaceId: "w1", projectId: project.id, jobId: roleJob.id,
+    jobClaimToken: staleRoleClaim.claim_token, kind: "test", name: "stale.txt", mimeType: "text/plain",
+    storagePath: staleArtifactPath,
+    contentSha256: require("node:crypto").createHash("sha256").update(staleArtifactBytes).digest("hex"),
+    sizeBytes: staleArtifactBytes.length,
+  }), /lease was lost/i);
+  const workflowResult = await executeIiaRoleWorkflow(freshRoleClaim, async () => ({
+    reply: "audited", sources: [], researched: false, model: "test-model",
+  }));
+  assert.match(workflowResult.reply, /Independent QA review/);
+  assert.equal(listIiaWorkflowSteps(roleJob.id).filter((step) => step.status === "completed").length, 3);
+  const validArtifactPath = path.join(dir, "fresh-worker-artifact.txt");
+  const validArtifactBytes = Buffer.from("fresh output");
+  fs.writeFileSync(validArtifactPath, validArtifactBytes);
+  const validArtifact = architecture.createArtifact({
+    userId: "u1", workspaceId: "w1", projectId: project.id, jobId: roleJob.id,
+    jobClaimToken: freshRoleClaim.claim_token, kind: "test", name: "fresh.txt", mimeType: "text/plain",
+    storagePath: validArtifactPath,
+    contentSha256: require("node:crypto").createHash("sha256").update(validArtifactBytes).digest("hex"),
+    sizeBytes: validArtifactBytes.length,
+  });
+  const unverifiedArtifact = architecture.createArtifact({
+    userId: "u1", workspaceId: "w1", projectId: project.id, jobId: roleJob.id,
+    kind: "test", name: "unverified.txt", mimeType: "text/plain",
+  });
+  assert.throws(
+    () => architecture.completeJob(roleJob.id, "u1", unverifiedArtifact.id, freshRoleClaim.claim_token),
+    /verified artifact/i,
+  );
+  assert.equal(architecture.verifyArtifact(validArtifact.id, "u1", "verified", freshRoleClaim.claim_token).verification_status, "verified");
+  assert.equal(architecture.completeJob(roleJob.id, "u1", validArtifact.id, freshRoleClaim.claim_token).status, "completed");
+
+  // A scheduled paid capability must be paused if its entitlement expires before execution.
+  const scheduler = require("../dist/data/scheduler.runtime.js");
+  const scheduledPaidJob = scheduler.createSchedule({
+    userId: "u1",
+    workspaceId: "w1",
+    projectId: project.id,
+    name: "Paid book workflow",
+    kind: "once",
+    runAt: new Date(Date.now() - 1000).toISOString(),
+    capabilityId: "IIA-0012",
+    jobInput: { message: "Prepare a short book draft." },
+  });
+  assert.equal(scheduledPaidJob.status, "active");
+  const paidQueuedJob = architecture.createJob({
+    userId: "u1", workspaceId: "w1", projectId: project.id, capabilityId: "IIA-0016",
+    input: { message: "Prepare an evidence analysis." },
+  });
+  const paidApprovalJob = architecture.createJob({
+    userId: "u1", workspaceId: "w1", projectId: project.id, capabilityId: "IIA-0012",
+    input: { message: "Prepare a short book draft." }, requiresApproval: false,
+  });
+  assert.equal(paidApprovalJob.status, "waiting_approval", "capability policy must enforce approval even if caller omits it");
+  const expireEntitlement = new (require("node:sqlite").DatabaseSync)(sqliteFile);
+  expireEntitlement.prepare("UPDATE user_entitlements SET expires_at=? WHERE user_id=? AND plan_key=?")
+    .run(new Date(Date.now() - 1000).toISOString(), "u1", "iia_unlimited");
+  expireEntitlement.close();
+  assert.deepEqual(scheduler.claimDueSchedules(10), []);
+  assert.equal(scheduler.getSchedule(scheduledPaidJob.id, "u1").status, "paused");
+  assert.throws(() => architecture.approveJob(paidApprovalJob.id, "u1", true), /active IIA subscription/i);
+  assert.equal(architecture.getJob(paidApprovalJob.id, "u1").status, "waiting_approval");
+  assert.equal(architecture.claimNextJob("expired-entitlement-worker"), undefined);
+  assert.equal(architecture.getJob(paidQueuedJob.id, "u1").status, "failed");
+  assert.equal(architecture.getJob(paidQueuedJob.id, "u1").failure_code, "ENTITLEMENT_EXPIRED");
+  const corruptEntitlement = new (require("node:sqlite").DatabaseSync)(sqliteFile);
+  corruptEntitlement.prepare("UPDATE user_entitlements SET expires_at=? WHERE user_id=? AND plan_key=?")
+    .run("not-a-date", "u1", "iia_unlimited");
+  corruptEntitlement.close();
+  assert.throws(() => architecture.createJob({
+    userId: "u1", workspaceId: "w1", projectId: project.id, capabilityId: "IIA-0016",
+    input: { message: "Corrupt expiry must fail closed." },
+  }), /active IIA subscription/i);
+  assert.equal(architecture.listJobs("u1", "w1").some((job) => job.capability_id === "IIA-0012" && job.id !== paidApprovalJob.id), false);
 
   const check = spawnSync(process.execPath, ["-e", `
     const { DatabaseSync } = require("node:sqlite");

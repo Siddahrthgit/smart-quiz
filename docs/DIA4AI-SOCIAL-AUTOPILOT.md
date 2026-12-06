@@ -1,13 +1,13 @@
 # Dia4AI Social Autopilot
 
-This adds the first production-safe control plane for autonomous publishing to the existing Dia4AI server.
+This is an early controlled scheduling foundation for social publishing in the existing Dia4AI server. It is not production-ready until each platform's final status, permissions, retry and recovery behavior are verified.
 
 ## Supported channels
 
 - Facebook Pages via Meta Graph API
 - Instagram Professional accounts via Meta Graph API
-- TikTok via Content Posting API
-- YouTube: connector status is present; resumable video upload still needs to be completed before production publishing
+- TikTok via Content Posting API; the current adapter records `processing` after TikTok accepts an initialization request and does not claim the video is live.
+- YouTube: unsupported until the resumable video-upload adapter is implemented; credentials alone do not make it available.
 
 ## Runtime
 
@@ -35,4 +35,4 @@ A trusted scheduler or worker calls POST /api/social/run with the x-social-runne
 
 Autonomous publishing means the owner has explicitly authorized the connected accounts and the server publishes only queued content at the configured time. It does not bypass platform policies, rate limits, review requirements, or content restrictions.
 
-Before enabling production autopilot, verify each platform's app approval, account eligibility, token lifetime/refresh behavior, and media requirements. Keep SOCIAL_AUTOPILOT_ENABLED=false until those checks and tenant-isolation tests pass.
+Before enabling production autopilot, verify each platform's app approval, account eligibility, token lifetime/refresh behavior, media requirements, and final publication-status reconciliation. TikTok `processing` records currently require a future status-polling integration before they can be promoted to `published`; YouTube remains unavailable. Keep SOCIAL_AUTOPILOT_ENABLED=false until those checks and tenant-isolation tests pass.

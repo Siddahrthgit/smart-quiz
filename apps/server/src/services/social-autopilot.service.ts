@@ -10,7 +10,8 @@ export type SocialPost = {
   text: string;
   mediaUrl?: string;
   scheduledAt: string;
-  status: "queued" | "published" | "failed";
+  status: "queued" | "processing" | "published" | "failed";
+  externalId?: string;
   error?: string;
 };
 
@@ -47,7 +48,7 @@ async function writeQueue(posts: SocialPost[]) {
 }
 
 function configured(platform: SocialPlatform): boolean {
-  if (platform === "youtube") return Boolean(process.env.YOUTUBE_ACCESS_TOKEN && process.env.YOUTUBE_REFRESH_TOKEN);
+  if (platform === "youtube") return false; // OAuth credentials exist, but the resumable upload adapter is not implemented.
   if (platform === "facebook" || platform === "instagram") return Boolean(process.env.META_ACCESS_TOKEN && process.env.META_PAGE_ID && (platform === "facebook" || process.env.INSTAGRAM_USER_ID));
   return Boolean(process.env.TIKTOK_ACCESS_TOKEN);
 }
@@ -56,10 +57,10 @@ export function getSocialStatus() {
   return {
     autonomousMode: process.env.SOCIAL_AUTOPILOT_ENABLED === "true",
     platforms: {
-      youtube: { configured: configured("youtube") },
-      facebook: { configured: configured("facebook") },
-      instagram: { configured: configured("instagram") },
-      tiktok: { configured: configured("tiktok") },
+      youtube: { configured: false, supported: false },
+      facebook: { configured: configured("facebook"), supported: true },
+      instagram: { configured: configured("instagram"), supported: true },
+      tiktok: { configured: configured("tiktok"), supported: true },
     },
   };
 }
@@ -106,50 +107,61 @@ async function publishInstagram(post: SocialPost) {
   if (!result.ok) throw new Error(`Instagram publish failed: ${result.status}`);
 }
 
-async function publishTikTok(post: SocialPost) {
+async function publishTikTok(post: SocialPost): Promise<{ status: "processing"; externalId: string }> {
   if (!post.mediaUrl) throw new Error("TikTok publishing requires a video asset.");
   const response = await fetch("https://open.tiktokapis.com/v2/post/publish/video/init/", {
     method: "POST",
     headers: { Authorization: `Bearer ${process.env.TIKTOK_ACCESS_TOKEN}`, "Content-Type": "application/json; charset=UTF-8" },
     body: JSON.stringify({ post_info: { title: post.text, privacy_level: "PUBLIC_TO_EVERYONE", disable_duet: false, disable_comment: false, disable_stitch: false }, source_info: { source: "PULL_FROM_URL", video_url: post.mediaUrl } }),
+    signal: AbortSignal.timeout(30_000),
   });
   if (!response.ok) throw new Error(`TikTok publish init failed: ${response.status}`);
+  const payload = await response.json() as { data?: { publish_id?: string }; error?: { code?: string; message?: string } };
+  if (payload.error?.code && payload.error.code !== "ok") {
+    throw new Error(`TikTok publish init failed: ${payload.error.message || payload.error.code}`);
+  }
+  if (!payload.data?.publish_id) throw new Error("TikTok did not return a publish id; publication cannot be tracked.");
+  // TikTok's init response only acknowledges submission. It does not prove the video is live.
+  return { status: "processing", externalId: payload.data.publish_id };
 }
 
-async function publishYouTube(_post: SocialPost) {
-  throw new Error("YouTube video publishing is enabled only after the resumable-upload adapter is configured.");
+async function publishYouTube(_post: SocialPost): Promise<never> {
+  throw new Error("YouTube video publishing is disabled until the resumable-upload adapter is implemented.");
 }
 
-export async function publishPost(post: SocialPost) {
-  if (!configured(post.platform)) throw new Error(`${post.platform} is not configured.`);
-  if (post.platform === "facebook") return publishFacebook(post);
-  if (post.platform === "instagram") return publishInstagram(post);
+export async function publishPost(post: SocialPost): Promise<{ status: "published" | "processing"; externalId?: string }> {
+  if (!configured(post.platform)) throw new Error(`${post.platform} is not configured or supported.`);
+  if (post.platform === "facebook") { await publishFacebook(post); return { status: "published" }; }
+  if (post.platform === "instagram") { await publishInstagram(post); return { status: "published" }; }
   if (post.platform === "tiktok") return publishTikTok(post);
   return publishYouTube(post);
 }
 
 export async function publishDuePosts() {
-  if (process.env.SOCIAL_AUTOPILOT_ENABLED !== "true") return { attempted: 0, published: 0 };
+  if (process.env.SOCIAL_AUTOPILOT_ENABLED !== "true") return { attempted: 0, published: 0, processing: 0 };
   return withQueueLock(async () => {
     const posts = await readQueue();
     const now = Date.now();
     let published = 0;
+    let processing = 0;
     let attempted = 0;
     for (const post of posts) {
       // Legacy queue entries without an owner are intentionally not publishable.
       if (!post.userId || post.status !== "queued" || new Date(post.scheduledAt).getTime() > now) continue;
       attempted++;
       try {
-        await publishPost(post);
-        post.status = "published";
+        const outcome = await publishPost(post);
+        post.status = outcome.status;
+        if (outcome.externalId) post.externalId = outcome.externalId;
         post.error = undefined;
-        published++;
+        if (outcome.status === "published") published++;
+        else processing++;
       } catch (error) {
         post.status = "failed";
         post.error = error instanceof Error ? error.message : "Unknown publishing error";
       }
     }
     await writeQueue(posts);
-    return { attempted, published };
+    return { attempted, published, processing };
   });
 }

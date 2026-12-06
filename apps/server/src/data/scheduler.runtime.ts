@@ -17,6 +17,11 @@ function open() {
   return db;
 }
 const now = () => new Date().toISOString();
+function hasActiveEntitlement(db:any,userId:string):boolean {
+  const entitlement=db.prepare("SELECT expires_at FROM user_entitlements WHERE user_id=? AND plan_key=?").get(userId,"iia_unlimited");
+  const expiresAt=Date.parse(String(entitlement?.expires_at ?? ""));
+  return Boolean(entitlement && Number.isFinite(expiresAt) && expiresAt>Date.now());
+}
 function workspaceAccess(db:any,userId:string,workspaceId:string){return Boolean(db.prepare("SELECT 1 FROM workspace_memberships WHERE user_id=? AND workspace_id=?").get(userId,workspaceId));}
 
 export type ScheduleKind = "once"|"interval";
@@ -34,8 +39,7 @@ export function createSchedule(input:{
     if(!capability || capability.status === "planned") throw new Error("Capability is not executable.");
     if(capability.requiresAuthentication && !input.userId) throw new Error("Authentication is required for this capability.");
     if(capability.requiresActiveEntitlement) {
-      const entitlement = db.prepare("SELECT expires_at FROM user_entitlements WHERE user_id=? AND plan_key=?").get(input.userId, "iia_unlimited");
-      if(!entitlement || Date.parse(String(entitlement.expires_at)) <= Date.now()) throw new Error("An active IIA subscription is required for this capability.");
+      if(!hasActiveEntitlement(db,input.userId)) throw new Error("An active IIA subscription is required for this capability.");
     }
     const requiresApproval = capability.humanApproval || input.requiresApproval === true;
     let nextRun: string;
@@ -98,6 +102,20 @@ export function claimDueSchedules(limit=10){
     const due=db.prepare("SELECT * FROM schedules WHERE status='active' AND next_run_at<=? ORDER BY next_run_at ASC LIMIT ?").all(now(),limit);
     const claimed:any[]=[];
     for(const row of due){
+      const capability=getCapability(row.capability_id);
+      if(!capability || capability.status==="planned"){
+        db.prepare("UPDATE schedules SET status='paused',updated_at=? WHERE id=? AND status='active'")
+          .run(now(),row.id);
+        continue;
+      }
+      if(capability.requiresActiveEntitlement){
+        if(!hasActiveEntitlement(db,row.user_id)){
+          // Access is checked again at execution time, not only when the schedule is created.
+          db.prepare("UPDATE schedules SET status='paused',updated_at=? WHERE id=? AND status='active'")
+            .run(now(),row.id);
+          continue;
+        }
+      }
       const claimId=randomUUID(), ts=now();
       const jobId=randomUUID();
       db.prepare(`INSERT INTO jobs

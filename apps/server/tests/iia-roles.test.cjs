@@ -32,8 +32,11 @@ test("privileged operations are not granted to autonomous roles", () => {
       assert.equal(role.permissions.includes(permission), false);
     }
   }
-  assert.equal(canRolePerform("devops-engineer", "edit_branch"), true);
-  assert.equal(canRolePerform("qa-engineer", "edit_branch"), false);
+  for (const role of IIA_ROLES) {
+    for (const permission of ["edit_branch", "run_tests", "create_pull_request"]) {
+      assert.equal(canRolePerform(role.id, permission), false, `${role.id} must not advertise unavailable ${permission}`);
+    }
+  }
   assert.equal(requiresHumanApproval("production_deploy"), true);
   assert.equal(requiresHumanApproval("manage_secrets"), true);
 });

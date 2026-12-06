@@ -15,10 +15,10 @@
 
 ## Product and payment boundaries
 
-- IIA Pro is NPR 500 for a 30-day entitlement.
-- Khalti is the supported one-time payment path when `KHALTI_SECRET_KEY` and the approved API base URL are configured. The server verifies the provider lookup and grants access only after exact pidx, purchase-order, amount and transaction checks.
-- Khalti renewals are manual; there is no automatic recurring subscription.
-- All Stripe checkout is disabled until signed webhook verification, idempotent event handling, refunds/reconciliation and verified service/entitlement fulfilment are implemented.
+- Dia Pro at NPR 500 for 30 days and individual products around USD 1–2 are planned pricing targets, not active offers.
+- New Khalti checkout is retired: `POST /api/payments/khalti/initiate` returns HTTP 410. Only previously created pending Khalti transactions remain eligible for server-side verification through the return/status routes.
+- Do not initiate new payments or grant access from a browser redirect. The Khalti secret/API configuration is relevant only if legacy pending transactions still need verification.
+- All Stripe checkout is disabled: `/api/business/checkout` returns HTTP 503 and does not create a Checkout Session. Signed webhook verification, idempotent event handling, refunds/reconciliation and verified service/entitlement fulfilment must be implemented before enabling it.
 - The former 1,000-item catalogue target has been removed. IIA World must be generated from the actual capability registry and show only registered entries with truthful lifecycle status.
 - Book Builder is currently a bounded Gemini manuscript-draft workflow submitted as a project job with explicit approval. It does not yet provide chapter-by-chapter resumability or PDF/DOCX/EPUB export.
 - CAD/BIM, structural design, engineering drawings, BOQ and custom engineering delivery are not production-verified capabilities.
@@ -48,8 +48,9 @@ Create `.env` on the VPS. Never commit secrets or paste them into chat.
 - `API_PROXY_TARGET=http://127.0.0.1:5000`
 - `GEMINI_API_KEY`: Gemini provider key; server-side only.
 - `GEMINI_MODEL`: optional approved Gemini model override.
-- `KHALTI_SECRET_KEY`: Khalti secret key, if enabling the 30-day Pro checkout.
-- `KHALTI_API_BASE_URL`: required in production and must be an approved HTTPS Khalti API base. Development may default to the sandbox; production never silently falls back to the sandbox.
+- `GEMINI_WEB_SEARCH_MODEL`: optional approved Gemini model for requests that explicitly require Google Search grounding; defaults are handled server-side.
+- `KHALTI_SECRET_KEY`: legacy verification key only while previously initiated pending Khalti orders remain.
+- `KHALTI_API_BASE_URL`: approved HTTPS Khalti API base for legacy pending-order verification. Development may default to the sandbox; production never silently falls back to the sandbox.
 - `IIA_PUBLIC_URL`: canonical HTTPS IIA return URL.
 - `TRUST_PROXY_HOPS=1` when the app is behind the single trusted Caddy proxy; adjust only after verifying the actual proxy chain.
 - `CORS_ORIGIN`: comma-separated explicit origins only if cross-origin browser access is required.
@@ -61,7 +62,7 @@ The production server refuses startup without a strong JWT secret, the SQLite ba
 
 ## Controlled migration and manual deployment
 
-The GitHub Actions deployment workflow is deliberately `workflow_dispatch` only. Do not deploy a feature branch directly. Merge only after the latest CI, frontend build, Docker build, smoke tests and security audit pass.
+The GitHub Actions deployment workflow is `workflow_dispatch` only. Every production deployment—including workflow-only changes—requires an explicit manual dispatch after review. Do not deploy a feature branch directly. Merge only after the latest CI, frontend build, Docker build, smoke tests and security audit pass.
 
 On the VPS, preserve the current `.env`, data volume and uploads volume. The workflow:
 1. verifies the pinned ED25519 host fingerprint and SSH key
@@ -69,7 +70,7 @@ On the VPS, preserve the current `.env`, data volume and uploads volume. The wor
 3. fetches and fast-forwards `main`
 4. builds the app image
 5. stops only the IIA app for the short migration window
-6. runs `migrate-json-to-sqlite.cjs` and `migrate-sqlite-v2.cjs`
+6. bootstraps JSON only for a genuinely new database, otherwise backs up the existing SQLite file and runs the missing schema migrations sequentially from v2 through v5
 7. starts the app and checks internal health plus the shared assistant validation response
 8. checks the public HTTPS health endpoint
 

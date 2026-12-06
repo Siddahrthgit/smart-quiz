@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useRef, useState } from 'react';
 
 type User = { id: string; name?: string; email?: string };
-type Message = { id: number; role: 'dia' | 'you'; text: string; sources?: { title: string; url: string }[] };
+type Message = { id: number; role: 'dia' | 'you'; text: string; sources?: { title: string; url: string }[]; mode?: 'plan' };
 
 const starters = [
   { icon: '⌁', title: 'Plan a project', prompt: 'Help me turn this project idea into a practical plan with milestones, risks and next steps.' },
@@ -28,6 +28,7 @@ export default function DiaWorkspacePage() {
     { id: 1, role: 'dia', text: 'Hello. I’m Dia. Tell me what you need to get done. I’ll start with your goal, work with the capabilities that are available, and explain clearly if I need more information or a human decision.' },
   ]);
   const [busy, setBusy] = useState(false);
+  const [planMode, setPlanMode] = useState(false);
   const [error, setError] = useState('');
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const nextId = useRef(2);
@@ -62,10 +63,10 @@ export default function DiaWorkspacePage() {
     setError('');
     setBusy(true);
     try {
-      const response = await fetch('/api/dia', {
+      const response = await fetch(planMode ? '/api/dia/plan' : '/api/dia', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ message }),
+        body: JSON.stringify(planMode ? { task: message } : { message }),
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(typeof data.message === 'string' ? data.message : 'Dia could not complete this request.');
@@ -77,8 +78,11 @@ export default function DiaWorkspacePage() {
       ) : [];
       setMessages((items) => [...items, {
         id: nextId.current++, role: 'dia',
-        text: typeof data.reply === 'string' && data.reply.trim() ? data.reply : 'Dia returned an empty response.',
+        text: typeof (planMode ? data.plan : data.reply) === 'string' && (planMode ? data.plan : data.reply).trim()
+          ? (planMode ? data.plan : data.reply)
+          : 'Dia returned an empty response.',
         sources,
+        ...(planMode ? { mode: 'plan' as const } : {}),
       }]);
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : 'Dia could not connect. Please try again.');
@@ -131,7 +135,7 @@ export default function DiaWorkspacePage() {
           </div>
 
           <div className="dia-starters" aria-label="Suggested tasks">
-            {starters.map((item) => <button key={item.title} type="button" onClick={() => setDraft(item.prompt)}><span>{item.icon}</span><b>{item.title}</b><i>↗</i></button>)}
+            {starters.map((item) => <button key={item.title} type="button" onClick={() => { setPlanMode(item.title === 'Plan a project'); setDraft(item.prompt); }}><span>{item.icon}</span><b>{item.title}</b><i>↗</i></button>)}
           </div>
 
           <section className="dia-conversation" aria-label="Conversation with Dia">
@@ -139,7 +143,7 @@ export default function DiaWorkspacePage() {
             <div className="dia-messages" aria-live="polite">
               {messages.map((message) => <article key={message.id} className={`dia-message dia-message-${message.role}`}>
                 <span className="dia-message-avatar">{message.role === 'dia' ? 'd' : displayName.slice(0, 1).toUpperCase()}</span>
-                <div className="dia-message-body"><b>{message.role === 'dia' ? 'Dia' : 'You'}</b><p>{message.text}</p>
+                <div className="dia-message-body"><b>{message.role === 'dia' ? 'Dia' : 'You'}{message.mode === 'plan' ? <span className="dia-message-mode">PLAN · NOT EXECUTED</span> : null}</b><p>{message.text}</p>
                   {message.sources?.length ? <div className="dia-sources"><b>Sources</b>{message.sources.map((source) => <a key={source.url} href={source.url} target="_blank" rel="noreferrer">{source.title} ↗</a>)}</div> : null}
                 </div>
               </article>)}
@@ -149,7 +153,7 @@ export default function DiaWorkspacePage() {
             {error ? <p className="dia-error" role="alert">{error}</p> : null}
             <form className="dia-composer" onSubmit={(event) => void send(event)}>
               <textarea value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Tell Dia what you need to get done…" rows={3} maxLength={8000} aria-label="Message Dia" onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); void send(undefined); } }} />
-              <div className="dia-composer-bottom"><span>Enter to send · Shift + Enter for a new line</span><button type="submit" disabled={!draft.trim() || busy}>{busy ? 'Working…' : 'Send to Dia ↑'}</button></div>
+              <div className="dia-composer-bottom"><div className="dia-composer-hints"><button type="button" className={`dia-mode-toggle${planMode ? ' active' : ''}`} onClick={() => setPlanMode((value) => !value)} aria-pressed={planMode}>{planMode ? 'Planning mode on' : 'Plan a task'}</button><span>Enter to send · Shift + Enter for a new line</span></div><button type="submit" disabled={!draft.trim() || busy}>{busy ? 'Working…' : planMode ? 'Create plan ↑' : 'Send to Dia ↑'}</button></div>
             </form>
             <p className="dia-disclaimer">Dia uses the capabilities currently connected to IIA. Review important outputs, especially engineering and other high-impact work, before relying on them.</p>
           </section>
@@ -172,7 +176,7 @@ function DiaStyles() {
     .dia-work-area{max-width:900px;margin:0 auto;padding:42px 28px 60px}.dia-welcome{text-align:center}.dia-avatar-large{position:relative;width:56px;height:56px;margin:0 auto 18px;border-radius:19px;display:grid;place-items:center;background:linear-gradient(145deg,#dfcfb4,#a38a64);color:#17130e;font:700 32px Georgia,serif;box-shadow:0 12px 35px #b89b6930}.dia-avatar-large span{position:absolute;right:-6px;top:-6px;font:12px sans-serif;color:#d9c5a2}.dia-welcome h2{font:400 clamp(27px,4vw,38px) Georgia,serif;letter-spacing:-.04em;margin:12px 0}.dia-welcome>p{margin:0 auto;max-width:520px;color:#a9a196;font-size:13px;line-height:1.7}
     .dia-starters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:29px 0 24px}.dia-starters button{min-width:0;display:flex;align-items:center;gap:9px;padding:13px 11px;border:1px solid #302a21;border-radius:12px;background:#14110e;color:#ddd3c4;text-align:left;cursor:pointer}.dia-starters button>span{font-size:17px;color:#d3bc95}.dia-starters button b{font-size:10px;font-weight:650;flex:1}.dia-starters button i{font-style:normal;color:#a28c68;font-size:11px}
     .dia-conversation{border:1px solid #302a21;border-radius:17px;background:linear-gradient(145deg,#15120f,#100e0b);overflow:hidden;box-shadow:0 25px 70px #0005}.dia-conversation-head{padding:15px 19px;border-bottom:1px solid #302a21;display:flex;align-items:center;justify-content:space-between;gap:12px}.dia-conversation-head>div{display:flex;align-items:center;gap:10px}.dia-avatar-small,.dia-message-avatar{width:32px;height:32px;border-radius:11px;display:grid;place-items:center;background:#d4c1a1;color:#1b1711;font:700 17px Georgia,serif}.dia-conversation-head>div>div{display:grid;gap:3px}.dia-conversation-head b{font-size:12px}.dia-conversation-head small{font-size:10px;color:#968c7d}.dia-conversation-head>a{font-size:10px;color:#cbb894;text-decoration:none}
-    .dia-messages{max-height:460px;min-height:190px;overflow:auto;padding:21px;display:grid;align-content:start;gap:22px}.dia-message{display:flex;align-items:flex-start;gap:12px}.dia-message-avatar{width:29px;height:29px;flex:0 0 29px;font-size:14px;border-radius:10px}.dia-message-you .dia-message-avatar{background:#393126;color:#e0c9a3}.dia-message-body{min-width:0;flex:1}.dia-message-body>b{display:block;font-size:11px;color:#dfcfb4;margin:2px 0 7px}.dia-message-body>p{margin:0;color:#d5cec3;font-size:13px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}.dia-thinking{color:#a9a196!important;animation:diaPulse 1.2s ease-in-out infinite alternate}.dia-sources{display:grid;gap:7px;margin-top:12px;padding-top:10px;border-top:1px solid #302a21}.dia-sources>b{font-size:10px;color:#a9a196}.dia-sources a{font-size:11px;color:#d3bc95;overflow-wrap:anywhere}.dia-composer{margin:0 16px 12px;padding:13px;border:1px solid #51432f;border-radius:13px;background:#0e0c09}.dia-composer textarea{width:100%;resize:vertical;min-height:65px;border:0;outline:0;background:transparent;color:#f1ece4;font:13px/1.7 inherit}.dia-composer textarea::placeholder{color:#80776b}.dia-composer-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:8px}.dia-composer-bottom>span{font-size:9px;color:#81796d}.dia-composer-bottom button,.dia-primary{border:0;border-radius:9px;padding:10px 14px;background:linear-gradient(135deg,#dfcfb4,#b69c74);color:#1a160f;font-size:11px;font-weight:800;cursor:pointer}.dia-composer-bottom button:disabled{opacity:.45;cursor:not-allowed}.dia-error{margin:0 18px 10px;color:#f2a69b;font-size:11px}.dia-disclaimer{text-align:center;color:#777065;font-size:9px;line-height:1.6;margin:0 20px 17px}.dia-capability-note{display:flex;gap:12px;align-items:flex-start;margin-top:18px;padding:14px 16px;border:1px solid #2d281f;border-radius:12px;background:#12100d}.dia-capability-note>span{color:#cdb58f}.dia-capability-note p{margin:0;color:#968e82;font-size:10px;line-height:1.7}.dia-capability-note b{color:#d3c6b2}
+    .dia-messages{max-height:460px;min-height:190px;overflow:auto;padding:21px;display:grid;align-content:start;gap:22px}.dia-message{display:flex;align-items:flex-start;gap:12px}.dia-message-avatar{width:29px;height:29px;flex:0 0 29px;font-size:14px;border-radius:10px}.dia-message-you .dia-message-avatar{background:#393126;color:#e0c9a3}.dia-message-body{min-width:0;flex:1}.dia-message-body>b{display:block;font-size:11px;color:#dfcfb4;margin:2px 0 7px}.dia-message-mode{display:inline-block;margin-left:8px;color:#b69c74;font-size:9px;font-weight:700}.dia-message-body>p{margin:0;color:#d5cec3;font-size:13px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}.dia-thinking{color:#a9a196!important;animation:diaPulse 1.2s ease-in-out infinite alternate}.dia-sources{display:grid;gap:7px;margin-top:12px;padding-top:10px;border-top:1px solid #302a21}.dia-sources>b{font-size:10px;color:#a9a196}.dia-sources a{font-size:11px;color:#d3bc95;overflow-wrap:anywhere}.dia-composer{margin:0 16px 12px;padding:13px;border:1px solid #51432f;border-radius:13px;background:#0e0c09}.dia-composer textarea{width:100%;resize:vertical;min-height:65px;border:0;outline:0;background:transparent;color:#f1ece4;font:13px/1.7 inherit}.dia-composer textarea::placeholder{color:#80776b}.dia-composer-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:8px}.dia-composer-hints{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.dia-composer-hints>span{font-size:9px;color:#81796d}.dia-mode-toggle{border:1px solid #51432f;border-radius:8px;padding:7px 9px;background:#18140f;color:#cdb58f;font-size:9px;font-weight:700;cursor:pointer}.dia-mode-toggle.active{background:#352a1b;color:#f0d8ad;border-color:#a38a64}.dia-composer-bottom button,.dia-primary{border:0;border-radius:9px;padding:10px 14px;background:linear-gradient(135deg,#dfcfb4,#b69c74);color:#1a160f;font-size:11px;font-weight:800;cursor:pointer}.dia-composer-bottom button:disabled{opacity:.45;cursor:not-allowed}.dia-error{margin:0 18px 10px;color:#f2a69b;font-size:11px}.dia-disclaimer{text-align:center;color:#777065;font-size:9px;line-height:1.6;margin:0 20px 17px}.dia-capability-note{display:flex;gap:12px;align-items:flex-start;margin-top:18px;padding:14px 16px;border:1px solid #2d281f;border-radius:12px;background:#12100d}.dia-capability-note>span{color:#cdb58f}.dia-capability-note p{margin:0;color:#968e82;font-size:10px;line-height:1.7}.dia-capability-note b{color:#d3c6b2}
     .dia-gate,.dia-loading{min-height:100vh;display:grid;place-items:center;padding:24px;background:#0b0a08;color:#f1ece4}.dia-gate-card{width:min(460px,100%);padding:32px;border:1px solid #302a21;border-radius:18px;background:#15120f}.dia-gate-card .dia-brand{padding:0 0 35px}.dia-gate-card h1{font:400 33px Georgia,serif;margin:15px 0}.dia-gate-card p{color:#a9a196;font-size:13px;line-height:1.75;margin:0 0 23px}.dia-primary{display:inline-flex;text-decoration:none}.dia-back{display:block;margin-top:19px;color:#a9a196;font-size:11px}.dia-loading{font-size:13px;color:#b7aa96}
     @keyframes diaPulse{from{opacity:.5}to{opacity:1}}@media(max-width:900px){.dia-sidebar{width:220px;flex-basis:220px}.dia-starters{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:680px){.dia-shell{display:block}.dia-sidebar{position:relative;width:100%;height:auto;min-height:0;padding:13px;border-right:0;border-bottom:1px solid #29251f}.dia-brand{padding:0 5px 14px}.dia-new-chat{margin-bottom:15px}.dia-sidebar nav{grid-template-columns:repeat(2,minmax(0,1fr))}.dia-sidebar-bottom{margin-top:14px}.dia-topbar{height:auto;min-height:70px;padding:13px 17px;flex-wrap:wrap}.dia-top-actions{gap:10px}.dia-work-area{padding:28px 13px 40px}.dia-starters{gap:7px}.dia-starters button{padding:11px 8px}.dia-starters button b{font-size:9px}.dia-conversation-head{padding:13px}.dia-conversation-head>a{max-width:130px;text-align:right;line-height:1.5}.dia-messages{padding:16px;max-height:55vh}.dia-composer{margin:0 10px 10px}.dia-composer-bottom>span{font-size:8px}}

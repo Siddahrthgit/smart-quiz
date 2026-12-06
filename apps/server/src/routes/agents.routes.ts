@@ -11,8 +11,8 @@ router.get("/roles", (_req, res) => res.json({
   count: IIA_ROLES.length,
   roles: IIA_ROLES,
   permissions: {
-    automatic: ["inspect", "diagnose", "run_tests"],
-    branchScoped: ["propose_changes", "edit_branch", "create_pull_request"],
+    availableNow: ["inspect", "diagnose", "propose_changes"],
+    notAvailableYet: ["run_tests", "edit_branch", "create_pull_request"],
     approvalRequired: ["merge", "production_deploy", "database_migration", "manage_secrets"],
   },
 }));
