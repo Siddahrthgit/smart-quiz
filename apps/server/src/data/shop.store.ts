@@ -14,7 +14,7 @@ function openShopDatabase() {
   const db = new DatabaseSync(sqliteFile);
   db.exec("PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000");
   const version = Number(db.prepare("PRAGMA user_version").get().user_version);
-  if (version < 6) { db.close(); throw new Error("SHOP_MIGRATION_REQUIRED"); }
+  if (version < 7) { db.close(); throw new Error("SHOP_MIGRATION_REQUIRED"); }
   return db;
 }
 
