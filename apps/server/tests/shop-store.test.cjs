@@ -49,6 +49,20 @@ test("Dia4AI cart is user-scoped, persists quantities and creates idempotent cur
   delete require.cache[modulePath];
   const shop = require(modulePath);
   try {
+    const draft = shop.createShopProduct({
+      slug:"draft-product",name:"Draft product",category:"Engineering",description:"Created before upload",
+      productType:"download",fulfillmentStatus:"ready",priceUsdCents:100,priceNprPaisa:10000,
+      status:"draft",licenseSummary:"Personal use",
+    });
+    assert.equal(draft.status,"draft");
+    const publishedDraft = shop.updateShopProduct(draft.id,{
+      assetKey:"products/draft.zip",sampleAssetKey:"samples/draft.pdf",
+      compatibility:["PDF reader"],limitations:["Engineering review required"],
+      formats:["PDF","ZIP"],deliveryTerms:"Secure download after payment",
+      supportRefundTerms:"Support available; refund terms shown before checkout",
+      status:"published",
+    });
+    assert.equal(publishedDraft.status,"published");
     const first = shop.addShopCartItem("user-a","product-a",2);
     assert.equal(first.count,2);
     assert.equal(first.subtotal.USD,300);
