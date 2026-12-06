@@ -148,11 +148,19 @@ export function updateProject(id:string,userId:string,input:Partial<{
 }
 
 export function createArtifact(input:{
-  userId:string;workspaceId:string;projectId?:string;jobId?:string;kind:string;name:string;
+  userId:string;workspaceId:string;projectId?:string;jobId?:string;jobClaimToken?:string;kind:string;name:string;
   mimeType:string;storagePath?:string;contentSha256?:string;sizeBytes?:number;
 }) {
-  const db=open(); try {
+  const db=open();
+  const fenced=Boolean(input.jobClaimToken);
+  try {
+    if(fenced) db.exec("BEGIN IMMEDIATE");
     requireAccess(db,input.userId,input.workspaceId);
+    if(fenced) {
+      const claim=db.prepare("SELECT 1 FROM jobs WHERE id=? AND user_id=? AND status='running' AND claim_token=? AND lease_expires_at>?")
+        .get(input.jobId,input.userId,input.jobClaimToken,now());
+      if(!claim) throw new Error("Job execution lease was lost before artifact creation.");
+    }
     if(input.projectId){
       const p=db.prepare("SELECT 1 FROM projects WHERE id=? AND user_id=? AND workspace_id=?").get(input.projectId,input.userId,input.workspaceId);
       if(!p) throw new Error("Project access denied.");
@@ -163,7 +171,11 @@ export function createArtifact(input:{
       VALUES (?,?,?,?,?,?,?,?,?,?,?,1,'unverified',?,?)`)
       .run(id,input.userId,input.workspaceId,input.projectId||null,input.jobId||null,input.kind,input.name,input.mimeType,
         input.storagePath||null,input.contentSha256||null,input.sizeBytes ?? null,timestamp,timestamp);
+    if(fenced) db.exec("COMMIT");
     return db.prepare("SELECT * FROM artifacts WHERE id=?").get(id);
+  } catch(error) {
+    if(fenced) { try { db.exec("ROLLBACK"); } catch {} }
+    throw error;
   } finally { db.close(); }
 }
 
@@ -175,10 +187,21 @@ export function getArtifact(id:string,userId:string) {
   } finally { db.close(); }
 }
 
-export function verifyArtifact(id:string,userId:string,status:"verified"|"rejected") {
-  const db=open(); try {
+export function verifyArtifact(id:string,userId:string,status:"verified"|"rejected",jobClaimToken?:string) {
+  const db=open();
+  const fenced=Boolean(jobClaimToken);
+  try {
+    if(fenced) db.exec("BEGIN IMMEDIATE");
     const artifact=db.prepare("SELECT * FROM artifacts WHERE id=? AND user_id=?").get(id,userId);
-    if(!artifact || !workspaceAccess(db,userId,artifact.workspace_id)) return undefined;
+    if(!artifact || !workspaceAccess(db,userId,artifact.workspace_id)) {
+      if(fenced) db.exec("ROLLBACK");
+      return undefined;
+    }
+    if(fenced) {
+      const claim=db.prepare("SELECT 1 FROM jobs WHERE id=? AND user_id=? AND status='running' AND claim_token=? AND lease_expires_at>?")
+        .get(artifact.job_id,userId,jobClaimToken,now());
+      if(!claim) throw new Error("Job execution lease was lost before artifact verification.");
+    }
     if(status==="verified"){
       if(typeof artifact.storage_path!=="string" || !fs.existsSync(artifact.storage_path)) throw new Error("Artifact file is missing.");
       const digest=createHash("sha256").update(fs.readFileSync(artifact.storage_path)).digest("hex");
@@ -187,7 +210,11 @@ export function verifyArtifact(id:string,userId:string,status:"verified"|"reject
     }
     db.prepare("UPDATE artifacts SET verification_status=?,updated_at=? WHERE id=? AND user_id=?")
       .run(status,now(),id,userId);
+    if(fenced) db.exec("COMMIT");
     return getArtifact(id,userId);
+  } catch(error) {
+    if(fenced) { try { db.exec("ROLLBACK"); } catch {} }
+    throw error;
   } finally { db.close(); }
 }
 
