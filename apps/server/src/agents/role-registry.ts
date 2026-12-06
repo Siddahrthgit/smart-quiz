@@ -42,9 +42,7 @@ export interface IiaRole {
 }
 
 const READ_ONLY: readonly IiaPermission[] = ["inspect", "diagnose"];
-const IMPLEMENTATION: readonly IiaPermission[] = [
-  ...READ_ONLY, "propose_changes", "edit_branch", "run_tests", "create_pull_request",
-];
+const ANALYSIS: readonly IiaPermission[] = [...READ_ONLY, "propose_changes"];
 
 export const IIA_ROLES: readonly IiaRole[] = [
   {
@@ -68,7 +66,7 @@ export const IIA_ROLES: readonly IiaRole[] = [
     name: "Software Engineer",
     mission: "Implement scoped frontend and backend fixes without bypassing project conventions.",
     responsibilities: ["frontend changes", "backend changes", "API contracts", "code review"],
-    permissions: IMPLEMENTATION,
+    permissions: ANALYSIS,
     requiresHumanApprovalFor: ["merge", "production_deploy", "database_migration", "manage_secrets"],
   },
   {
@@ -76,7 +74,7 @@ export const IIA_ROLES: readonly IiaRole[] = [
     name: "DevOps & CI/CD Engineer",
     mission: "Maintain reproducible builds, CI workflows, containers, reverse proxy, and deployment automation.",
     responsibilities: ["CI diagnosis", "Docker configuration", "deployment workflow", "health checks and observability"],
-    permissions: IMPLEMENTATION,
+    permissions: ANALYSIS,
     requiresHumanApprovalFor: ["merge", "production_deploy", "manage_secrets"],
   },
   {
@@ -84,7 +82,7 @@ export const IIA_ROLES: readonly IiaRole[] = [
     name: "Security Engineer",
     mission: "Review identity, access control, secrets handling, dependencies, and security-sensitive changes.",
     responsibilities: ["authentication and authorization review", "secret-handling review", "dependency risk review", "security testing"],
-    permissions: [...READ_ONLY, "run_tests", "propose_changes"],
+    permissions: ANALYSIS,
     requiresHumanApprovalFor: ["merge", "production_deploy", "database_migration", "manage_secrets"],
   },
   {
@@ -92,7 +90,7 @@ export const IIA_ROLES: readonly IiaRole[] = [
     name: "QA & Testing Engineer",
     mission: "Independently reproduce defects and verify fixes without approving its own implementation.",
     responsibilities: ["unit tests", "integration tests", "regression tests", "acceptance evidence"],
-    permissions: [...READ_ONLY, "run_tests", "propose_changes"],
+    permissions: ANALYSIS,
     requiresHumanApprovalFor: [],
   },
   {
@@ -100,7 +98,7 @@ export const IIA_ROLES: readonly IiaRole[] = [
     name: "Database Engineer",
     mission: "Protect data integrity and design tested migrations, backups, and recovery procedures.",
     responsibilities: ["schema review", "migration design", "backup and restore tests", "query and integrity checks"],
-    permissions: [...READ_ONLY, "propose_changes", "edit_branch", "run_tests"],
+    permissions: ANALYSIS,
     requiresHumanApprovalFor: ["database_migration", "merge", "production_deploy", "manage_secrets"],
   },
   {
