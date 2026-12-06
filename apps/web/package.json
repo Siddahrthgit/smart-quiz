@@ -5,6 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "seo:validate": "node scripts/validate-seo-catalogue.mjs",
+    "prebuild": "npm run seo:validate",
     "start": "next start"
   },
   "dependencies": {
