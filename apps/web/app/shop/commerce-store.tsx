@@ -23,6 +23,7 @@ function money(minor: number, currency: 'NPR' | 'USD') {
 
 export default function CommerceStore() {
   const [products,setProducts] = useState<Product[]>([]);
+  const [checkoutEnabled,setCheckoutEnabled] = useState(false);
   const [cart,setCart] = useState<Cart | null>(null);
   const [currency,setCurrency] = useState<'NPR'|'USD'>('NPR');
   const [token,setToken] = useState('');
@@ -37,6 +38,7 @@ export default function CommerceStore() {
   useEffect(() => {
     const saved = window.sessionStorage.getItem('iia_token') || '';
     setToken(saved);
+    fetch('/api/shop/status').then(response=>response.json()).then(payload=>setCheckoutEnabled(payload.checkoutEnabled===true)).catch(()=>setCheckoutEnabled(false));
     fetch('/api/shop/products').then(async response => {
       const payload = await response.json().catch(()=>({}));
       if (!response.ok) throw new Error(payload.message || 'Product catalogue is unavailable.');
@@ -139,7 +141,7 @@ export default function CommerceStore() {
           {product.sampleAvailable?<span className="commerce-sample">Genuine sample available</span>:<span className="commerce-no-sample">Sample not published</span>}
           <div className="commerce-actions">
             <button type="button" disabled={busy===product.id} onClick={()=>mutateCart('/api/shop/cart/items','POST',{productId:product.id,quantity:1})}>{busy===product.id?'Adding…':'Add to cart'}</button><button type="button" onClick={()=>inspect(product.id)} disabled={Boolean(busy)}>Ask Dia to inspect</button>
-            {product.productType==='license' && product.slug==='civil-qa-qc-workbench' ? <button type="button" className="commerce-buy" disabled={!token||Boolean(busy)} onClick={()=>prepareOrder(product.id)}>{busy===product.id?'Preparing…':'Buy app access'}</button> : <button type="button" className="commerce-buy" disabled={!token||Boolean(busy)} onClick={()=>prepareOrder(product.id)}>{busy===product.id?'Opening…':'Buy now'}</button>}
+            {product.productType==='license' && product.slug==='civil-qa-qc-workbench' ? <button type="button" className="commerce-buy" disabled={!token||!checkoutEnabled||Boolean(busy)} onClick={()=>prepareOrder(product.id)}>{!checkoutEnabled?'Checkout closed':busy===product.id?'Preparing…':'Buy app access'}</button> : <button type="button" className="commerce-buy" disabled={!token||!checkoutEnabled||Boolean(busy)} onClick={()=>prepareOrder(product.id)}>{!checkoutEnabled?'Checkout closed':busy===product.id?'Opening…':'Buy now'}</button>}
           </div>
         </div>
       </article>)}</div>}
@@ -150,7 +152,7 @@ export default function CommerceStore() {
           <div><b>{item.name}</b><small>{money(item.unitPrice[currency],currency)} each</small></div>
           <div className="commerce-quantity"><button type="button" aria-label="Decrease quantity" onClick={()=>mutateCart('/api/shop/cart/items/'+item.cartItemId,'PATCH',{quantity:Math.max(0,item.quantity-1)})}>−</button><span>{item.quantity}</span><button type="button" aria-label="Increase quantity" onClick={()=>mutateCart('/api/shop/cart/items/'+item.cartItemId,'PATCH',{quantity:Math.min(10,item.quantity+1)})}>+</button><button type="button" onClick={()=>mutateCart('/api/shop/cart/items/'+item.cartItemId,'DELETE')}>Remove</button></div>
         </div>)}</div>:<p>Your cart is empty. Add a published product to get started.</p>}
-      <button className="commerce-checkout" type="button" disabled={!cart?.count||Boolean(busy)} onClick={()=>prepareOrder()}>{currency==='NPR'?'Pay cart with Khalti':'Prepare USD cart order'}</button>
+      <button className="commerce-checkout" type="button" disabled={!checkoutEnabled||!cart?.count||Boolean(busy)} onClick={()=>prepareOrder()}>{!checkoutEnabled?'Checkout not open yet':currency==='NPR'?'Pay cart with Khalti':'Prepare USD cart order'}</button>
       <small>Checkout is not available until payment initiation, provider verification, entitlement creation, refunds and product delivery pass end-to-end acceptance tests. No payment should be requested before those controls are enabled.</small>
     </aside>
 
