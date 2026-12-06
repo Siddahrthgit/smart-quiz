@@ -1,83 +1,103 @@
 # Dia4AI Commerce Ecosystem
 
-Status: commerce implementation is being completed in staged, verified layers. NPR Shop checkout and protected download fulfilment are implemented on this branch; production activation still requires provider credentials, migration and end-to-end verification.
+Status: commerce foundation is implemented in code on this branch and is under CI/review. It is not a production store until migration, provider configuration, payment round-trips, fulfilment, refunds/reconciliation and deployment checks pass.
 
 ## Customer-facing model
 
-Dia4AI has two separate purchase paths:
+Dia4AI keeps exactly two primary customer pathways:
 
-1. Dia Pro: NPR 500 for 30 days. Pro unlocks Dia Product Guide, Product Builder and Best Suggestion. A Pro subscription does not include separately priced products. The Shop must show this as Option 1 alongside Option 2 (individual products).
-2. Individual products: ready-made products are priced at USD 1–2, with a separately maintained NPR price for Nepal. Customers can use Buy Now, add multiple products to a cart, update quantities, remove items, or checkout the cart as one order.
+1. **Explore Our Collection** — discover verified published apps and digital products, inspect genuine samples and terms, and purchase eligible ready items.
+2. **Have an Idea? Build It** — describe a goal and have Dia clarify scope, plan, dependencies, deliverables and a quote before any consequential work or payment.
 
-Custom professional work is not a ready-made $1–$2 product. It requires a scoped quote and explicit customer approval before payment.
+Dia is integrated throughout both pathways. Product categories and specialist capabilities are supporting infrastructure, not additional primary pathways.
+
+The current Shop supports individual ready downloads and a direct app-licence order path. Dia Pro NPR 500/30 days and USD $1–$2 standard product prices remain proposed affordability targets until their exact entitlements, inventory and payment acceptance tests are approved. No unpublished or placeholder item should be represented as a live offer.
 
 ## Product integrity
 
-Every published catalogue item must have a verified owner/distribution right, product type, description, genuine sample where available, compatibility, limitations, licence summary, delivery method and a real fulfilment route.
+Every published catalogue item must have:
+- verified ownership or distribution rights and a real fulfilment route
+- exact name, category, description and deliverables
+- a genuine sample/preview asset
+- compatibility and limitations
+- licence and usage terms
+- available formats, delivery method and support/refund terms
+- server-owned NPR and USD prices
 
 Product types:
-- download: owned/authorized file; server-side download grant only after verified payment.
-- license: authorized licence/key or provider fulfilment; state term, seats, renewals and restrictions.
-- external: partner/affiliate referral; checkout occurs with the provider and commission is disclosed.
+- `download`: authorized file; paid download grant only after server-verified payment.
+- `license`: authorized app or licence; access only after a fulfilled, user-owned order.
+- `external`: partner referral; external fulfilment must be disclosed and is not treated as an in-house paid download.
 
-Only ready, owned/authorized downloadable assets can be marked fulfillment_status=ready. Do not publish illustrative artwork as a customer sample. Do not list custom services as $1–$2 downloadable products.
+Only ready, owned/authorized downloadable assets and explicitly ready licences may be offered for online checkout. Do not publish illustrative artwork as a genuine customer sample. Custom services require a scoped quote, not a standard $1–$2 product price.
 
-## Commerce data model
+## Commerce data model and migrations
 
-SQLite schema v5 adds:
-- shop_products: catalogue metadata, USD cents and NPR paisa price, licensing, sample and asset keys, publication state.
-- shopping_carts / shopping_cart_items: persistent per-user cart with quantity limits.
-- shop_orders / shop_order_items: immutable purchase snapshots, currency-specific totals and idempotency keys.
-- shop_download_grants: entitlement records intended for verified paid downloads.
+The existing schema v5 worker-lease migration is preserved. Commerce uses two later migrations:
 
-Prices are stored in minor units (USD cents, NPR paisa). NPR and USD prices are separately maintained, not silently inferred from a stale exchange rate. Currency, unit prices, tax and total must be shown before payment confirmation.
+- **SQLite v6** adds `shop_products`, `shopping_carts`, `shopping_cart_items`, `shop_orders`, `shop_order_items`, and `shop_download_grants`.
+- **SQLite v7** adds formats, delivery and support/refund fields and demotes incomplete legacy published products to drafts.
+
+Run the controlled sequence after the existing JSON-to-SQLite and v2–v4 migrations:
+
+```sh
+npm run migrate:sqlite:v7
+```
+
+That command safely runs the existing worker v5 migration, commerce v6, and transparency v7. Back up the SQLite database first and verify the backup before applying it.
+
+Prices are stored in minor units (USD cents, NPR paisa). NPR and USD prices are separately maintained, not silently inferred from an outdated exchange rate. The server is the source of truth for product prices, currency and order totals.
 
 ## API foundation
 
-- GET /api/shop/products — published catalogue.
-- GET /api/shop/cart — authenticated user's active cart and both currency subtotals.
-- POST /api/shop/cart/items — add a published product, quantity 1–10.
-- PATCH /api/shop/cart/items/:itemId — update quantity (0 removes).
-- DELETE /api/shop/cart/items/:itemId — remove item.
-- POST /api/shop/orders — create an idempotent pending order from cart or a single product (Buy Now).
+- `GET /api/shop/products` — published catalogue only.
+- `GET /api/shop/cart` — authenticated user's active cart and both currency subtotals.
+- `POST /api/shop/cart/items` — add eligible downloadable products, quantity 1–10.
+- `PATCH /api/shop/cart/items/:itemId` — update quantity (0 removes).
+- `DELETE /api/shop/cart/items/:itemId` — remove an item.
+- `POST /api/shop/orders` — create an idempotent pending order from the cart or a single eligible product.
+- `POST /api/shop/payments/khalti/initiate` — initiate NPR checkout for a pending order.
+- `POST /api/shop/payments/stripe/checkout` — initiate USD checkout only when both Stripe API and webhook secrets are configured.
+- `POST /api/shop/payments/stripe/webhook` — verify the signed raw Stripe event before fulfilment.
+- `GET /api/shop/downloads/:grantId` — authenticated, owner-scoped, paid-order download.
+- `GET /api/shop/apps/:slug` — account-scoped app access from a fulfilled licence order.
 
-Order creation does not mean payment succeeded. Orders remain pending_payment until a payment provider verifies the exact amount, currency, order reference and successful status server-side.
+Creating an order does not mean payment succeeded. Orders remain pending until the provider verification path checks exact amount, currency, order/session reference and successful status server-side.
 
-## Product intelligence layer
+## Product intelligence and app experience
 
-Dia Product Inspector evaluates published evidence against the customer's stated workload, environment, frequency, budget and must-have requirements. It intentionally does not invent reviews, failure rates, warranty coverage or future costs. The long-term evidence connector should ingest permitted official sources, partner feeds and licensed research, then attach source and timestamp to each claim.
+Dia Product Inspector compares published evidence against the customer's stated workload, environment, frequency, budget and must-have requirements. It must not invent reviews, failure rates, warranty coverage, availability or future costs.
 
-The product model is therefore:
+The Civil QA/QC Workbench is a reference app manifest with a sample, resources, starter prompts and in-product Dia context. It is not automatically a live product. App access requires a published ready licence product and a fulfilled order belonging to the signed-in user.
 
-`Product -> evidence -> capability/limitation inspection -> usage-condition fit -> total-cost analysis -> recommendation -> create/customize`
+## Payment, fulfilment and safety boundaries
 
-For physical products such as vehicles or machinery, this is analogous to a mechanic's checklist: age, model, workload, environment, maintenance history, known failure points, parts/service availability and future ownership cost. The software cannot physically inspect a machine unless a trusted diagnostic input is provided, so it must label remote assessments accordingly.
+Implemented in code:
+- Khalti server-side lookup validation against pidx, purchase order and exact amount.
+- Stripe Checkout Session creation and signed webhook verification against the persisted order, session and exact amount.
+- Stripe checkout fails closed unless both the secret API key and webhook signing secret are configured.
+- Fulfilled download orders create time-limited, count-limited grants atomically.
+- Protected downloads check authenticated user ownership, fulfilled order state, grant expiry and download count.
+- App access is checked server-side against a fulfilled licence order owned by the requesting account.
+- Product administration and asset upload routes are protected.
 
-## Payment and fulfilment implemented on the commerce branch
+Still required before production selling:
+1. Verify real Khalti sandbox and Stripe test-mode payment round-trips, including signed webhook delivery and duplicate/replayed events.
+2. Implement and test refunds, provider reconciliation, dispute handling and order reversal/access revocation.
+3. Verify product samples, asset storage permissions, delivery, receipts and customer support workflows using real catalogue records.
+4. Test concurrent checkout initiation, wrong amount/currency, duplicate payment, expired grants, cross-user access and failed fulfilment.
+5. Run backup/restore and migration tests against a copy of the production database.
+6. Deploy to staging, run live smoke tests, then approve a controlled production rollout.
 
-- NPR orders: Khalti initiation and server-side lookup validation against exact pidx, order ID and amount.
-- USD orders: Stripe Checkout Session with server-side signed webhook verification, exact order/session reference and amount validation.
-- Paid downloadable products: atomic order fulfilment creates time-limited download grants.
-- Protected downloads: authenticated user, paid order, grant expiry and download-count checks; storage paths are not exposed publicly.
-- Account order history: persisted Shop orders and immutable item snapshots.
-- Admin catalogue: protected product create/update and asset upload workflow.
-
-## Required next stages before selling
-
-1. Apply SQLite migration v5 in a controlled backup-first deployment.
-2. Add a protected product administration/import workflow; publish only verified items with exact asset keys or licensed fulfilment details.
-3. Connect Khalti for NPR orders and a supported international provider for USD orders. Use provider webhooks/lookups, idempotency, reconciliation and refunds.
-4. On verified payment only, atomically mark order paid and create download grants for owned files; external and licence products use their authorized fulfilment path. This branch implements the owned-download path; licence/external fulfilment remains provider-specific.
-5. Serve downloads through an authenticated endpoint that checks user, paid order, grant expiry and download limit. Never expose storage paths or permanent public asset URLs.
-6. Add account purchase history, re-downloads, receipt, support/refund flow and order notifications.
-7. Test concurrency, replayed callbacks, wrong currency/amount, duplicate payment, expired grant, cross-user access and abandoned carts.
-8. Run CI, deploy to staging, execute sandbox payment tests, then production smoke tests. Do not claim the store is live before these pass.
+No checkout should be activated in production until those gates pass. Do not claim the store is live based only on automated CI.
 
 ## Security invariants
 
-- The server is the source of truth for product prices and order totals; ignore client-supplied amounts.
+- The server is authoritative for product prices and order totals; ignore client-supplied amounts.
 - Cart and order ownership is always checked against the authenticated user.
-- Payment callbacks never unlock a product by redirect parameter alone.
-- A pending order cannot create a download grant.
-- Order item snapshots preserve what the customer purchased even if catalogue metadata changes later.
+- Redirect query parameters never unlock products.
+- A pending order cannot create a download grant or app entitlement.
+- Order item snapshots preserve what the customer purchased even if catalogue metadata changes.
+- Storage paths and private asset keys are never exposed publicly.
 - Never store raw card data or provider secrets in product/order records.
+- Consequential actions and custom work require explicit user approval.
