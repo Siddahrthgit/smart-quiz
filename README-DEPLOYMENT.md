@@ -62,7 +62,7 @@ The production server refuses startup without a strong JWT secret, the SQLite ba
 
 ## Controlled migration and manual deployment
 
-The GitHub Actions deployment workflow is manually dispatched for application releases. A push that changes only `.github/workflows/deploy-vps.yml` on `main` also runs the workflow so deployment-safety corrections take effect. Do not deploy a feature branch directly. Merge only after the latest CI, frontend build, Docker build, smoke tests and security audit pass.
+The GitHub Actions deployment workflow is `workflow_dispatch` only. Every production deployment—including workflow-only changes—requires an explicit manual dispatch after review. Do not deploy a feature branch directly. Merge only after the latest CI, frontend build, Docker build, smoke tests and security audit pass.
 
 On the VPS, preserve the current `.env`, data volume and uploads volume. The workflow:
 1. verifies the pinned ED25519 host fingerprint and SSH key
