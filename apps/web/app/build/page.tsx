@@ -33,7 +33,7 @@ export default function BuildWithDiaPage() {
       'Field: ' + field,
       'Additional details: ' + (details.trim() || 'None supplied'),
       'Budget and delivery terms must be marked quote-required unless verified; do not request payment during planning.',
-    ].join('\\n');
+    ].join('\n');
     try {
       const response = await fetch('/api/dia/plan', {
         method: 'POST',
