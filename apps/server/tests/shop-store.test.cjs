@@ -109,6 +109,17 @@ test("Dia4AI cart is user-scoped, persists quantities and creates idempotent cur
     assert.equal(grants.count,1);
     assert.equal(shop.attachShopStripeSession(stripeOrder.id,"cs_test_456"),undefined);
 
+    const khaltiOrder = shop.createShopOrder("user-b","NPR","khalti-order-attempt-1","product-a",1);
+    assert.equal(khaltiOrder.status,"pending_payment");
+    assert.ok(shop.attachShopPayment(khaltiOrder.id,"pidx-khalti-1"));
+    assert.equal(shop.completeShopKhaltiOrder(khaltiOrder.id,"wrong-pidx","tx-khalti-1",khaltiOrder.totalMinor),undefined);
+    assert.equal(shop.completeShopKhaltiOrder(khaltiOrder.id,"pidx-khalti-1","tx-khalti-1",khaltiOrder.totalMinor).status,"fulfilled");
+    assert.equal(shop.completeShopKhaltiOrder(khaltiOrder.id,"pidx-khalti-1","tx-khalti-1",khaltiOrder.totalMinor).status,"fulfilled");
+    assert.equal(shop.completeShopKhaltiOrder(khaltiOrder.id,"pidx-khalti-1","wrong-transaction",khaltiOrder.totalMinor),undefined);
+    const khaltiRefs = new DatabaseSync(database).prepare("SELECT payment_reference,provider_transaction_id FROM shop_orders WHERE id=?").get(khaltiOrder.id);
+    assert.equal(khaltiRefs.payment_reference,"pidx-khalti-1");
+    assert.equal(khaltiRefs.provider_transaction_id,"tx-khalti-1");
+
     const appOrder = shop.createShopOrder("user-a","USD","app-license-attempt-1","app-license",1);
     assert.equal(appOrder.status,"pending_payment");
     assert.equal(appOrder.items[0].productType,"license");
