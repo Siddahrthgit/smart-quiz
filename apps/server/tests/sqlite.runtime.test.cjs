@@ -254,6 +254,27 @@ test("SQLite runtime preserves store data and uses relational persistence", asyn
   assert.equal(architecture.verifyArtifact(validArtifact.id, "u1", "verified", freshRoleClaim.claim_token).verification_status, "verified");
   assert.equal(architecture.completeJob(roleJob.id, "u1", validArtifact.id, freshRoleClaim.claim_token).status, "completed");
 
+  // A scheduled paid capability must be paused if its entitlement expires before execution.
+  const scheduler = require("../dist/data/scheduler.runtime.js");
+  const scheduledPaidJob = scheduler.createSchedule({
+    userId: "u1",
+    workspaceId: "w1",
+    projectId: project.id,
+    name: "Paid book workflow",
+    kind: "once",
+    runAt: new Date(Date.now() - 1000).toISOString(),
+    capabilityId: "IIA-0012",
+    jobInput: { message: "Prepare a short book draft." },
+  });
+  assert.equal(scheduledPaidJob.status, "active");
+  const expireEntitlement = new (require("node:sqlite").DatabaseSync)(sqliteFile);
+  expireEntitlement.prepare("UPDATE user_entitlements SET expires_at=? WHERE user_id=? AND plan_key=?")
+    .run(new Date(Date.now() - 1000).toISOString(), "u1", "iia_unlimited");
+  expireEntitlement.close();
+  assert.deepEqual(scheduler.claimDueSchedules(10), []);
+  assert.equal(scheduler.getSchedule(scheduledPaidJob.id, "u1").status, "paused");
+  assert.equal(architecture.listJobs("u1", "w1").some((job) => job.capability_id === "IIA-0012"), false);
+
   const check = spawnSync(process.execPath, ["-e", `
     const { DatabaseSync } = require("node:sqlite");
     const db = new DatabaseSync(process.env.SQLITE_DATA_FILE, { readOnly: true });
