@@ -255,6 +255,14 @@ test("SQLite runtime preserves store data and uses relational persistence", asyn
     contentSha256: require("node:crypto").createHash("sha256").update(validArtifactBytes).digest("hex"),
     sizeBytes: validArtifactBytes.length,
   });
+  const unverifiedArtifact = architecture.createArtifact({
+    userId: "u1", workspaceId: "w1", projectId: project.id, jobId: roleJob.id,
+    kind: "test", name: "unverified.txt", mimeType: "text/plain",
+  });
+  assert.throws(
+    () => architecture.completeJob(roleJob.id, "u1", unverifiedArtifact.id, freshRoleClaim.claim_token),
+    /verified artifact/i,
+  );
   assert.equal(architecture.verifyArtifact(validArtifact.id, "u1", "verified", freshRoleClaim.claim_token).verification_status, "verified");
   assert.equal(architecture.completeJob(roleJob.id, "u1", validArtifact.id, freshRoleClaim.claim_token).status, "completed");
 
