@@ -36,7 +36,10 @@ try {
       status TEXT NOT NULL CHECK(status IN ('draft','published','paused')),
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL,
-      CHECK((product_type = 'download' AND asset_key IS NOT NULL AND fulfillment_status = 'ready')
+      CHECK((product_type = 'download' AND (
+          (asset_key IS NOT NULL AND fulfillment_status = 'ready')
+          OR (asset_key IS NULL AND status = 'draft')
+        ))
         OR (product_type = 'license' AND asset_key IS NULL)
         OR (product_type = 'external' AND external_url IS NOT NULL))
     );
