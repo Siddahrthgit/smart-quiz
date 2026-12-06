@@ -229,6 +229,7 @@ export function createJob(input:{
       const entitlement=db.prepare("SELECT expires_at FROM user_entitlements WHERE user_id=? AND plan_key=?").get(input.userId,"iia_unlimited");
       if(!entitlement || Date.parse(String(entitlement.expires_at))<=Date.now()) throw new Error("An active IIA subscription is required to queue this capability.");
     }
+    const requiresApproval=Boolean(capability?.humanApproval || input.requiresApproval);
     const id=randomUUID(); const timestamp=now(); const correlationId=randomUUID();
     if(input.projectId){
       const p=db.prepare("SELECT 1 FROM projects WHERE id=? AND user_id=? AND workspace_id=?").get(input.projectId,input.userId,input.workspaceId);
@@ -245,7 +246,7 @@ export function createJob(input:{
     db.prepare(`INSERT INTO jobs
       (id,user_id,workspace_id,project_id,capability_id,status,input_json,attempt,max_attempts,available_at,correlation_id,created_at,updated_at)
       VALUES (?,?,?,?,?,?,?,?,?,?,?, ?, ?)`)
-      .run(id,input.userId,input.workspaceId,input.projectId||null,input.capabilityId,input.requiresApproval ? "waiting_approval" : "queued",JSON.stringify(jobInput),
+      .run(id,input.userId,input.workspaceId,input.projectId||null,input.capabilityId,requiresApproval ? "waiting_approval" : "queued",JSON.stringify(jobInput),
         0,Math.max(1,Math.min(10,input.maxAttempts ?? 3)),timestamp,correlationId,timestamp,timestamp);
     return getJob(id,input.userId);
   } finally { db.close(); }
