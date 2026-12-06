@@ -181,7 +181,7 @@ export async function executeIiaRoleWorkflow(job: any, runner: typeof generateGe
       models.push(qa.model);
     } catch (error) {
       const retryable = error instanceof Error && /Gemini|temporarily|quota|rate limit|could not be reached/i.test(error.message);
-      failStep(job.id,qaIndex,retryable);
+      failStep(job.id,claimToken,qaIndex,retryable);
       throw error;
     }
   }
