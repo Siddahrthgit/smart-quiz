@@ -121,6 +121,8 @@ test("Dia4AI cart is user-scoped, persists quantities and creates idempotent cur
     const khaltiRefs = new DatabaseSync(database).prepare("SELECT payment_reference,provider_transaction_id FROM shop_orders WHERE id=?").get(khaltiOrder.id);
     assert.equal(khaltiRefs.payment_reference,"pidx-khalti-1");
     assert.equal(khaltiRefs.provider_transaction_id,"tx-khalti-1");
+    const duplicatePidxOrder = shop.createShopOrder("user-a","NPR","khalti-order-attempt-2","product-a",1);
+    assert.equal(shop.attachShopPayment(duplicatePidxOrder.id,"pidx-khalti-1"),undefined);
 
     const appOrder = shop.createShopOrder("user-a","USD","app-license-attempt-1","app-license",1);
     assert.equal(appOrder.status,"pending_payment");
