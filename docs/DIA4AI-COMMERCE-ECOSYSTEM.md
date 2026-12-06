@@ -35,8 +35,8 @@ Only ready, owned/authorized downloadable assets and explicitly ready licences m
 
 The existing schema v5 worker-lease migration is preserved. Commerce uses two later migrations:
 
-- **SQLite v6** adds `shop_products`, `shopping_carts`, `shopping_cart_items`, `shop_orders`, `shop_order_items`, and `shop_download_grants`.
-- **SQLite v7** adds formats, delivery and support/refund fields and demotes incomplete legacy published products to drafts.
+- **SQLite v6** adds `shop_products`, `shopping_carts`, `shopping_cart_items`, `shop_orders`, `shop_order_items`, `shop_download_grants`, and a unique provider-reference index.
+- **SQLite v7** adds formats, delivery and support/refund fields, a verified provider transaction identifier, and demotes incomplete legacy published products to drafts.
 
 Run the controlled sequence after the existing JSON-to-SQLite and v2–v4 migrations:
 
@@ -73,7 +73,7 @@ The Civil QA/QC Workbench is a reference app manifest with a sample, resources, 
 ## Payment, fulfilment and safety boundaries
 
 Implemented in code:
-- Khalti server-side lookup validation against pidx, purchase order and exact amount.
+- Khalti server-side lookup validation bound to pidx, purchase order, exact amount and persisted provider transaction ID; duplicate callbacks are idempotent.
 - Stripe Checkout Session creation and signed webhook verification against the persisted order, session and exact amount.
 - Stripe checkout fails closed unless both the secret API key and webhook signing secret are configured.
 - Fulfilled download orders create time-limited, count-limited grants atomically.
