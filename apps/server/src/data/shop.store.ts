@@ -306,8 +306,9 @@ export function completeShopStripeOrder(orderId: string, sessionId: string, amou
     db.exec("BEGIN IMMEDIATE");
     const order = db.prepare("SELECT * FROM shop_orders WHERE id=?").get(orderId);
     if (!order) { db.exec("ROLLBACK"); return undefined; }
+    if (order.payment_provider !== "stripe" || order.payment_reference !== sessionId || order.currency !== "USD" || order.total_minor !== amountTotalMinor) { db.exec("ROLLBACK"); return undefined; }
     if (order.status === "paid" || order.status === "fulfilled") { db.exec("COMMIT"); return order; }
-    if (order.status !== "pending_payment" || order.payment_provider !== "stripe" || order.payment_reference !== sessionId || order.currency !== "USD" || order.total_minor !== amountTotalMinor) { db.exec("ROLLBACK"); return undefined; }
+    if (order.status !== "pending_payment") { db.exec("ROLLBACK"); return undefined; }
     const paidAt=now();
     db.prepare("UPDATE shop_orders SET status='paid',paid_at=?,updated_at=? WHERE id=?").run(paidAt,paidAt,orderId);
     for(const item of db.prepare("SELECT * FROM shop_order_items WHERE order_id=?").all(orderId) as any[]){
@@ -353,19 +354,26 @@ export function findShopOrderByPidx(pidx: string) {
   finally { db.close(); }
 }
 
-export function completeShopKhaltiOrder(orderId: string, transactionId: string) {
+export function completeShopKhaltiOrder(orderId: string, pidx: string, transactionId: string, amountMinor: number) {
   const db = openShopDatabase();
   try {
     db.exec("BEGIN IMMEDIATE");
     const order = db.prepare("SELECT * FROM shop_orders WHERE id=?").get(orderId);
     if (!order) { db.exec("ROLLBACK"); return undefined; }
+    if (order.payment_provider !== "khalti" || order.payment_reference !== pidx ||
+        order.currency !== "NPR" || order.total_minor !== amountMinor || !transactionId) {
+      db.exec("ROLLBACK");
+      return undefined;
+    }
     if (order.status === "paid" || order.status === "fulfilled") {
+      if (order.provider_transaction_id !== transactionId) { db.exec("ROLLBACK"); return undefined; }
       db.exec("COMMIT");
       return order;
     }
-    if (order.status !== "pending_payment" || order.payment_provider !== "khalti") { db.exec("ROLLBACK"); return undefined; }
+    if (order.status !== "pending_payment") { db.exec("ROLLBACK"); return undefined; }
     const paidAt = now();
-    db.prepare("UPDATE shop_orders SET status='paid',payment_reference=?,paid_at=?,updated_at=? WHERE id=?").run(transactionId,paidAt,paidAt,orderId);
+    db.prepare("UPDATE shop_orders SET status='paid',provider_transaction_id=?,paid_at=?,updated_at=? WHERE id=?")
+      .run(transactionId,paidAt,paidAt,orderId);
     for (const item of db.prepare("SELECT * FROM shop_order_items WHERE order_id=?").all(orderId) as any[]) {
       if (item.product_type_snapshot === "download" && item.asset_key_snapshot) {
         const existing = db.prepare("SELECT id FROM shop_download_grants WHERE order_item_id=?").get(item.id);
@@ -407,7 +415,7 @@ export function incrementShopDownload(grantId: string, userId: string) {
 }
 
 function withoutPrivateOrderFields(order: any) {
-  const { user_id: _userId, idempotency_key: _idempotencyKey, payment_reference: _paymentReference, ...safe } = order;
+  const { user_id: _userId, idempotency_key: _idempotencyKey, payment_reference: _paymentReference, provider_transaction_id: _providerTransactionId, ...safe } = order;
   return safe;
 }
 
