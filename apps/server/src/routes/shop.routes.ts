@@ -9,6 +9,7 @@ import {
   getShopCart,
   listPublishedShopProducts,
   getPublishedShopProductSampleAsset,
+  getPublishedShopProductBySlug,
   removeShopCartItem,
   updateShopCartItem,
 } from "../data/shop.store";
@@ -57,6 +58,15 @@ router.get("/products/:slug/sample", rateLimit({ windowMs: 15 * 60 * 1000, limit
   } catch {
     return res.status(404).json({ message: "Sample file is not available." });
   }
+});
+
+router.get("/products/:slug", (req, res) => {
+  try {
+    const slug = String(req.params.slug || "").slice(0, 100);
+    const product = getPublishedShopProductBySlug(slug);
+    if (!product) return res.status(404).json({ message: "Published product not found." });
+    return res.json({ product, checkoutEnabled: process.env.SHOP_CHECKOUT_ENABLED === "true" });
+  } catch (error) { return unavailable(res,error); }
 });
 
 router.get("/products", (req, res) => {
