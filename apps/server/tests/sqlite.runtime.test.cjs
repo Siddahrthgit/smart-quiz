@@ -155,6 +155,17 @@ test("SQLite runtime preserves store data and uses relational persistence", asyn
   assert.equal(reloadedPayments.getUserEntitlement("u1").expiresAt, legacyEntitlement.expiresAt);
   assert.equal(reloadedPayments.findKhaltiOrderForUser(firstOrder.id, "u1").status, "completed");
 
+  // Compatibility snapshot writes may update rows but must not erase newer ledger entries.
+  const sqliteRuntime = require("../dist/data/sqlite.runtime.js");
+  const paymentSnapshotBefore = sqliteRuntime.loadRuntimePayments();
+  sqliteRuntime.saveRuntimePayments({
+    orders: paymentSnapshotBefore.orders.slice(0, 1),
+    entitlements: paymentSnapshotBefore.entitlements,
+  });
+  const paymentSnapshotAfter = sqliteRuntime.loadRuntimePayments();
+  assert.equal(paymentSnapshotAfter.orders.length, paymentSnapshotBefore.orders.length);
+  assert.equal(paymentSnapshotAfter.entitlements.length, paymentSnapshotBefore.entitlements.length);
+
   // Expired workers are reclaimed, and fencing prevents a stale worker from completing.
   const leaseJob = architecture.createJob({
     userId: "u1",
