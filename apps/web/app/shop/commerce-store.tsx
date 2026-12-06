@@ -109,17 +109,17 @@ export default function CommerceStore() {
       </div>
     </div>
     <div className="commerce-two-options">
-      <Link href="/business/review" className="commerce-pro-card">
-        <span className="commerce-pro-kicker">OPTION 1 · DIA PRO</span>
+      <div className="commerce-pro-card" aria-label="Dia Pro planned offer">
+        <span className="commerce-pro-kicker">OPTION 1 · DIA PRO · PLANNED</span>
         <strong>Dia Product Guide · Builder · Best Suggestion</strong>
-        <b>NPR 500 <small>/ 30 days</small></b>
-        <span>Unlock Dia's advanced product guidance, creation and comparison assistance ↗</span>
-      </Link>
+        <b>Planned offer · NPR 500 <small>/ 30 days</small></b>
+        <span>Not currently available for purchase. The offer will open only after subscription access, checkout and entitlement verification pass acceptance tests.</span>
+      </div>
       <div className="commerce-download-card">
         <span className="commerce-pro-kicker">OPTION 2 · INDIVIDUAL PRODUCTS</span>
         <strong>Ready-to-use apps + Dia assistant + resources</strong>
         <b>USD $1–$2 <small>per standard product</small></b>
-        <span>Buy a ready product, then open the app, use its samples/resources and ask Dia how to use it. Access unlocks only after verified payment.</span>
+        <span>Proposed affordability target only. Products will appear here only after real contents, samples, price, delivery and server-side payment verification are approved.</span>
       </div>
     </div>
     <div className="commerce-toolbar">
@@ -151,7 +151,7 @@ export default function CommerceStore() {
           <div className="commerce-quantity"><button type="button" aria-label="Decrease quantity" onClick={()=>mutateCart('/api/shop/cart/items/'+item.cartItemId,'PATCH',{quantity:Math.max(0,item.quantity-1)})}>−</button><span>{item.quantity}</span><button type="button" aria-label="Increase quantity" onClick={()=>mutateCart('/api/shop/cart/items/'+item.cartItemId,'PATCH',{quantity:Math.min(10,item.quantity+1)})}>+</button><button type="button" onClick={()=>mutateCart('/api/shop/cart/items/'+item.cartItemId,'DELETE')}>Remove</button></div>
         </div>)}</div>:<p>Your cart is empty. Add a published product to get started.</p>}
       <button className="commerce-checkout" type="button" disabled={!cart?.count||Boolean(busy)} onClick={()=>prepareOrder()}>{currency==='NPR'?'Pay cart with Khalti':'Prepare USD cart order'}</button>
-      <small>NPR orders use verified Khalti checkout. USD orders use verified Stripe checkout when server-side Stripe keys and webhook verification are configured. App access or file delivery is created only after server-side payment verification.</small>
+      <small>Checkout is not available until payment initiation, provider verification, entitlement creation, refunds and product delivery pass end-to-end acceptance tests. No payment should be requested before those controls are enabled.</small>
     </aside>
 
     {inspection?<section className="commerce-inspection"><div><p className="eyebrow">DIA PRODUCT INSPECTOR</p><h3>Fit score · {inspection.score}/100</h3><p>{inspection.verdict.replaceAll('_',' ')}</p></div><div><b>What Dia checked</b><ul>{inspection.reasons.map((x:string)=><li key={x}>{x}</li>)}</ul></div><div><b>Before buying</b><ul>{inspection.nextQuestions.map((x:string)=><li key={x}>{x}</li>)}</ul></div><small>{inspection.disclaimer}</small></section>:null}    {notice?<p className="commerce-notice" role="status">{notice}</p>:null}
