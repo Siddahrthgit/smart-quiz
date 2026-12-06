@@ -5,7 +5,7 @@ const os = require("node:os");
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 
-test("SQLite runtime preserves store data and uses relational persistence", () => {
+test("SQLite runtime preserves store data and uses relational persistence", async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "iia-sqlite-runtime-"));
   const dataFile = path.join(dir, "store.json");
   const paymentsFile = path.join(dir, "payments.json");
@@ -184,6 +184,43 @@ test("SQLite runtime preserves store data and uses relational persistence", () =
   );
   const completedLeaseJob = architecture.completeJob(leaseJob.id, "u1", undefined, secondClaim.claim_token);
   assert.equal(completedLeaseJob.status, "completed");
+
+  // Specialist sub-steps must be fenced by the parent job's current lease.
+  const roleJob = architecture.createJob({
+    userId: "u1",
+    workspaceId: "w1",
+    projectId: project.id,
+    capabilityId: "IIA-0090",
+    input: {
+      message: "Audit API authorization",
+      agentWorkflow: { taskType: "audit", roleIds: ["system-auditor", "security-engineer"] },
+    },
+    maxAttempts: 2,
+  });
+  const staleRoleClaim = architecture.claimNextJob("role-worker-old", 15);
+  assert.equal(staleRoleClaim.id, roleJob.id);
+  const expireRoleLease = new (require("node:sqlite").DatabaseSync)(sqliteFile);
+  expireRoleLease.prepare("UPDATE jobs SET lease_expires_at=? WHERE id=?")
+    .run(new Date(Date.now() - 1000).toISOString(), roleJob.id);
+  expireRoleLease.close();
+  const freshRoleClaim = architecture.claimNextJob("role-worker-new", 15);
+  assert.equal(freshRoleClaim.id, roleJob.id);
+  const { executeIiaRoleWorkflow, listIiaWorkflowSteps } = require("../dist/agents/role-workflow.js");
+  let staleRunnerCalls = 0;
+  await assert.rejects(
+    executeIiaRoleWorkflow(staleRoleClaim, async () => {
+      staleRunnerCalls += 1;
+      return { reply: "should not run", sources: [], researched: false, model: "test" };
+    }),
+    /lease was lost/i,
+  );
+  assert.equal(staleRunnerCalls, 0, "a stale worker must not start a specialist step");
+  const workflowResult = await executeIiaRoleWorkflow(freshRoleClaim, async () => ({
+    reply: "audited", sources: [], researched: false, model: "test-model",
+  }));
+  assert.match(workflowResult.reply, /Independent QA review/);
+  assert.equal(listIiaWorkflowSteps(roleJob.id).filter((step) => step.status === "completed").length, 3);
+  assert.equal(architecture.completeJob(roleJob.id, "u1", undefined, freshRoleClaim.claim_token).status, "completed");
 
   const check = spawnSync(process.execPath, ["-e", `
     const { DatabaseSync } = require("node:sqlite");
