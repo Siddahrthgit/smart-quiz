@@ -98,6 +98,22 @@ export function claimDueSchedules(limit=10){
     const due=db.prepare("SELECT * FROM schedules WHERE status='active' AND next_run_at<=? ORDER BY next_run_at ASC LIMIT ?").all(now(),limit);
     const claimed:any[]=[];
     for(const row of due){
+      const capability=getCapability(row.capability_id);
+      if(!capability || capability.status==="planned"){
+        db.prepare("UPDATE schedules SET status='paused',updated_at=? WHERE id=? AND status='active'")
+          .run(now(),row.id);
+        continue;
+      }
+      if(capability.requiresActiveEntitlement){
+        const entitlement=db.prepare("SELECT expires_at FROM user_entitlements WHERE user_id=? AND plan_key=?")
+          .get(row.user_id,"iia_unlimited");
+        if(!entitlement || Date.parse(String(entitlement.expires_at))<=Date.now()){
+          // Access is checked again at execution time, not only when the schedule is created.
+          db.prepare("UPDATE schedules SET status='paused',updated_at=? WHERE id=? AND status='active'")
+            .run(now(),row.id);
+          continue;
+        }
+      }
       const claimId=randomUUID(), ts=now();
       const jobId=randomUUID();
       db.prepare(`INSERT INTO jobs
