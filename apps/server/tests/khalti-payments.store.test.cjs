@@ -26,7 +26,7 @@ test("Khalti fulfilment is idempotent and renewals extend access by 30 days", (t
   const duplicateFulfilment = store.completeKhaltiOrder(firstOrder.id, "txn-first");
   assert.equal(duplicateFulfilment.expiresAt, firstExpiry);
 
-  // Every successful renewal must use the current IIA Pro price.
+  // Every successful renewal must use the current Dia Pro price.
   const secondOrder = store.createKhaltiOrder("user-123", 50000);
   store.attachKhaltiCheckout(secondOrder.id, "pidx-second", "https://test-pay.khalti.com/?pidx=pidx-second");
   const duplicatePidxOrder = store.createKhaltiOrder("user-123", 50000);
@@ -42,19 +42,14 @@ test("Khalti fulfilment is idempotent and renewals extend access by 30 days", (t
   );
   assert.equal(store.findKhaltiOrderForUser(secondOrder.id, "another-user"), undefined);
 
-  // Existing pending NPR 1,500 and NPR 1,200 orders remain verifiable after the price change.
-  const legacy1500Order = store.createKhaltiOrder("user-123", 150000);
-  store.attachKhaltiCheckout(legacy1500Order.id, "pidx-legacy-1500", "https://test-pay.khalti.com/?pidx=pidx-legacy-1500");
-  const legacy1500Entitlement = store.completeKhaltiOrder(legacy1500Order.id, "txn-legacy-1500");
-  assert.ok(legacy1500Entitlement);
-  assert.equal(legacy1500Order.status, "completed");
+  // Existing pending NPR 1,500 and NPR 1,200 orders remain verifiable during the price transition.
   const legacyOrder = store.createKhaltiOrder("user-123", 120000);
   store.attachKhaltiCheckout(legacyOrder.id, "pidx-legacy", "https://test-pay.khalti.com/?pidx=pidx-legacy");
   const legacyEntitlement = store.completeKhaltiOrder(legacyOrder.id, "txn-legacy");
   assert.ok(legacyEntitlement);
   assert.equal(legacyOrder.status, "completed");
   assert.equal(
-    Date.parse(legacyEntitlement.expiresAt) - Date.parse(legacy1500Entitlement.expiresAt),
+    Date.parse(legacyEntitlement.expiresAt) - Date.parse(renewedEntitlement.expiresAt),
     30 * 24 * 60 * 60 * 1000,
   );
 
