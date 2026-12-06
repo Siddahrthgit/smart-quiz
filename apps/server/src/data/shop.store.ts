@@ -278,26 +278,33 @@ export function updateShopProduct(id: string, input: any) {
 export function attachShopPayment(orderId: string, pidx: string) {
   const db = openShopDatabase();
   try {
+    db.exec("BEGIN IMMEDIATE");
     const order = db.prepare("SELECT * FROM shop_orders WHERE id=? AND status='pending_payment'").get(orderId);
-    if (!order || !pidx || order.payment_reference) return undefined;
+    if (!order || !pidx || order.payment_reference) { db.exec("ROLLBACK"); return undefined; }
     const duplicate = db.prepare("SELECT id FROM shop_orders WHERE payment_provider='khalti' AND payment_reference=? AND id<>?").get(pidx,orderId);
-    if (duplicate) return undefined;
-    db.prepare("UPDATE shop_orders SET payment_provider='khalti',payment_reference=?,updated_at=? WHERE id=?").run(pidx,now(),orderId);
+    if (duplicate) { db.exec("ROLLBACK"); return undefined; }
+    const result = db.prepare("UPDATE shop_orders SET payment_provider='khalti',payment_reference=?,updated_at=? WHERE id=? AND status='pending_payment' AND payment_reference IS NULL").run(pidx,now(),orderId);
+    if (Number(result.changes) !== 1) { db.exec("ROLLBACK"); return undefined; }
+    db.exec("COMMIT");
     return db.prepare("SELECT * FROM shop_orders WHERE id=?").get(orderId);
-  } finally { db.close(); }
+  } catch (error) { try { db.exec("ROLLBACK"); } catch {} throw error; }
+  finally { db.close(); }
 }
-
 
 export function attachShopStripeSession(orderId: string, sessionId: string) {
   const db = openShopDatabase();
   try {
+    db.exec("BEGIN IMMEDIATE");
     const order = db.prepare("SELECT * FROM shop_orders WHERE id=? AND status='pending_payment'").get(orderId);
-    if (!order || !sessionId || order.payment_reference) return undefined;
+    if (!order || !sessionId || order.payment_reference) { db.exec("ROLLBACK"); return undefined; }
     const duplicate = db.prepare("SELECT id FROM shop_orders WHERE payment_provider='stripe' AND payment_reference=? AND id<>?").get(sessionId,orderId);
-    if (duplicate) return undefined;
-    db.prepare("UPDATE shop_orders SET payment_provider='stripe',payment_reference=?,updated_at=? WHERE id=?").run(sessionId,now(),orderId);
+    if (duplicate) { db.exec("ROLLBACK"); return undefined; }
+    const result = db.prepare("UPDATE shop_orders SET payment_provider='stripe',payment_reference=?,updated_at=? WHERE id=? AND status='pending_payment' AND payment_reference IS NULL").run(sessionId,now(),orderId);
+    if (Number(result.changes) !== 1) { db.exec("ROLLBACK"); return undefined; }
+    db.exec("COMMIT");
     return db.prepare("SELECT * FROM shop_orders WHERE id=?").get(orderId);
-  } finally { db.close(); }
+  } catch (error) { try { db.exec("ROLLBACK"); } catch {} throw error; }
+  finally { db.close(); }
 }
 
 export function completeShopStripeOrder(orderId: string, sessionId: string, amountTotalMinor: number) {
