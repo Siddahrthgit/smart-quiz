@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { randomUUID, createHash } from "node:crypto";
+import { getCapability } from "../capabilities/registry";
 
 declare const require: any;
 const { DatabaseSync } = require("node:sqlite") as {
@@ -223,6 +224,11 @@ export function createJob(input:{
 }) {
   const db=open(); try {
     requireAccess(db,input.userId,input.workspaceId);
+    const capability=getCapability(input.capabilityId);
+    if(capability?.requiresActiveEntitlement){
+      const entitlement=db.prepare("SELECT expires_at FROM user_entitlements WHERE user_id=? AND plan_key=?").get(input.userId,"iia_unlimited");
+      if(!entitlement || Date.parse(String(entitlement.expires_at))<=Date.now()) throw new Error("An active IIA subscription is required to queue this capability.");
+    }
     const id=randomUUID(); const timestamp=now(); const correlationId=randomUUID();
     if(input.projectId){
       const p=db.prepare("SELECT 1 FROM projects WHERE id=? AND user_id=? AND workspace_id=?").get(input.projectId,input.userId,input.workspaceId);
@@ -294,6 +300,21 @@ export function claimNextJob(workerId:string, leaseSeconds=60) {
       WHERE status IN ('queued','retrying') AND available_at<=?
       ORDER BY created_at ASC LIMIT 1`).get(timestamp);
     if(!job){db.exec("COMMIT");return undefined;}
+    const capability=getCapability(job.capability_id);
+    if(capability?.requiresActiveEntitlement){
+      const entitlement=db.prepare("SELECT expires_at FROM user_entitlements WHERE user_id=? AND plan_key=?").get(job.user_id,"iia_unlimited");
+      if(!entitlement || Date.parse(String(entitlement.expires_at))<=Date.now()){
+        db.prepare(`UPDATE jobs SET status='failed',failure_code='ENTITLEMENT_EXPIRED',
+          failure_message='The required IIA subscription expired before this job could execute.',updated_at=?
+          WHERE id=? AND status IN ('queued','retrying')`).run(timestamp,job.id);
+        db.prepare(`INSERT INTO audit_events
+          (id,actor_user_id,workspace_id,action,resource_type,resource_id,outcome,correlation_id,metadata_json,created_at)
+          VALUES (?,?,?,?,?,?,?,?,?,?)`).run(randomUUID(),job.user_id,job.workspace_id,"job.entitlement_expired","job",job.id,
+          "denied",job.correlation_id,JSON.stringify({capabilityId:job.capability_id}),timestamp);
+        db.exec("COMMIT");
+        return undefined;
+      }
+    }
     const claimToken=randomUUID();
     const leaseExpiresAt=new Date(Date.now()+leaseDuration*1000).toISOString();
     const result=db.prepare(`UPDATE jobs SET status='running',attempt=attempt+1,started_at=?,updated_at=?,
@@ -390,6 +411,16 @@ export function approveJob(jobId:string,userId:string,approved:boolean) {
     const job=db.prepare("SELECT * FROM jobs WHERE id=? AND user_id=?").get(jobId,userId);
     if(!job || !workspaceAccess(db,userId,job.workspace_id)){db.exec("ROLLBACK");return undefined;}
     if(job.status!=="waiting_approval"){db.exec("ROLLBACK");throw new Error("Job is not waiting for approval.");}
+    if(approved){
+      const capability=getCapability(job.capability_id);
+      if(capability?.requiresActiveEntitlement){
+        const entitlement=db.prepare("SELECT expires_at FROM user_entitlements WHERE user_id=? AND plan_key=?").get(userId,"iia_unlimited");
+        if(!entitlement || Date.parse(String(entitlement.expires_at))<=Date.now()){
+          db.exec("ROLLBACK");
+          throw new Error("An active IIA subscription is required before approving this job.");
+        }
+      }
+    }
     const next=approved?"queued":"cancelled";
     const timestamp=now();
     const updated=db.prepare("UPDATE jobs SET status=?,available_at=?,updated_at=? WHERE id=? AND user_id=? AND status='waiting_approval'")
