@@ -24,6 +24,11 @@ function open() {
   return db;
 }
 function now() { return new Date().toISOString(); }
+function hasActiveIiaEntitlement(db:any,userId:string):boolean {
+  const entitlement=db.prepare("SELECT expires_at FROM user_entitlements WHERE user_id=? AND plan_key=?").get(userId,"iia_unlimited");
+  const expiresAt=Date.parse(String(entitlement?.expires_at ?? ""));
+  return Boolean(entitlement && Number.isFinite(expiresAt) && expiresAt>Date.now());
+}
 function parseJson(value: unknown, fallback: any) {
   if (typeof value !== "string" || !value) return fallback;
   try { return JSON.parse(value); } catch { throw new Error("Invalid persisted JSON."); }
@@ -229,8 +234,7 @@ export function createJob(input:{
       throw new Error("Capability is not registered as executable.");
     }
     if(capability?.requiresActiveEntitlement){
-      const entitlement=db.prepare("SELECT expires_at FROM user_entitlements WHERE user_id=? AND plan_key=?").get(input.userId,"iia_unlimited");
-      if(!entitlement || Date.parse(String(entitlement.expires_at))<=Date.now()) throw new Error("An active IIA subscription is required to queue this capability.");
+      if(!hasActiveIiaEntitlement(db,input.userId)) throw new Error("An active IIA subscription is required to queue this capability.");
     }
     const requiresApproval=Boolean(capability?.humanApproval || input.requiresApproval);
     const id=randomUUID(); const timestamp=now(); const correlationId=randomUUID();
@@ -317,8 +321,7 @@ export function claimNextJob(workerId:string, leaseSeconds=60) {
       return undefined;
     }
     if(capability?.requiresActiveEntitlement){
-      const entitlement=db.prepare("SELECT expires_at FROM user_entitlements WHERE user_id=? AND plan_key=?").get(job.user_id,"iia_unlimited");
-      if(!entitlement || Date.parse(String(entitlement.expires_at))<=Date.now()){
+      if(!hasActiveIiaEntitlement(db,job.user_id)){
         db.prepare(`UPDATE jobs SET status='failed',failure_code='ENTITLEMENT_EXPIRED',
           failure_message='The required IIA subscription expired before this job could execute.',updated_at=?
           WHERE id=? AND status IN ('queued','retrying')`).run(timestamp,job.id);
@@ -429,8 +432,7 @@ export function approveJob(jobId:string,userId:string,approved:boolean) {
     if(approved){
       const capability=getCapability(job.capability_id);
       if(capability?.requiresActiveEntitlement){
-        const entitlement=db.prepare("SELECT expires_at FROM user_entitlements WHERE user_id=? AND plan_key=?").get(userId,"iia_unlimited");
-        if(!entitlement || Date.parse(String(entitlement.expires_at))<=Date.now()){
+        if(!hasActiveIiaEntitlement(db,userId)){
           db.exec("ROLLBACK");
           throw new Error("An active IIA subscription is required before approving this job.");
         }
