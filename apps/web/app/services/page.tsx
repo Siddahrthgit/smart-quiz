@@ -87,7 +87,7 @@ export default function ServicesCataloguePage() {
 
       <section className="service-catalogue-plans" aria-labelledby="service-catalogue-plans-title">
         <div className="service-catalogue-plans-heading">
-          <p className="service-catalogue-eyebrow">ONE IIA SUBSCRIPTION</p>
+          <p className="service-catalogue-eyebrow">ONE DIA PRO PLAN</p>
           <h2 id="service-catalogue-plans-title">Everything available in Dia Pro. One plan.</h2>
           <p>One paid platform subscription. Capabilities are included as they become available; planned items are not represented as working products.</p>
         </div>
@@ -96,7 +96,7 @@ export default function ServicesCataloguePage() {
             <span className="service-catalogue-plan-label">ONE COMPLETE PLAN</span>
             <h3>Dia Pro</h3>
             <div className="service-catalogue-plan-price">NPR 500 <span>/ 30 days · proposed</span></div>
-            <p>One subscription for all available IIA platform capabilities across Learn, Create, Implement, Business, Projects, and Dia.</p>
+            <p>One subscription for all available Dia4AI platform capabilities across Learn, Create, Implement, Business, Projects, and Dia.</p>
             <ul>
               <li>All available Dia Pro capabilities included</li>
               <li>Dia assistant and supported workflows</li>
