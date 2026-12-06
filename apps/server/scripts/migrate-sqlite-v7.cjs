@@ -20,7 +20,8 @@ try {
     process.exit(0);
   }
   db.exec(`
-    ALTER TABLE shop_orders ADD COLUMN provider_transaction_id TEXT;\n    ALTER TABLE shop_products ADD COLUMN formats_json TEXT NOT NULL DEFAULT '[]';
+    ALTER TABLE shop_orders ADD COLUMN provider_transaction_id TEXT;
+    ALTER TABLE shop_products ADD COLUMN formats_json TEXT NOT NULL DEFAULT '[]';
     ALTER TABLE shop_products ADD COLUMN delivery_terms TEXT NOT NULL DEFAULT '';
     ALTER TABLE shop_products ADD COLUMN support_refund_terms TEXT NOT NULL DEFAULT '';
     UPDATE shop_products SET status='draft' WHERE status='published' AND (
