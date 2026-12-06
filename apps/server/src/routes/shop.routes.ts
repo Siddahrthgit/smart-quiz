@@ -31,6 +31,8 @@ function unavailable(res: any, error: unknown) {
   return res.status(500).json({ message: "The shop request could not be completed." });
 }
 
+router.get("/status", (_req, res) => res.json({ checkoutEnabled: process.env.SHOP_CHECKOUT_ENABLED === "true" }));
+
 router.get("/products", (req, res) => {
   try {
     const category = typeof req.query.category === "string" ? req.query.category.slice(0, 80) : undefined;
