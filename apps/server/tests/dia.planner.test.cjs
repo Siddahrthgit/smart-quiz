@@ -21,3 +21,8 @@ test("Dia planner returns no fabricated match for unrelated input", () => {
 test("Dia planner enforces a small result limit", () => {
   assert.ok(matchDiaCapabilities("research and write a proposal for a software app", 99).length <= 5);
 });
+
+
+test("Dia planner does not match short terms inside unrelated longer words", () => {
+  assert.deepEqual(matchDiaCapabilities("Review this application architecture"), []);
+});
