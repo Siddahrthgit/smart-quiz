@@ -58,6 +58,7 @@ test("SQLite v5 worker leases upgrade to v6 commerce and v7 transparency without
     try {
       assert.equal(Number(v7.prepare("PRAGMA user_version").get().user_version), 7);
       assert.equal(Number(v7.prepare("SELECT schema_version FROM migration_metadata WHERE id=1").get().schema_version), 7);
+      assert.ok(v7.prepare("SELECT name FROM pragma_table_info('shop_orders') WHERE name='provider_transaction_id'").get());
       for (const column of ["formats_json","delivery_terms","support_refund_terms"]) {
         assert.ok(v7.prepare("SELECT name FROM pragma_table_info('shop_products') WHERE name=?").get(column));
       }
