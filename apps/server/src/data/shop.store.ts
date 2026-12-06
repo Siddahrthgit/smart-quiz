@@ -14,7 +14,7 @@ function openShopDatabase() {
   const db = new DatabaseSync(sqliteFile);
   db.exec("PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000");
   const version = Number(db.prepare("PRAGMA user_version").get().user_version);
-  if (version < 5) { db.close(); throw new Error("SHOP_MIGRATION_REQUIRED"); }
+  if (version < 6) { db.close(); throw new Error("SHOP_MIGRATION_REQUIRED"); }
   return db;
 }
 
@@ -89,7 +89,7 @@ export function addShopCartItem(userId: string, productId: string, quantity: num
   const db = openShopDatabase();
   try {
     db.exec("BEGIN IMMEDIATE");
-    const product = db.prepare("SELECT id FROM shop_products WHERE id=? AND status='published' AND product_type='download' AND fulfillment_status='ready'").get(productId);
+    const product = db.prepare("SELECT id FROM shop_products WHERE id=? AND status='published' AND product_type IN ('download','license') AND fulfillment_status='ready'").get(productId);
     if (!product) { db.exec("ROLLBACK"); return undefined; }
     const cart = activeCart(db,userId);
     const existing = db.prepare("SELECT id,quantity FROM shopping_cart_items WHERE cart_id=? AND product_id=?").get(cart.id,productId);
