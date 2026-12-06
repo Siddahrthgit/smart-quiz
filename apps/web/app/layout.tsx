@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Script from 'next/script';
 import { headers } from 'next/headers';
 import './globals.css';
+import './seo-products.css';
 import DiaLauncher from '../components/DiaLauncher';
 
 const GA_MEASUREMENT_ID = 'G-VDS9W3BRB7';
