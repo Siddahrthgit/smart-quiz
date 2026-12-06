@@ -89,7 +89,7 @@ Still required before production selling:
 5. Run backup/restore and migration tests against a copy of the production database.
 6. Deploy to staging, run live smoke tests, then approve a controlled production rollout.
 
-The `SHOP_CHECKOUT_ENABLED` flag defaults to `false`; the API and UI both keep checkout closed until an explicit release decision sets it to `true`. Provider secrets alone do not enable checkout. No checkout should be activated in production until those gates pass. Do not claim the store is live based only on automated CI.
+The `SHOP_CHECKOUT_ENABLED` flag defaults to `false`; the API and UI both keep checkout closed until an explicit release decision sets it to `true`. Provider secrets alone do not enable checkout. The separate Dia Pro subscription checkout is also closed by default with `DIA_PRO_CHECKOUT_ENABLED=false`; it must not be enabled until its entitlement, refund and renewal acceptance tests pass. No checkout should be activated in production until those gates pass. Do not claim the store is live based only on automated CI.
 
 ## Security invariants
 
