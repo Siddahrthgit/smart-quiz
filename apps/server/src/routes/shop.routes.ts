@@ -1,4 +1,6 @@
 import { Router, Request } from "express";
+import fs from "node:fs";
+import path from "node:path";
 import rateLimit from "express-rate-limit";
 import { requireAuth } from "../middleware/auth.middleware";
 import {
@@ -6,6 +8,7 @@ import {
   createShopOrder,
   getShopCart,
   listPublishedShopProducts,
+  getPublishedShopProductSampleAsset,
   removeShopCartItem,
   updateShopCartItem,
 } from "../data/shop.store";
@@ -32,6 +35,29 @@ function unavailable(res: any, error: unknown) {
 }
 
 router.get("/status", (_req, res) => res.json({ checkoutEnabled: process.env.SHOP_CHECKOUT_ENABLED === "true" }));
+
+router.get("/products/:slug/sample", rateLimit({ windowMs: 15 * 60 * 1000, limit: 60, standardHeaders: "draft-8", legacyHeaders: false }), (req, res) => {
+  try {
+    const slug = String(req.params.slug || "").slice(0, 100);
+    const assetKey = getPublishedShopProductSampleAsset(slug);
+    if (!assetKey) return res.status(404).json({ message: "No public sample is available for this published product." });
+    const root = path.resolve(process.env.UPLOADS_DIR || path.join(process.cwd(), "uploads"));
+    const candidate = path.resolve(root, assetKey);
+    if (candidate === root || !candidate.startsWith(root + path.sep)) return res.status(403).json({ message: "Invalid sample asset." });
+    const realRoot = fs.realpathSync(root);
+    const realFile = fs.realpathSync(candidate);
+    if (!realFile.startsWith(realRoot + path.sep) || !fs.statSync(realFile).isFile()) return res.status(404).json({ message: "Sample file not found." });
+    const extension = path.extname(realFile).toLowerCase();
+    const inline = [".pdf", ".png", ".jpg", ".jpeg", ".webp"].includes(extension);
+    res.setHeader("Cache-Control", "public, max-age=300");
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    if (inline) res.setHeader("Content-Disposition", "inline; filename=\"" + path.basename(realFile).replace(/[\"\\r\\n]/g, "_") + "\"");
+    else res.setHeader("Content-Disposition", "attachment; filename=\"" + path.basename(realFile).replace(/[\"\\r\\n]/g, "_") + "\"");
+    return res.sendFile(realFile);
+  } catch {
+    return res.status(404).json({ message: "Sample file is not available." });
+  }
+});
 
 router.get("/products", (req, res) => {
   try {
