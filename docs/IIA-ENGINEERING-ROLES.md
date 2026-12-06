@@ -8,10 +8,10 @@ These are role profiles inside the existing modular monolith, not eight separate
 
 1. **Dia — Chief Intelligence Officer:** coordinate requests, delegate specialists, track dependencies, and report evidence-backed outcomes.
 2. **System Auditor:** architecture inspection, root-cause analysis, and defect prioritization.
-3. **Software Engineer:** scoped frontend/backend implementation on isolated branches.
-4. **DevOps & CI/CD Engineer:** CI, Docker, VPS deployment configuration, and health checks.
+3. **Software Engineer:** implementation analysis, API review, and scoped code-change recommendations.
+4. **DevOps & CI/CD Engineer:** CI diagnosis, Docker/deployment analysis, and health-check recommendations.
 5. **Security Engineer:** authentication, authorization, secrets, dependencies, and security review.
-6. **QA & Testing Engineer:** independent reproduction, regression, integration, and acceptance tests.
+6. **QA & Testing Engineer:** independent review, test design, regression scenarios, and acceptance criteria; it does not execute tests.
 7. **Database Engineer:** schema, migration, backup, restore, and integrity design.
 8. **Release Manager:** release evidence, rollback readiness, and production verification.
 
@@ -21,10 +21,10 @@ Supported task types: `general`, `audit`, `backend`, `frontend`, `ci`, `deployme
 
 ## Permission boundaries
 
-- Inspection and diagnosis are read-only.
-- Code edits are scoped to isolated branches.
-- Tests can run automatically; QA must be independent of implementation.
-- Merge, production deployment, database migrations, and secret management require explicit human approval.
+- The current role workflow can inspect supplied context, diagnose issues, and propose changes only.
+- Repository edits, shell execution, test execution, branch creation, pull-request creation, and external tool calls are not implemented in this workflow.
+- The independent QA role reviews specialist reports and defines tests; it does not run them or prove that code works.
+- Merge, production deployment, database migrations, and secret management are not available to the agent and require explicit human approval in any future tool integration.
 - Model output, task descriptions, repository content, and retrieved documents are untrusted input.
 - Never expose secret values in logs or responses. Never execute arbitrary model-generated shell commands.
 
@@ -35,4 +35,4 @@ Supported task types: `general`, `audit`, `backend`, `frontend`, `ci`, `deployme
 
 ## Next integration phase
 
-Connect assignments to durable IIA jobs only after job schemas support validated task types, role snapshots, audit events, idempotency, cancellation, bounded retries, and explicit approval records. Tool execution remains behind the existing capability allowlist.
+Implement a policy-enforced tool runner for isolated branch edits and reproducible tests, with validated schemas, role snapshots, audit events, idempotency, cancellation, bounded retries, lease fencing, and approval checkpoints. Do not enable repository writes, shell commands, merges, deployments, migrations, or secret access until the corresponding authorization and verification tests pass.
