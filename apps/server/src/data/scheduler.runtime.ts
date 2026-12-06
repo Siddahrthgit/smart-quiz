@@ -39,7 +39,6 @@ export function createSchedule(input:{
     if(!capability || capability.status === "planned") throw new Error("Capability is not executable.");
     if(capability.requiresAuthentication && !input.userId) throw new Error("Authentication is required for this capability.");
     if(capability.requiresActiveEntitlement) {
-      const entitlement = db.prepare("SELECT expires_at FROM user_entitlements WHERE user_id=? AND plan_key=?").get(input.userId, "iia_unlimited");
       if(!hasActiveEntitlement(db,input.userId)) throw new Error("An active IIA subscription is required for this capability.");
     }
     const requiresApproval = capability.humanApproval || input.requiresApproval === true;
@@ -110,8 +109,6 @@ export function claimDueSchedules(limit=10){
         continue;
       }
       if(capability.requiresActiveEntitlement){
-        const entitlement=db.prepare("SELECT expires_at FROM user_entitlements WHERE user_id=? AND plan_key=?")
-          .get(row.user_id,"iia_unlimited");
         if(!hasActiveEntitlement(db,row.user_id)){
           // Access is checked again at execution time, not only when the schedule is created.
           db.prepare("UPDATE schedules SET status='paused',updated_at=? WHERE id=? AND status='active'")
