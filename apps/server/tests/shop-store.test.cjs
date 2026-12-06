@@ -86,6 +86,8 @@ test("Dia4AI cart is user-scoped, persists quantities and creates idempotent cur
     assert.equal(Object.hasOwn(order.items[0],"assetKey"),false);
     const ownedOrder = shop.getShopOrderForUser(order.id,"user-a");
     assert.equal(Object.hasOwn(ownedOrder.items[0],"asset_key_snapshot"),false);
+    assert.equal(Object.hasOwn(ownedOrder,"payment_reference"),false);
+    assert.equal(Object.hasOwn(ownedOrder,"idempotency_key"),false);
     const historyOrder = shop.listShopOrdersForUser("user-a").find((item)=>item.id===order.id);
     assert.equal(Object.hasOwn(historyOrder.items[0],"asset_key_snapshot"),false);
     const replay = shop.createShopOrder("user-a","USD","checkout-attempt-1");
