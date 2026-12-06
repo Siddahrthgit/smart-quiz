@@ -3,7 +3,7 @@ import rateLimit from "express-rate-limit";
 import { executeCapability } from "../capabilities/executor";
 import { listCapabilities } from "../capabilities/registry";
 import { matchDiaCapabilities } from "../capabilities/dia-planner";
-import { GeminiProviderError, generateGeminiText } from "../services/gemini.service";
+import { GeminiProviderError, generateGeminiText, shouldUseGoogleSearch } from "../services/gemini.service";
 
 const router = Router();
 const diaLimiter = rateLimit({
@@ -39,7 +39,7 @@ router.post("/plan", diaLimiter, async (req, res) => {
   ].filter(Boolean).join("\n\n");
 
   try {
-    const result = await generateGeminiText(prompt);
+    const result = await generateGeminiText(prompt, { useGoogleSearch: shouldUseGoogleSearch(task) });
     return res.json({
       mode: "planning_only",
       executed: false,
