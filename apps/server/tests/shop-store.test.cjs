@@ -13,19 +13,23 @@ test("Dia4AI cart is user-scoped, persists quantities and creates idempotent cur
   db.exec(`
     CREATE TABLE users (id TEXT PRIMARY KEY);
     CREATE TABLE migration_metadata (id INTEGER PRIMARY KEY, schema_version INTEGER NOT NULL);
-    INSERT INTO migration_metadata (id,schema_version) VALUES (1,4);
+    INSERT INTO migration_metadata (id,schema_version) VALUES (1,5);
     INSERT INTO users (id) VALUES ('user-a'),('user-b');
-    PRAGMA user_version=4;
+    CREATE TABLE jobs (
+      id TEXT PRIMARY KEY, status TEXT NOT NULL, attempt INTEGER NOT NULL DEFAULT 0,
+      max_attempts INTEGER NOT NULL DEFAULT 3, available_at TEXT, failure_code TEXT,
+      failure_message TEXT, worker_id TEXT, claim_token TEXT, lease_expires_at TEXT,
+      updated_at TEXT
+    );
+    PRAGMA user_version=5;
   `);
   db.close();
 
   const migrationEnv = { ...process.env, SQLITE_DATA_FILE: database };
-  execFileSync(process.execPath, [path.join(__dirname,"../scripts/migrate-sqlite-v5.cjs")], {
+  execFileSync(process.execPath, [path.join(__dirname,"../scripts/migrate-sqlite-v6.cjs")], {
     env: migrationEnv, stdio: "pipe",
   });
-  // v5 is a real intermediate schema; the second invocation upgrades it to v6
-  // before this fixture seeds the v6 transparency columns.
-  execFileSync(process.execPath, [path.join(__dirname,"../scripts/migrate-sqlite-v5.cjs")], {
+  execFileSync(process.execPath, [path.join(__dirname,"../scripts/migrate-sqlite-v7.cjs")], {
     env: migrationEnv, stdio: "pipe",
   });
   const seed = new DatabaseSync(database);
