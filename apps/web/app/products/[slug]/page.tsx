@@ -31,7 +31,7 @@ async function getProduct(slug: string): Promise<PublicProduct | null> {
   );
   if (response.status === 404) return null;
   if (!response.ok) throw new Error('Published product service returned HTTP ' + response.status);
-  const payload = await response.json() as { product?: PublicProduct };
+  const payload = await response.json() as { product?: PublicProduct; checkoutEnabled?: boolean };
   return payload.product ? { ...payload.product, checkoutEnabled: payload.checkoutEnabled === true } : null;
 }
 
