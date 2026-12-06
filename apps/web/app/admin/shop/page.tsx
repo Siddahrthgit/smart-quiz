@@ -4,7 +4,7 @@ import Link from "next/link";
 
 export default function ShopAdminPage(){
  const [token,setToken]=useState(""); const [products,setProducts]=useState<any[]>([]); const [message,setMessage]=useState(""); const [error,setError]=useState("");
- const [form,setForm]=useState({slug:"",name:"",category:"",description:"",priceUsdCents:"100",priceNprPaisa:"10000",assetKey:"",sampleAssetKey:"",compatibility:"",limitations:"",licenseSummary:"",productType:"download",fulfillmentStatus:"ready",status:"draft"});
+ const [form,setForm]=useState({slug:"",name:"",category:"",description:"",priceUsdCents:"100",priceNprPaisa:"10000",assetKey:"",sampleAssetKey:"",compatibility:"",limitations:"",licenseSummary:"",formats:"PDF",deliveryTerms:"",supportRefundTerms:"",productType:"download",fulfillmentStatus:"ready",status:"draft"});
  async function load(){
   const t=window.sessionStorage.getItem("iia_token")||"";setToken(t);
   if(!t){setError("Sign in with your admin account first.");return;}
@@ -27,7 +27,7 @@ export default function ShopAdminPage(){
  }
  async function create(){
   setError("");setMessage("");
-  const body={...form,priceUsdCents:Number(form.priceUsdCents),priceNprPaisa:Number(form.priceNprPaisa),compatibility:form.compatibility.split("\n").map(x=>x.trim()).filter(Boolean),limitations:form.limitations.split("\n").map(x=>x.trim()).filter(Boolean)};
+  const body={...form,priceUsdCents:Number(form.priceUsdCents),priceNprPaisa:Number(form.priceNprPaisa),compatibility:form.compatibility.split("\n").map(x=>x.trim()).filter(Boolean),limitations:form.limitations.split("\n").map(x=>x.trim()).filter(Boolean),formats:form.formats.split("\n").map(x=>x.trim()).filter(Boolean)};
   const r=await fetch("/api/shop/admin/products",{method:"POST",headers:{authorization:"Bearer "+token,"content-type":"application/json"},body:JSON.stringify(body)});
   const p=await r.json().catch(()=>({}));if(!r.ok){setError(p.message||"Could not create product.");return;}setMessage("Product saved.");setForm({...form,slug:"",name:"",description:""});load();
  }
