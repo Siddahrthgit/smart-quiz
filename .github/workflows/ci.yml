@@ -105,13 +105,13 @@ jobs:
 
           curl --fail --silent http://127.0.0.1:3000/shop >/tmp/iia-shop.html
           echo "Shop page smoke markers:"
-          require_marker /tmp/iia-shop.html "Study notes and learning documents"
-          require_marker /tmp/iia-shop.html "Tender, bidding and construction documents"
-          require_marker /tmp/iia-shop.html "PRODUCT COLLECTION"
-          require_marker /tmp/iia-shop.html "Find the right starting point."
-          require_marker /tmp/iia-shop.html "Explore first. Confirm everything before paying."
-          require_marker /tmp/iia-shop.html "Product exploration and first-draft planning do not take payment."
-          require_marker /tmp/iia-shop.html "Automated Shop checkout and download protection require server-side payment verification and are not yet enabled."
+          require_marker /tmp/iia-shop.html "LEARN SKILLS · BOOK COLLECTION"
+          require_marker /tmp/iia-shop.html "DO BUSINESS · SERVICE CATALOGUE"
+          require_marker /tmp/iia-shop.html "DIA4AI · TWO WAYS TO MOVE FORWARD"
+          require_marker /tmp/iia-shop.html "Learn a skill."
+          require_marker /tmp/iia-shop.html "Catalogue status is shown on each item."
+          require_marker /tmp/iia-shop.html "Planned · not purchasable"
+          require_marker /tmp/iia-shop.html "Planned books are not purchasable; non-book work is enquiry-only"
 
           curl --fail --silent http://127.0.0.1:3000/build >/tmp/iia-build.html
           echo "Build page smoke markers:"
