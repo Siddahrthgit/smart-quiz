@@ -16,7 +16,9 @@ const upload=multer({storage:multer.diskStorage({
 router.post("/:productId",upload.single("asset"),(req,res)=>{
  const file=req.file;if(!file)return res.status(400).json({message:"asset file is required."});
  try{
-  const assetKey=path.relative(path.resolve(process.env.UPLOADS_DIR||path.join(process.cwd(),"uploads")),file.path);\n  const field=req.query.kind==="sample"?"sampleAssetKey":"assetKey";\n  const product=updateShopProduct(String(req.params.productId),{[field]:assetKey,status:"draft"});
+  const assetKey=path.relative(path.resolve(process.env.UPLOADS_DIR||path.join(process.cwd(),"uploads")),file.path);
+  const field=req.query.kind==="sample"?"sampleAssetKey":"assetKey";
+  const product=updateShopProduct(String(req.params.productId),{[field]:assetKey,status:"draft"});
   if(!product){fs.rmSync(file.path,{force:true});return res.status(404).json({message:"Product not found."});}
   return res.json({product,message:"Asset uploaded. Product remains draft until its metadata and fulfilment route are verified."});
  }catch(error){fs.rmSync(file.path,{force:true});return res.status(400).json({message:error instanceof Error?error.message:"Could not attach asset."});}
