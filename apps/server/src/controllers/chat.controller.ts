@@ -136,8 +136,9 @@ export const chatWithIIA = async (req: Request, res: Response) => {
   if (!apiKey) return res.status(503).json({ message: "IIA's AI provider is not configured yet. Set GEMINI_API_KEY on the server, then restart IIA." });
 
   const model = resolveGeminiModel(process.env.GEMINI_MODEL);
+  // Apply the same retired-model compatibility and stable default used by Dia.
   const requestModel = useWebSearch
-    ? (process.env.GEMINI_WEB_SEARCH_MODEL || "gemini-2.5-flash-lite")
+    ? resolveGeminiModel(process.env.GEMINI_WEB_SEARCH_MODEL, "gemini-3.8-flash")
     : model;
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(requestModel)}:generateContent`;
   let pdfContext: string | undefined;
