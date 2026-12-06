@@ -157,9 +157,21 @@ export function saveRuntimePayments(snapshot: RuntimePaymentSnapshot) {
   const db = openDatabase();
   try {
     db.exec("BEGIN IMMEDIATE");
-    db.exec("DELETE FROM user_entitlements; DELETE FROM payment_orders;");
-    const order = db.prepare("INSERT INTO payment_orders (id,user_id,provider,plan_key,amount,currency,purchase_order_id,pidx,payment_url,transaction_id,status,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)");
-    const entitlement = db.prepare("INSERT INTO user_entitlements (user_id,plan_key,starts_at,expires_at,source_order_id,updated_at) VALUES (?,?,?,?,?,?)");
+    // Snapshot compatibility writes must never erase payment rows that were
+    // created by another request/process after the snapshot was loaded.
+    const order = db.prepare(`INSERT INTO payment_orders
+      (id,user_id,provider,plan_key,amount,currency,purchase_order_id,pidx,payment_url,transaction_id,status,created_at,updated_at)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)
+      ON CONFLICT(id) DO UPDATE SET
+        user_id=excluded.user_id,provider=excluded.provider,plan_key=excluded.plan_key,
+        amount=excluded.amount,currency=excluded.currency,purchase_order_id=excluded.purchase_order_id,
+        pidx=excluded.pidx,payment_url=excluded.payment_url,transaction_id=excluded.transaction_id,
+        status=excluded.status,created_at=excluded.created_at,updated_at=excluded.updated_at`);
+    const entitlement = db.prepare(`INSERT INTO user_entitlements
+      (user_id,plan_key,starts_at,expires_at,source_order_id,updated_at) VALUES (?,?,?,?,?,?)
+      ON CONFLICT(user_id,plan_key) DO UPDATE SET
+        starts_at=excluded.starts_at,expires_at=excluded.expires_at,
+        source_order_id=excluded.source_order_id,updated_at=excluded.updated_at`);
     for (const o of snapshot.orders) order.run(o.id,o.userId,o.provider,o.planKey,o.amount,o.currency,o.purchaseOrderId,o.pidx ?? null,o.paymentUrl ?? null,o.transactionId ?? null,o.status,o.createdAt,o.updatedAt);
     for (const e of snapshot.entitlements) entitlement.run(e.userId,e.planKey,e.startsAt,e.expiresAt,e.sourceOrderId,e.updatedAt);
     db.exec("COMMIT");
