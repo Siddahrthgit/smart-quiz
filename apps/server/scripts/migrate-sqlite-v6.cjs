@@ -90,6 +90,7 @@ try {
     );
     CREATE INDEX IF NOT EXISTS shop_orders_user_idx ON shop_orders(user_id, created_at DESC);
     CREATE INDEX IF NOT EXISTS shop_orders_payment_idx ON shop_orders(status, payment_provider, payment_reference);
+    CREATE UNIQUE INDEX IF NOT EXISTS shop_orders_provider_reference_unique_idx ON shop_orders(payment_provider,payment_reference) WHERE payment_provider IS NOT NULL AND payment_reference IS NOT NULL;
 
     CREATE TABLE IF NOT EXISTS shop_order_items (
       id TEXT PRIMARY KEY NOT NULL,
