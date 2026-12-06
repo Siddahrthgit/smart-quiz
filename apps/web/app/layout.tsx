@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Script from 'next/script';
 import { headers } from 'next/headers';
 import './globals.css';
+import './seo-products.css';
 import DiaLauncher from '../components/DiaLauncher';
 
 const GA_MEASUREMENT_ID = 'G-VDS9W3BRB7';
@@ -9,7 +10,7 @@ const ADSENSE_PUBLISHER_ID = 'ca-pub-7982762771578832';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://dia4ai.com'),
-  title: 'Dia4AI — One AI. Every Possibility.',
+  title: { default: 'Dia4AI — One AI. Every Possibility.', template: '%s' },
   description: 'A unified AI ecosystem. Explore our collection of verified products or bring an idea and build it with Dia.',
   alternates: { canonical: '/' },
   robots: { index: true, follow: true },
