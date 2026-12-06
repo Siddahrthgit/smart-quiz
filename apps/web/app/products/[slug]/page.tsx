@@ -120,10 +120,11 @@ export default async function PublicProductPage(
         <h1>{product.name}</h1>
         <p className="public-product-description">{product.description}</p>
         <div className="public-product-prices">
-          <div><small>Price in NPR</small><strong>{formatPrice(product.price.NPR, 'NPR')}</strong></div>
-          <div><small>Price in USD</small><strong>{formatPrice(product.price.USD, 'USD')}</strong></div>
+          <div><small>Listed price in NPR</small><strong>{formatPrice(product.price.NPR, 'NPR')}</strong></div>
+          <div><small>Listed price in USD</small><strong>{formatPrice(product.price.USD, 'USD')}</strong></div>
         </div>
         <p className="public-product-status">{statusLabel} · {product.productType === 'download' ? 'Digital download' : product.productType === 'license' ? 'App licence' : 'External product'}</p>
+        {!(product.productType === 'download' && product.fulfillmentStatus === 'ready') ? <p className="public-product-note">These are catalogue reference prices, not an active online checkout offer. Ask Dia to confirm availability and fulfilment before making any payment.</p> : null}
 
         <section>
           <h2>Product details</h2>
