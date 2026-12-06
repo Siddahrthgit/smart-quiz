@@ -343,7 +343,7 @@ export function getShopOrderForUser(orderId: string, userId: string) {
   try {
     const order = db.prepare("SELECT * FROM shop_orders WHERE id=? AND user_id=?").get(orderId,userId);
     if (!order) return undefined;
-    return { ...order, items: db.prepare("SELECT * FROM shop_order_items WHERE order_id=?").all(orderId) };
+    return { ...order, items: db.prepare("SELECT * FROM shop_order_items WHERE order_id=?").all(orderId).map(withoutPrivateAssetFields) };
   } finally { db.close(); }
 }
 
@@ -406,11 +406,16 @@ export function incrementShopDownload(grantId: string, userId: string) {
   finally { db.close(); }
 }
 
+function withoutPrivateAssetFields(item: any) {
+  const { asset_key_snapshot: _assetKeySnapshot, assetKey: _assetKey, ...safe } = item;
+  return safe;
+}
+
 export function listShopOrdersForUser(userId: string) {
   const db = openShopDatabase();
   try {
     const orders = db.prepare("SELECT * FROM shop_orders WHERE user_id=? ORDER BY created_at DESC").all(userId);
-    return orders.map((order:any)=>({...order,items:db.prepare("SELECT * FROM shop_order_items WHERE order_id=?").all(order.id)}));
+    return orders.map((order:any)=>({...order,items:db.prepare("SELECT * FROM shop_order_items WHERE order_id=?").all(order.id).map(withoutPrivateAssetFields)}));
   } finally { db.close(); }
 }
 
@@ -422,7 +427,7 @@ export function createShopOrder(userId: string, currency: "NPR" | "USD", idempot
     if (existingOrder) {
       const existingItems = db.prepare("SELECT * FROM shop_order_items WHERE order_id=?").all(existingOrder.id);
       db.exec("COMMIT");
-      return { ...existingOrder, items: existingItems, reused: true };
+      return { ...existingOrder, items: existingItems.map(withoutPrivateAssetFields), reused: true };
     }
     let cartId: string | null = null;
     let sourceItems: any[] = [];
@@ -459,7 +464,7 @@ export function createShopOrder(userId: string, currency: "NPR" | "USD", idempot
     });
     if (cartId) db.prepare("UPDATE shopping_carts SET status='checked_out',updated_at=? WHERE id=?").run(timestamp,cartId);
     db.exec("COMMIT");
-    return { id, userId, cartId, status: "pending_payment", currency, subtotalMinor: total, taxMinor: 0, totalMinor: total, createdAt: timestamp, items: orderItems, reused: false };
+    return { id, userId, cartId, status: "pending_payment", currency, subtotalMinor: total, taxMinor: 0, totalMinor: total, createdAt: timestamp, items: orderItems.map(withoutPrivateAssetFields), reused: false };
   } catch (error) { try { db.exec("ROLLBACK"); } catch {} throw error; }
   finally { db.close(); }
 }
