@@ -198,7 +198,7 @@ export default function BusinessPage() {
         <div className="business-section-heading">
           <p className="business-eyebrow">STRAIGHTFORWARD STARTING PRICES</p>
           <h2>Choose the level of help you need</h2>
-          <p>These are optional human-delivered business services, not additional IIA Pro tiers. IIA Pro at NPR 500 per 30 days is the only paid platform subscription and includes all currently available platform capabilities. Larger builds, third-party subscriptions, AI usage, and unusual compliance needs are scoped separately.</p>
+          <p>These are proposed starting prices for optional human-delivered business services, not additional Dia Pro tiers. Dia Pro is planned at NPR 500 per 30 days, but app-specific checkout and entitlement fulfilment are not currently enabled; this is not an active subscription offer. Larger builds, third-party subscriptions, AI usage, and unusual compliance needs are scoped separately.</p>
         </div>
         <div className="business-pricing-grid">
           {offers.map(offer => (
