@@ -73,7 +73,7 @@ router.get("/khalti/return", async (req,res)=>{
     const verification=validateKhaltiLookup(payment,{pidx,purchaseOrderId:order.id,amount:order.total_minor});
     if(!verification.ok) return res.redirect(303,"/shop?payment=verification_failed");
     if(verification.status==="Completed"){
-      const paid=completeShopKhaltiOrder(order.id,verification.transactionId||"");
+      const paid=completeShopKhaltiOrder(order.id,pidx,verification.transactionId||"",order.total_minor);
       return res.redirect(303,paid?"/shop?payment=completed":"/shop?payment=verification_failed");
     }
     return res.redirect(303,"/shop?payment="+encodeURIComponent(verification.status));
