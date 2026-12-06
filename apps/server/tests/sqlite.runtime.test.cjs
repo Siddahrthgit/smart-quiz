@@ -226,12 +226,33 @@ test("SQLite runtime preserves store data and uses relational persistence", asyn
     /lease was lost/i,
   );
   assert.equal(staleRunnerCalls, 0, "a stale worker must not start a specialist step");
+  const staleArtifactPath = path.join(dir, "stale-worker-artifact.txt");
+  const staleArtifactBytes = Buffer.from("stale output");
+  fs.writeFileSync(staleArtifactPath, staleArtifactBytes);
+  assert.throws(() => architecture.createArtifact({
+    userId: "u1", workspaceId: "w1", projectId: project.id, jobId: roleJob.id,
+    jobClaimToken: staleRoleClaim.claim_token, kind: "test", name: "stale.txt", mimeType: "text/plain",
+    storagePath: staleArtifactPath,
+    contentSha256: require("node:crypto").createHash("sha256").update(staleArtifactBytes).digest("hex"),
+    sizeBytes: staleArtifactBytes.length,
+  }), /lease was lost/i);
   const workflowResult = await executeIiaRoleWorkflow(freshRoleClaim, async () => ({
     reply: "audited", sources: [], researched: false, model: "test-model",
   }));
   assert.match(workflowResult.reply, /Independent QA review/);
   assert.equal(listIiaWorkflowSteps(roleJob.id).filter((step) => step.status === "completed").length, 3);
-  assert.equal(architecture.completeJob(roleJob.id, "u1", undefined, freshRoleClaim.claim_token).status, "completed");
+  const validArtifactPath = path.join(dir, "fresh-worker-artifact.txt");
+  const validArtifactBytes = Buffer.from("fresh output");
+  fs.writeFileSync(validArtifactPath, validArtifactBytes);
+  const validArtifact = architecture.createArtifact({
+    userId: "u1", workspaceId: "w1", projectId: project.id, jobId: roleJob.id,
+    jobClaimToken: freshRoleClaim.claim_token, kind: "test", name: "fresh.txt", mimeType: "text/plain",
+    storagePath: validArtifactPath,
+    contentSha256: require("node:crypto").createHash("sha256").update(validArtifactBytes).digest("hex"),
+    sizeBytes: validArtifactBytes.length,
+  });
+  assert.equal(architecture.verifyArtifact(validArtifact.id, "u1", "verified", freshRoleClaim.claim_token).verification_status, "verified");
+  assert.equal(architecture.completeJob(roleJob.id, "u1", validArtifact.id, freshRoleClaim.claim_token).status, "completed");
 
   const check = spawnSync(process.execPath, ["-e", `
     const { DatabaseSync } = require("node:sqlite");
