@@ -33,14 +33,14 @@ const TERMS: Record<string, string[]> = {
 };
 
 export function matchDiaCapabilities(task: string, limit = 3): CapabilityMatch[] {
-  const normalized = task.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-  if (!normalized) return [];
+  const normalized = ` ${task.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()} `;
+  if (!normalized.trim()) return [];
   const words = new Set(normalized.split(/\s+/));
   const matches = listCapabilities().map((capability) => {
     const terms = TERMS[capability.id] ?? [];
     const hits = terms.filter((term) => {
       const normalizedTerm = term.toLowerCase();
-      const termWords = normalizedTerm.split(/\\s+/);
+      const termWords = normalizedTerm.split(/\s+/);
       if (termWords.length === 1) return words.has(normalizedTerm);
       // Match a phrase only when its words occur consecutively; avoid loose
       // substring/word-set matches that can route unrelated tasks incorrectly.
