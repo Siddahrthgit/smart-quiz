@@ -140,7 +140,7 @@ export default function CommerceStore() {
           <p className="commerce-license">{product.licenseSummary}</p>
           {product.sampleAvailable?<span className="commerce-sample">Genuine sample available</span>:<span className="commerce-no-sample">Sample not published</span>}
           <div className="commerce-actions">
-            <button type="button" disabled={busy===product.id} onClick={()=>mutateCart('/api/shop/cart/items','POST',{productId:product.id,quantity:1})}>{busy===product.id?'Adding…':'Add to cart'}</button><button type="button" onClick={()=>inspect(product.id)} disabled={Boolean(busy)}>Ask Dia to inspect</button>
+            {product.productType==='download' ? <button type="button" disabled={busy===product.id} onClick={()=>mutateCart('/api/shop/cart/items','POST',{productId:product.id,quantity:1})}>{busy===product.id?'Adding…':'Add to cart'}</button> : <button type="button" disabled>{product.productType==='license'?'Direct app purchase only':'Partner checkout unavailable'}</button>}<button type="button" onClick={()=>inspect(product.id)} disabled={Boolean(busy)}>Ask Dia to inspect</button>
             {product.productType==='license' && product.slug==='civil-qa-qc-workbench' ? <button type="button" className="commerce-buy" disabled={!token||!checkoutEnabled||Boolean(busy)} onClick={()=>prepareOrder(product.id)}>{!checkoutEnabled?'Checkout closed':busy===product.id?'Preparing…':'Buy app access'}</button> : <button type="button" className="commerce-buy" disabled={!token||!checkoutEnabled||Boolean(busy)} onClick={()=>prepareOrder(product.id)}>{!checkoutEnabled?'Checkout closed':busy===product.id?'Opening…':'Buy now'}</button>}
           </div>
         </div>
