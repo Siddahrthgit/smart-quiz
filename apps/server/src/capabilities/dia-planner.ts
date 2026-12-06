@@ -40,7 +40,11 @@ export function matchDiaCapabilities(task: string, limit = 3): CapabilityMatch[]
     const terms = TERMS[capability.id] ?? [];
     const hits = terms.filter((term) => {
       const normalizedTerm = term.toLowerCase();
-      return normalized.includes(normalizedTerm) || (normalizedTerm.includes(" ") && normalizedTerm.split(" ").every((part) => words.has(part)));
+      const termWords = normalizedTerm.split(/\\s+/);
+      if (termWords.length === 1) return words.has(normalizedTerm);
+      // Match a phrase only when its words occur consecutively; avoid loose
+      // substring/word-set matches that can route unrelated tasks incorrectly.
+      return normalized.includes(` ${normalizedTerm} `);
     });
     const score = hits.reduce((total, term) => total + (term.includes(" ") ? 3 : 2), 0);
     return {
