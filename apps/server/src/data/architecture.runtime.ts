@@ -233,7 +233,7 @@ export function createJob(input:{
     if(input.capabilityId!=="IIA-0090" && (!capability || capability.status==="planned")){
       throw new Error("Capability is not registered as executable.");
     }
-    if(capability?.requiresActiveEntitlement){
+    if(capability?.requiresActiveEntitlement || input.capabilityId==="IIA-0090"){
       if(!hasActiveIiaEntitlement(db,input.userId)) throw new Error("An active IIA subscription is required to queue this capability.");
     }
     const requiresApproval=Boolean(capability?.humanApproval || input.requiresApproval);
@@ -320,7 +320,7 @@ export function claimNextJob(workerId:string, leaseSeconds=60) {
       db.exec("COMMIT");
       return undefined;
     }
-    if(capability?.requiresActiveEntitlement){
+    if(capability?.requiresActiveEntitlement || job.capability_id==="IIA-0090"){
       if(!hasActiveIiaEntitlement(db,job.user_id)){
         db.prepare(`UPDATE jobs SET status='failed',failure_code='ENTITLEMENT_EXPIRED',
           failure_message='The required IIA subscription expired before this job could execute.',updated_at=?
@@ -436,7 +436,7 @@ export function approveJob(jobId:string,userId:string,approved:boolean) {
     if(job.status!=="waiting_approval"){db.exec("ROLLBACK");throw new Error("Job is not waiting for approval.");}
     if(approved){
       const capability=getCapability(job.capability_id);
-      if(capability?.requiresActiveEntitlement){
+      if(capability?.requiresActiveEntitlement || job.capability_id==="IIA-0090"){
         if(!hasActiveIiaEntitlement(db,userId)){
           db.exec("ROLLBACK");
           throw new Error("An active IIA subscription is required before approving this job.");
