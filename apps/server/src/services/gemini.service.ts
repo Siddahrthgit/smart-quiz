@@ -155,11 +155,14 @@ export function extractGeminiSources(payload: GeminiPayload): GeminiGroundingSou
     .map((web) => ({ url: web.uri, title: web.title || web.uri }));
 }
 
-export async function generateGeminiText(message: string): Promise<GeminiTextResult> {
+export async function generateGeminiText(
+  message: string,
+  options: { useGoogleSearch?: boolean } = {},
+): Promise<GeminiTextResult> {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new GeminiProviderError("Dia's AI provider is not configured on the server yet.", { status: 503 });
   const model = resolveGeminiModel(process.env.GEMINI_MODEL);
-  const researched = shouldUseGoogleSearch(message);
+  const researched = options.useGoogleSearch ?? shouldUseGoogleSearch(message);
   const webSearchModel = resolveGeminiModel(process.env.GEMINI_WEB_SEARCH_MODEL, "gemini-3.8-flash");
   const systemPrompt = [
     "You are Dia, the practical AI assistant for Dia4AI.",
