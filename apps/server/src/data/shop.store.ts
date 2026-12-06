@@ -148,6 +148,14 @@ export function getPublishedShopProduct(productId: string) {
   } finally { db.close(); }
 }
 
+export function getPublishedShopProductSampleAsset(slug: string) {
+  const db = openShopDatabase();
+  try {
+    const row = db.prepare("SELECT sample_asset_key FROM shop_products WHERE slug=? AND status='published' AND sample_asset_key IS NOT NULL").get(slug);
+    return row?.sample_asset_key as string | undefined;
+  } finally { db.close(); }
+}
+
 export function listShopProductsForAdmin() {
   const db = openShopDatabase();
   try {
