@@ -195,7 +195,7 @@ function normalizeProductInput(input: any) {
   if (!Number.isInteger(npr) || npr <= 0) throw new Error("A positive NPR price is required.");
   const assetKey = input.assetKey ? String(input.assetKey) : null;
   const externalUrl = input.externalUrl ? String(input.externalUrl) : null;
-  if (productType === "download" && (!assetKey || fulfillmentStatus !== "ready")) throw new Error("Download products require an authorized asset and ready fulfilment.");
+  if (status === "published" && productType === "download" && (!assetKey || fulfillmentStatus !== "ready")) throw new Error("Published downloads require an authorized asset and ready fulfilment.");
   if (productType === "external" && !externalUrl) throw new Error("External products require an authorized external URL.");
   if (status === "published" && productType === "download" && !assetKey) throw new Error("Published downloads require an asset.");
   const result = {
