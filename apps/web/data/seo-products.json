@@ -1,0 +1,1272 @@
+[
+  {
+    "slug": "complete-civil-engineering-fundamentals",
+    "name": "Complete Civil Engineering Fundamentals",
+    "division": "Learn Skills",
+    "category": "Engineering",
+    "status": "Planned",
+    "primaryKeyword": "civil engineering book",
+    "secondaryKeywords": [
+      "civil engineering guide",
+      "civil engineering study material",
+      "civil engineering fundamentals"
+    ],
+    "longTailKeywords": [
+      "best civil engineering book for beginners",
+      "civil engineering practical examples",
+      "civil engineering study guide"
+    ],
+    "metaTitle": "civil engineering book | Dia4AI",
+    "metaDescription": "Complete Civil Engineering Fundamentals: A structured guide to core civil engineering concepts, practical examples and professional workflows. Explore the sco",
+    "summary": "A structured guide to core civil engineering concepts, practical examples and professional workflows.",
+    "indexable": false,
+    "searchIntent": "informational",
+    "audience": "Students, beginners and working professionals",
+    "imageAlt": "Complete Civil Engineering Fundamentals learning resource from Dia4AI"
+  },
+  {
+    "slug": "structural-analysis-and-design-fundamentals",
+    "name": "Structural Analysis and Design Fundamentals",
+    "division": "Learn Skills",
+    "category": "Engineering",
+    "status": "Planned",
+    "primaryKeyword": "structural engineering book",
+    "secondaryKeywords": [
+      "structural analysis book",
+      "structural design guide",
+      "RCC design fundamentals"
+    ],
+    "longTailKeywords": [
+      "structural analysis for beginners",
+      "structural engineering worked examples",
+      "RCC design study guide"
+    ],
+    "metaTitle": "structural engineering book | Dia4AI",
+    "metaDescription": "Structural Analysis and Design Fundamentals: A learning guide to structural behavior, analysis methods, design concepts and worked examples. Explore the scope",
+    "summary": "A learning guide to structural behavior, analysis methods, design concepts and worked examples.",
+    "indexable": false,
+    "searchIntent": "informational",
+    "audience": "Students, beginners and working professionals",
+    "imageAlt": "Structural Analysis and Design Fundamentals learning resource from Dia4AI"
+  },
+  {
+    "slug": "revit-architecture-beginner-to-professional",
+    "name": "Revit Architecture: Beginner to Professional",
+    "division": "Learn Skills",
+    "category": "Engineering",
+    "status": "Planned",
+    "primaryKeyword": "Revit book",
+    "secondaryKeywords": [
+      "Autodesk Revit tutorial",
+      "Revit architecture guide",
+      "BIM modeling training"
+    ],
+    "longTailKeywords": [
+      "Revit beginner to advanced guide",
+      "learn Revit architecture step by step",
+      "Revit modeling exercises"
+    ],
+    "metaTitle": "Revit book | Guide | Dia4AI",
+    "metaDescription": "Revit Architecture: Beginner to Professional: A practical learning path for Revit architecture, BIM modeling workflows and exercises. Explore the scope and cu",
+    "summary": "A practical learning path for Revit architecture, BIM modeling workflows and exercises.",
+    "indexable": false,
+    "searchIntent": "informational",
+    "audience": "Students, beginners and working professionals",
+    "imageAlt": "Revit Architecture: Beginner to Professional learning resource from Dia4AI"
+  },
+  {
+    "slug": "civil-3d-practical-road-design",
+    "name": "Civil 3D: Practical Road Design",
+    "division": "Learn Skills",
+    "category": "Engineering",
+    "status": "Planned",
+    "primaryKeyword": "Civil 3D book",
+    "secondaryKeywords": [
+      "Autodesk Civil 3D tutorial",
+      "road design guide",
+      "Civil 3D corridor modeling"
+    ],
+    "longTailKeywords": [
+      "Civil 3D road design step by step",
+      "learn alignments and profiles in Civil 3D",
+      "Civil 3D practical exercises"
+    ],
+    "metaTitle": "Civil 3D book | Guide | Dia4AI",
+    "metaDescription": "Civil 3D: Practical Road Design: A practical guide to survey data, surfaces, alignments, profiles, corridors and drawing production. Explore the scope and cur",
+    "summary": "A practical guide to survey data, surfaces, alignments, profiles, corridors and drawing production.",
+    "indexable": false,
+    "searchIntent": "informational",
+    "audience": "Students, beginners and working professionals",
+    "imageAlt": "Civil 3D: Practical Road Design learning resource from Dia4AI"
+  },
+  {
+    "slug": "gis-arcgis-pro-qgis-practical-guide",
+    "name": "GIS, ArcGIS Pro and QGIS Practical Guide",
+    "division": "Learn Skills",
+    "category": "Engineering",
+    "status": "Planned",
+    "primaryKeyword": "GIS book",
+    "secondaryKeywords": [
+      "ArcGIS Pro tutorial",
+      "QGIS practical guide",
+      "GIS mapping book"
+    ],
+    "longTailKeywords": [
+      "learn ArcGIS Pro and QGIS",
+      "GIS spatial analysis for beginners",
+      "GIS mapping practical exercises"
+    ],
+    "metaTitle": "GIS book | Guide | Dia4AI",
+    "metaDescription": "GIS, ArcGIS Pro and QGIS Practical Guide: A hands-on guide to spatial data, mapping, geoprocessing and geographic analysis. Explore the scope and current plan",
+    "summary": "A hands-on guide to spatial data, mapping, geoprocessing and geographic analysis.",
+    "indexable": false,
+    "searchIntent": "informational",
+    "audience": "Students, beginners and working professionals",
+    "imageAlt": "GIS, ArcGIS Pro and QGIS Practical Guide learning resource from Dia4AI"
+  },
+  {
+    "slug": "mechanical-engineering-fundamentals",
+    "name": "Mechanical Engineering Fundamentals",
+    "division": "Learn Skills",
+    "category": "Engineering",
+    "status": "Planned",
+    "primaryKeyword": "mechanical engineering book",
+    "secondaryKeywords": [
+      "machine design book",
+      "thermodynamics guide",
+      "mechanics of materials"
+    ],
+    "longTailKeywords": [
+      "mechanical engineering fundamentals for beginners",
+      "machine elements worked examples",
+      "mechanical engineering study guide"
+    ],
+    "metaTitle": "mechanical engineering book | Dia4AI",
+    "metaDescription": "Mechanical Engineering Fundamentals: A foundation in mechanics, materials, thermodynamics, machine elements and worked problems. Explore the scope and current",
+    "summary": "A foundation in mechanics, materials, thermodynamics, machine elements and worked problems.",
+    "indexable": false,
+    "searchIntent": "informational",
+    "audience": "Students, beginners and working professionals",
+    "imageAlt": "Mechanical Engineering Fundamentals learning resource from Dia4AI"
+  },
+  {
+    "slug": "electrical-systems-fundamentals",
+    "name": "Electrical Systems Fundamentals",
+    "division": "Learn Skills",
+    "category": "Engineering",
+    "status": "Planned",
+    "primaryKeyword": "electrical engineering book",
+    "secondaryKeywords": [
+      "electrical engineering guide",
+      "power systems book",
+      "electrical circuits study material"
+    ],
+    "longTailKeywords": [
+      "electrical systems fundamentals for students",
+      "electrical engineering worked examples",
+      "power systems learning guide"
+    ],
+    "metaTitle": "electrical engineering book | Dia4AI",
+    "metaDescription": "Electrical Systems Fundamentals: A structured introduction to circuits, electrical machines, power systems, safety and calculations. Explore the scope and cur",
+    "summary": "A structured introduction to circuits, electrical machines, power systems, safety and calculations.",
+    "indexable": false,
+    "searchIntent": "informational",
+    "audience": "Students, beginners and working professionals",
+    "imageAlt": "Electrical Systems Fundamentals learning resource from Dia4AI"
+  },
+  {
+    "slug": "python-programming-beginner-to-practical",
+    "name": "Python Programming: Beginner to Practical",
+    "division": "Learn Skills",
+    "category": "Technology & IT",
+    "status": "Planned",
+    "primaryKeyword": "Python programming book",
+    "secondaryKeywords": [
+      "Python tutorial book",
+      "learn Python programming",
+      "Python practical projects"
+    ],
+    "longTailKeywords": [
+      "Python programming for beginners with projects",
+      "step by step Python learning guide",
+      "Python exercises and examples"
+    ],
+    "metaTitle": "Python programming book | Dia4AI",
+    "metaDescription": "Python Programming: Beginner to Practical: A beginner-friendly path through Python foundations, debugging, examples and practical projects. Explore the scope ",
+    "summary": "A beginner-friendly path through Python foundations, debugging, examples and practical projects.",
+    "indexable": false,
+    "searchIntent": "informational",
+    "audience": "Students, beginners and working professionals",
+    "imageAlt": "Python Programming: Beginner to Practical learning resource from Dia4AI"
+  },
+  {
+    "slug": "artificial-intelligence-and-machine-learning",
+    "name": "Artificial Intelligence and Machine Learning",
+    "division": "Learn Skills",
+    "category": "Technology & IT",
+    "status": "Planned",
+    "primaryKeyword": "artificial intelligence book",
+    "secondaryKeywords": [
+      "machine learning book",
+      "AI fundamentals guide",
+      "responsible AI learning"
+    ],
+    "longTailKeywords": [
+      "artificial intelligence for beginners",
+      "machine learning concepts and examples",
+      "AI and ML study guide"
+    ],
+    "metaTitle": "artificial intelligence book | Dia4AI",
+    "metaDescription": "Artificial Intelligence and Machine Learning: An introduction to AI concepts, machine-learning workflows, evaluation and responsible use. Explore the scope an",
+    "summary": "An introduction to AI concepts, machine-learning workflows, evaluation and responsible use.",
+    "indexable": false,
+    "searchIntent": "informational",
+    "audience": "Students, beginners and working professionals",
+    "imageAlt": "Artificial Intelligence and Machine Learning learning resource from Dia4AI"
+  },
+  {
+    "slug": "cybersecurity-fundamentals",
+    "name": "Cybersecurity Fundamentals",
+    "division": "Learn Skills",
+    "category": "Technology & IT",
+    "status": "Planned",
+    "primaryKeyword": "cybersecurity book",
+    "secondaryKeywords": [
+      "network security guide",
+      "cybersecurity study material",
+      "information security fundamentals"
+    ],
+    "longTailKeywords": [
+      "cybersecurity for beginners",
+      "defensive security practical guide",
+      "network security fundamentals book"
+    ],
+    "metaTitle": "cybersecurity book | Dia4AI",
+    "metaDescription": "Cybersecurity Fundamentals: A practical introduction to security principles, threat awareness and defensive practices. Explore the scope and current planned s",
+    "summary": "A practical introduction to security principles, threat awareness and defensive practices.",
+    "indexable": false,
+    "searchIntent": "informational",
+    "audience": "Students, beginners and working professionals",
+    "imageAlt": "Cybersecurity Fundamentals learning resource from Dia4AI"
+  },
+  {
+    "slug": "full-stack-software-development",
+    "name": "Full-Stack Software Development",
+    "division": "Learn Skills",
+    "category": "Technology & IT",
+    "status": "Planned",
+    "primaryKeyword": "full stack development book",
+    "secondaryKeywords": [
+      "web development guide",
+      "API development book",
+      "database development tutorial"
+    ],
+    "longTailKeywords": [
+      "full stack development for beginners",
+      "learn frontend backend and APIs",
+      "software development practical projects"
+    ],
+    "metaTitle": "full stack development book | Dia4AI",
+    "metaDescription": "Full-Stack Software Development: A project-led guide to web foundations, APIs, databases, testing and deployment. Explore the scope and current planned status",
+    "summary": "A project-led guide to web foundations, APIs, databases, testing and deployment.",
+    "indexable": false,
+    "searchIntent": "informational",
+    "audience": "Students, beginners and working professionals",
+    "imageAlt": "Full-Stack Software Development learning resource from Dia4AI"
+  },
+  {
+    "slug": "entrepreneurship-and-business-management",
+    "name": "Entrepreneurship and Business Management",
+    "division": "Learn Skills",
+    "category": "Business & Finance",
+    "status": "Planned",
+    "primaryKeyword": "business management book",
+    "secondaryKeywords": [
+      "entrepreneurship guide",
+      "business strategy book",
+      "startup management guide"
+    ],
+    "longTailKeywords": [
+      "business management for entrepreneurs",
+      "startup business fundamentals",
+      "business model and operations guide"
+    ],
+    "metaTitle": "business management book | Dia4AI",
+    "metaDescription": "Entrepreneurship and Business Management: A practical guide to business models, customer discovery, operations and strategy. Explore the scope and current pla",
+    "summary": "A practical guide to business models, customer discovery, operations and strategy.",
+    "indexable": false,
+    "searchIntent": "informational",
+    "audience": "Students, beginners and working professionals",
+    "imageAlt": "Entrepreneurship and Business Management learning resource from Dia4AI"
+  },
+  {
+    "slug": "practical-accounting-and-bookkeeping",
+    "name": "Practical Accounting and Bookkeeping",
+    "division": "Learn Skills",
+    "category": "Business & Finance",
+    "status": "Planned",
+    "primaryKeyword": "accounting book",
+    "secondaryKeywords": [
+      "bookkeeping guide",
+      "financial accounting book",
+      "accounting practice problems"
+    ],
+    "longTailKeywords": [
+      "accounting for beginners with examples",
+      "practical bookkeeping study guide",
+      "financial statements learning book"
+    ],
+    "metaTitle": "accounting book | Guide | Dia4AI",
+    "metaDescription": "Practical Accounting and Bookkeeping: A clear guide to accounting principles, journal entries, financial statements and practice. Explore the scope and curren",
+    "summary": "A clear guide to accounting principles, journal entries, financial statements and practice.",
+    "indexable": false,
+    "searchIntent": "informational",
+    "audience": "Students, beginners and working professionals",
+    "imageAlt": "Practical Accounting and Bookkeeping learning resource from Dia4AI"
+  },
+  {
+    "slug": "financial-management-fundamentals",
+    "name": "Financial Management Fundamentals",
+    "division": "Learn Skills",
+    "category": "Business & Finance",
+    "status": "Planned",
+    "primaryKeyword": "financial management book",
+    "secondaryKeywords": [
+      "finance fundamentals book",
+      "budgeting guide",
+      "cash flow analysis"
+    ],
+    "longTailKeywords": [
+      "financial management for beginners",
+      "business budgeting and cash flow guide",
+      "financial analysis study material"
+    ],
+    "metaTitle": "financial management book | Dia4AI",
+    "metaDescription": "Financial Management Fundamentals: A learning resource for budgeting, cash flow, financial analysis and business decisions. Explore the scope and current plan",
+    "summary": "A learning resource for budgeting, cash flow, financial analysis and business decisions.",
+    "indexable": false,
+    "searchIntent": "informational",
+    "audience": "Students, beginners and working professionals",
+    "imageAlt": "Financial Management Fundamentals learning resource from Dia4AI"
+  },
+  {
+    "slug": "digital-marketing-practical-handbook",
+    "name": "Digital Marketing: Practical Handbook",
+    "division": "Learn Skills",
+    "category": "Business & Finance",
+    "status": "Planned",
+    "primaryKeyword": "digital marketing book",
+    "secondaryKeywords": [
+      "marketing strategy book",
+      "SEO and social media guide",
+      "digital marketing handbook"
+    ],
+    "longTailKeywords": [
+      "digital marketing for beginners",
+      "practical SEO and campaign guide",
+      "digital marketing measurement handbook"
+    ],
+    "metaTitle": "digital marketing book | Dia4AI",
+    "metaDescription": "Digital Marketing: Practical Handbook: A practical handbook covering content, search, social campaigns, measurement and exercises. Explore the scope and curre",
+    "summary": "A practical handbook covering content, search, social campaigns, measurement and exercises.",
+    "indexable": false,
+    "searchIntent": "informational",
+    "audience": "Students, beginners and working professionals",
+    "imageAlt": "Digital Marketing: Practical Handbook learning resource from Dia4AI"
+  },
+  {
+    "slug": "modern-agriculture-and-farm-management",
+    "name": "Modern Agriculture and Farm Management",
+    "division": "Learn Skills",
+    "category": "Science & Environment",
+    "status": "Planned",
+    "primaryKeyword": "agriculture book",
+    "secondaryKeywords": [
+      "farm management book",
+      "agricultural science guide",
+      "modern farming practices"
+    ],
+    "longTailKeywords": [
+      "farm management for beginners",
+      "crop planning and sustainable agriculture guide",
+      "agriculture practical learning book"
+    ],
+    "metaTitle": "agriculture book | Dia4AI",
+    "metaDescription": "Modern Agriculture and Farm Management: A guide to crop planning, soil, water, farm operations and sustainable practices. Explore the scope and current planne",
+    "summary": "A guide to crop planning, soil, water, farm operations and sustainable practices.",
+    "indexable": false,
+    "searchIntent": "informational",
+    "audience": "Students, beginners and working professionals",
+    "imageAlt": "Modern Agriculture and Farm Management learning resource from Dia4AI"
+  },
+  {
+    "slug": "solar-energy-engineering-fundamentals",
+    "name": "Solar Energy Engineering Fundamentals",
+    "division": "Learn Skills",
+    "category": "Science & Environment",
+    "status": "Planned",
+    "primaryKeyword": "solar energy engineering book",
+    "secondaryKeywords": [
+      "solar PV engineering book",
+      "renewable energy guide",
+      "solar system fundamentals"
+    ],
+    "longTailKeywords": [
+      "solar energy engineering for beginners",
+      "solar PV components and sizing guide",
+      "solar installation learning resource"
+    ],
+    "metaTitle": "solar energy engineering book | Dia4AI",
+    "metaDescription": "Solar Energy Engineering Fundamentals: An introduction to photovoltaic components, system concepts, installation and maintenance. Explore the scope and curren",
+    "summary": "An introduction to photovoltaic components, system concepts, installation and maintenance.",
+    "indexable": false,
+    "searchIntent": "informational",
+    "audience": "Students, beginners and working professionals",
+    "imageAlt": "Solar Energy Engineering Fundamentals learning resource from Dia4AI"
+  },
+  {
+    "slug": "mathematics-physics-and-chemistry-guides",
+    "name": "Mathematics, Physics and Chemistry Guides",
+    "division": "Learn Skills",
+    "category": "Science & Environment",
+    "status": "Planned",
+    "primaryKeyword": "science study guide",
+    "secondaryKeywords": [
+      "engineering mathematics book",
+      "physics study guide",
+      "chemistry learning material"
+    ],
+    "longTailKeywords": [
+      "mathematics physics chemistry worked examples",
+      "science revision and practice guide",
+      "STEM study resources"
+    ],
+    "metaTitle": "science study guide | Dia4AI",
+    "metaDescription": "Mathematics, Physics and Chemistry Guides: Structured science and mathematics guides with worked examples, revision and practice. Explore the scope and curren",
+    "summary": "Structured science and mathematics guides with worked examples, revision and practice.",
+    "indexable": false,
+    "searchIntent": "informational",
+    "audience": "Students, beginners and working professionals",
+    "imageAlt": "Mathematics, Physics and Chemistry Guides learning resource from Dia4AI"
+  },
+  {
+    "slug": "graphic-design-and-ui-ux-fundamentals",
+    "name": "Graphic Design and UI/UX Fundamentals",
+    "division": "Learn Skills",
+    "category": "Creative Skills",
+    "status": "Planned",
+    "primaryKeyword": "graphic design book",
+    "secondaryKeywords": [
+      "UI UX design guide",
+      "visual design fundamentals",
+      "graphic design tutorial"
+    ],
+    "longTailKeywords": [
+      "graphic design for beginners",
+      "UI UX principles and portfolio exercises",
+      "visual design learning guide"
+    ],
+    "metaTitle": "graphic design book | Dia4AI",
+    "metaDescription": "Graphic Design and UI/UX Fundamentals: A practical guide to visual principles, design systems, interfaces and portfolio exercises. Explore the scope and curre",
+    "summary": "A practical guide to visual principles, design systems, interfaces and portfolio exercises.",
+    "indexable": false,
+    "searchIntent": "informational",
+    "audience": "Students, beginners and working professionals",
+    "imageAlt": "Graphic Design and UI/UX Fundamentals learning resource from Dia4AI"
+  },
+  {
+    "slug": "photography-and-video-production",
+    "name": "Photography and Video Production",
+    "division": "Learn Skills",
+    "category": "Creative Skills",
+    "status": "Planned",
+    "primaryKeyword": "photography book",
+    "secondaryKeywords": [
+      "video production guide",
+      "photography learning book",
+      "video editing handbook"
+    ],
+    "longTailKeywords": [
+      "photography and videography for beginners",
+      "lighting composition and editing guide",
+      "video production practical handbook"
+    ],
+    "metaTitle": "photography book | Dia4AI",
+    "metaDescription": "Photography and Video Production: A guide to camera basics, lighting, composition, editing and production workflows. Explore the scope and current planned sta",
+    "summary": "A guide to camera basics, lighting, composition, editing and production workflows.",
+    "indexable": false,
+    "searchIntent": "informational",
+    "audience": "Students, beginners and working professionals",
+    "imageAlt": "Photography and Video Production learning resource from Dia4AI"
+  },
+  {
+    "slug": "english-communication-and-professional-writing",
+    "name": "English Communication and Professional Writing",
+    "division": "Learn Skills",
+    "category": "Languages & Humanities",
+    "status": "Planned",
+    "primaryKeyword": "professional English book",
+    "secondaryKeywords": [
+      "business English guide",
+      "professional writing book",
+      "English communication skills"
+    ],
+    "longTailKeywords": [
+      "English communication for the workplace",
+      "professional email and report writing guide",
+      "English writing exercises"
+    ],
+    "metaTitle": "professional English book | Dia4AI",
+    "metaDescription": "English Communication and Professional Writing: A practical resource for grammar, vocabulary, workplace communication and writing. Explore the scope and curre",
+    "summary": "A practical resource for grammar, vocabulary, workplace communication and writing.",
+    "indexable": false,
+    "searchIntent": "informational",
+    "audience": "Students, beginners and working professionals",
+    "imageAlt": "English Communication and Professional Writing learning resource from Dia4AI"
+  },
+  {
+    "slug": "research-methods-and-academic-writing",
+    "name": "Research Methods and Academic Writing",
+    "division": "Learn Skills",
+    "category": "Languages & Humanities",
+    "status": "Planned",
+    "primaryKeyword": "research methods book",
+    "secondaryKeywords": [
+      "academic writing guide",
+      "research methodology book",
+      "research skills handbook"
+    ],
+    "longTailKeywords": [
+      "research methods for beginners",
+      "academic writing and citation guide",
+      "ethical research skills book"
+    ],
+    "metaTitle": "research methods book | Dia4AI",
+    "metaDescription": "Research Methods and Academic Writing: A guide to research questions, source evaluation, methods, citations and ethical writing. Explore the scope and current",
+    "summary": "A guide to research questions, source evaluation, methods, citations and ethical writing.",
+    "indexable": false,
+    "searchIntent": "informational",
+    "audience": "Students, beginners and working professionals",
+    "imageAlt": "Research Methods and Academic Writing learning resource from Dia4AI"
+  },
+  {
+    "slug": "quantity-calculation-and-takeoff",
+    "name": "Quantity calculation and takeoff",
+    "division": "Do Business",
+    "category": "Engineering & Construction",
+    "status": "Enquiry",
+    "primaryKeyword": "AI quantity takeoff",
+    "secondaryKeywords": [
+      "construction quantity calculation",
+      "quantity surveying",
+      "material quantity estimation"
+    ],
+    "longTailKeywords": [
+      "calculate construction quantities from drawings",
+      "AI quantity takeoff for building projects"
+    ],
+    "metaTitle": "AI quantity takeoff | Dia4AI",
+    "metaDescription": "Quantity calculation and takeoff: Measured quantities from supplied drawings and stated assumptions, with a calculation sheet. Explore the scope and current e",
+    "summary": "Measured quantities from supplied drawings and stated assumptions, with a calculation sheet.",
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "Quantity calculation and takeoff service overview from Dia4AI"
+  },
+  {
+    "slug": "boq-preparation",
+    "name": "BOQ preparation",
+    "division": "Do Business",
+    "category": "Engineering & Construction",
+    "status": "Enquiry",
+    "primaryKeyword": "AI BOQ generator",
+    "secondaryKeywords": [
+      "bill of quantities preparation",
+      "construction BOQ",
+      "BOQ format and estimate"
+    ],
+    "longTailKeywords": [
+      "generate a bill of quantities for a building",
+      "BOQ preparation from construction drawings"
+    ],
+    "metaTitle": "AI BOQ generator | Dia4AI",
+    "metaDescription": "BOQ preparation: A bill of quantities organized by agreed work sections, units and project information. Explore the scope and current enquiry status with Dia4",
+    "summary": "A bill of quantities organized by agreed work sections, units and project information.",
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "BOQ preparation service overview from Dia4AI"
+  },
+  {
+    "slug": "construction-cost-estimation",
+    "name": "Construction cost estimation",
+    "division": "Do Business",
+    "category": "Engineering & Construction",
+    "status": "Enquiry",
+    "primaryKeyword": "construction cost estimator",
+    "secondaryKeywords": [
+      "building cost estimation",
+      "construction budget calculator",
+      "construction rate analysis"
+    ],
+    "longTailKeywords": [
+      "estimate building construction cost online",
+      "construction cost estimate with rate assumptions"
+    ],
+    "metaTitle": "construction cost estimator | Dia4AI",
+    "metaDescription": "Construction cost estimation: An estimate structure, rate assumptions and cost summary for a defined project scope. Explore the scope and current enquiry stat",
+    "summary": "An estimate structure, rate assumptions and cost summary for a defined project scope.",
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "Construction cost estimation service overview from Dia4AI"
+  },
+  {
+    "slug": "cad-drafting-assistance",
+    "name": "CAD drafting assistance",
+    "division": "Do Business",
+    "category": "Engineering & Construction",
+    "status": "Enquiry",
+    "primaryKeyword": "AI CAD drafting assistant",
+    "secondaryKeywords": [
+      "CAD drawing assistance",
+      "technical drafting service",
+      "AutoCAD drawing support"
+    ],
+    "longTailKeywords": [
+      "convert sketches into CAD drawings",
+      "technical drafting from dimensions and references"
+    ],
+    "metaTitle": "AI CAD drafting assistant | Dia4AI",
+    "metaDescription": "CAD drafting assistance: Drafting support based on supplied sketches, dimensions and references; technical review is required. Explore the scope and current e",
+    "summary": "Drafting support based on supplied sketches, dimensions and references; technical review is required.",
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "CAD drafting assistance service overview from Dia4AI"
+  },
+  {
+    "slug": "revit-bim-modelling-support",
+    "name": "Revit / BIM modelling support",
+    "division": "Do Business",
+    "category": "Engineering & Construction",
+    "status": "Enquiry",
+    "primaryKeyword": "Revit BIM modelling service",
+    "secondaryKeywords": [
+      "BIM modeling support",
+      "Revit modeling assistance",
+      "BIM schedules and coordination"
+    ],
+    "longTailKeywords": [
+      "Revit BIM model development support",
+      "BIM schedules and coordination assistance"
+    ],
+    "metaTitle": "Revit BIM modelling service | Dia4AI",
+    "metaDescription": "Revit / BIM modelling support: Scoped model development, schedules or coordination support using supplied project information. Explore the scope and current e",
+    "summary": "Scoped model development, schedules or coordination support using supplied project information.",
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "Revit / BIM modelling support service overview from Dia4AI"
+  },
+  {
+    "slug": "civil-3d-road-design-support",
+    "name": "Civil 3D road design support",
+    "division": "Do Business",
+    "category": "Engineering & Construction",
+    "status": "Enquiry",
+    "primaryKeyword": "Civil 3D road design service",
+    "secondaryKeywords": [
+      "road alignment design support",
+      "Civil 3D corridor modeling",
+      "road profile design"
+    ],
+    "longTailKeywords": [
+      "Civil 3D road design workflow assistance",
+      "road surfaces alignments and profiles support"
+    ],
+    "metaTitle": "Civil 3D road design service | Dia4AI",
+    "metaDescription": "Civil 3D road design support: Surface, alignment, profile and corridor workflow assistance for defined road-design inputs. Explore the scope and current enqui",
+    "summary": "Surface, alignment, profile and corridor workflow assistance for defined road-design inputs.",
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "Civil 3D road design support service overview from Dia4AI"
+  },
+  {
+    "slug": "gis-mapping-and-spatial-analysis",
+    "name": "GIS mapping and spatial analysis",
+    "division": "Do Business",
+    "category": "Engineering & Construction",
+    "status": "Enquiry",
+    "primaryKeyword": "GIS mapping service",
+    "secondaryKeywords": [
+      "ArcGIS mapping",
+      "QGIS spatial analysis",
+      "geospatial data analysis"
+    ],
+    "longTailKeywords": [
+      "GIS map preparation and spatial analysis",
+      "ArcGIS and QGIS mapping support"
+    ],
+    "metaTitle": "GIS mapping service | Dia4AI",
+    "metaDescription": "GIS mapping and spatial analysis: Map preparation and spatial analysis using supplied or approved geospatial datasets. Explore the scope and current enquiry s",
+    "summary": "Map preparation and spatial analysis using supplied or approved geospatial datasets.",
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "GIS mapping and spatial analysis service overview from Dia4AI"
+  },
+  {
+    "slug": "qa-qc-hse-method-statement-documents",
+    "name": "QA/QC, HSE and method statement documents",
+    "division": "Do Business",
+    "category": "Engineering & Construction",
+    "status": "Enquiry",
+    "primaryKeyword": "AI QA QC report generator",
+    "secondaryKeywords": [
+      "construction quality report",
+      "inspection and test plan",
+      "HSE method statement"
+    ],
+    "longTailKeywords": [
+      "construction QA QC inspection report drafting",
+      "method statement and ITP document support"
+    ],
+    "metaTitle": "AI QA QC report generator | Dia4AI",
+    "metaDescription": "QA/QC, HSE and method statement documents: Draft inspection checklists, method statements, registers and project documents for qualified review. Explore the s",
+    "summary": "Draft inspection checklists, method statements, registers and project documents for qualified review.",
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "QA/QC, HSE and method statement documents service overview from Dia4AI"
+  },
+  {
+    "slug": "website-development",
+    "name": "Website development",
+    "division": "Do Business",
+    "category": "Software & Automation",
+    "status": "Enquiry",
+    "primaryKeyword": "AI website development",
+    "secondaryKeywords": [
+      "custom website development",
+      "business website creation",
+      "responsive website design"
+    ],
+    "longTailKeywords": [
+      "build a small business website with AI assistance",
+      "custom website development and handover"
+    ],
+    "metaTitle": "AI website development | Dia4AI",
+    "metaDescription": "Website development: A scoped website project; hosting, domain, integrations and maintenance are quoted separately. Explore the scope and current enquiry stat",
+    "summary": "A scoped website project; hosting, domain, integrations and maintenance are quoted separately.",
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "Website development service overview from Dia4AI"
+  },
+  {
+    "slug": "business-website",
+    "name": "Business website",
+    "division": "Do Business",
+    "category": "Software & Automation",
+    "status": "Enquiry",
+    "primaryKeyword": "business website development",
+    "secondaryKeywords": [
+      "professional business website",
+      "company website design",
+      "multi page website"
+    ],
+    "longTailKeywords": [
+      "responsive company website development",
+      "business website with contact and service pages"
+    ],
+    "metaTitle": "business website development | Dia4AI",
+    "metaDescription": "Business website: A multi-page responsive business website with agreed content and handover requirements. Explore the scope and current enquiry status with Di",
+    "summary": "A multi-page responsive business website with agreed content and handover requirements.",
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "Business website service overview from Dia4AI"
+  },
+  {
+    "slug": "web-or-mobile-app-prototype",
+    "name": "Web or mobile app prototype",
+    "division": "Do Business",
+    "category": "Software & Automation",
+    "status": "Enquiry",
+    "primaryKeyword": "AI app prototype builder",
+    "secondaryKeywords": [
+      "mobile app prototype",
+      "web application prototype",
+      "app user flow design"
+    ],
+    "longTailKeywords": [
+      "create a web or mobile app prototype",
+      "app prototype with screens and user flows"
+    ],
+    "metaTitle": "AI app prototype builder | Dia4AI",
+    "metaDescription": "Web or mobile app prototype: A prototype with defined screens, user flows and acceptance criteria. Explore the scope and current enquiry status with Dia4AI.",
+    "summary": "A prototype with defined screens, user flows and acceptance criteria.",
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "Web or mobile app prototype service overview from Dia4AI"
+  },
+  {
+    "slug": "custom-application-development",
+    "name": "Custom application development",
+    "division": "Do Business",
+    "category": "Software & Automation",
+    "status": "Enquiry",
+    "primaryKeyword": "custom application development",
+    "secondaryKeywords": [
+      "custom software development",
+      "web app development",
+      "mobile application development"
+    ],
+    "longTailKeywords": [
+      "custom application development with defined features",
+      "software development project scoping"
+    ],
+    "metaTitle": "custom application development | Dia4AI",
+    "metaDescription": "Custom application development: A scoped application build with features, integrations, hosting and support agreed in advance. Explore the scope and current e",
+    "summary": "A scoped application build with features, integrations, hosting and support agreed in advance.",
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "Custom application development service overview from Dia4AI"
+  },
+  {
+    "slug": "ai-chatbot-or-agent-prototype",
+    "name": "AI chatbot or agent prototype",
+    "division": "Do Business",
+    "category": "Software & Automation",
+    "status": "Enquiry",
+    "primaryKeyword": "AI chatbot development",
+    "secondaryKeywords": [
+      "custom AI assistant",
+      "AI agent prototype",
+      "customer support chatbot"
+    ],
+    "longTailKeywords": [
+      "build a custom AI chatbot prototype",
+      "AI agent workflow with defined tools and knowledge"
+    ],
+    "metaTitle": "AI chatbot development | Dia4AI",
+    "metaDescription": "AI chatbot or agent prototype: A bounded assistant workflow with defined knowledge, tools, safety limits and evaluation. Explore the scope and current enquiry",
+    "summary": "A bounded assistant workflow with defined knowledge, tools, safety limits and evaluation.",
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "AI chatbot or agent prototype service overview from Dia4AI"
+  },
+  {
+    "slug": "business-workflow-automation",
+    "name": "Business workflow automation",
+    "division": "Do Business",
+    "category": "Software & Automation",
+    "status": "Enquiry",
+    "primaryKeyword": "AI workflow automation",
+    "secondaryKeywords": [
+      "business process automation",
+      "automated business workflows",
+      "workflow integration"
+    ],
+    "longTailKeywords": [
+      "automate repetitive business workflows",
+      "business process automation with approvals"
+    ],
+    "metaTitle": "AI workflow automation | Dia4AI",
+    "metaDescription": "Business workflow automation: Automation for a repetitive workflow with triggers, approvals and exception handling. Explore the scope and current enquiry stat",
+    "summary": "Automation for a repetitive workflow with triggers, approvals and exception handling.",
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "Business workflow automation service overview from Dia4AI"
+  },
+  {
+    "slug": "api-integration",
+    "name": "API integration",
+    "division": "Do Business",
+    "category": "Software & Automation",
+    "status": "Enquiry",
+    "primaryKeyword": "API integration service",
+    "secondaryKeywords": [
+      "software integration",
+      "REST API integration",
+      "system integration"
+    ],
+    "longTailKeywords": [
+      "connect business systems using APIs",
+      "API integration with error handling"
+    ],
+    "metaTitle": "API integration service | Dia4AI",
+    "metaDescription": "API integration: Connect supported systems with documented data flow and error handling. Explore the scope and current enquiry status with Dia4AI.",
+    "summary": "Connect supported systems with documented data flow and error handling.",
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "API integration service overview from Dia4AI"
+  },
+  {
+    "slug": "custom-dashboard-or-spreadsheet-system",
+    "name": "Custom dashboard or spreadsheet system",
+    "division": "Do Business",
+    "category": "Business & Finance",
+    "status": "Enquiry",
+    "primaryKeyword": "AI dashboard builder",
+    "secondaryKeywords": [
+      "business dashboard development",
+      "Excel automation",
+      "inventory spreadsheet system"
+    ],
+    "longTailKeywords": [
+      "custom business dashboard and spreadsheet automation",
+      "inventory billing and reporting spreadsheet"
+    ],
+    "metaTitle": "AI dashboard builder | Dia4AI",
+    "metaDescription": "Custom dashboard or spreadsheet system: A scoped spreadsheet, dashboard, inventory, billing or reporting workflow. Explore the scope and current enquiry statu",
+    "summary": "A scoped spreadsheet, dashboard, inventory, billing or reporting workflow.",
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "Custom dashboard or spreadsheet system service overview from Dia4AI"
+  },
+  {
+    "slug": "business-plan-and-market-research",
+    "name": "Business plan and market research",
+    "division": "Do Business",
+    "category": "Business & Finance",
+    "status": "Enquiry",
+    "primaryKeyword": "AI business plan generator",
+    "secondaryKeywords": [
+      "market research service",
+      "startup business plan",
+      "competitor analysis"
+    ],
+    "longTailKeywords": [
+      "create a business plan with market research",
+      "business and competitor analysis report"
+    ],
+    "metaTitle": "AI business plan generator | Dia4AI",
+    "metaDescription": "Business plan and market research: A structured business plan or market research report based on a defined brief and evidence. Explore the scope and current e",
+    "summary": "A structured business plan or market research report based on a defined brief and evidence.",
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "Business plan and market research service overview from Dia4AI"
+  },
+  {
+    "slug": "financial-model-and-budget",
+    "name": "Financial model and budget",
+    "division": "Do Business",
+    "category": "Business & Finance",
+    "status": "Enquiry",
+    "primaryKeyword": "financial model development",
+    "secondaryKeywords": [
+      "business budgeting",
+      "cash flow model",
+      "financial planning spreadsheet"
+    ],
+    "longTailKeywords": [
+      "build a financial model and business budget",
+      "cash flow and scenario analysis spreadsheet"
+    ],
+    "metaTitle": "financial model development | Dia4AI",
+    "metaDescription": "Financial model and budget: A practical model with documented assumptions, formulas and scenario analysis. Explore the scope and current enquiry status with D",
+    "summary": "A practical model with documented assumptions, formulas and scenario analysis.",
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "Financial model and budget service overview from Dia4AI"
+  },
+  {
+    "slug": "logo-poster-or-social-media-design",
+    "name": "Logo, poster or social media design",
+    "division": "Do Business",
+    "category": "Design & Media",
+    "status": "Enquiry",
+    "primaryKeyword": "AI graphic design service",
+    "secondaryKeywords": [
+      "logo design",
+      "social media post design",
+      "poster design"
+    ],
+    "longTailKeywords": [
+      "custom logo and social media graphic design",
+      "business poster and brand visual creation"
+    ],
+    "metaTitle": "AI graphic design service | Dia4AI",
+    "metaDescription": "Logo, poster or social media design: A visual asset with agreed dimensions, brand references and revision scope. Explore the scope and current enquiry status ",
+    "summary": "A visual asset with agreed dimensions, brand references and revision scope.",
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "Logo, poster or social media design service overview from Dia4AI"
+  },
+  {
+    "slug": "brand-identity-package",
+    "name": "Brand identity package",
+    "division": "Do Business",
+    "category": "Design & Media",
+    "status": "Enquiry",
+    "primaryKeyword": "brand identity design service",
+    "secondaryKeywords": [
+      "visual branding package",
+      "brand guidelines design",
+      "business identity design"
+    ],
+    "longTailKeywords": [
+      "create a brand identity package for a business",
+      "logo colour typography and brand guideline design"
+    ],
+    "metaTitle": "brand identity design service | Dia4AI",
+    "metaDescription": "Brand identity package: A brand direction with logo, colour and typography guidance and agreed collateral. Explore the scope and current enquiry status with D",
+    "summary": "A brand direction with logo, colour and typography guidance and agreed collateral.",
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "Brand identity package service overview from Dia4AI"
+  },
+  {
+    "slug": "presentation-design",
+    "name": "Presentation design",
+    "division": "Do Business",
+    "category": "Design & Media",
+    "status": "Enquiry",
+    "primaryKeyword": "AI presentation maker",
+    "secondaryKeywords": [
+      "PowerPoint presentation design",
+      "business presentation design",
+      "slide deck creation"
+    ],
+    "longTailKeywords": [
+      "create a professional PowerPoint presentation",
+      "presentation design from a brief or supplied content"
+    ],
+    "metaTitle": "AI presentation maker | Dia4AI",
+    "metaDescription": "Presentation design: Slide structure and visual design based on supplied content or a defined brief. Explore the scope and current enquiry status with Dia4AI.",
+    "summary": "Slide structure and visual design based on supplied content or a defined brief.",
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "Presentation design service overview from Dia4AI"
+  },
+  {
+    "slug": "video-editing-and-short-form-content",
+    "name": "Video editing and short-form content",
+    "division": "Do Business",
+    "category": "Design & Media",
+    "status": "Enquiry",
+    "primaryKeyword": "AI video editing service",
+    "secondaryKeywords": [
+      "short form video editing",
+      "social media video production",
+      "promotional video editing"
+    ],
+    "longTailKeywords": [
+      "edit short videos for social media",
+      "video editing with captions and platform formats"
+    ],
+    "metaTitle": "AI video editing service | Dia4AI",
+    "metaDescription": "Video editing and short-form content: Editing from supplied footage; length, format, captions and revisions are agreed first. Explore the scope and current en",
+    "summary": "Editing from supplied footage; length, format, captions and revisions are agreed first.",
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "Video editing and short-form content service overview from Dia4AI"
+  },
+  {
+    "slug": "research-summary-and-literature-review-support",
+    "name": "Research summary and literature review support",
+    "division": "Do Business",
+    "category": "Research & Data",
+    "status": "Enquiry",
+    "primaryKeyword": "AI literature review assistant",
+    "secondaryKeywords": [
+      "research synthesis",
+      "academic literature review support",
+      "research report writing"
+    ],
+    "longTailKeywords": [
+      "literature review support with cited sources",
+      "research summary and citation checking"
+    ],
+    "metaTitle": "AI literature review assistant | Dia4AI",
+    "metaDescription": "Research summary and literature review support: Research synthesis and citation checking with source traceability; references are not fabricated. Explore the ",
+    "summary": "Research synthesis and citation checking with source traceability; references are not fabricated.",
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "Research summary and literature review support service overview from Dia4AI"
+  },
+  {
+    "slug": "data-cleaning-and-analysis",
+    "name": "Data cleaning and analysis",
+    "division": "Do Business",
+    "category": "Research & Data",
+    "status": "Enquiry",
+    "primaryKeyword": "AI data analysis service",
+    "secondaryKeywords": [
+      "data cleaning service",
+      "business data analytics",
+      "dataset analysis"
+    ],
+    "longTailKeywords": [
+      "clean and analyze a spreadsheet dataset",
+      "data analysis with documented methods"
+    ],
+    "metaTitle": "AI data analysis service | Dia4AI",
+    "metaDescription": "Data cleaning and analysis: Cleaning and analysis of supplied datasets with methods, assumptions and limitations documented. Explore the scope and current enq",
+    "summary": "Cleaning and analysis of supplied datasets with methods, assumptions and limitations documented.",
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "Data cleaning and analysis service overview from Dia4AI"
+  },
+  {
+    "slug": "market-and-competitor-analysis",
+    "name": "Market and competitor analysis",
+    "division": "Do Business",
+    "category": "Research & Data",
+    "status": "Enquiry",
+    "primaryKeyword": "AI market research",
+    "secondaryKeywords": [
+      "competitor research",
+      "market analysis report",
+      "industry research"
+    ],
+    "longTailKeywords": [
+      "market and competitor analysis with sources",
+      "evidence based industry research report"
+    ],
+    "metaTitle": "AI market research | Dia4AI",
+    "metaDescription": "Market and competitor analysis: An evidence-based market overview with sources, assumptions and research date. Explore the scope and current enquiry status wi",
+    "summary": "An evidence-based market overview with sources, assumptions and research date.",
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "Market and competitor analysis service overview from Dia4AI"
+  },
+  {
+    "slug": "professional-letter-or-email",
+    "name": "Professional letter or email",
+    "division": "Do Business",
+    "category": "Documents & Communication",
+    "status": "Enquiry",
+    "primaryKeyword": "AI professional email writer",
+    "secondaryKeywords": [
+      "business letter writing",
+      "professional email drafting",
+      "formal letter generator"
+    ],
+    "longTailKeywords": [
+      "write a professional business email",
+      "draft a formal letter for a specific audience"
+    ],
+    "metaTitle": "AI professional email writer | Dia4AI",
+    "metaDescription": "Professional letter or email: A tailored professional draft based on purpose, audience and supplied details. Explore the scope and current enquiry status with",
+    "summary": "A tailored professional draft based on purpose, audience and supplied details.",
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "Professional letter or email service overview from Dia4AI"
+  },
+  {
+    "slug": "cv-resume-and-cover-letter",
+    "name": "CV, resume and cover letter",
+    "division": "Do Business",
+    "category": "Documents & Communication",
+    "status": "Enquiry",
+    "primaryKeyword": "AI resume builder",
+    "secondaryKeywords": [
+      "professional CV maker",
+      "cover letter generator",
+      "job application resume"
+    ],
+    "longTailKeywords": [
+      "create a professional CV and cover letter",
+      "ATS friendly resume based on real experience"
+    ],
+    "metaTitle": "AI resume builder | Dia4AI",
+    "metaDescription": "CV, resume and cover letter: Job application documents based on the customer's real experience and target role. Explore the scope and current enquiry status w",
+    "summary": "Job application documents based on the customer's real experience and target role.",
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "CV, resume and cover letter service overview from Dia4AI"
+  },
+  {
+    "slug": "proposal-report-or-tender-document-support",
+    "name": "Proposal, report or tender document support",
+    "division": "Do Business",
+    "category": "Documents & Communication",
+    "status": "Enquiry",
+    "primaryKeyword": "AI proposal generator",
+    "secondaryKeywords": [
+      "tender document preparation",
+      "professional report writing",
+      "business proposal drafting"
+    ],
+    "longTailKeywords": [
+      "prepare a tender proposal from supplied requirements",
+      "draft a professional project report"
+    ],
+    "metaTitle": "AI proposal generator | Dia4AI",
+    "metaDescription": "Proposal, report or tender document support: Drafting and formatting against supplied requirements and source material. Explore the scope and current enquiry ",
+    "summary": "Drafting and formatting against supplied requirements and source material.",
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "Proposal, report or tender document support service overview from Dia4AI"
+  },
+  {
+    "slug": "tutoring-practice-questions-and-skills-assessment",
+    "name": "Tutoring, practice questions and skills assessment",
+    "division": "Do Business",
+    "category": "Education & Professional",
+    "status": "Enquiry",
+    "primaryKeyword": "AI practice question generator",
+    "secondaryKeywords": [
+      "AI quiz maker",
+      "skills assessment generator",
+      "personalized tutoring"
+    ],
+    "longTailKeywords": [
+      "generate practice questions for a subject",
+      "skills assessment and learning support"
+    ],
+    "metaTitle": "AI practice question generator | Dia4AI",
+    "metaDescription": "Tutoring, practice questions and skills assessment: A scoped learning session, practice pack or assessment; books belong in Learn Skills. Explore the scope an",
+    "summary": "A scoped learning session, practice pack or assessment; books belong in Learn Skills.",
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "Tutoring, practice questions and skills assessment service overview from Dia4AI"
+  },
+  {
+    "slug": "farm-solar-or-environmental-planning-report",
+    "name": "Farm, solar or environmental planning report",
+    "division": "Do Business",
+    "category": "Agriculture & Industry",
+    "status": "Enquiry",
+    "primaryKeyword": "AI environmental planning report",
+    "secondaryKeywords": [
+      "solar project planning report",
+      "farm planning analysis",
+      "environmental assessment report"
+    ],
+    "longTailKeywords": [
+      "farm solar and environmental planning report",
+      "solar and sustainability project analysis"
+    ],
+    "metaTitle": "AI environmental planning report | Dia4AI",
+    "metaDescription": "Farm, solar or environmental planning report: Planning and analysis support with stated assumptions and qualified review where needed. Explore the scope and c",
+    "summary": "Planning and analysis support with stated assumptions and qualified review where needed.",
+    "indexable": false,
+    "searchIntent": "commercial-investigation",
+    "audience": "Individuals, contractors, businesses and professional teams",
+    "imageAlt": "Farm, solar or environmental planning report service overview from Dia4AI"
+  }
+]
