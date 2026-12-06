@@ -51,7 +51,10 @@ async function execute(job: any) {
     const result = job.capability_id === "IIA-0090"
       ? await executeIiaRoleWorkflow(job)
       : await generateGeminiText(prompt);
-    if(leaseLost) return;
+    if(leaseLost || !renewJobLease(job.id,job.user_id,workerId,job.claim_token,leaseSeconds)) {
+      leaseLost=true;
+      return;
+    }
     const body = JSON.stringify(result, null, 2);
     const hash = createHash("sha256").update(body).digest("hex");
     const file = path.join(outputDir(), `${job.id}.json`);
@@ -62,6 +65,7 @@ async function execute(job: any) {
       workspaceId: job.workspace_id,
       projectId: job.project_id || undefined,
       jobId: job.id,
+      jobClaimToken: job.claim_token,
       kind: "ai-result",
       name: `${job.capability_id}-${job.id}.json`,
       mimeType: "application/json",
@@ -69,7 +73,7 @@ async function execute(job: any) {
       contentSha256: hash,
       sizeBytes: Buffer.byteLength(body),
     });
-    const verified = verifyArtifact(artifact.id, job.user_id, "verified");
+    const verified = verifyArtifact(artifact.id, job.user_id, "verified", job.claim_token);
     if (!verified || leaseLost) throw new Error("Artifact verification failed or job lease was lost.");
     const completed = completeJob(job.id, job.user_id, artifact.id, job.claim_token);
     if (!completed || completed.status !== "completed") throw new Error("Job state changed before completion.");
