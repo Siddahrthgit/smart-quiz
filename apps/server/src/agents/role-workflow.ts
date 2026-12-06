@@ -26,33 +26,53 @@ function getStep(jobId: string, index: number): StepRecord | undefined {
   finally { db.close(); }
 }
 
-function startStep(jobId: string, index: number, kind: "agent" | "verification", targetId: string, input: Record<string, unknown>) {
+function startStep(jobId: string, claimToken: string, index: number, kind: "agent" | "verification", targetId: string, input: Record<string, unknown>) {
   const db = open();
   try {
+    db.exec("BEGIN IMMEDIATE");
     const timestamp = new Date().toISOString();
-    db.prepare(`INSERT INTO job_steps (id,job_id,step_index,kind,target_id,status,input_json,attempt,created_at,updated_at)
+    const claim = db.prepare("SELECT 1 FROM jobs WHERE id=? AND status='running' AND claim_token=? AND lease_expires_at>?")
+      .get(jobId,claimToken,timestamp);
+    if (!claim) throw new Error("Job execution lease was lost before starting a specialist step.");
+    const result = db.prepare(`INSERT INTO job_steps (id,job_id,step_index,kind,target_id,status,input_json,attempt,created_at,updated_at)
       VALUES (?,?,?,?,?,'running',?,1,?,?)
       ON CONFLICT(job_id,step_index) DO UPDATE SET
         kind=excluded.kind,target_id=excluded.target_id,status='running',
         input_json=excluded.input_json,attempt=job_steps.attempt+1,updated_at=excluded.updated_at
       WHERE job_steps.status<>'completed'`)
       .run(randomUUID(),jobId,index,kind,targetId,JSON.stringify(input),timestamp,timestamp);
+    if (result.changes !== 1) throw new Error("Specialist step is already complete or cannot be claimed.");
+    db.exec("COMMIT");
+  } catch (error) {
+    try { db.exec("ROLLBACK"); } catch {}
+    throw error;
   } finally { db.close(); }
 }
 
-function finishStep(jobId: string, index: number, output: unknown) {
+function finishStep(jobId: string, claimToken: string, index: number, output: unknown) {
   const db = open();
   try {
-    db.prepare("UPDATE job_steps SET status='completed',output_json=?,updated_at=? WHERE job_id=? AND step_index=? AND status='running'")
-      .run(JSON.stringify(output),new Date().toISOString(),jobId,index);
+    db.exec("BEGIN IMMEDIATE");
+    const timestamp = new Date().toISOString();
+    const result = db.prepare(`UPDATE job_steps SET status='completed',output_json=?,updated_at=?
+      WHERE job_id=? AND step_index=? AND status='running'
+      AND EXISTS (SELECT 1 FROM jobs WHERE id=? AND status='running' AND claim_token=? AND lease_expires_at>?)`)
+      .run(JSON.stringify(output),timestamp,jobId,index,jobId,claimToken,timestamp);
+    if (result.changes !== 1) throw new Error("Job execution lease was lost before saving a specialist result.");
+    db.exec("COMMIT");
+  } catch (error) {
+    try { db.exec("ROLLBACK"); } catch {}
+    throw error;
   } finally { db.close(); }
 }
 
-function failStep(jobId: string, index: number, retryable: boolean) {
+function failStep(jobId: string, claimToken: string, index: number, retryable: boolean) {
   const db = open();
   try {
-    db.prepare("UPDATE job_steps SET status=?,updated_at=? WHERE job_id=? AND step_index=? AND status='running'")
-      .run(retryable ? "retrying" : "failed",new Date().toISOString(),jobId,index);
+    const timestamp = new Date().toISOString();
+    db.prepare(`UPDATE job_steps SET status=?,updated_at=? WHERE job_id=? AND step_index=? AND status='running'
+      AND EXISTS (SELECT 1 FROM jobs WHERE id=? AND status='running' AND claim_token=? AND lease_expires_at>?)`)
+      .run(retryable ? "retrying" : "failed",timestamp,jobId,index,jobId,claimToken,timestamp);
   } finally { db.close(); }
 }
 
@@ -97,7 +117,9 @@ export function buildIndependentQaPrompt(task: string, reports: string[]) {
   ].join("\n\n");
 }
 
-export async function executeIiaRoleWorkflow(job: any): Promise<GeminiTextResult> {
+export async function executeIiaRoleWorkflow(job: any, runner: typeof generateGeminiText = generateGeminiText): Promise<GeminiTextResult> {
+  const claimToken = typeof job.claim_token === "string" ? job.claim_token : "";
+  if (!claimToken) throw new Error("A valid job execution lease is required for specialist workflows.");
   const input = job.input || {};
   const workflow = input.agentWorkflow || {};
   const taskType = workflow.taskType;
@@ -126,17 +148,17 @@ export async function executeIiaRoleWorkflow(job: any): Promise<GeminiTextResult
       if (typeof saved.model === "string") models.push(saved.model);
       continue;
     }
-    startStep(job.id,index,"agent",roleId,{roleId,taskType});
+    startStep(job.id,claimToken,index,"agent",roleId,{roleId,taskType});
     try {
-      const result = await generateGeminiText(buildRolePrompt(roleId,taskType,task,context,reports));
+      const result = await runner(buildRolePrompt(roleId,taskType,task,context,reports));
       const output = {reply:result.reply,model:result.model,sources:result.sources};
-      finishStep(job.id,index,output);
+      finishStep(job.id,claimToken,index,output);
       reports.push(result.reply);
       sources.push(...result.sources);
       models.push(result.model);
     } catch (error) {
       const retryable = error instanceof Error && /Gemini|temporarily|quota|rate limit|could not be reached/i.test(error.message);
-      failStep(job.id,index,retryable);
+      failStep(job.id,claimToken,index,retryable);
       throw error;
     }
   }
@@ -150,11 +172,11 @@ export async function executeIiaRoleWorkflow(job: any): Promise<GeminiTextResult
     if (Array.isArray(saved.sources)) sources.push(...saved.sources);
     if (typeof saved.model === "string") models.push(saved.model);
   } else {
-    startStep(job.id,qaIndex,"verification","qa-engineer",{reviewOf:roleIds});
+    startStep(job.id,claimToken,qaIndex,"verification","qa-engineer",{reviewOf:roleIds});
     try {
-      const qa = await generateGeminiText(buildIndependentQaPrompt(task,reports));
+      const qa = await runner(buildIndependentQaPrompt(task,reports));
       qaReply = qa.reply;
-      finishStep(job.id,qaIndex,{reply:qa.reply,model:qa.model,sources:qa.sources});
+      finishStep(job.id,claimToken,qaIndex,{reply:qa.reply,model:qa.model,sources:qa.sources});
       sources.push(...qa.sources);
       models.push(qa.model);
     } catch (error) {
