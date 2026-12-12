@@ -9,7 +9,7 @@ export default function BusinessWebsiteOfferPage() {
     <main className="offer-page">
       <header className="offer-nav">
         <Link href="/" className="brand"><span>D</span><b>Dia4AI</b></Link>
-        <nav><Link href="/shop">Explore collection</Link><Link href="/build">Have an idea? Build it</Link></nav>
+        <nav><Link href="/shop">Products</Link><Link href="/support">Contact</Link></nav>
       </header>
 
       <section className="offer-hero">
@@ -18,7 +18,7 @@ export default function BusinessWebsiteOfferPage() {
           <h1>A professional website<br/><em>for your business.</em></h1>
           <p className="lead">Give customers one clear place to understand what you do, see your services and contact you. We build a clean, mobile-friendly business website around your real business information.</p>
           <div className="hero-actions">
-            <Link className="primary" href={'/build?goal=' + encodeURIComponent(brief)}>Request my website ↗</Link>
+            <Link className="primary" href="https://wa.me/9779844430032?text=Hello%20Dia4AI%2C%20I%20am%20interested%20in%20the%20Business%20Website%20Package.%20Please%20share%20the%20sample%2C%20exact%20deliverables%2C%20timeline%20and%20final%20quote.%20My%20business%20details%3A%20" target="_blank" rel="noreferrer">Request my website ↗</Link>
             <a className="secondary" href="#included">See what is included</a>
           </div>
           <p className="price-note"><strong>Pilot offer from NPR 1,499</strong><span>Final price depends on the agreed pages and features. No payment during planning.</span></p>
@@ -51,7 +51,7 @@ export default function BusinessWebsiteOfferPage() {
         <div className="scope-card"><h3>How ordering works</h3><ol><li><b>Tell us about your business.</b><span>Share the name, services, contact details and examples you like.</span></li><li><b>Review the written scope.</b><span>We confirm pages, deliverables, timeline, revisions and the total price.</span></li><li><b>Approve and pay.</b><span>Payment is requested only after you accept the complete scope and price.</span></li><li><b>Review and receive.</b><span>We build, share a preview, complete agreed revisions and hand over the files.</span></li></ol></div>
       </section>
 
-      <section className="offer-cta"><p className="eyebrow">READY TO GET STARTED?</p><h2>Let's build your business website.</h2><p>Start with your business details. We'll confirm what can be delivered and the final price before you commit.</p><Link className="primary" href={'/build?goal=' + encodeURIComponent(brief)}>Request my website ↗</Link><small>Planning is not an order. No payment is taken on this page.</small></section>
+      <section className="offer-cta"><p className="eyebrow">READY TO GET STARTED?</p><h2>Let's discuss your business website.</h2><p>Send us your business details. Our team will discuss the sample, confirm the deliverables and provide the final price before you commit.</p><Link className="primary" href="https://wa.me/9779844430032?text=Hello%20Dia4AI%2C%20I%20am%20interested%20in%20the%20Business%20Website%20Package.%20Please%20share%20the%20sample%2C%20exact%20deliverables%2C%20timeline%20and%20final%20quote.%20My%20business%20details%3A%20" target="_blank" rel="noreferrer">Request my website ↗</Link><small>Your enquiry is not an order. No payment is requested before you approve the complete scope and quote.</small></section>
       <footer className="offer-footer"><span>Dia4AI · One AI. Every Possibility.</span><Link href="/support">Support</Link></footer>
 
       <style jsx>{`
