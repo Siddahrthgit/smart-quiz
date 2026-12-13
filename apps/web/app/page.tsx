@@ -47,8 +47,8 @@ export default function HomePage() {
       <section className="hero">
         <div className="hero-copy">
           <div className="eyebrow"><span /> PRODUCTS AND SOLUTIONS FOR REAL WORK</div>
-          <h1>Dia — just type<br />one word and find<br /><em>what you need.</em></h1>
-          <p className="hero-description">Discover useful products for work, study and everyday challenges. Explore what is available, or bring us an idea and build a solution around it.</p>
+          <h1>We sell custom<br />projects from <em>$1</em><br />and have everything you need.</h1>
+          <p className="hero-description">Find practical products, ready-made resources and custom projects for study, work and everyday needs. Start with a product or tell us what you want built.</p>
           <form className="search-box" onSubmit={submitSearch} role="search">
             <span aria-hidden="true">⌕</span>
             <input aria-label="Search products and solutions" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="What are you looking for?" />
@@ -58,7 +58,7 @@ export default function HomePage() {
             <Link className="button button-primary" href="/shop">Explore Our Collection <span>→</span></Link>
             <Link className="button button-outline" href="/build">Have an Idea? Build It <span>↗</span></Link>
           </div>
-          <p className="hero-footnote"><span>✓</span> Review the scope and price before you decide to pay.</p>
+          <p className="hero-footnote"><span>✓</span> Custom project prices start at $1. Final price depends on the agreed scope.</p>
         </div>
 
         <div className="hero-visual" aria-label="Preview of the Dia4AI product collection">
