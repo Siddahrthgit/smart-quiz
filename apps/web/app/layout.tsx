@@ -8,8 +8,35 @@ const GA_MEASUREMENT_ID = 'G-VDS9W3BRB7';
 const ADSENSE_PUBLISHER_ID = 'ca-pub-7982762771578832';
 
 export const metadata: Metadata = {
-  title: 'Dia4AI — One AI. Every Possibility.',
-  description: 'An affordable AI ecosystem: shop ready-made AI products, work with Dia as your everyday assistant, and customize workflows and create solutions around your needs.',
+  metadataBase: new URL('https://dia4ai.com'),
+  title: {
+    default: 'Dia4AI | Give Dia a command. Get work done.',
+    template: '%s | Dia4AI',
+  },
+  description:
+    'Tell Dia what you need to get done. Get help with research, writing, planning and digital work, with available capabilities and limitations made clear.',
+  alternates: {
+    canonical: '/',
+  },
+  openGraph: {
+    type: 'website',
+    url: 'https://dia4ai.com/',
+    siteName: 'Dia4AI',
+    title: 'Dia4AI | Give Dia a command. Get work done.',
+    description:
+      'One command starts the work. Dia helps research, plan and create with available capabilities and clear limitations.',
+    locale: 'en_US',
+  },
+  twitter: {
+    card: 'summary',
+    title: 'Dia4AI | Give Dia a command. Get work done.',
+    description:
+      'Tell Dia what you need. Get practical help with research, writing, planning and digital work.',
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 export default async function RootLayout({
