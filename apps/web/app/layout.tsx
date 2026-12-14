@@ -15,12 +15,8 @@ export const metadata: Metadata = {
   },
   description:
     'Tell Dia what you need to get done. Get help with research, writing, planning and digital work, with available capabilities and limitations made clear.',
-  alternates: {
-    canonical: '/',
-  },
   openGraph: {
     type: 'website',
-    url: 'https://dia4ai.com/',
     siteName: 'Dia4AI',
     title: 'Dia4AI | Give Dia a command. Get work done.',
     description:
