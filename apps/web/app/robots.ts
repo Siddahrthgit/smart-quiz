@@ -8,125 +8,34 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: '*',
       allow: '/',
       disallow: [
-        '/admin
-    },
-    sitemap: `${SITE_URL}/sitemap.xml`,
-    host: SITE_URL,
-  };
-}
-,
-        '/admin/*',
-        '/app
-    },
-    sitemap: `${SITE_URL}/sitemap.xml`,
-    host: SITE_URL,
-  };
-}
-,
+        '/admin',
+        '/app',
         '/app/*',
-        '/dashboard
-    },
-    sitemap: `${SITE_URL}/sitemap.xml`,
-    host: SITE_URL,
-  };
-}
-,
+        '/dashboard',
         '/dashboard/*',
-        '/dia
-    },
-    sitemap: `${SITE_URL}/sitemap.xml`,
-    host: SITE_URL,
-  };
-}
-,
+        '/dia',
         '/dia/*',
-        '/learn
-    },
-    sitemap: `${SITE_URL}/sitemap.xml`,
-    host: SITE_URL,
-  };
-}
-,
+        '/learn',
         '/learn/*',
-        '/login
-    },
-    sitemap: `${SITE_URL}/sitemap.xml`,
-    host: SITE_URL,
-  };
-}
-,
+        '/login',
         '/login/*',
-        '/signup
-    },
-    sitemap: `${SITE_URL}/sitemap.xml`,
-    host: SITE_URL,
-  };
-}
-,
+        '/signup',
         '/signup/*',
-        '/projects
-    },
-    sitemap: `${SITE_URL}/sitemap.xml`,
-    host: SITE_URL,
-  };
-}
-,
+        '/projects',
         '/projects/*',
-        '/quiz
-    },
-    sitemap: `${SITE_URL}/sitemap.xml`,
-    host: SITE_URL,
-  };
-}
-,
+        '/quiz',
         '/quiz/*',
-        '/results
-    },
-    sitemap: `${SITE_URL}/sitemap.xml`,
-    host: SITE_URL,
-  };
-}
-,
+        '/results',
         '/results/*',
-        '/workspace
-    },
-    sitemap: `${SITE_URL}/sitemap.xml`,
-    host: SITE_URL,
-  };
-}
-,
+        '/workspace',
         '/workspace/*',
-        '/workplace
-    },
-    sitemap: `${SITE_URL}/sitemap.xml`,
-    host: SITE_URL,
-  };
-}
-,
+        '/workplace',
         '/workplace/*',
-        '/business/workspace
-    },
-    sitemap: `${SITE_URL}/sitemap.xml`,
-    host: SITE_URL,
-  };
-}
-,
+        '/business/workspace',
         '/business/workspace/*',
-        '/business/review
-    },
-    sitemap: `${SITE_URL}/sitemap.xml`,
-    host: SITE_URL,
-  };
-}
-,
+        '/business/review',
         '/business/review/*',
-        '/business/studio
-    },
-    sitemap: `${SITE_URL}/sitemap.xml`,
-    host: SITE_URL,
-  };
-}
-,
+        '/business/studio',
         '/business/studio/*',
       ],
     },
