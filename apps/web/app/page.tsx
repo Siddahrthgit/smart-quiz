@@ -3,11 +3,11 @@
 import Link from 'next/link';
 import { useState } from 'react';
 
-const collections = [
-  { title: 'Study & learning', detail: 'Notes, guides, practice packs', href: '/shop?category=Study%20%26%20learning' },
-  { title: 'Engineering', detail: 'Drawings and project documents', href: '/shop?category=Engineering' },
-  { title: 'Research & writing', detail: 'Reports, references and documents', href: '/shop?category=Research%20%26%20writing' },
-  { title: 'Digital products', detail: 'Websites, apps and dashboards', href: '/shop?category=Digital%20development' },
+const examples = [
+  { title: 'Research a topic', detail: 'Organize evidence into a clear, sourced outline', prompt: 'Research this topic, organize the evidence, and prepare a clear outline with sources: ' },
+  { title: 'Prepare a report', detail: 'Structure a professional report from your brief', prompt: 'Help me prepare a professional report about: ' },
+  { title: 'Plan a business project', detail: 'Turn an idea into a practical project plan', prompt: 'Help me plan this business project, including scope and practical next steps: ' },
+  { title: 'Create a website', detail: 'Describe the website you want to build', prompt: 'Help me plan and create a website for: ' },
 ];
 
 export default function HomePage() {
@@ -18,29 +18,15 @@ export default function HomePage() {
       <header className="nav">
         <Link className="brand" href="/" aria-label="Dia4AI home"><span className="mark">d</span><span><b>Dia4AI</b><small>Your AI. Your work. Your way.</small></span></Link>
         <nav aria-label="Main navigation">
-          <Link href="/shop">Collection</Link><Link href="/build">Build with Dia</Link><Link href="/dia">Ask Dia</Link><Link href="/login">Sign in</Link>
+          <Link href="#examples">Examples</Link><Link href="#how-it-works">How it works</Link><Link href="/dia">Open Dia</Link><Link href="/login">Sign in</Link>
         </nav>
       </header>
 
       <section className="hero">
-        <div className="eyebrow"><i /> ONE PLACE TO TURN NEEDS INTO RESULTS</div>
-        <h1>What do you want<br /><em>to get done?</em></h1>
-        <p className="intro">Start with a ready-made product or tell Dia what you want to achieve. See what is included, understand the cost, and agree on the plan before you pay.</p>
-        <div className="paths">
-          <article className="path path-shop">
-            <div className="path-top"><span className="path-icon">◇</span><span className="path-number">01 / READY-MADE</span></div>
-            <h2>Explore Our Collection</h2>
-            <p>Browse useful products and resources. Preview the actual contents, check deliverables and see the price before ordering.</p>
-            <Link className="action primary" href="/shop">Explore the collection <span>↗</span></Link>
-          </article>
-          <article className="path path-build">
-            <div className="path-top"><span className="path-icon">✳</span><span className="path-number">02 / YOUR IDEA</span></div>
-            <h2>Have an Idea? Build It.</h2>
-            <p>Describe your goal. Dia helps break it into the products, work, budget and practical steps needed to move forward.</p>
-            <Link className="action secondary" href="/build">Build a plan with Dia <span>↗</span></Link>
-          </article>
-        </div>
-        <div className="hero-note"><span>✦</span> Clear scope. Transparent pricing. Your decision before payment.</div>
+        <div className="eyebrow"><i /> ONE COMMAND. A PLACE TO GET WORK DONE.</div>
+        <h1>Give Dia a command.<br /><em>Get work moving.</em></h1>
+        <p className="intro">Describe what you need in your own words. Dia helps understand the task, work with available capabilities, and return a useful result while making limitations clear.</p>
+        <div className="hero-note"><span>✦</span> No special format. Start with one clear command.</div>
       </section>
 
       <section className="collections">
@@ -51,25 +37,25 @@ export default function HomePage() {
       </section>
 
       <section className="planner">
-        <div className="planner-copy"><div className="eyebrow">NOT SURE WHERE TO START?</div><h2>Tell Dia the outcome.<br /><em>Not the tool.</em></h2><p>Explain the problem in your own words. Dia can help clarify the goal and point you toward relevant available products or a custom scope.</p><Link className="text-link" href="/dia">Talk to Dia ↗</Link></div>
-        <form className="goal-box" onSubmit={(event) => { event.preventDefault(); if (goal.trim()) window.location.href = '/build?goal=' + encodeURIComponent(goal.trim()); }}>
-          <label htmlFor="goal">What would you like to accomplish?</label>
-          <textarea id="goal" value={goal} onChange={(event) => setGoal(event.target.value)} placeholder="For example: I need a complete construction tender document package…" rows={4} maxLength={1200} />
-          <button type="submit" disabled={!goal.trim()}>Plan this with Dia <span>↗</span></button>
-          <small>No payment is requested to describe your idea.</small>
+        <div className="planner-copy"><div className="eyebrow">YOUR COMMAND STARTS HERE</div><h2>One message.<br /><em>Your intended result.</em></h2><p>Write naturally. Include the outcome you want and any important context. Dia will tell you what it can do and what may need your input.</p><Link className="text-link" href="/dia">Open the Dia workspace ↗</Link></div>
+        <form className="goal-box" onSubmit={(event) => { event.preventDefault(); if (goal.trim()) window.location.href = '/dia?prompt=' + encodeURIComponent(goal.trim()); }}>
+          <label htmlFor="goal">What do you need Dia to do?</label>
+          <textarea id="goal" value={goal} onChange={(event) => setGoal(event.target.value)} placeholder="Example: Review this project brief and prepare a practical action plan…" rows={4} maxLength={4000} />
+          <button type="submit" disabled={!goal.trim()}>Send command to Dia <span>↗</span></button>
+          <small>Start with a command. No payment is requested to describe your task.</small>
         </form>
       </section>
 
-      <section className="steps">
-        <div className="eyebrow">A CLEAR WAY FORWARD</div><h2>Understand it. Price it. <em>Then decide.</em></h2>
+      <section className="steps" id="how-it-works">
+        <div className="eyebrow">HOW DIA WORKS</div><h2>From your command<br /><em>to useful work.</em></h2>
         <div className="step-grid">
-          <article><b>01</b><h3>Choose or describe</h3><p>Start with a collection item or explain the result you want.</p></article>
-          <article><b>02</b><h3>Review the plan</h3><p>Check the scope, deliverables, available samples, limitations and estimated total.</p></article>
-          <article><b>03</b><h3>Approve before paying</h3><p>Proceed only after the final scope, price, timing and payment terms are clear.</p></article>
+          <article><b>01</b><h3>Understand</h3><p>Dia interprets your request and identifies the outcome you are asking for.</p></article>
+          <article><b>02</b><h3>Work</h3><p>Dia uses the relevant available capabilities and explains when something is unsupported or needs more input.</p></article>
+          <article><b>03</b><h3>Return the result</h3><p>You receive the work, sources or next steps that the task supports. Review important details before relying on them.</p></article>
         </div>
       </section>
 
-      <footer className="footer"><Link className="brand" href="/"><span className="mark">d</span><span><b>Dia4AI</b><small>One AI. Every Possibility.</small></span></Link><div><Link href="/shop">Collection</Link><Link href="/build">Build with Dia</Link><Link href="/support">Support</Link><Link href="/legal#privacy">Privacy</Link><Link href="/legal#terms">Terms</Link><Link href="/legal#refund">Refunds</Link></div><small>Product access, pricing and availability are confirmed for each released app before checkout.</small></footer>
+      <footer className="footer"><Link className="brand" href="/"><span className="mark">d</span><span><b>Dia4AI</b><small>One AI. Every Possibility.</small></span></Link><div><Link href="/dia">Open Dia</Link><Link href="#examples">Examples</Link><Link href="/support">Support</Link><Link href="/legal#privacy">Privacy</Link><Link href="/legal#terms">Terms</Link><Link href="/legal#refund">Refunds</Link></div><small>Product access, pricing and availability are confirmed for each released app before checkout.</small></footer>
 
       <style jsx>{`
         :global(*){box-sizing:border-box}:global(body){margin:0;background:#0d0b09;color:#f3eee6;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
