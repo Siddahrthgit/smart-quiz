@@ -29,10 +29,10 @@ export default function HomePage() {
         <div className="hero-note"><span>✦</span> No special format. Start with one clear command.</div>
       </section>
 
-      <section className="collections">
-        <div className="section-head"><div><div className="eyebrow">START WITH A FIELD</div><h2>What kind of work<br /><em>are you planning?</em></h2></div><Link href="/shop">View all products ↗</Link></div>
+      <section className="collections" id="examples">
+        <div className="section-head"><div><div className="eyebrow">START WITH AN EXAMPLE</div><h2>Type what you need.<br /><em>Dia takes it from there.</em></h2></div><Link href="/dia">Open Dia ↗</Link></div>
         <div className="collection-grid">
-          {collections.map((item, index) => <Link href={item.href} className="collection" key={item.title}><span>0{index + 1}</span><div><b>{item.title}</b><small>{item.detail}</small></div><i>↗</i></Link>)}
+          {examples.map((item, index) => <Link href={`/dia?prompt=${encodeURIComponent(item.prompt)}`} className="collection" key={item.title}><span>0{index + 1}</span><div><b>{item.title}</b><small>{item.detail}</small></div><i>↗</i></Link>)}
         </div>
       </section>
 
