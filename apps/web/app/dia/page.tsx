@@ -34,6 +34,12 @@ export default function DiaWorkspacePage() {
   const nextId = useRef(2);
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const prompt = params.get('prompt');
+    if (prompt) setDraft(prompt);
+  }, []);
+
+  useEffect(() => {
     let active = true;
     async function restore() {
       const token = window.sessionStorage.getItem('iia_token') || '';
