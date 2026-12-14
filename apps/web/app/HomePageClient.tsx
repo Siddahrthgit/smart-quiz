@@ -55,7 +55,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <footer className="footer"><Link className="brand" href="/"><span className="mark">d</span><span><b>Dia4AI</b><small>One AI. Every Possibility.</small></span></Link><div><Link href="/dia">Open Dia</Link><Link href="#examples">Examples</Link><Link href="/support">Support</Link><Link href="/legal#privacy">Privacy</Link><Link href="/legal#terms">Terms</Link><Link href="/legal#refund">Refunds</Link></div><small>Product access, pricing and availability are confirmed for each released app before checkout.</small></footer>
+      <footer className="footer"><Link className="brand" href="/"><span className="mark">d</span><span><b>Dia4AI</b><small>One AI. Every Possibility.</small></span></Link><div><Link href="/dia">Open Dia</Link><Link href="/shop">Explore resources and services</Link><Link href="#examples">Examples</Link><Link href="/support">Customer support</Link><Link href="/legal#privacy">Privacy policy</Link><Link href="/legal#terms">Terms of use</Link><Link href="/legal#refund">Refund policy</Link></div><small>Product access, pricing and availability are confirmed for each released app before checkout.</small></footer>
 
       <style jsx>{`
         :global(*){box-sizing:border-box}:global(body){margin:0;background:#0d0b09;color:#f3eee6;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
