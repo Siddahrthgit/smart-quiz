@@ -1,0 +1,51 @@
+# Optional local inference stack. It is not started by the normal production compose file.
+# Place a reviewed GGUF model at ./models/dia-model.gguf before starting.
+services:
+  llama:
+    image: ghcr.io/ggml-org/llama.cpp:server
+    profiles: ["local-ai"]
+    restart: unless-stopped
+    command:
+      - "-m"
+      - "/models/dia-model.gguf"
+      - "--host"
+      - "0.0.0.0"
+      - "--port"
+      - "8080"
+      - "-c"
+      - "2048"
+      - "--parallel"
+      - "1"
+      - "-ngl"
+      - "0"
+    volumes:
+      - ./models:/models:ro
+    mem_limit: 3g
+    cpus: 2.0
+    networks:
+      - dia-model
+
+  model-api:
+    build:
+      context: ./services/model-api
+    profiles: ["local-ai"]
+    restart: unless-stopped
+    environment:
+      PORT: "8081"
+      LLAMA_SERVER_URL: http://llama:8080
+      DIA_MODEL_ID: dia-local
+      LLAMA_MODEL_ALIAS: local-model
+      MAX_CONCURRENT_REQUESTS: "1"
+      DIA_MODEL_API_KEY: ${DIA_MODEL_API_KEY:?Set DIA_MODEL_API_KEY in the environment}
+    depends_on:
+      - llama
+    ports:
+      - "127.0.0.1:3002:8081"
+    mem_limit: 512m
+    cpus: 1.0
+    networks:
+      - dia-model
+
+networks:
+  dia-model:
+    driver: bridge
