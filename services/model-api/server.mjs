@@ -7,7 +7,11 @@ const UPSTREAM = (process.env.LLAMA_SERVER_URL || "http://llama:8080").replace(/
 const MODEL_ID = process.env.DIA_MODEL_ID || "dia-local";
 const UPSTREAM_MODEL = process.env.LLAMA_MODEL_ALIAS || "local-model";
 const MAX_BODY_BYTES = 1024 * 1024;
-const MAX_CONCURRENT = Math.max(1, Number(process.env.MAX_CONCURRENT_REQUESTS || 2));
+const configuredConcurrency = Number(process.env.MAX_CONCURRENT_REQUESTS || 2);
+if (!Number.isInteger(configuredConcurrency) || configuredConcurrency < 1 || configuredConcurrency > 8) {
+  throw new Error("MAX_CONCURRENT_REQUESTS must be an integer from 1 to 8.");
+}
+const MAX_CONCURRENT = configuredConcurrency;
 let inFlight = 0;
 
 if (!Number.isInteger(PORT) || PORT < 1 || PORT > 65535) throw new Error("PORT must be a valid TCP port.");
