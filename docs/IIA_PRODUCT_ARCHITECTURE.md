@@ -2,7 +2,7 @@
 
 ## Product promise
 
-IIA is one integrated application at `https://integratedia.duckdns.org`. Learners and businesses work inside the same application shell, with role-appropriate dashboards and shared tools where access is permitted. No first-party IIA feature should send users to a separate product domain.
+IIA is one integrated application served from the Dia4AI website at `https://dia4ai.com`. Learners and businesses work inside the same application shell, with role-appropriate dashboards and shared tools where access is permitted. No first-party IIA feature should send users to a separate product domain.
 
 ## Three spaces
 
