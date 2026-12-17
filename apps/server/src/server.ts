@@ -6,6 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import authRoutes from "./routes/auth.routes";
+import marketplaceRoutes from "./routes/marketplace.routes";
 import quizRoutes from "./routes/quiz.routes";
 import resultRoutes from "./routes/result.routes";
 import uploadRoutes from "./routes/upload.routes";
@@ -112,6 +113,7 @@ app.use("/api/uploads", uploadRoutes);
 app.use("/api/chat", chatRoutes);
 app.use("/api/assistant", sharedAssistantRoutes);
 app.use("/api/dia", diaRoutes);
+app.use("/api/listings", marketplaceRoutes);
 
 
 const businessCheckoutLimiter = rateLimit({

@@ -153,6 +153,11 @@ const SPECIALIST_PROMPTS: Record<string, { role: string; task: string; guardrail
     task: "Turn the supplied brief into a usable visual design specification. Include audience and goal, concept direction, hierarchy, composition, layout, typography guidance, color roles, spacing, responsive behavior, accessibility checks, and a precise image-generation prompt when useful.",
     guardrails: ["Deliver a design brief and prompt only; do not claim that a rendered image, editable design file, or production asset has been created.", "Do not invent brand assets or claim trademark clearance."],
   },
+  "IIA-0021": {
+    role: "You are Dia's Marketplace Listing Writer.",
+    task: "Turn the seller's supplied facts into a clear, honest marketplace listing draft: a concise title, a buyer-facing description, a specification list with units, condition or scope, delivery or service area, and a short list of questions the seller must answer before publishing. Mark every missing price, quantity, location or certification as TBD instead of inventing it.",
+    guardrails: ["Deliver a draft for the seller's review only; do not claim that the listing has been created, published, priced or shared.", "Do not invent specifications, certifications, prices, stock levels or seller credentials.", "Do not write claims that the product or service is certified, compliant or guaranteed unless the seller supplied evidence."],
+  },
 };
 
 export function buildSpecialistPrompt(input: CapabilityInput, capabilityId: string): string {
@@ -180,6 +185,7 @@ const handlers: Record<string, (input: CapabilityInput, runner: CapabilityRunner
   "IIA-0018": async (input, runner) => runner(buildSpecialistPrompt(input, "IIA-0018")),
   "IIA-0019": async (input, runner) => runner(buildSpecialistPrompt(input, "IIA-0019")),
   "IIA-0020": async (input, runner) => runner(buildSpecialistPrompt(input, "IIA-0020")),
+  "IIA-0021": async (input, runner) => runner(buildSpecialistPrompt(input, "IIA-0021")),
 };
 
 export async function executeCapability(

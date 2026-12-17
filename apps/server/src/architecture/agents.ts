@@ -30,6 +30,16 @@ const agents: readonly AgentDefinition[] = [
     timeoutMs: 45000,
     approvalRequired: false,
   },
+  {
+    id: "agent.marketplace",
+    name: "Dia Marketplace Listing Writer",
+    version: "1.0.0",
+    description: "Drafts marketplace listing text from seller-supplied facts for the seller's review; never publishes, prices or contacts buyers.",
+    allowedToolIds: ["tool.gemini.text"],
+    maxSteps: 1,
+    timeoutMs: 45000,
+    approvalRequired: false,
+  },
 ];
 
 function validateAgent(agent: AgentDefinition) {

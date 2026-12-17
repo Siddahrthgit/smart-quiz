@@ -8,7 +8,7 @@ test("capability registry exposes unique, well-formed IDs and honest statuses", 
   const ids = items.map((item) => item.id);
 
   assert.equal(new Set(ids).size, ids.length);
-  assert.equal(items.length, 20);
+  assert.equal(items.length, 21);
   for (const item of items) {
     assert.match(item.id, /^IIA-\d{4}$/);
     assert.ok(item.name.trim());
@@ -26,7 +26,7 @@ test("the initial student and business workflow set remains planned until implem
     "IIA-0002", "IIA-0003", "IIA-0004", "IIA-0005", "IIA-0006",
     "IIA-0007", "IIA-0008", "IIA-0009", "IIA-0010", "IIA-0011",
   ]);
-  assert.equal(registry.listCapabilities({ status: "implemented" }).length, 10);
+  assert.equal(registry.listCapabilities({ status: "implemented" }).length, 11);
 });
 
 test("capability summary reports only real registry entries without a fabricated catalogue target", () => {
@@ -36,7 +36,7 @@ test("capability summary reports only real registry entries without a fabricated
   assert.equal("remainingToRegister" in summary, false);
   assert.equal(summary.implemented + summary.verified + summary.planned, summary.registered);
   assert.equal(summary.planned, 10);
-  assert.equal(summary.implemented, 10);
+  assert.equal(summary.implemented, 11);
 });
 
 test("capability filters return only matching entries", () => {
@@ -56,9 +56,9 @@ test("paid capabilities require authentication and an active entitlement", () =>
 });
 
 
-test("the ten implemented app capabilities have registered execution handlers and honest boundaries", () => {
+test("the eleven implemented app capabilities have registered execution handlers and honest boundaries", () => {
   const implemented = registry.listCapabilities({ status: "implemented" });
-  assert.equal(implemented.length, 10);
+  assert.equal(implemented.length, 11);
   for (const item of implemented) {
     assert.ok(item.endpoint, `${item.id} must expose its actual route`);
     assert.ok(item.agentId && item.workflowId && item.verificationPolicy);

@@ -20,6 +20,7 @@ const TERMS: Record<string, string[]> = {
   "IIA-0018": ["marketing", "campaign", "advertising", "social media", "content calendar"],
   "IIA-0019": ["code", "coding", "software", "program", "debug", "api", "website", "app"],
   "IIA-0020": ["design", "brand", "logo", "layout", "visual", "creative"],
+  "IIA-0021": ["listing", "for sale", "sell", "product description", "marketplace", "advertise"],
   "IIA-0002": ["pdf", "document question", "study document"],
   "IIA-0003": ["quiz", "exam questions", "multiple choice"],
   "IIA-0004": ["flashcard", "revision cards"],

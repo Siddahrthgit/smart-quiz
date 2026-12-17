@@ -42,6 +42,18 @@ const workflows: readonly WorkflowDefinition[] = [
       { index: 2, kind: "verification", targetId: "verification.non_empty_text" },
     ],
   },
+  {
+    id: "workflow.marketplace.listing.v1",
+    name: "Marketplace listing draft",
+    version: "1.0.0",
+    capabilityId: "IIA-0021",
+    maxDurationMs: 60000,
+    steps: [
+      { index: 0, kind: "agent", targetId: "agent.marketplace" },
+      { index: 1, kind: "tool", targetId: "tool.gemini.text" },
+      { index: 2, kind: "verification", targetId: "verification.non_empty_text" },
+    ],
+  },
 ];
 
 function validateWorkflow(workflow: WorkflowDefinition) {
