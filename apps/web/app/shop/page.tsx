@@ -37,6 +37,7 @@ export default function ShopPage() {
   const [detail,setDetail] = useState<Item | null>(null);
   const [hasAccess,setHasAccess] = useState(false);
   const [accessChecked,setAccessChecked] = useState(false);
+  const [isSignedIn,setIsSignedIn] = useState(false);
   useEffect(() => {
     const value = new URLSearchParams(window.location.search).get('category');
     if (value && categories.includes(value)) setCategory(value);
@@ -45,7 +46,8 @@ export default function ShopPage() {
     let active = true;
     async function verifyAccess() {
       const token = window.sessionStorage.getItem('iia_token') || '';
-      if (!token) { if (active) setAccessChecked(true); return; }
+      if (!token) { if (active) { setIsSignedIn(false); setAccessChecked(true); } return; }
+      if (active) setIsSignedIn(true);
       try {
         const auth = await fetch('/api/auth/me', { cache: 'no-store', headers: { authorization: `Bearer ${token}` } });
         if (!auth.ok) throw new Error('Sign-in required');
@@ -128,7 +130,7 @@ export default function ShopPage() {
           <p className="eyebrow">DIA4AI COLLECTION ACCESS</p>
           <h2>{accessChecked ? 'Unlock the full product collection.' : 'Checking your subscription…'}</h2>
           <p>Product and marketplace exploration is available with an active Dia4AI subscription. The planned subscription price is <strong>US$4 for 30 days</strong>.</p>
-          {!accessChecked ? <span className="shop-gate-note">Verifying account access…</span> : window.sessionStorage.getItem('iia_token') ? <><button type="button" disabled>Subscription checkout not yet available</button><span className="shop-gate-note">No payment will be collected until the payment provider and server-side verification are enabled.</span></> : <><Link href="/login" className="detail-cta">Sign in to check access ↗</Link><span className="shop-gate-note">Sign in first. If you have an active subscription, the collection will open automatically.</span></>}
+          {!accessChecked ? <span className="shop-gate-note">Verifying account access…</span> : isSignedIn ? <><button type="button" disabled>Subscription checkout not yet available</button><span className="shop-gate-note">No payment will be collected until the payment provider and server-side verification are enabled.</span></> : <><Link href="/login" className="detail-cta">Sign in to check access ↗</Link><span className="shop-gate-note">Sign in first. If you have an active subscription, the collection will open automatically.</span></>}
         </div>}
 
       </section>
