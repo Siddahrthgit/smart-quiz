@@ -26,8 +26,9 @@ const groups = [
   },
   {
     title: "Explore and collaborate",
-    description: "Discover IIA capabilities and share selected work.",
+    description: "Discover IIA capabilities and request a tool that fits your needs.",
     tools: [
+      ["Custom Feature Request", "Request a new tool or feature for a fixed request fee.", "available", "/tools/custom-feature-request"],
       ["IIA Workplace", "Explore the shared IIA workspace hub.", "available", "/workplace"],
       ["Dia AI Assistant", "Ask Dia for help with ideas and tasks.", "available", "/workspace"],
       ["Business workspace", "Open the current business workspace hub.", "available", "/business/workspace"],
