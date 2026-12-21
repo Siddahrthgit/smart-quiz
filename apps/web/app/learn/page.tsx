@@ -12,7 +12,7 @@ export default function LearnSpacePage() {
  {ready&&!signedIn?<section style={{...panel,marginBottom:22}}><h2>Sign in to keep your progress</h2><p style={muted}>Sign in before uploading private study documents and saving results.</p><Link href="/login">Sign in</Link> · <Link href="/signup">Create account</Link></section>:null}
  <section style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(230px,1fr))',gap:14}}>
  <article style={panel}><p>01 · STUDY MATERIAL</p><h2>Study with your PDF</h2><p style={muted}>Upload a PDF in the existing IIA workspace and ask Dia questions about your material. PDF-only upload support applies.</p><Link href="/workspace">Open study assistant →</Link></article>
- <article style={panel}><p>02 · PRACTICE</p><h2>Generate and take quizzes</h2><p style={muted}>Use the current quiz generation flow, attempt saved quizzes, and practise with questions from your study material.</p><Link href="/">Open quiz creator →</Link></article>
+ <article style={panel}><p>02 · PRACTICE</p><h2>Generate and take quizzes</h2><p style={muted}>Use the current quiz generation flow, attempt saved quizzes, and practise with questions from your study material.</p><Link href="/workspace">Open quiz creator →</Link></article>
  <article style={panel}><p>03 · PROGRESS</p><h2>Review your results</h2><p style={muted}>See your available quiz history, average score, best score, and recent attempts after signing in.</p><Link href="/dashboard">View study dashboard →</Link></article></section>
  <section style={{...panel,marginTop:18}}><h2>Learning tools roadmap</h2><p style={muted}>Flashcards, a saved study planner, and timed mock examinations remain planned until their storage, APIs, and acceptance tests are complete.</p></section></div></main>;
 }
