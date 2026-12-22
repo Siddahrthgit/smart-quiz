@@ -73,7 +73,7 @@ test("the ten implemented app capabilities have registered execution handlers an
 test("every capability has exactly one valid product owner and a unique responsibility", () => {
   const items = registry.listCapabilities();
   const validOwners = new Set(["learn", "create", "work", "connect", "platform"]);
-  const responsibilities = items.map((item) => item.responsibility.trim().toLowerCase().replace(/\\s+/g, " "));
+  const responsibilities = items.map((item) => item.responsibility.trim().toLowerCase().replace(/\s+/g, " "));
 
   assert.ok(items.every((item) => validOwners.has(item.owner)));
   assert.ok(items.every((item) => item.responsibility.trim().length > 0));
