@@ -8,11 +8,11 @@ const db=new DatabaseSync(sqliteFile);
 try{
   db.exec("PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000; BEGIN IMMEDIATE");
   const version=Number(db.prepare("PRAGMA user_version").get().user_version);
-  if(version>5) throw new Error("Database schema version "+version+" is newer than supported version 5.");
+  if(version>7) throw new Error("Database schema version "+version+" is newer than supported version 7.");
   if(version<4) throw new Error("Run migrate-sqlite-v4.cjs before v5.");
-  if(version===5){
+  if(version>=5){
     db.exec("COMMIT");
-    console.log(JSON.stringify({ok:true,alreadyUpgraded:true,schemaVersion:5}));
+    console.log(JSON.stringify({ok:true,alreadyUpgraded:true,schemaVersion:version}));
     process.exit(0);
   }
   db.exec(`

@@ -6,11 +6,16 @@
     "dev": "tsx watch src/server.ts",
     "build": "tsc -p tsconfig.json",
     "start": "node dist/server.js",
-    "test": "npm run build && node --test tests/*.test.cjs",
+    "test": "npm run build && npm run check:scripts && node --test tests/*.test.cjs",
+    "check:scripts": "node --check scripts/check-gemini.cjs",
+    "gemini:check": "node scripts/check-gemini.cjs",
     "migrate:sqlite": "node scripts/migrate-json-to-sqlite.cjs",
     "migrate:sqlite:v2": "node scripts/migrate-sqlite-v2.cjs",
     "migrate:sqlite:v3": "node scripts/migrate-sqlite-v3.cjs",
-    "migrate:sqlite:v4": "node scripts/migrate-sqlite-v4.cjs"
+    "migrate:sqlite:v4": "node scripts/migrate-sqlite-v4.cjs",
+    "migrate:sqlite:v5": "node scripts/migrate-sqlite-v5.cjs",
+    "migrate:sqlite:v6": "node scripts/migrate-sqlite-v6.cjs",
+    "migrate:sqlite:v7": "npm run migrate:sqlite:v5 && npm run migrate:sqlite:v6 && node scripts/migrate-sqlite-v7.cjs"
   },
   "dependencies": {
     "bcryptjs": "^2.4.1",

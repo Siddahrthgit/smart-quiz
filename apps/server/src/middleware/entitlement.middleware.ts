@@ -9,9 +9,9 @@ export function requireActiveIIAEntitlement(req: Request, res: Response, next: N
     const entitlement = getUserEntitlement(userId);
     return res.status(402).json({
       code: "IIA_SUBSCRIPTION_REQUIRED",
-      message: "An active entitlement is required for this capability. Check the available access options before proceeding.",
+      message: "An active Dia Pro entitlement is required for this capability. The proposed plan is NPR 500 for 30 days, but checkout is currently disabled pending payment and entitlement verification.",
       expiresAt: entitlement?.expiresAt || null,
-      checkoutUrl: "/support",
+      checkoutUrl: "/business/review",
     });
   }
   return next();

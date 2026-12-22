@@ -8,8 +8,18 @@ const GA_MEASUREMENT_ID = 'G-VDS9W3BRB7';
 const ADSENSE_PUBLISHER_ID = 'ca-pub-7982762771578832';
 
 export const metadata: Metadata = {
-  title: 'Dia4AI — One AI. Every Possibility.',
-  description: 'An affordable AI ecosystem: shop ready-made AI products, work with Dia as your everyday assistant, and customize workflows and create solutions around your needs.',
+  metadataBase: new URL('https://dia4ai.com'),
+  title: { default: 'Dia4AI — One AI. Every Possibility.', template: '%s' },
+  description: 'A unified AI ecosystem. Explore our collection of verified products or bring an idea and build it with Dia.',
+  alternates: { canonical: '/' },
+  robots: { index: true, follow: true },
+  openGraph: {
+    type: 'website',
+    siteName: 'Dia4AI',
+    title: 'Dia4AI — One AI. Every Possibility.',
+    description: 'Explore our collection or bring an idea and build it with Dia.',
+    url: 'https://dia4ai.com',
+  },
 };
 
 export default async function RootLayout({
