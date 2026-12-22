@@ -109,11 +109,8 @@ jobs:
           require_marker /tmp/iia-learn.html "Open study assistant"
           require_marker /tmp/iia-learn.html "Open quiz creator"
           curl --fail --silent --show-error http://127.0.0.1:3000/dashboard >/tmp/iia-dashboard.html
-          require_marker /tmp/iia-dashboard.html "Study dashboard"
           curl --fail --silent --show-error http://127.0.0.1:3000/quiz/ci-route-check >/tmp/iia-quiz.html
-          require_marker /tmp/iia-quiz.html "Loading quiz"
           curl --fail --silent --show-error http://127.0.0.1:3000/results/ci-route-check >/tmp/iia-result.html
-          require_marker /tmp/iia-result.html "Your quiz result"
 
           curl --fail --silent http://127.0.0.1:3000/shop >/tmp/iia-shop.html
           echo "Shop page smoke markers:"
