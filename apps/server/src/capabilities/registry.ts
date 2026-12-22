@@ -386,7 +386,7 @@ const responsibilities = new Set<string>();
 for (const item of definitions) {
   if (ids.has(item.id)) throw new Error(`Duplicate capability ID: ${item.id}`);
   ids.add(item.id);
-  const responsibilityKey = item.responsibility.trim().toLowerCase().replace(/\\s+/g, " ");
+  const responsibilityKey = item.responsibility.trim().toLowerCase().replace(/\s+/g, " ");
   if (responsibilities.has(responsibilityKey)) throw new Error(`Duplicate capability responsibility: ${item.id}`);
   responsibilities.add(responsibilityKey);
 }
