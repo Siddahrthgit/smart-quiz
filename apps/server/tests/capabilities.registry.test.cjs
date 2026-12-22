@@ -68,3 +68,21 @@ test("the ten implemented app capabilities have registered execution handlers an
   const coding = implemented.find((item) => item.id === "IIA-0019");
   assert.match(coding.description, /not executed or deployed/);
 });
+
+
+test("every capability has exactly one valid product owner and a unique responsibility", () => {
+  const items = registry.listCapabilities();
+  const validOwners = new Set(["learn", "create", "work", "connect", "platform"]);
+  const responsibilities = items.map((item) => item.responsibility.trim().toLowerCase().replace(/\s+/g, " "));
+
+  assert.ok(items.every((item) => validOwners.has(item.owner)));
+  assert.ok(items.every((item) => item.responsibility.trim().length > 0));
+  assert.equal(new Set(responsibilities).size, responsibilities.length);
+});
+
+test("capability registry can filter by permanent owner", () => {
+  const work = registry.listCapabilities({ owner: "work" });
+  assert.ok(work.length > 0);
+  assert.ok(work.every((item) => item.owner === "work"));
+  assert.deepEqual(registry.listCapabilities({ owner: "not-an-owner" }), []);
+});
