@@ -108,6 +108,25 @@ Do not fabricate metrics or expose internal customer data in public dashboards.
 7. Feedback aggregation, product-gap reports and scheduled operations summaries.
 8. Security, privacy, load, backup/restore and end-to-end acceptance tests.
 
+## Implemented on this branch
+
+- Authenticated user intake: `POST /api/bridge/cases`.
+- User-scoped case history: `GET /api/bridge/cases` and `GET /api/bridge/cases/:caseId`.
+- Private operations inbox: `GET /api/bridge/operations/inbox`, restricted to exact user IDs configured in `DIA_BRIDGE_ADMIN_USER_IDS`.
+- Durable SQLite case and append-only event records are initialized by the Dia Bridge runtime.
+- Intake creates the case before attempting bounded Gemini analysis. If Gemini is unavailable, the case remains recorded and visible rather than disappearing.
+- Gemini produces a summary, priority and response draft. The draft is not automatically sent and does not perform account, payment or external actions.
+
+Set `DIA_BRIDGE_ADMIN_USER_IDS` to a comma-separated list of internal account IDs before using the operations inbox. Do not expose this endpoint publicly as an unprotected admin dashboard.
+
+## Remaining before production
+
+- Replace runtime table initialization with the project's versioned migration process.
+- Add case replies, assignment, status transitions, approval records and notification delivery.
+- Move Gemini analysis to the durable worker queue with bounded retries and per-user budgets.
+- Add admin UI, audit review, privacy/retention controls and tenant-isolation tests.
+- Run the server build and end-to-end tests against a disposable SQLite database; do not enable production traffic until they pass.
+
 ## Current truth
 
-This branch adds the internal workforce definitions and routing plan only. It does not yet connect to live user traffic, read customer accounts/orders, create persistent support cases, run Gemini agents for these events, send notifications or operate in the background. Those are the next implementation phases and must be tested before the feature is presented as live.
+This branch now contains a first working backend slice for Dia Bridge: authenticated intake, durable case recording, a bounded Gemini review/draft, user case history and an allowlisted internal inbox. It is not yet a complete autonomous workforce or production-ready support operation. No outbound message is sent, and human review remains necessary for consequential or uncertain cases.
