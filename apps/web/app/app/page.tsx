@@ -216,7 +216,7 @@ export default function Dia4AIWorkspace() {
           <div className="dia-roadmap-grid">{integrationRoadmap.map((item) => <article key={item.title}><span>INTEGRATION REVIEW</span><h3>{item.title}</h3><p>{item.detail}</p></article>)}</div>
         </section>
 
-        <footer className="dia-workspace-footer"><span>Dia4AI · One AI. Every Possibility.</span><span>Purchasable listings must pass availability and delivery checks.</span></footer>
+        <footer className="dia-workspace-footer"><span>Dia4AI · Learn · Create · Grow.</span><span>Purchasable listings must pass availability and delivery checks.</span></footer>
       </div>
 
       <style jsx global>{`
