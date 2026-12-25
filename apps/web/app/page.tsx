@@ -54,7 +54,7 @@ export default function HomePage() {
           <h1>Bring the problem.<br /><em>Leave with progress.</em></h1>
           <p className="dia-hero-lead">A connected place to learn, explore ideas, create useful work and grow your next opportunity — with Dia alongside you.</p>
           <div className="dia-hero-actions">
-            <Link className="dia-button dia-button-primary" href="/app">Start with Dia <span>↗</span></Link>
+            <Link className="dia-button dia-button-primary" href="/build">Start with Dia <span>↗</span></Link>
             <Link className="dia-button dia-button-quiet" href="#ecosystem">Explore the platform <span>↓</span></Link>
           </div>
           <div className="dia-trust-line"><span className="dia-trust-dot" /> One connected experience <i /> Tools with a clear purpose <i /> Progress you can keep</div>
@@ -114,7 +114,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="dia-final-cta"><div><span className="dia-section-label">YOUR NEXT STEP STARTS HERE</span><h2>Make room for<br /><em>what's possible.</em></h2></div><Link className="dia-button dia-button-primary" href="/app">Explore Dia <span>↗</span></Link></section>
+      <section className="dia-final-cta"><div><span className="dia-section-label">YOUR NEXT STEP STARTS HERE</span><h2>Make room for<br /><em>what's possible.</em></h2></div><Link className="dia-button dia-button-primary" href="/build">Start with Dia <span>↗</span></Link></section>
 
       <footer className="dia-footer">
         <Link className="dia-brand" href="/"><span className="dia-brand-mark">d</span><span className="dia-brand-copy"><strong>dia4ai</strong><small>LEARN · CREATE · GROW</small></span></Link>
