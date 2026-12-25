@@ -14,5 +14,15 @@ export default function LearnSpacePage() {
  <article style={panel}><p>01 · STUDY MATERIAL</p><h2>Study with your PDF</h2><p style={muted}>Upload a PDF in the existing Dia4AI study workspace and ask Dia questions about your material. PDF-only upload support applies.</p><Link href="/workspace">Open study assistant →</Link></article>
  <article style={panel}><p>02 · PRACTICE</p><h2>Generate and take quizzes</h2><p style={muted}>Use the current quiz generation flow, attempt saved quizzes, and practise with questions from your study material.</p><Link href="/workspace">Open quiz creator →</Link></article>
  <article style={panel}><p>03 · PROGRESS</p><h2>Review your results</h2><p style={muted}>See your available quiz history, average score, best score, and recent attempts after signing in.</p><Link href="/dashboard">View study dashboard →</Link></article></section>
+ <section style={{...panel,marginTop:18}}>
+  <p style={{color:'#39734b',letterSpacing:'.14em',fontSize:11,fontWeight:800}}>FREE LEARNING GUIDES</p>
+  <h2>Build better study habits with practical guides</h2>
+  <p style={muted}>Short, actionable methods for studying with AI, learning from PDFs and preparing with practice quizzes.</p>
+  <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))',gap:14,marginTop:16}}>
+   <article style={{...panel,background:'#f8faf6'}}><h3>AI study assistant</h3><p style={muted}>Use AI to understand difficult ideas, check explanations and strengthen active recall.</p><Link href="/learn/ai-study-assistant">Read the study guide →</Link></article>
+   <article style={{...panel,background:'#f8faf6'}}><h3>Study a PDF with AI</h3><p style={muted}>A step-by-step workflow for asking questions about course material and verifying answers.</p><Link href="/learn/study-pdf-with-ai">Read the PDF guide →</Link></article>
+   <article style={{...panel,background:'#f8faf6'}}><h3>Quiz practice for exams</h3><p style={muted}>Turn practice questions and mistakes into a repeatable revision cycle.</p><Link href="/learn/quiz-practice">Read the quiz guide →</Link></article>
+  </div>
+ </section>
  <section style={{...panel,marginTop:18}}><h2>Learning tools roadmap</h2><p style={muted}>Flashcards, a saved study planner, and timed mock examinations remain planned until their storage, APIs, and acceptance tests are complete.</p></section></div></main>;
 }
