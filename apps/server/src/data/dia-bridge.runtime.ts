@@ -14,36 +14,11 @@ function open() {
   if (!fs.existsSync(sqliteFile)) throw new Error("Dia Bridge requires the configured SQLite database.");
   const db = new DatabaseSync(sqliteFile);
   db.exec("PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;");
-  db.exec(`
-    CREATE TABLE IF NOT EXISTS dia_bridge_cases (
-      id TEXT PRIMARY KEY NOT NULL,
-      user_id TEXT NOT NULL,
-      category TEXT NOT NULL,
-      priority TEXT NOT NULL DEFAULT 'normal',
-      status TEXT NOT NULL DEFAULT 'received',
-      subject TEXT NOT NULL,
-      message TEXT NOT NULL,
-      agent_plan_json TEXT NOT NULL,
-      agent_summary TEXT,
-      response_draft TEXT,
-      escalation_reason TEXT,
-      created_at TEXT NOT NULL,
-      updated_at TEXT NOT NULL
-    );
-    CREATE INDEX IF NOT EXISTS dia_bridge_cases_user_updated_idx
-      ON dia_bridge_cases(user_id, updated_at DESC);
-    CREATE TABLE IF NOT EXISTS dia_bridge_case_events (
-      id TEXT PRIMARY KEY NOT NULL,
-      case_id TEXT NOT NULL REFERENCES dia_bridge_cases(id) ON DELETE CASCADE,
-      actor_type TEXT NOT NULL,
-      actor_id TEXT,
-      event_type TEXT NOT NULL,
-      detail_json TEXT NOT NULL,
-      created_at TEXT NOT NULL
-    );
-    CREATE INDEX IF NOT EXISTS dia_bridge_case_events_case_idx
-      ON dia_bridge_case_events(case_id, created_at);
-  `);
+  const tables = new Set(db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map((row: any) => row.name));
+  if (!tables.has("dia_bridge_cases") || !tables.has("dia_bridge_case_events")) {
+    db.close();
+    throw new Error("Dia Bridge database schema is missing. Run the controlled SQLite v6 migration before enabling Dia Bridge.");
+  }
   return db;
 }
 
