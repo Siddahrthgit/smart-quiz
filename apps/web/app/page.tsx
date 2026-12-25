@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { FormEvent, useState } from 'react';
+import { useState } from 'react';
+import type { FormEvent } from 'react';
 
 const areas = [
   { number: '01', title: 'Learn', description: 'Understand difficult topics, practise skills and build confidence.', href: '/learn', tag: 'EDUCATION' },
