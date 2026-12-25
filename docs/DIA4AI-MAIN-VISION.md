@@ -10,53 +10,48 @@ Model policy: Google Gemini only; provider credentials stay server-side
 
 Dia4AI is one affordable AI ecosystem that helps people find ready-made solutions, get ongoing assistance with everyday work, and customize or create tools and applications around their own requirements.
 
-The product is not three disconnected apps. It is one account, one Dia assistant, one project/workspace system, one capability catalogue, and one billing and usage ledger. Customers have two main pathways: Explore Our Collection and Have an Idea? Build It. Dia is available throughout both.
+The product is one account, one Dia assistant, one project/workspace system, one capability catalogue, and one usage and billing foundation. It has exactly two primary customer pathways: Explore Our Collection for ready-made products and Have an Idea? Build It for custom outcomes. Dia is the integrated assistant available throughout both pathways. Specialist agents and capabilities are supporting infrastructure, not a third customer pathway.
 
 **Positioning:** One AI. Every Possibility.
 **Customer promise:** Buy it. Use it. Customize it. Build it.
 
-## The two customer pathways, with Dia integrated throughout
+## The two primary customer pathways
 
 ### 1. Explore Our Collection — ready-made products
 
-A discoverable catalogue of useful AI products, templates, workflows, documents, and specialized services.
+A discoverable catalogue of available AI products, templates, workflows, documents, apps and specialized resources.
 
 Customer journey:
-1. Browse and search by goal, audience, category, price, and availability.
-2. Preview a real example, scope, inputs, output format, delivery estimate, and price.
-3. Purchase only after availability, terms, and total price are explicit.
-4. Open the purchased product in the Dia workspace.
-5. Customize it with Dia and save/export the result.
+1. Browse and search by goal, audience, category, price and availability.
+2. Preview genuine examples, contents, scope, required inputs, output formats, limitations and delivery method.
+3. See the complete price and terms before deciding.
+4. Purchase only when the product handler, delivery path, payment verification, entitlement and support process are tested and enabled.
+5. Open the purchased product in the Dia workspace and use Dia for guidance and supported customization.
 
-Catalogue states are mandatory: available, beta, planned, disabled. A listing is purchasable only when its handler, delivery path, price, entitlement, and support process are verified. Never represent a planned feature as a ready-made working product.
+Catalogue states are mandatory: available, beta, planned and disabled. A listing is purchasable only when its handler, delivery path, price, entitlement and support process are verified. Never represent a planned feature as a ready-made working product.
 
-### Dia Assistant — available throughout the platform
+### 2. Have an Idea? Build It. — custom work and solutions
 
-Dia supports a user's day through explicit tasks and projects, not by claiming invisible or unlimited background activity.
+A guided path for users whose goal is not already met by an available catalogue product.
 
-Initial useful workflows:
-- Plan a day and turn goals into a task list.
-- Draft, summarize, explain, translate, and review supported files.
-- Help with study, research, work documents, and business workflows.
-- Keep project context, decisions, notes, and generated artifacts together.
-- Provide reminders/scheduled actions only when the user explicitly enables and configures them.
-- Report what was completed, what failed, what needs approval, and what remains.
+Customer journey:
+1. Describe the desired outcome in ordinary language.
+2. Dia clarifies the goal, field, requirements, constraints, budget range and timeline.
+3. Dia checks the live capability registry and available catalogue, clearly distinguishing existing functionality from planned work.
+4. Dia prepares a scope, dependencies, deliverables, acceptance criteria, risks and a transparent quote.
+5. The customer reviews and explicitly approves the scope and price before any payment or consequential execution.
+6. Approved work is performed through authorized capabilities and tools, with progress, checkpoints and human approvals where required.
+7. Outputs are tested against acceptance criteria, reviewed, versioned and delivered with limitations disclosed.
 
-Memory must be user-scoped, transparent, editable/deletable through product controls, and never used to cross-contaminate accounts. Dia must not imply it has monitored a user's day or performed work when no scheduled or authorized execution occurred.
+If no existing capability fits, Dia must propose a custom scope without inventing availability or claiming that unimplemented work is ready.
 
-### 2. Have an Idea? Build It — adapt or build the user's solution
+### Dia — the integrated assistant throughout both pathways
 
-Users describe the outcome in ordinary language, upload source files if relevant, and explain their preferences. Dia should:
-1. Clarify only essential missing requirements and label assumptions.
-2. Create a project with goals, scope, inputs, constraints, milestones, and deliverables.
-3. Select only verified capabilities available to that user.
-4. Generate an editable draft, workflow, document, spreadsheet, website, or application where supported.
-5. Run deterministic checks and tests appropriate to the output.
-6. Show a preview and change summary.
-7. Ask permission before publishing, deploying, sending, charging, deleting, or changing external systems.
-8. Deliver versioned artifacts with a completion report and known limitations.
+Dia is not a third customer pathway or a separate disconnected product. Dia is available throughout the collection, product workspace, project, custom-build flow and supported work areas. Dia helps users understand products, plan tasks, use purchased products, coordinate eligible specialist capabilities, preserve project context and review delivered work.
 
-Application generation is a staged capability, not an unlimited promise. Generated code must run outside the trusted API process in an isolated sandbox with no secrets, restricted network access, per-user isolation, time/compute limits, and artifact scanning. A generated app is not "complete" until it builds, passes defined tests, and the user reviews the preview.
+### Specialist capabilities — supporting infrastructure
+
+Specialist agents and capability workflows may support Dia across engineering, education, business, research, writing, software, productivity, design and marketing. Their directory is a supporting discovery and transparency surface, not a competing primary pathway. It must be driven by the live capability registry and show implemented, verified and planned states honestly. A planned entry is not executable; an implemented entry is not marketed as verified until its acceptance checks pass. Dia may route a task only after server-side authorization, entitlement, quota and policy checks.
 
 ## Unified experience and domain model
 

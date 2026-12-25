@@ -16,7 +16,7 @@ export default function DiaLauncher() {
     <>
       <Link className="dia-global-launcher" href={destination} aria-label="Open Dia assistant">
         <span className="dia-launcher-mark">D</span>
-        <span className="dia-launcher-copy"><b>Ask Dia</b><small>Your AI assistant</small></span>
+        <span className="dia-launcher-copy"><b>Ask Dia</b><small>One integrated AI</small></span>
         <span className="dia-launcher-spark" aria-hidden="true">✦</span>
       </Link>
       <style jsx global>{`
