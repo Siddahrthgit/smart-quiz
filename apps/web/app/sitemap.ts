@@ -6,6 +6,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const pages = [
     { path: '', priority: 1, changeFrequency: 'weekly' as const },
     { path: '/learn', priority: 0.9, changeFrequency: 'weekly' as const },
+    { path: '/learn/ai-study-assistant', priority: 0.8, changeFrequency: 'monthly' as const },
+    { path: '/learn/study-pdf-with-ai', priority: 0.8, changeFrequency: 'monthly' as const },
+    { path: '/learn/quiz-practice', priority: 0.8, changeFrequency: 'monthly' as const },
     { path: '/build', priority: 0.8, changeFrequency: 'monthly' as const },
     { path: '/shop', priority: 0.8, changeFrequency: 'weekly' as const },
     { path: '/business', priority: 0.7, changeFrequency: 'monthly' as const },
