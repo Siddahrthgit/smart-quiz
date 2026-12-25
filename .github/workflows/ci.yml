@@ -103,6 +103,15 @@ jobs:
           require_marker /tmp/iia-projects.html "Opening your projects…"
           require_marker /tmp/iia-home.html "Ask Dia"
 
+          # Education entry points and dynamic student routes must render in production.
+          curl --fail --silent --show-error http://127.0.0.1:3000/learn >/tmp/iia-learn.html
+          require_marker /tmp/iia-learn.html "Your learning workspace, powered by Dia."
+          require_marker /tmp/iia-learn.html "Open study assistant"
+          require_marker /tmp/iia-learn.html "Open quiz creator"
+          curl --fail --silent --show-error http://127.0.0.1:3000/dashboard >/tmp/iia-dashboard.html
+          curl --fail --silent --show-error http://127.0.0.1:3000/quiz/ci-route-check >/tmp/iia-quiz.html
+          curl --fail --silent --show-error http://127.0.0.1:3000/results/ci-route-check >/tmp/iia-result.html
+
           curl --fail --silent http://127.0.0.1:3000/shop >/tmp/iia-shop.html
           echo "Shop page smoke markers:"
           require_marker /tmp/iia-shop.html "Study notes and learning documents"

@@ -144,7 +144,7 @@ export default function QuizPage() {
             Score: <strong>{result.score}/{result.totalQuestions}</strong> ({result.percentage}%)
           </p>
           <p>{result.passed ? 'You passed this quiz.' : 'You did not pass this quiz yet.'}</p>
-          <a href={`/results/${result.attemptId}`}>View detailed result</a>
+          <a href={`/results/${result.attemptId}`}>View saved result</a>
         </div>
       ) : null}
 
