@@ -81,7 +81,7 @@ jobs:
           docker exec iia-ci sh -lc 'command -v pdftoppm && command -v tesseract'
           curl --fail --silent http://127.0.0.1:3000/ >/tmp/iia-home.html
           echo "Home page smoke markers:"
-          for marker in "What do you want" "Explore Our Collection" "Have an Idea? Build It." "Clear scope. Transparent pricing." "What kind of work" "Tell Dia the outcome." "Tell Dia the outcome."; do
+          for marker in "Bring the problem." "Leave with progress." "THE DIA ECOSYSTEM" "What would you like to make progress on?" "Continue with Dia"; do
             grep -Fq "$marker" /tmp/iia-home.html || { echo "Missing home marker: $marker"; exit 1; }
           done
 
