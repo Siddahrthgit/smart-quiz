@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { FormEvent, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import type { FormEvent } from 'react';
 
 type User = { id: string; name?: string; email?: string };
 type Capability = { id: string; name: string; description: string; category: string; status: 'implemented' | 'verified' | 'planned' };
@@ -26,6 +27,13 @@ const workspaces = [
   { icon: '⌕', title: 'Research & writing', description: 'Review supplied material, organize evidence and prepare professional drafts.', href: '/business/review', tag: 'Research' },
   { icon: '⌘', title: 'Software & digital', description: 'Explore digital products, development support and available services.', href: '/tools', tag: 'Digital' },
   { icon: '✧', title: 'Design & marketing', description: 'Explore available concept, content and campaign capabilities.', href: '/services', tag: 'Creative' },
+];
+
+const quickPrompts = [
+  'Help me understand a difficult topic',
+  'Review a document I am working on',
+  'Plan my project step by step',
+  'Create a study practice plan',
 ];
 
 const integrationRoadmap = [
@@ -170,7 +178,7 @@ export default function Dia4AIWorkspace() {
         </header>
 
         <section className="dia-workspace-hero">
-          <div className="dia-hero-copy"><p className="dia-workspace-eyebrow">ONE AI. EVERY POSSIBILITY.</p><h2>What would you like<br/><em>to make possible?</em></h2><p>Find a ready-made solution or bring your own idea. Dia helps you understand the work, organize the steps and move toward a real result.</p><div className="dia-hero-actions"><Link href="/shop" className="dia-primary-action">Explore Our Collection <span>↗</span></Link><Link href="/build" className="dia-secondary-action">Have an Idea? Build It <span>↗</span></Link></div></div>
+          <div className="dia-hero-copy"><p className="dia-workspace-eyebrow">LEARN · CREATE · GROW</p><h2>What would you like<br/><em>to make possible?</em></h2><p>Find a ready-made solution or bring your own idea. Dia helps you understand the work, organize the steps and move toward a real result.</p><div className="dia-hero-actions"><Link href="/shop" className="dia-primary-action">Explore Our Collection <span>↗</span></Link><Link href="/build" className="dia-secondary-action">Have an Idea? Build It <span>↗</span></Link></div></div>
           <div className="dia-hero-orbit" aria-hidden="true"><div className="dia-orbit-ring dia-ring-one"/><div className="dia-orbit-ring dia-ring-two"/><div className="dia-orbit-core">D<span>✦</span></div><i className="dia-orbit-dot dia-dot-one"/><i className="dia-orbit-dot dia-dot-two"/><i className="dia-orbit-dot dia-dot-three"/></div>
         </section>
 
@@ -225,6 +233,65 @@ export default function Dia4AIWorkspace() {
         @media(max-width:760px){.dia-workspace-shell{display:block}.dia-workspace-sidebar{position:relative;width:100%;height:auto;min-height:0;padding:13px;border-right:0;border-bottom:1px solid #dfe5f0}.dia-workspace-sidebar .dia-workspace-brand{padding:0 5px 12px}.dia-workspace-sidebar nav{display:flex;overflow-x:auto;padding-bottom:3px}.dia-workspace-sidebar nav a{flex:0 0 auto;padding:9px 10px}.dia-sidebar-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:10px}.dia-user-chip{min-width:0}.dia-sidebar-bottom button{width:auto}.dia-workspace-main{padding:0 14px 25px}.dia-workspace-topbar{padding:15px 0;align-items:flex-start;flex-direction:column}.dia-topbar-actions{width:100%;gap:10px}.dia-workspace-search{width:auto;flex:1}.dia-workspace-hero{padding:25px 21px}.dia-hero-orbit{display:none}.dia-field-grid{grid-template-columns:1fr 1fr}.dia-capability-list{grid-template-columns:1fr}.dia-roadmap-grid{grid-template-columns:1fr}.dia-section-heading{align-items:flex-start;flex-direction:column}.dia-section-heading>a{white-space:normal}}
         @media(max-width:420px){.dia-field-grid{grid-template-columns:1fr}.dia-capability-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.dia-ask-form>div{align-items:flex-start;flex-direction:column}.dia-ask-form button{align-self:flex-end}}
         @media(prefers-reduced-motion:reduce){.dia-field-card{transition:none}}
+
+        /* Green Dia workspace — task-first, calm, and consistent with the public site */
+        body{background:#f6f8f2;color:#172b20}
+        .dia-workspace-shell{background:#f6f8f2;color:#172b20}
+        .dia-workspace-sidebar{background:#123f2d;color:#edf5eb}
+        .dia-workspace-brand>span{background:#75a96f!important;box-shadow:none!important;color:#123f2d!important}
+        .dia-workspace-sidebar nav a{color:#c5d8c8}
+        .dia-workspace-sidebar nav a>span{color:#a9c9a7}
+        .dia-workspace-sidebar nav a:hover,.dia-workspace-sidebar nav a.active{background:#205b40;color:#fff}
+        .dia-workspace-sidebar nav a.active{box-shadow:inset 3px 0 #c3df9c}
+        .dia-user-chip>span{background:#2c6949;color:#eff8e9}
+        .dia-sidebar-bottom{border-color:#ffffff25}
+        .dia-sidebar-bottom button{color:#c4d9c7}
+        .dia-workspace-main{max-width:1600px}
+        .dia-workspace-topbar{border-color:#e0e8dc}
+        .dia-workspace-topbar h1{color:#172b20}
+        .dia-workspace-eyebrow{color:#64836a}
+        .dia-workspace-search{border-color:#dce6da;background:#fff}
+        .dia-avatar{background:#dcebd5;color:#205b40}
+        .dia-workspace-hero{background:radial-gradient(circle at 83% 12%,#b9d99a55,transparent 31%),linear-gradient(112deg,#123f2d,#1d6042 65%,#2c7550);box-shadow:0 18px 42px #1c503015}
+        .dia-workspace-hero .dia-workspace-eyebrow{color:#c3df9c}
+        .dia-workspace-hero h2 em{color:#c3df9c}
+        .dia-primary-action{background:#c7e3a8;color:#153e2c}
+        .dia-primary-action:hover{background:#d7edbd}
+        .dia-secondary-action{border-color:#ffffff70}
+        .dia-orbit-core{background:#c5e3a5;color:#17472f;box-shadow:none}
+        .dia-orbit-dot{background:#d7efb8;box-shadow:none}
+        .dia-dot-two{background:#fff}
+        .dia-ask-panel,.dia-tools-section{border-color:#e0e8dc;box-shadow:0 8px 25px #284b2b08}
+        .dia-ask-icon{background:#e8f1e3;color:#286644}
+        .dia-live-label{color:#286644;background:#e8f1e3}
+        .dia-ask-form{border-color:#dce6da}
+        .dia-ask-form textarea{font:12px/1.6 inherit}
+        .dia-ask-form button{background:#176b45}
+        .dia-ask-form button:hover{background:#0e4d34}
+        .dia-answer{background:#f2f7ee;border-left-color:#4f8a55}
+        .dia-answer a,.dia-section-heading>a{color:#176b45}
+        .dia-section-heading h2{color:#172b20}
+        .dia-field-card{border-color:#e0e8dc;box-shadow:none}
+        .dia-field-card:hover{border-color:#a9c6a4;box-shadow:0 12px 25px #214b2b0d}
+        .dia-field-icon{background:#e8f1e3;color:#286644}
+        .dia-card-link{color:#176b45}
+        .dia-capability-summary>div{background:#f2f6ee}
+        .dia-capability-summary b{color:#172b20}
+        .dia-status-verified{background:#e4f2df;color:#286644}
+        .dia-roadmap-grid article{border-color:#d5e2d1;background:#fbfcf9}
+        .dia-roadmap-grid article>span{color:#56845a}
+        .dia-workspace-footer{border-color:#e0e8dc}
+        .dia-quick-prompts{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
+        .dia-quick-prompts button{border:1px solid #dce6da;border-radius:999px;padding:8px 11px;background:#f8faf5;color:#52705a;font-size:9px;font-weight:650;cursor:pointer}
+        .dia-quick-prompts button:hover{border-color:#91b58d;background:#eef5e9;color:#205b40}
+        .dia-quick-prompts button span{margin-left:5px;color:#56845a}
+        .dia-workspace-loading,.dia-workspace-gate{background:#f6f8f2;color:#172b20}
+        .dia-gate-card{border-color:#e0e8dc;box-shadow:0 18px 60px #214b2b0d}
+        .dia-gate-card .dia-workspace-brand{color:#172b20}
+        .dia-gate-card .dia-workspace-brand>span{background:#176b45!important;color:#fff!important}
+        .dia-gate-card .dia-primary-action{background:#176b45;color:#fff}
+        .dia-back-link{color:#64836a}
+        @media(max-width:760px){.dia-workspace-sidebar{background:#123f2d}.dia-workspace-sidebar nav{scrollbar-width:thin}.dia-workspace-main{padding-left:14px;padding-right:14px}}
       `}</style>
     </main>
   );
