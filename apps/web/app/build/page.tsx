@@ -1,6 +1,7 @@
 'use client';
 
-import { FormEvent, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import type { FormEvent } from 'react';
 import Link from 'next/link';
 
 type PlanResponse = { plan?: string; message?: string; capabilityMatches?: { id: string; name: string; status: 'implemented' | 'verified' | 'planned'; category: string; score: number; reason: string }[] };
@@ -78,10 +79,38 @@ export default function BuildWithDiaPage() {
         .build-page{min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#292117,transparent 50%),#0d0b09;padding-bottom:35px}.build-nav{max-width:1120px;margin:auto;padding:18px 24px;border-bottom:1px solid #ffffff18;display:flex;justify-content:space-between;align-items:center}.brand{display:flex;align-items:center;gap:10px;color:#f2ede5;text-decoration:none}.brand span{width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:#d3c09d;color:#17120c;font:700 23px Georgia,serif}.brand b{font-size:15px}.build-nav nav{display:flex;gap:22px;font-size:11px;color:#c9bda9}.build-nav a{text-decoration:none}
         .build-hero{max-width:1120px;margin:auto;padding:65px 24px 35px}.eyebrow{font-size:10px;letter-spacing:2px;color:#cbb995;font-weight:800}.build-hero h1{font:400 clamp(40px,6vw,64px)/1.05 Georgia,serif;letter-spacing:-2px;margin:18px 0}.build-hero h1 em{font-style:normal;color:#cbb995}.build-hero>p:last-child{max-width:690px;color:#aaa093;font-size:13px;line-height:1.85}
         .build-layout{max-width:1120px;margin:auto;padding:0 24px;display:grid;grid-template-columns:1.35fr .75fr;gap:18px;align-items:start}.build-form,.build-aside{border:1px solid #443929;border-radius:17px;background:#17130f;padding:24px}.form-title{display:flex;gap:12px;align-items:center;padding-bottom:20px;margin-bottom:20px;border-bottom:1px solid #ffffff15}.form-title>span{color:#cbb995;font-size:12px}.form-title div{display:grid;gap:4px}.form-title b{font:400 22px Georgia,serif}.form-title small{font-size:10px;color:#9f9587}
-        label{display:block;margin:17px 0 8px;font-size:11px;font-weight:700;color:#e4d9c8}label i,label small{font-style:normal;font-weight:400;color:#a18f70;margin-left:6px;font-size:9px}.build-form textarea,.build-form select{width:100%;border:1px solid #403629;border-radius:9px;background:#100e0b;color:#eee7dc;padding:12px;font:12px/1.7 inherit;outline:none}.build-form textarea:focus,.build-form select:focus{border-color:#a88c60}.build-form textarea{resize:vertical}.form-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.build-form button{width:100%;margin-top:20px;padding:14px;border:0;border-radius:9px;background:#d6c3a0;color:#1a150e;font-size:12px;font-weight:800;cursor:pointer}.build-form button:disabled{opacity:.5;cursor:not-allowed}.privacy-note{font-size:9px;color:#81786d;line-height:1.6}
+        label{display:block;margin:17px 0 8px;font-size:11px;font-weight:700;color:#e4d9c8}label i,label small{font-style:normal;font-weight:400;color:#a18f70;margin-left:6px;font-size:9px}.build-form textarea,.build-form select{width:100%;border:1px solid #403629;border-radius:9px;background:#100e0b;color:#eee7dc;padding:12px;font:inherit;font-size:12px;line-height:1.7;outline:none}.build-form textarea:focus,.build-form select:focus{border-color:#a88c60}.build-form textarea{resize:vertical}.form-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.build-form button{width:100%;margin-top:20px;padding:14px;border:0;border-radius:9px;background:#d6c3a0;color:#1a150e;font-size:12px;font-weight:800;cursor:pointer}.build-form button:disabled{opacity:.5;cursor:not-allowed}.privacy-note{font-size:9px;color:#81786d;line-height:1.6}
         .build-aside{position:sticky;top:16px}.build-aside ol{padding:0;margin:22px 0;list-style:none;display:grid;gap:20px}.build-aside li{display:grid;gap:5px}.build-aside li>b{font-size:12px;color:#e1d3bc}.build-aside li>span{font-size:10px;color:#a69b8d;line-height:1.6}.notice{padding:13px;border-left:2px solid #b99b6c;background:#211a12;color:#b7aa96;font-size:10px;line-height:1.7}.build-aside>a{display:block;margin-top:20px;color:#d7c39f;font-size:11px;text-decoration:none}
         .plan-matches{display:grid;gap:8px;margin:18px 0;padding:14px;border:1px solid #514332;border-radius:12px;background:#15120e}.plan-matches>b{font-size:11px;color:#d9c8ab}.plan-matches>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid #ffffff12}.plan-matches>div>span{display:grid;gap:4px}.plan-matches strong{font-size:11px}.plan-matches small{font-size:9px;color:#958a7c}.plan-matches em{font-style:normal;font-size:8px;font-weight:800;letter-spacing:.06em}.plan-matches em.available{color:#b6c49a}.plan-matches em.planned{color:#e6a28f}.plan-no-match{font-size:10px;color:#d6b58b;line-height:1.6}.plan-result{max-width:1072px;margin:20px auto;padding:0 24px}.build-error{color:#f0a99b;font-size:12px}.plan-result{padding:24px;border:1px solid #6a573b;border-radius:16px;background:#17130f}.plan-result h2{font:400 28px Georgia,serif;margin:12px 0 20px}.plan-text{white-space:pre-wrap;color:#d9d0c3;font-size:13px;line-height:1.85}.plan-actions{display:flex;gap:15px;align-items:center;margin-top:22px}.plan-actions button{padding:10px 14px;border:1px solid #7b684b;border-radius:8px;background:transparent;color:#e0cfb2}.plan-actions a{color:#d7c39f;font-size:11px;text-decoration:none}.build-footer{max-width:1120px;margin:30px auto 0;padding:20px 24px;border-top:1px solid #ffffff15;display:flex;justify-content:space-between;color:#8f8578;font-size:10px}.build-footer a{color:#d7c39f;text-decoration:none}
         @media(max-width:760px){.build-layout{grid-template-columns:1fr;padding:0 14px}.build-hero{padding:48px 18px 28px}.build-form,.build-aside{padding:19px}.build-aside{position:static}.form-pair{grid-template-columns:1fr}.build-footer{padding:18px;gap:14px;flex-wrap:wrap}}
+
+        /* Green Dia planning journey */
+        :global(body){background:#f6f8f2;color:#172b20}
+        .build-page{background:radial-gradient(ellipse at 70% 0%,#e6f0dc,transparent 48%),#f6f8f2;color:#172b20}
+        .build-nav{border-color:#dfe8dc}
+        .brand{color:#172b20}.brand span{background:#176b45;color:#fff}
+        .build-nav nav{color:#58705d}.build-nav nav a{color:#58705d}
+        .eyebrow{color:#39734b}
+        .build-hero h1{color:#172b20}.build-hero h1 em{color:#176b45}
+        .build-hero>p:last-child{color:#68776c}
+        .build-form,.build-aside,.plan-result{border-color:#dce6d9;background:#fff;box-shadow:0 12px 32px #1d4b2608}
+        .form-title{border-color:#e6ede2}.form-title>span{color:#4c8757}.form-title small{color:#748276}
+        label{color:#314a38}label i,label small{color:#6c9270}
+        .build-form textarea,.build-form select{border-color:#dce6d9;background:#fbfcf9;color:#203326}
+        .build-form textarea:focus,.build-form select:focus{border-color:#6fa475;box-shadow:0 0 0 3px #6fa47520}
+        .build-form button{background:#176b45;color:#fff}.build-form button:hover{background:#0e4d34}
+        .privacy-note{color:#7d897f}
+        .build-aside li>b{color:#294c34}.build-aside li>span{color:#718075}
+        .notice{border-left-color:#75a96f;background:#f0f6eb;color:#526b55}
+        .build-aside>a,.plan-actions a{color:#176b45}
+        .plan-matches{border-color:#dce6d9;background:#f7faf4}.plan-matches>b{color:#294c34}
+        .plan-matches>div{border-color:#e5ede1}.plan-matches small{color:#78877b}
+        .plan-matches em.available{color:#28734a}.plan-matches em.planned{color:#a46a48}
+        .plan-no-match{color:#8a6841}
+        .plan-result h2{color:#203326}.plan-text{color:#405446}
+        .plan-actions button{border-color:#b8ceb5;color:#286644}
+        .build-error{color:#a8342c}
+        .build-footer{border-color:#dfe8dc;color:#849087}.build-footer a{color:#176b45}
       `}</style>
     </main>
   );
