@@ -81,7 +81,7 @@ jobs:
           docker exec iia-ci sh -lc 'command -v pdftoppm && command -v tesseract'
           curl --fail --silent http://127.0.0.1:3000/ >/tmp/iia-home.html
           echo "Home page smoke markers:"
-          for marker in "What do you want" "Explore Our Collection" "Have an Idea? Build It." "Clear scope. Transparent pricing." "What kind of work" "Tell Dia the outcome." "Tell Dia the outcome."; do
+          for marker in "Professional work." "Ready for the real world." "Business Website Package" "Clear deliverables. Direct communication."; do
             grep -Fq "$marker" /tmp/iia-home.html || { echo "Missing home marker: $marker"; exit 1; }
           done
 
@@ -101,17 +101,16 @@ jobs:
           require_marker /tmp/iia-app.html "Opening your Dia4AI workspace"
           curl --fail --silent http://127.0.0.1:3000/projects >/tmp/iia-projects.html
           require_marker /tmp/iia-projects.html "Opening your projects…"
-          require_marker /tmp/iia-home.html "Ask Dia"
+          require_marker /tmp/iia-home.html "View our current product"
 
           curl --fail --silent http://127.0.0.1:3000/shop >/tmp/iia-shop.html
           echo "Shop page smoke markers:"
-          require_marker /tmp/iia-shop.html "Study notes and learning documents"
-          require_marker /tmp/iia-shop.html "Tender, bidding and construction documents"
-          require_marker /tmp/iia-shop.html "PRODUCT COLLECTION"
-          require_marker /tmp/iia-shop.html "Find the right starting point."
-          require_marker /tmp/iia-shop.html "Explore first. Confirm everything before paying."
-          require_marker /tmp/iia-shop.html "Product exploration and first-draft planning do not take payment."
-          require_marker /tmp/iia-shop.html "Automated Shop checkout and download protection require server-side payment verification and are not yet enabled."
+          require_marker /tmp/iia-shop.html "OUR CURRENT PRODUCT"
+          require_marker /tmp/iia-shop.html "Business Website Package"
+          require_marker /tmp/iia-shop.html "From NPR 1,499"
+          require_marker /tmp/iia-shop.html "Indicative pilot price."
+          require_marker /tmp/iia-shop.html "Demo layout with sample content"
+          require_marker /tmp/iia-shop.html "Contact our team"
 
           curl --fail --silent http://127.0.0.1:3000/build >/tmp/iia-build.html
           echo "Build page smoke markers:"
