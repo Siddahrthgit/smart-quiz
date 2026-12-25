@@ -52,7 +52,7 @@ export default function HomePage() {
         <div className="dia-hero-content">
           <div className="dia-kicker"><span /> A BETTER WAY TO MOVE FORWARD</div>
           <h1>Bring the problem.<br /><em>Leave with progress.</em></h1>
-          <p className="dia-hero-lead">A connected place to learn, explore ideas, create useful work and grow your next opportunity — with Dia alongside you.</p>
+          <p className="dia-hero-lead">A connected learning platform with an AI study assistant for PDF learning and quiz practice, plus research, project planning and tools to help you grow.</p>
           <div className="dia-hero-actions">
             <Link className="dia-button dia-button-primary" href="/build">Start with Dia <span>↗</span></Link>
             <Link className="dia-button dia-button-quiet" href="#ecosystem">Explore the platform <span>↓</span></Link>
