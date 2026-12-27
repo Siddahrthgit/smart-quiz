@@ -34,6 +34,10 @@ class MemoryD1 {
     if (sql.includes("INSERT INTO quizzes")) {
       this.quizzes.push({id:v[0],title:v[1],description:v[2],questionsJson:v[3],ownerUserId:v[4],sourceDocumentId:v[5],createdAt:v[6]}); return null;
     }
+    if (sql.includes("SELECT id FROM quizzes WHERE")) {
+      const row=this.quizzes.find(x=>x.id===v[0] && (x.ownerUserId===v[1] || x.ownerUserId===null));
+      return row ? {id:row.id} : null;
+    }
     if (sql.includes("FROM quizzes q")) {
       const row=this.quizzes.find(x=>x.id===v[0] && (x.ownerUserId===v[1] || x.ownerUserId===null));
       return row || null;
@@ -75,9 +79,15 @@ test("D1 learning repository creates identities and enforces quiz ownership", as
   assert.equal(await repository.getD1QuizForUser(db, "quiz-a", "user-b"), undefined);
   assert.deepEqual((await repository.listD1QuizzesForUser(db, "user-b")), []);
 
+  await assert.rejects(repository.createD1AttemptForUser(db, {
+    id:"attempt-forbidden", userId:"user-b", quizId:"quiz-a", score:1,
+    totalQuestions:1, percentage:100, passed:true, createdAt:"2026-12-28T00:02:00.000Z",
+  }), /access denied/);
+  assert.equal(db.attempts.length, 0, "a different user cannot submit an attempt on a private quiz");
+
   const attempt = await repository.createD1AttemptForUser(db, {
     id:"attempt-a", userId:"user-a", quizId:"quiz-a", score:1,
-    totalQuestions:1, percentage:100, passed:true, createdAt:"2026-12-28T00:02:00.000Z",
+    totalQuestions:1, percentage:100, passed:true, createdAt:"2026-12-28T00:03:00.000Z",
   });
   assert.equal(attempt.passed, true);
   assert.equal(db.attempts[0].passed, 1);
