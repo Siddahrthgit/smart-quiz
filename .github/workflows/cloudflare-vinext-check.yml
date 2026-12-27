@@ -20,6 +20,14 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  d1-schema-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Validate D1 migration SQL and ownership relationships
+        run: python3 infra/cloudflare/api-staging/scripts/validate-migration.py
+
   vinext-check:
     runs-on: ubuntu-latest
     timeout-minutes: 15
