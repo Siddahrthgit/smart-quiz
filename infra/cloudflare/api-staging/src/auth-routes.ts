@@ -63,12 +63,17 @@ async function rateLimit(request: Request, env: AuthRouteEnv, bucket: "login" | 
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip));
   let hex = "";
   for (const byte of new Uint8Array(digest)) hex += byte.toString(16).padStart(2, "0");
-  const stub = env.AUTH_RATE_LIMITER.get(env.AUTH_RATE_LIMITER.idFromName(hex));
-  const response = await stub.fetch(new Request("https://rate-limit.internal/consume", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ bucket }),
-  }));
+  let response: Response;
+  try {
+    const stub = env.AUTH_RATE_LIMITER.get(env.AUTH_RATE_LIMITER.idFromName(hex));
+    response = await stub.fetch(new Request("https://rate-limit.internal/consume", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ bucket }),
+    }));
+  } catch {
+    return json({ message: "Authentication service is temporarily unavailable." }, 503);
+  }
   if (response.status === 429) {
     return json(
       { message: "Too many authentication attempts. Please wait before trying again." },
@@ -109,11 +114,21 @@ export async function handleSignup(request: Request, env: AuthRouteEnv): Promise
     }, 400);
   }
 
-  const existing = await env.DB.prepare("SELECT id FROM users WHERE email=? COLLATE NOCASE LIMIT 1")
-    .bind(email).first<{ id: string }>();
+  let existing: { id: string } | null;
+  try {
+    existing = await env.DB.prepare("SELECT id FROM users WHERE email=? COLLATE NOCASE LIMIT 1")
+      .bind(email).first<{ id: string }>();
+  } catch {
+    return json({ message: "Authentication service is temporarily unavailable." }, 503);
+  }
   if (existing) return json({ message: "An account with this email already exists." }, 409);
 
-  const hash = await bcrypt.hash(password, 10);
+  let hash: string;
+  try {
+    hash = await bcrypt.hash(password, 10);
+  } catch {
+    return json({ message: "Authentication service is temporarily unavailable." }, 503);
+  }
   const user = { id: crypto.randomUUID(), name, email };
   const createdAt = new Date().toISOString();
   try {
@@ -125,11 +140,19 @@ export async function handleSignup(request: Request, env: AuthRouteEnv): Promise
       env.DB.prepare("INSERT INTO workspace_memberships (id,user_id,workspace_id,role,created_at) VALUES (?,?,?,?,?)")
         .bind(crypto.randomUUID(), user.id, user.id, "owner", createdAt),
     ]);
-  } catch {
+  } catch (error) {
     // A concurrent signup can win after the pre-check; never expose database details.
-    return json({ message: "An account with this email already exists." }, 409);
+    const detail = error instanceof Error ? error.message : "";
+    if (/unique constraint|constraint failed/i.test(detail)) {
+      return json({ message: "An account with this email already exists." }, 409);
+    }
+    return json({ message: "Authentication service is temporarily unavailable." }, 503);
   }
-  return json({ token: await signToken(user, env.JWT_SECRET), user: publicUser(user) }, 201);
+  try {
+    return json({ token: await signToken(user, env.JWT_SECRET), user: publicUser(user) }, 201);
+  } catch {
+    return json({ message: "Authentication service is temporarily unavailable." }, 503);
+  }
 }
 
 export async function handleLogin(request: Request, env: AuthRouteEnv): Promise<Response> {
@@ -143,12 +166,17 @@ export async function handleLogin(request: Request, env: AuthRouteEnv): Promise<
     return json({ message: "Provide a valid email and password." }, 400);
   }
 
-  const user = await env.DB.prepare(
-    "SELECT id,name,email,password FROM users WHERE email=? COLLATE NOCASE LIMIT 1",
-  ).bind(email).first<{ id: string; name: string; email: string; password: string }>();
-  if (!user || !(await bcrypt.compare(password, user.password))) {
-    return json({ message: "Invalid credentials" }, 401);
+  let user: { id: string; name: string; email: string; password: string } | null;
+  try {
+    user = await env.DB.prepare(
+      "SELECT id,name,email,password FROM users WHERE email=? COLLATE NOCASE LIMIT 1",
+    ).bind(email).first<{ id: string; name: string; email: string; password: string }>();
+    if (!user || !(await bcrypt.compare(password, user.password))) {
+      return json({ message: "Invalid credentials" }, 401);
+    }
+    const publicFields = publicUser(user);
+    return json({ token: await signToken(publicFields, env.JWT_SECRET), user: publicFields });
+  } catch {
+    return json({ message: "Authentication service is temporarily unavailable." }, 503);
   }
-  const publicFields = publicUser(user);
-  return json({ token: await signToken(publicFields, env.JWT_SECRET), user: publicFields });
 }
