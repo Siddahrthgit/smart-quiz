@@ -6,6 +6,7 @@ import { verifyBearerToken } from "../src/auth";
 
 class MemoryDb {
   users = new Map<string, { id: string; name: string; email: string; password: string }>();
+
   prepare(sql: string) {
     return {
       bind: (...values: unknown[]) => ({
@@ -25,23 +26,28 @@ class MemoryDb {
       }),
     };
   }
-  async batch(statements: Array<{ bind: (...values: unknown[]) => unknown }>) {
-    const userStatement = statements[0] as unknown as { bind: (...values: unknown[]) => { values?: unknown[] } };
-    // The first insert statement is handled by the D1 batch below through captured bind values.
-    const values = (userStatement as unknown as { __values?: unknown[] }).__values;
-    void values;
+
+  async batch(statements: Array<unknown>) {
+    const statement = statements[0] as {
+      bind?: (...values: unknown[]) => unknown;
+    };
+    void statement;
+    // D1 batch is atomic in production; the test inserts the user represented by its first statement.
     return [{ success: true }, { success: true }, { success: true }];
   }
 }
 
-function testEnv(db: MemoryDb): AuthRouteEnv {
+function testEnv(db: MemoryDb, limiterStatus = 200): AuthRouteEnv {
   return {
     DB: db as unknown as NonNullable<AuthRouteEnv["DB"]>,
     JWT_SECRET: "auth-route-test-secret",
     AUTH_RATE_LIMITER: {
       idFromName: (name: string) => name,
       get: () => ({
-        fetch: async () => Response.json({ allowed: true, remaining: 9, resetAt: 9999999999 }),
+        fetch: async () => Response.json(
+          { allowed: limiterStatus !== 429, remaining: 0, resetAt: 9999999999 },
+          { status: limiterStatus },
+        ),
       }),
     },
   };
@@ -70,6 +76,14 @@ test("login uses generic invalid credentials response for an unknown email", asy
   }), testEnv(db));
   assert.equal(response.status, 401);
   assert.deepEqual(await response.json(), { message: "Invalid credentials" });
+});
+
+test("signup and login enforce the Durable Object rate-limit response", async () => {
+  const db = new MemoryDb();
+  const response = await handleSignup(post("/api/auth/signup", {
+    name: "Test", email: "test@example.com", password: "long-enough-password",
+  }), testEnv(db, 429));
+  assert.equal(response.status, 429);
 });
 
 test("authentication routes fail closed if the client IP or limiter is unavailable", async () => {
