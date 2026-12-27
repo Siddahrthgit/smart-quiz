@@ -3,15 +3,7 @@ interface RateLimitRecord {
   resetAt: number;
 }
 
-interface DurableStorage {
-  get<T>(key: string): Promise<T | undefined>;
-  put<T>(key: string, value: T): Promise<void>;
-  transaction<T>(callback: (txn: DurableStorage) => Promise<T>): Promise<T>;
-}
-
-interface DurableObjectState {
-  storage: DurableStorage;
-}
+import { DurableObject } from "cloudflare:workers";
 
 interface RateLimitEnv {
   AUTH_RATE_LIMIT?: {
@@ -24,11 +16,7 @@ interface RateLimitEnv {
  * One Durable Object instance is selected per hashed client address.
  * Each endpoint has its own atomic fixed-window counter.
  */
-export class AuthRateLimiter {
-  constructor(
-    private readonly state: DurableObjectState,
-    private readonly env: RateLimitEnv,
-  ) {}
+export class AuthRateLimiter extends DurableObject<RateLimitEnv> {
 
   async fetch(request: Request): Promise<Response> {
     if (request.method !== "POST" || new URL(request.url).pathname !== "/consume") {
@@ -50,7 +38,7 @@ export class AuthRateLimiter {
     const now = Date.now();
     const key = `auth:${input.bucket}`;
 
-    const result = await this.state.storage.transaction(async (txn) => {
+    const result = await this.ctx.storage.transaction(async (txn) => {
       const current = await txn.get<RateLimitRecord>(key);
       const record = !current || current.resetAt <= now
         ? { count: 1, resetAt: now + windowSeconds * 1000 }
