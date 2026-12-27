@@ -1,4 +1,4 @@
-name: Cloudflare Next.js compatibility probe
+name: Cloudflare compatibility probes
 
 on:
   workflow_dispatch:
@@ -7,6 +7,7 @@ on:
       - cloudflare-full-stack-migration
     paths:
       - "apps/web/**"
+      - "infra/cloudflare/api-staging/**"
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/cloudflare-vinext-check.yml"
@@ -15,7 +16,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: cloudflare-vinext-check-${{ github.ref }}
+  group: cloudflare-compatibility-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -33,3 +34,14 @@ jobs:
       - name: Check Next.js app against vinext compatibility
         working-directory: apps/web
         run: npx --yes vinext check
+
+  staging-api-dry-run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Validate staging API Worker bundle without deploying
+        run: npx --yes wrangler@4 deploy --dry-run --config infra/cloudflare/api-staging/wrangler.jsonc
