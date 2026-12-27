@@ -1,0 +1,90 @@
+name: Cloudflare compatibility probes
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - cloudflare-full-stack-migration
+    paths:
+      - "apps/web/**"
+      - "infra/cloudflare/api-staging/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/cloudflare-vinext-check.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-compatibility-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  vinext-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install existing locked dependencies
+        run: npm ci
+      - name: Check Next.js app against vinext compatibility
+        working-directory: apps/web
+        run: npx --yes vinext check
+
+  staging-api-dry-run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Validate staging API Worker bundle without deploying
+        run: npx --yes wrangler@4 deploy --dry-run --config infra/cloudflare/api-staging/wrangler.jsonc
+
+  vinext-cloudflare-build-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install existing locked dependencies
+        run: npm ci
+      - name: Initialize an isolated Cloudflare Workers build configuration
+        working-directory: apps/web
+        run: npx --yes vinext init --platform=cloudflare --cdn-cache=none --data-cache=none --image-optimization=none
+      - name: Record generated configuration for review
+        run: |
+          set -eu
+          git status --short
+          git diff -- apps/web package.json package-lock.json > /tmp/vinext-init.diff
+          {
+            echo "Generated candidate files:"
+            find apps/web -maxdepth 3 -type f \( -name '*vinext*' -o -name 'wrangler*' -o -name 'worker-configuration.d.ts' \) -print
+            echo
+            echo "Git diff:"
+            cat /tmp/vinext-init.diff
+          } > /tmp/vinext-init-review.txt
+      - name: Build the frontend with vinext
+        run: npm run build:vinext --workspace @smart-quiz/web
+      - name: Upload generated configuration for inspection
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vinext-cloudflare-config-review
+          path: |
+            /tmp/vinext-init-review.txt
+            /tmp/vinext-init.diff
+            apps/web/package.json
+            apps/web/vinext.config.*
+            apps/web/wrangler.*
+            apps/web/worker-configuration.d.ts
+          if-no-files-found: warn
+          retention-days: 7
