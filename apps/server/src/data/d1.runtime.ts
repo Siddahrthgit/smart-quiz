@@ -156,6 +156,12 @@ export async function createD1AttemptForUser(db: D1Database, input: D1Attempt): 
   if (!input.id || !input.userId || !input.quizId || input.totalQuestions < 0) {
     throw new Error("Attempt identity and valid question count are required.");
   }
+  // Do not let a caller submit an attempt against another user's private quiz.
+  // Public sample quizzes (owner_user_id IS NULL) remain available.
+  const accessibleQuiz = await db.prepare(
+    "SELECT id FROM quizzes WHERE id=? AND (owner_user_id=? OR owner_user_id IS NULL) LIMIT 1",
+  ).bind(input.quizId, input.userId).first<{ id: string }>();
+  if (!accessibleQuiz) throw new Error("Quiz not found or access denied.");
   await db.prepare(
     "INSERT INTO attempts (id,user_id,quiz_id,score,total_questions,percentage,passed,created_at) VALUES (?,?,?,?,?,?,?,?)",
   ).bind(
