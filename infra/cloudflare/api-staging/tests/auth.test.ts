@@ -3,7 +3,7 @@ import { test } from "node:test";
 import worker from "../src/index";
 
 const SECRET = "worker-auth-test-secret";
-const NOW = 1_800_000_000;
+const NOW = Math.floor(Date.now() / 1000);
 
 function base64Url(value: string): string {
   return btoa(value).replace(/=/g, "").replace(/\\+/g, "-").replace(/\\//g, "_");
