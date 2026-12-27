@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "dia4ai-d1-local-validation",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-27",
+  "workers_dev": false,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "dia4ai-local-validation",
+      "database_id": "00000000-0000-0000-0000-000000000001",
+      "preview_database_id": "local-dia4ai-d1",
+      "migrations_dir": "migrations"
+    }
+  ]
+}
