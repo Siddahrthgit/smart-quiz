@@ -1,4 +1,6 @@
-import { getAuthenticatedUser, type AuthD1Database } from "./auth";
+import { getAuthenticatedUser } from "./auth";
+import { handleLogin, handleSignup, type AuthRouteEnv } from "./auth-routes";
+export { AuthRateLimiter } from "./rate-limiter";
 
 const JSON_HEADERS = {
   "content-type": "application/json; charset=utf-8",
@@ -29,6 +31,15 @@ export default {
         status: 200,
         headers: JSON_HEADERS,
       });
+    }
+
+    if (url.pathname === "/api/auth/signup" || url.pathname === "/api/auth/login") {
+      if (request.method !== "POST") {
+        return json({ message: "Method not allowed" }, 405);
+      }
+      return url.pathname.endsWith("/signup")
+        ? handleSignup(request, env)
+        : handleLogin(request, env);
     }
 
     if (url.pathname === "/api/auth/me") {
