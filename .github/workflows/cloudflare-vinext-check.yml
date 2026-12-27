@@ -82,6 +82,7 @@ jobs:
           path: |
             /tmp/vinext-init-review.txt
             /tmp/vinext-init.diff
+            package-lock.json
             apps/web/package.json
             apps/web/vite.config.ts
             apps/web/cloudflare.config.ts
