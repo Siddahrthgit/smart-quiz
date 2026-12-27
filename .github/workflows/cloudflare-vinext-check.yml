@@ -28,6 +28,25 @@ jobs:
       - name: Validate D1 migration SQL and ownership relationships
         run: python3 infra/cloudflare/api-staging/scripts/validate-migration.py
 
+  d1-local-runtime-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Apply schema to isolated local D1 runtime
+        run: |
+          npx --yes wrangler@4 d1 migrations apply dia4ai-local-validation --local --config infra/cloudflare/api-staging/wrangler.local-d1.jsonc --persist-to /tmp/dia4ai-d1-state
+      - name: Verify migrated table inventory in local D1
+        shell: bash
+        run: |
+          set -euo pipefail
+          result="$(npx --yes wrangler@4 d1 execute dia4ai-local-validation --local --config infra/cloudflare/api-staging/wrangler.local-d1.jsonc --persist-to /tmp/dia4ai-d1-state --command "SELECT CASE WHEN COUNT(*) = 20 THEN 'PASS' ELSE 'FAIL' END AS result FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name != 'd1_migrations';")"
+          echo "$result"
+          grep -q "PASS" <<< "$result"
+
   vinext-check:
     runs-on: ubuntu-latest
     timeout-minutes: 15
