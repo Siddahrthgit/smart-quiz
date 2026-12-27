@@ -78,6 +78,20 @@ Cloudflare's current documentation recommends evaluating **vinext** as the defau
 
 Do not add a deployment adapter blindly. The first implementation step should run the official migration/compatibility workflow on this branch and review its proposed changes. Keep ordinary `next dev` and the current Docker build working.
 
+### Frontend source review and probe
+
+- Confirmed `apps/web/package.json` declares Next.js `^16.4.0` and React/React DOM `^19.3.0`.
+- The app uses the App Router with multiple public and authenticated route groups, plus generated `robots.ts` and `sitemap.ts` routes.
+- `apps/web/proxy.ts` exports the Next.js 16 `proxy` function and rewrites the root path for the legacy `iia.duckdns.org` host. This behavior needs an explicit staging test.
+- `apps/web/app/layout.tsx` calls async `headers()` to inspect the request host, includes `next/script`, and emits JSON-LD and analytics/ad scripts. The request-header dependency makes the root layout request-sensitive; verify rendering and caching behavior on Workers.
+- `next.config.mjs` contains a rewrite to the separate Express API via `API_PROXY_TARGET`. That target is not a deployable Workers API by itself; the frontend staging configuration must use an explicit service binding or a separately hosted staging API.
+- Added `.github/workflows/cloudflare-vinext-check.yml` on this branch. It runs `npx --yes vinext check` after installing the existing locked dependencies. It does not run a deployment or modify Cloudflare resources.
+- The workflow file is committed, but a corresponding Actions run has not yet been verified. Treat the compatibility result as pending until GitHub reports the run and its output.
+
+### Staging API boundary
+
+The current Express entry point is not Workers-ready: it imports Node filesystem/path modules, starts an HTTP listener, creates local upload directories, and launches a polling worker. The staging API therefore needs a distinct Worker entry point, initially limited to a health/read-only endpoint. Do not point the frontend at the production hostname or attempt to run the Express process inside the frontend Worker.
+
 ## Immediate implementation order
 
 1. Capture baseline CI/build/test status on this branch.
