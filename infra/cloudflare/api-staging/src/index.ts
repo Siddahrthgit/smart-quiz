@@ -8,10 +8,7 @@ const JSON_HEADERS = {
   "x-content-type-options": "nosniff",
 };
 
-interface Env {
-  DB?: AuthD1Database;
-  JWT_SECRET?: string;
-}
+type Env = AuthRouteEnv;
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: JSON_HEADERS });
