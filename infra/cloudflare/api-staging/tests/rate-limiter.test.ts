@@ -18,7 +18,7 @@ class MemoryStorage {
 function limiter(limit = 10, windowSeconds = 900) {
   const storage = new MemoryStorage();
   const instance = new AuthRateLimiter(
-    { storage },
+    { storage } as never,
     { AUTH_RATE_LIMIT: { limit, windowSeconds } },
   );
   return { storage, instance };
