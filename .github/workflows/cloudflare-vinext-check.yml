@@ -45,3 +45,20 @@ jobs:
           node-version: "22"
       - name: Validate staging API Worker bundle without deploying
         run: npx --yes wrangler@4 deploy --dry-run --config infra/cloudflare/api-staging/wrangler.jsonc
+
+  vinext-cloudflare-build-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install existing locked dependencies
+        run: npm ci
+      - name: Initialize an isolated Cloudflare Workers build configuration
+        working-directory: apps/web
+        run: npx --yes vinext init --platform=cloudflare --cdn-cache=none --data-cache=none --image-optimization=none
+      - name: Build the frontend with vinext
+        run: npm run build:vinext --workspace @smart-quiz/web
