@@ -6,7 +6,7 @@ const SECRET = "worker-auth-test-secret";
 const NOW = Math.floor(Date.now() / 1000);
 
 function base64Url(value: string): string {
-  return btoa(value).replace(/=/g, "").replace(/\\+/g, "-").replace(/\\//g, "_");
+  return btoa(value).replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
 }
 
 async function makeToken(
@@ -30,15 +30,15 @@ async function makeToken(
   );
   const encodedSignature = btoa(String.fromCharCode(...new Uint8Array(signature)))
     .replace(/=/g, "")
-    .replace(/\\+/g, "-")
-    .replace(/\\//g, "_");
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_");
   return header + "." + body + "." + encodedSignature;
 }
 
 function database(row: Record<string, unknown> | null) {
   return {
     prepare(sql: string) {
-      assert.match(sql, /SELECT id,name,email FROM users WHERE id=\\? LIMIT 1/);
+      assert.ok(sql.includes("SELECT id,name,email FROM users WHERE id=? LIMIT 1"));
       return {
         bind(id: unknown) {
           assert.equal(id, "user-123");
