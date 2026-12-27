@@ -1,0 +1,35 @@
+name: Cloudflare Next.js compatibility probe
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - cloudflare-full-stack-migration
+    paths:
+      - "apps/web/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/cloudflare-vinext-check.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-vinext-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  vinext-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install existing locked dependencies
+        run: npm ci
+      - name: Check Next.js app against vinext compatibility
+        working-directory: apps/web
+        run: npx --yes vinext check
