@@ -1,9 +1,5 @@
-interface RateLimitRecord {
-  count: number;
-  resetAt: number;
-}
-
 import { DurableObject } from "cloudflare:workers";
+import { consumeRateLimit } from "./rate-limit-core";
 
 interface RateLimitEnv {
   AUTH_RATE_LIMIT?: {
@@ -36,20 +32,13 @@ export class AuthRateLimiter extends DurableObject<RateLimitEnv> {
     const limit = this.env.AUTH_RATE_LIMIT?.limit ?? 10;
     const windowSeconds = this.env.AUTH_RATE_LIMIT?.windowSeconds ?? 900;
     const now = Date.now();
-    const key = `auth:${input.bucket}`;
-
-    const result = await this.ctx.storage.transaction(async (txn) => {
-      const current = await txn.get<RateLimitRecord>(key);
-      const record = !current || current.resetAt <= now
-        ? { count: 1, resetAt: now + windowSeconds * 1000 }
-        : { count: current.count + 1, resetAt: current.resetAt };
-      await txn.put(key, record);
-      return {
-        allowed: record.count <= limit,
-        remaining: Math.max(0, limit - record.count),
-        resetAt: record.resetAt,
-      };
-    });
+    const result = await consumeRateLimit(
+      this.ctx.storage,
+      input.bucket,
+      limit,
+      windowSeconds,
+      now,
+    );
 
     const retryAfter = Math.max(1, Math.ceil((result.resetAt - now) / 1000));
     return Response.json(
