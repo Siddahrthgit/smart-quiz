@@ -67,7 +67,7 @@ jobs:
           git diff -- apps/web package.json package-lock.json > /tmp/vinext-init.diff
           {
             echo "Generated candidate files:"
-            find apps/web -maxdepth 3 -type f \\( -name '*vinext*' -o -name 'wrangler*' -o -name 'worker-configuration.d.ts' \\) -print
+            find apps/web -maxdepth 3 -type f \( -name '*vinext*' -o -name 'wrangler*' -o -name 'worker-configuration.d.ts' \) -print
             echo
             echo "Git diff:"
             cat /tmp/vinext-init.diff
