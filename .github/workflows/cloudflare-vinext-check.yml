@@ -83,6 +83,9 @@ jobs:
             /tmp/vinext-init-review.txt
             /tmp/vinext-init.diff
             apps/web/package.json
+            apps/web/vite.config.ts
+            apps/web/cloudflare.config.ts
+            apps/web/.gitignore
             apps/web/vinext.config.*
             apps/web/wrangler.*
             apps/web/worker-configuration.d.ts
