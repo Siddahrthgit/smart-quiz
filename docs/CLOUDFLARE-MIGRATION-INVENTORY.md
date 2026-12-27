@@ -90,7 +90,13 @@ Do not add a deployment adapter blindly. The first implementation step should ru
 
 ### Staging API boundary
 
-The current Express entry point is not Workers-ready: it imports Node filesystem/path modules, starts an HTTP listener, creates local upload directories, and launches a polling worker. The staging API therefore needs a distinct Worker entry point, initially limited to a health/read-only endpoint. Do not point the frontend at the production hostname or attempt to run the Express process inside the frontend Worker.
+The current Express entry point is not Workers-ready: it imports Node filesystem/path modules, starts an HTTP listener, creates local upload directories, and launches a polling worker. A separate minimal Worker now exists under `infra/cloudflare/api-staging/`:
+
+- Worker name: `dia4ai-api-staging`, with `workers_dev` enabled and no custom domain/route.
+- Implements only `GET` and `HEAD /api/health`; all other paths return 404.
+- Imports no Express, D1, R2, secrets, production data, or existing API route modules.
+- The compatibility workflow includes a Wrangler `--dry-run` bundle validation; this does not deploy the Worker.
+- Do not point the frontend at the production hostname or attempt to run the Express process inside the frontend Worker.
 
 ## Immediate implementation order
 
