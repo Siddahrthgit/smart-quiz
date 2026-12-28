@@ -1,5 +1,4 @@
-import { DurableObject } from "cloudflare:workers";
-import { consumeRateLimit } from "./rate-limit-core";
+import { consumeRateLimit, type RateLimitStorage } from "./rate-limit-core";
 
 interface RateLimitEnv {
   AUTH_RATE_LIMIT?: {
@@ -12,7 +11,22 @@ interface RateLimitEnv {
  * One Durable Object instance is selected per hashed client address.
  * Each endpoint has its own atomic fixed-window counter.
  */
-export class AuthRateLimiter extends DurableObject<RateLimitEnv> {
+interface DurableObjectState {
+  storage: RateLimitStorage;
+}
+
+/**
+ * Cloudflare Durable Object legacy constructor API. Keeping this class free of
+ * the cloudflare:workers runtime import also lets Node run the pure route tests.
+ */
+export class AuthRateLimiter {
+  private readonly storage: RateLimitStorage;
+  private readonly env: RateLimitEnv;
+
+  constructor(state: DurableObjectState, env: RateLimitEnv) {
+    this.storage = state.storage;
+    this.env = env;
+  }
 
   async fetch(request: Request): Promise<Response> {
     if (request.method !== "POST" || new URL(request.url).pathname !== "/consume") {
@@ -33,7 +47,7 @@ export class AuthRateLimiter extends DurableObject<RateLimitEnv> {
     const windowSeconds = this.env.AUTH_RATE_LIMIT?.windowSeconds ?? 900;
     const now = Date.now();
     const result = await consumeRateLimit(
-      this.ctx.storage,
+      this.storage,
       input.bucket,
       limit,
       windowSeconds,
