@@ -70,6 +70,9 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: "22"
+          cache: npm
+      - name: Install locked workspace dependencies
+        run: npm ci
       - name: Validate staging API Worker bundle without deploying
         run: npx --yes wrangler@4 deploy --dry-run --config infra/cloudflare/api-staging/wrangler.jsonc
 
