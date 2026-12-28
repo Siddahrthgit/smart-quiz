@@ -58,7 +58,16 @@ jobs:
         run: npx wrangler@4 d1 migrations apply dia4ai-staging --remote --config "$WRANGLER_CONFIG"
 
       - name: Deploy staging Worker
-        run: npx wrangler@4 deploy --config "$WRANGLER_CONFIG"
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx wrangler@4 deploy --config "$WRANGLER_CONFIG" 2>&1 | tee deploy.log
+          WORKER_URL="$(grep -Eo 'https://[^[:space:]]+\.workers\.dev' deploy.log | tail -n 1 | sed 's/[),]$//')"
+          if [ -z "$WORKER_URL" ]; then
+            echo "::error::Could not read the workers.dev URL from Wrangler output."
+            exit 1
+          fi
+          echo "WORKER_URL=$WORKER_URL" >> "$GITHUB_ENV"
 
       - name: Set staging JWT secret
         shell: bash
@@ -70,6 +79,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          URL="https://dia4ai-api-staging.${CLOUDFLARE_ACCOUNT_SUBDOMAIN:-workers.dev}/api/health"
-          echo "Worker deployed. Check its workers.dev URL in the Cloudflare dashboard if this default hostname is not active."
-          echo "Configured health path: /api/health"
+          for attempt in {1..10}; do
+            if curl --fail --silent --show-error "$WORKER_URL/api/health"; then
+              echo
+              echo "Staging health check passed: $WORKER_URL/api/health"
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "::error::Staging health check did not pass."
+          exit 1
