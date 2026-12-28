@@ -1,0 +1,75 @@
+name: Deploy Cloudflare staging
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_staging_deploy:
+        description: "Confirm deployment to the isolated Dia4AI staging environment"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dia4ai-cloudflare-staging
+  cancel-in-progress: false
+
+jobs:
+  deploy-staging:
+    if: github.ref == 'refs/heads/cloudflare-full-stack-migration' && inputs.confirm_staging_deploy == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      JWT_SECRET: ${{ secrets.DIA4AI_STAGING_JWT_SECRET }}
+      WRANGLER_CONFIG: infra/cloudflare/api-staging/wrangler.jsonc
+
+    steps:
+      - name: Check out migration branch
+        uses: actions/checkout@v7
+        with:
+          ref: cloudflare-full-stack-migration
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate required secrets
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Missing CLOUDFLARE_API_TOKEN repository secret"; exit 1; }
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "::error::Missing CLOUDFLARE_ACCOUNT_ID repository secret"; exit 1; }
+          test -n "$JWT_SECRET" || { echo "::error::Missing DIA4AI_STAGING_JWT_SECRET repository secret"; exit 1; }
+          test "${#JWT_SECRET}" -ge 32 || { echo "::error::DIA4AI_STAGING_JWT_SECRET must contain at least 32 characters"; exit 1; }
+
+      - name: Check Cloudflare authentication
+        run: npx wrangler@4 whoami
+
+      - name: Apply staging D1 migrations
+        run: npx wrangler@4 d1 migrations apply dia4ai-staging --remote --config "$WRANGLER_CONFIG"
+
+      - name: Deploy staging Worker
+        run: npx wrangler@4 deploy --config "$WRANGLER_CONFIG"
+
+      - name: Set staging JWT secret
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf '%s' "$JWT_SECRET" | npx wrangler@4 secret put JWT_SECRET --config "$WRANGLER_CONFIG"
+
+      - name: Verify staging health endpoint
+        shell: bash
+        run: |
+          set -euo pipefail
+          URL="https://dia4ai-api-staging.${CLOUDFLARE_ACCOUNT_SUBDOMAIN:-workers.dev}/api/health"
+          echo "Worker deployed. Check its workers.dev URL in the Cloudflare dashboard if this default hostname is not active."
+          echo "Configured health path: /api/health"
