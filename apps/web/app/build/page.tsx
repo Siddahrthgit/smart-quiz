@@ -60,7 +60,7 @@ export default function BuildWithDiaPage() {
     'index.html': '<!doctype html>\n<html lang="en">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width,initial-scale=1">\n  <title>My Dia4AI Project</title>\n  <link rel="stylesheet" href="style.css">\n</head>\n<body>\n  <main class="hero">\n    <p class="eyebrow">BUILT WITH DIA4AI</p>\n    <h1>Your idea starts here.</h1>\n    <p>Edit this starter page to begin building.</p>\n    <button id="test-button">Test interaction</button>\n    <p id="message"></p>\n  </main>\n  </body>\n</html>',
     'style.css': '*{box-sizing:border-box}\nbody{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#17233b}\n.hero{max-width:760px;margin:12vh auto;padding:40px}\n.eyebrow{color:#376ed0;font-size:12px;letter-spacing:2px;font-weight:bold}\nh1{font-size:clamp(32px,6vw,56px);margin:12px 0}\np{line-height:1.6;color:#52627b}\nbutton{background:#315fd0;color:white;border:0;border-radius:8px;padding:12px 17px;cursor:pointer}',
     'script.js': "document.getElementById('test-button')?.addEventListener('click', () => {\n  const message = document.getElementById('message');\n  if (message) message.textContent = 'Your JavaScript is running!';\n});",
-    'README.md': '# My Dia4AI Project\\n\\nDescribe the purpose, setup steps and next tasks for this project here.'
+    'README.md': '# My Dia4AI Project\n\nDescribe the purpose, setup steps and next tasks for this project here.'
   };
 
   async function loadProjectFiles(projectId: string) {
@@ -75,7 +75,7 @@ export default function BuildWithDiaPage() {
       for (const record of records) {
         if (typeof record?.title === 'string' && record.title.startsWith('Source file: ') && typeof record.content === 'string') {
           const fileName = record.title.slice('Source file: '.length);
-          if (/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}\\.(html|css|js|json|md|txt)$/.test(fileName)) { contents[fileName] = record.content; ids[fileName] = record.id; }
+          if (!Object.prototype.hasOwnProperty.call(ids, fileName) && /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}\.(html|css|js|json|md|txt)$/.test(fileName)) { contents[fileName] = record.content; ids[fileName] = record.id; }
         }
       }
       setEditorRecords(ids);
@@ -91,7 +91,7 @@ export default function BuildWithDiaPage() {
 
   function addProjectFile() {
     const fileName = newFileName.trim();
-    if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}\\.(html|css|js|json|md|txt)$/.test(fileName)) {
+    if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}\.(html|css|js|json|md|txt)$/.test(fileName)) {
       setEditorNotice('Use a simple filename ending in .html, .css, .js, .json, .md or .txt. Folders are not supported yet.');
       return;
     }
