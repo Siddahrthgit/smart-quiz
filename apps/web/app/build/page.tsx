@@ -216,16 +216,62 @@ export default function BuildWithDiaPage() {
   }
 
   function runProjectPreview() {
-    const html = editorFile === 'index.html' ? editorContent : (editorFiles['index.html'] || starterFiles['index.html']);
-    const css = editorFile === 'style.css' ? editorContent : (editorFiles['style.css'] || starterFiles['style.css']);
-    const js = editorFile === 'script.js' ? editorContent : (editorFiles['script.js'] || starterFiles['script.js']);
-    const previewPolicy = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">`;
-    const previewScript = '<script>(() => { const report = (error) => parent.postMessage({ channel: "dia4ai-preview", type: "error", message: String(error?.message || error).slice(0, 500) }, "*"); window.addEventListener("error", (event) => report(event.error || event.message)); window.addEventListener("unhandledrejection", (event) => report(event.reason)); try { new Function(' + JSON.stringify(js).replace(/<\/script/gi, '<\\/script') + ')(); } catch (error) { report(error); } })();</script>';
-    const preview = html.replace('</head>', `${previewPolicy}<style>${css}</style></head>`).replace('</body>', `${previewScript}</body>`);
+    const files = { ...editorFiles, [editorFile]: editorContent };
+    const rootHtml = files['index.html'] || starterFiles['index.html'];
+    const pathFor = (fromFile: string, requested: string) => {
+      const raw = requested.trim();
+      if (!raw || raw.startsWith('#') || raw.startsWith('//') || /^[a-z][a-z0-9+.-]*:/i.test(raw)) return null;
+      let decoded = raw;
+      try { decoded = decodeURIComponent(raw); } catch { return null; }
+      const clean = decoded.split(/[?#]/, 1)[0].replace(/\\/g, '/');
+      if (!clean || clean.startsWith('/')) return null;
+      const parts = fromFile.split('/').slice(0, -1);
+      for (const part of clean.split('/')) {
+        if (!part || part === '.') continue;
+        if (part === '..') { if (!parts.length) return null; parts.pop(); }
+        else parts.push(part);
+      }
+      return parts.join('/');
+    };
+    const cssSeen = new Set<string>();
+    const inlineCss = (css: string, fromFile: string, depth = 0): string => {
+      if (depth > 8) return '';
+      return css.replace(/@import\s+(?:url\(\s*)?(['"])([^'"]+)\1\s*\)?\s*([^;]*);/gi, (whole, _quote, requested) => {
+        const path = pathFor(fromFile, requested);
+        if (!path || cssSeen.has(path) || typeof files[path] !== 'string') return '';
+        cssSeen.add(path);
+        return inlineCss(files[path], path, depth + 1);
+      });
+    };
+    let html = rootHtml.replace(/<base\b[^>]*>/gi, '');
+    html = html.replace(/<link\b([^>]*?)href\s*=\s*(['"])(.*?)\2([^>]*)>/gi, (whole, before, quote, href, after) => {
+      const rel = before + ' ' + after;
+      if (!/\bstylesheet\b/i.test(rel)) return whole;
+      const path = pathFor('index.html', href);
+      if (!path || typeof files[path] !== 'string' || !path.endsWith('.css')) return '';
+      cssSeen.add(path);
+      return '<style data-dia-source="' + path.replace(/["&<>]/g, '') + '">' + inlineCss(files[path], path) + '</style>';
+    });
+    html = html.replace(/<script\b([^>]*?)src\s*=\s*(['"])(.*?)\2([^>]*)>\s*<\/script\s*>/gi, (whole, before, quote, requested, after) => {
+      const path = pathFor('index.html', requested);
+      if (!path || typeof files[path] !== 'string' || !path.endsWith('.js')) return '';
+      const safeCode = files[path].replace(/<\/script/gi, '<\\/script');
+      return '<script data-dia-source="' + path.replace(/["&<>]/g, '') + '">' + safeCode + '</script>';
+    });
+    const previewPolicy = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\' \'unsafe-eval\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">';
+    const rootCss = files['style.css'] || starterFiles['style.css'];
+    const rootJs = files['script.js'] || starterFiles['script.js'];
+    const injectedCss = '<style data-dia-root-style>' + rootCss.replace(/<\/style/gi, '<\\/style') + '</style>';
+    const safeRootJs = rootJs.replace(/<\/script/gi, '<\\/script');
+    const previewScript = '<script>(() => { const report = (error) => parent.postMessage({ channel: "dia4ai-preview", type: "error", message: String(error?.message || error).slice(0, 500) }, "*"); window.addEventListener("error", (event) => report(event.error || event.message)); window.addEventListener("unhandledrejection", (event) => report(event.reason)); try { ' + safeRootJs + '\n } catch (error) { report(error); } })();</script>';
+    if (/<\/head\s*>/i.test(html)) html = html.replace(/<\/head\s*>/i, previewPolicy + injectedCss + '</head>');
+    else html = previewPolicy + injectedCss + html;
+    if (/<\/body\s*>/i.test(html)) html = html.replace(/<\/body\s*>/i, previewScript + '</body>');
+    else html += previewScript;
     const frame = document.getElementById('dia-project-preview') as HTMLIFrameElement | null;
     if (frame) {
-      setPreviewStatus('Preview running. Waiting for errors…');
-      frame.srcdoc = preview;
+      setPreviewStatus('Preview running with local project assets. External network requests remain blocked.');
+      frame.srcdoc = html;
     }
   }
 
