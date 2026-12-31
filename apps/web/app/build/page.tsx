@@ -20,7 +20,8 @@ export default function BuildWithDiaPage() {
   const [saveNotice, setSaveNotice] = useState('');
   const [editorOpen, setEditorOpen] = useState(false);
   const [editorProjectId, setEditorProjectId] = useState('');
-  const [editorFile, setEditorFile] = useState<'index.html' | 'style.css' | 'script.js'>('index.html');
+  const [editorFile, setEditorFile] = useState('index.html');
+  const [newFileName, setNewFileName] = useState('');
   const [editorContent, setEditorContent] = useState('');
   const [editorRecords, setEditorRecords] = useState<Record<string, string>>({});
   const [editorFiles, setEditorFiles] = useState<Record<string, string>>({});
@@ -55,10 +56,11 @@ export default function BuildWithDiaPage() {
     }
   }, []);
 
-  const starterFiles: Record<'index.html' | 'style.css' | 'script.js', string> = {
+  const starterFiles: Record<string, string> = {
     'index.html': '<!doctype html>\n<html lang="en">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width,initial-scale=1">\n  <title>My Dia4AI Project</title>\n  <link rel="stylesheet" href="style.css">\n</head>\n<body>\n  <main class="hero">\n    <p class="eyebrow">BUILT WITH DIA4AI</p>\n    <h1>Your idea starts here.</h1>\n    <p>Edit this starter page to begin building.</p>\n    <button id="test-button">Test interaction</button>\n    <p id="message"></p>\n  </main>\n  </body>\n</html>',
     'style.css': '*{box-sizing:border-box}\nbody{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#17233b}\n.hero{max-width:760px;margin:12vh auto;padding:40px}\n.eyebrow{color:#376ed0;font-size:12px;letter-spacing:2px;font-weight:bold}\nh1{font-size:clamp(32px,6vw,56px);margin:12px 0}\np{line-height:1.6;color:#52627b}\nbutton{background:#315fd0;color:white;border:0;border-radius:8px;padding:12px 17px;cursor:pointer}',
-    'script.js': "document.getElementById('test-button')?.addEventListener('click', () => {\n  const message = document.getElementById('message');\n  if (message) message.textContent = 'Your JavaScript is running!';\n});"
+    'script.js': "document.getElementById('test-button')?.addEventListener('click', () => {\n  const message = document.getElementById('message');\n  if (message) message.textContent = 'Your JavaScript is running!';\n});",
+    'README.md': '# My Dia4AI Project\\n\\nDescribe the purpose, setup steps and next tasks for this project here.'
   };
 
   async function loadProjectFiles(projectId: string) {
@@ -73,12 +75,12 @@ export default function BuildWithDiaPage() {
       for (const record of records) {
         if (typeof record?.title === 'string' && record.title.startsWith('Source file: ') && typeof record.content === 'string') {
           const fileName = record.title.slice('Source file: '.length);
-          if (fileName === 'index.html' || fileName === 'style.css' || fileName === 'script.js') { contents[fileName] = record.content; ids[fileName] = record.id; }
+          if (/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}\\.(html|css|js|json|md|txt)$/.test(fileName)) { contents[fileName] = record.content; ids[fileName] = record.id; }
         }
       }
       setEditorRecords(ids);
       setEditorFiles(contents);
-      setEditorContent(contents[editorFile]);
+      setEditorContent(contents[editorFile] ?? contents['index.html']);
       setEditorProjectId(projectId);
       setEditorOpen(true);
       setEditorNotice('Project files loaded from your saved project.');
@@ -87,8 +89,26 @@ export default function BuildWithDiaPage() {
     }
   }
 
+  function addProjectFile() {
+    const fileName = newFileName.trim();
+    if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}\\.(html|css|js|json|md|txt)$/.test(fileName)) {
+      setEditorNotice('Use a simple filename ending in .html, .css, .js, .json, .md or .txt. Folders are not supported yet.');
+      return;
+    }
+    if (Object.prototype.hasOwnProperty.call(editorFiles, fileName)) {
+      setEditorNotice('A file with that name already exists.');
+      return;
+    }
+    setEditorFiles((items) => ({ ...items, [fileName]: '' }));
+    setEditorFile(fileName);
+    setEditorContent('');
+    setNewFileName('');
+    setEditorNotice('New file created in this workspace. Choose Save file to store it in your project.');
+  }
+
   async function saveEditorFile() {
     if (!editorProjectId || editorSaving) return;
+    if (editorContent.length > 18000) { setEditorNotice('Keep each project file under 18,000 characters.'); return; }
     const token = window.sessionStorage.getItem('iia_token') || '';
     if (!token) { setEditorNotice('Sign in before saving project files.'); return; }
     setEditorSaving(true); setEditorNotice('');
@@ -121,6 +141,7 @@ export default function BuildWithDiaPage() {
 
   async function generateCodeDraft() {
     if (!editorProjectId || !developerInstruction.trim() || developerBusy) return;
+    if (!['index.html', 'style.css', 'script.js'].includes(editorFile)) { setEditorNotice('Dia Developer currently drafts HTML, CSS and JavaScript files only.'); return; }
     const token = window.sessionStorage.getItem('iia_token') || '';
     if (!token) { setEditorNotice('Sign in before asking Dia Developer to change code.'); return; }
     setDeveloperBusy(true);
@@ -266,11 +287,12 @@ export default function BuildWithDiaPage() {
       {editorOpen ? <section className="plan-result" aria-label="Project code workspace">
         <div className="eyebrow">PROJECT CODE WORKSPACE</div><h2>Build your first version</h2>
         <p className="plan-no-match">Files are saved as private project records in your Dia4AI account. The editor supports HTML, CSS and browser-side JavaScript. Preview code runs in an isolated sandboxed browser frame; server-side code is not executed.</p>
-        <div className="plan-actions"><button type="button" onClick={() => { setEditorFile('index.html'); setEditorContent(editorFiles['index.html'] || starterFiles['index.html']); }}>index.html</button><button type="button" onClick={() => { setEditorFile('style.css'); setEditorContent(editorFiles['style.css'] || starterFiles['style.css']); }}>style.css</button><button type="button" onClick={() => { setEditorFile('script.js'); setEditorContent(editorFiles['script.js'] || starterFiles['script.js']); }}>script.js</button><button type="button" onClick={saveEditorFile} disabled={editorSaving}>{editorSaving ? 'Saving…' : 'Save file'}</button><button type="button" onClick={runProjectPreview}>Run preview</button></div>
+        <div className="plan-actions" style={{ flexWrap: 'wrap' }}>{Object.keys(editorFiles).sort().map((fileName) => <button key={fileName} type="button" aria-pressed={editorFile === fileName} onClick={() => { setEditorFiles((items) => ({ ...items, [editorFile]: editorContent })); setEditorFile(fileName); setEditorContent(editorFiles[fileName] ?? ''); }}>{fileName}</button>)}<button type="button" onClick={saveEditorFile} disabled={editorSaving}>{editorSaving ? 'Saving…' : 'Save file'}</button><button type="button" onClick={runProjectPreview}>Run preview</button></div>
+        <div className="plan-actions" style={{ flexWrap: 'wrap' }}><input aria-label="New project filename" value={newFileName} onChange={(event) => setNewFileName(event.target.value)} maxLength={70} placeholder="example.md" style={{ minWidth: 180, padding: 10, border: '1px solid #cbd9ca', borderRadius: 8, background: '#fbfcf9', color: '#203326', font: 'inherit' }} /><button type="button" onClick={addProjectFile} disabled={!newFileName.trim()}>Add file</button></div>
         <p className="plan-no-match">Editing: {editorFile}</p>
         <label htmlFor="dia-developer-instruction">Ask Dia Developer to change this file</label>
         <textarea id="dia-developer-instruction" value={developerInstruction} onChange={(event) => setDeveloperInstruction(event.target.value)} maxLength={2000} rows={2} placeholder="Example: Make the hero section responsive and add a clear call-to-action." style={{ width: '100%', padding: 12, border: '1px solid #cbd9ca', borderRadius: 10, background: '#fbfcf9', color: '#203326', font: 'inherit' }} />
-        <div className="plan-actions"><button type="button" onClick={generateCodeDraft} disabled={!developerInstruction.trim() || developerBusy}>{developerBusy ? 'Dia is writing…' : 'Generate code draft'}</button></div>
+        <div className="plan-actions"><button type="button" onClick={generateCodeDraft} disabled={!developerInstruction.trim() || developerBusy || !['index.html', 'style.css', 'script.js'].includes(editorFile)}>{developerBusy ? 'Dia is writing…' : 'Generate code draft'}</button></div>
         <p className="plan-no-match">Dia prepares a draft only. Review the code before saving; generation does not run or deploy it.</p>
         <textarea aria-label={`Edit ${editorFile}`} value={editorContent} onChange={(event) => setEditorContent(event.target.value)} maxLength={18000} rows={18} spellCheck={false} style={{ width: '100%', padding: 14, border: '1px solid #cbd9ca', borderRadius: 10, background: '#101a14', color: '#e5f1e6', fontFamily: 'ui-monospace, SFMono-Regular, Consolas, monospace', fontSize: 12, lineHeight: 1.6 }} />
         {editorNotice ? <p className="plan-no-match" role="status">{editorNotice}</p> : null}
