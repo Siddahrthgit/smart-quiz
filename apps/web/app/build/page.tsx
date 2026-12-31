@@ -24,6 +24,8 @@ export default function BuildWithDiaPage() {
   const [newFileName, setNewFileName] = useState('');
   const [editorContent, setEditorContent] = useState('');
   const [editorRecords, setEditorRecords] = useState<Record<string, string>>({});
+  const [editorHistory, setEditorHistory] = useState<Record<string, Array<{ id: string; content: string; createdAt: string }>>>({});
+  const [showFileHistory, setShowFileHistory] = useState(false);
   const [editorFiles, setEditorFiles] = useState<Record<string, string>>({});
   const [editorSaving, setEditorSaving] = useState(false);
   const [editorNotice, setEditorNotice] = useState('');
@@ -72,12 +74,18 @@ export default function BuildWithDiaPage() {
       if (!response.ok || !Array.isArray(records)) throw new Error(records.message || 'Could not load project files.');
       const contents: Record<string, string> = { ...starterFiles };
       const ids: Record<string, string> = {};
+      const history: Record<string, Array<{ id: string; content: string; createdAt: string }>> = {};
       for (const record of records) {
-        if (typeof record?.title === 'string' && record.title.startsWith('Source file: ') && typeof record.content === 'string') {
+        if (record?.kind === 'instruction' && typeof record?.title === 'string' && record.title.startsWith('Source file: ') && typeof record.content === 'string') {
           const fileName = record.title.slice('Source file: '.length);
-          if (!Object.prototype.hasOwnProperty.call(ids, fileName) && /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}\.(html|css|js|json|md|txt)$/.test(fileName)) { contents[fileName] = record.content; ids[fileName] = record.id; }
+          if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}\.(html|css|js|json|md|txt)$/.test(fileName)) continue;
+          if (!history[fileName]) history[fileName] = [];
+          history[fileName].push({ id: record.id, content: record.content, createdAt: typeof record.createdAt === 'string' ? record.createdAt : '' });
+          if (!Object.prototype.hasOwnProperty.call(ids, fileName)) { contents[fileName] = record.content; ids[fileName] = record.id; }
         }
       }
+      setEditorHistory(history);
+      setShowFileHistory(false);
       setEditorRecords(ids);
       setEditorFiles(contents);
       setEditorContent(contents[editorFile] ?? contents['index.html']);
@@ -108,29 +116,34 @@ export default function BuildWithDiaPage() {
 
   async function saveEditorFile() {
     if (!editorProjectId || editorSaving) return;
+    if (!editorContent.trim()) { setEditorNotice('Add some content before saving a version. Empty files are not supported yet.'); return; }
     if (editorContent.length > 18000) { setEditorNotice('Keep each project file under 18,000 characters.'); return; }
     const token = window.sessionStorage.getItem('iia_token') || '';
     if (!token) { setEditorNotice('Sign in before saving project files.'); return; }
     setEditorSaving(true); setEditorNotice('');
     try {
-      const existingId = editorRecords[editorFile];
-      const response = await fetch(existingId
-        ? `/api/projects/${encodeURIComponent(editorProjectId)}/context/${encodeURIComponent(existingId)}`
-        : `/api/projects/${encodeURIComponent(editorProjectId)}/context`, {
-        method: existingId ? 'PATCH' : 'POST',
+      const response = await fetch(`/api/projects/${encodeURIComponent(editorProjectId)}/context`, {
+        method: 'POST',
         headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
-        body: JSON.stringify(existingId
-          ? { content: editorContent, title: `Source file: ${editorFile}`, kind: 'instruction' }
-          : { title: `Source file: ${editorFile}`, content: editorContent, kind: 'instruction' }),
+        body: JSON.stringify({ title: `Source file: ${editorFile}`, content: editorContent, kind: 'instruction' }),
       });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok || (typeof data.id !== 'string' && !existingId)) throw new Error(data.message || 'Could not save this file.');
-      if (!existingId && typeof data.id === 'string') setEditorRecords((items) => ({ ...items, [editorFile]: data.id }));
+      if (!response.ok || typeof data.id !== 'string') throw new Error(data.message || 'Could not save this file version.');
+      const version = { id: data.id, content: editorContent, createdAt: typeof data.createdAt === 'string' ? data.createdAt : new Date().toISOString() };
+      setEditorRecords((items) => ({ ...items, [editorFile]: data.id }));
+      setEditorHistory((items) => ({ ...items, [editorFile]: [version, ...(items[editorFile] || [])] }));
       setEditorFiles((items) => ({ ...items, [editorFile]: editorContent }));
-      setEditorNotice(`${editorFile} saved to your project.`);
+      setEditorNotice(`${editorFile} saved as a new version. Previous versions are preserved.`);
     } catch (failure) {
-      setEditorNotice(failure instanceof Error ? failure.message : 'Could not save this file.');
+      setEditorNotice(failure instanceof Error ? failure.message : 'Could not save this file version.');
     } finally { setEditorSaving(false); }
+  }
+
+  function restoreFileVersion(version: { id: string; content: string; createdAt: string }) {
+    setEditorContent(version.content);
+    setEditorFiles((items) => ({ ...items, [editorFile]: version.content }));
+    setShowFileHistory(false);
+    setEditorNotice('Older version loaded into the editor. Choose Save file to preserve it as a new version; history will not be overwritten.');
   }
 
   function openProjectEditor() {
@@ -287,7 +300,8 @@ export default function BuildWithDiaPage() {
       {editorOpen ? <section className="plan-result" aria-label="Project code workspace">
         <div className="eyebrow">PROJECT CODE WORKSPACE</div><h2>Build your first version</h2>
         <p className="plan-no-match">Files are saved as private project records in your Dia4AI account. The editor supports HTML, CSS and browser-side JavaScript. Preview code runs in an isolated sandboxed browser frame; server-side code is not executed.</p>
-        <div className="plan-actions" style={{ flexWrap: 'wrap' }}>{Object.keys(editorFiles).sort().map((fileName) => <button key={fileName} type="button" aria-pressed={editorFile === fileName} onClick={() => { setEditorFiles((items) => ({ ...items, [editorFile]: editorContent })); setEditorFile(fileName); setEditorContent(editorFiles[fileName] ?? ''); }}>{fileName}</button>)}<button type="button" onClick={saveEditorFile} disabled={editorSaving}>{editorSaving ? 'Saving…' : 'Save file'}</button><button type="button" onClick={runProjectPreview}>Run preview</button></div>
+        <div className="plan-actions" style={{ flexWrap: 'wrap' }}>{Object.keys(editorFiles).sort().map((fileName) => <button key={fileName} type="button" aria-pressed={editorFile === fileName} onClick={() => { setEditorFiles((items) => ({ ...items, [editorFile]: editorContent })); setEditorFile(fileName); setEditorContent(editorFiles[fileName] ?? ''); }}>{fileName}</button>)}<button type="button" onClick={saveEditorFile} disabled={editorSaving}>{editorSaving ? 'Saving…' : 'Save new version'}</button><button type="button" onClick={() => setShowFileHistory((open) => !open)}>{showFileHistory ? 'Hide history' : 'Version history'}</button><button type="button" onClick={runProjectPreview}>Run preview</button></div>
+        {showFileHistory ? <div className="plan-result" style={{ marginTop: 12 }}><h3>{editorFile} · Version history</h3>{(editorHistory[editorFile] || []).length ? (editorHistory[editorFile] || []).map((version, index) => <div key={version.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, padding: '10px 0', borderBottom: '1px solid #ffffff18' }}><span><b>{index === 0 ? 'Latest saved version' : `Version ${(editorHistory[editorFile] || []).length - index}`}</b><small style={{ display: 'block', color: '#aaa093' }}>{version.createdAt ? new Date(version.createdAt).toLocaleString() : 'Saved version'}</small></span><button type="button" onClick={() => restoreFileVersion(version)}>Load this version</button></div>) : <p className="plan-no-match">No saved versions for this file yet. Save the file to create its first version.</p>}<p className="plan-no-match">Loading a version does not overwrite history. Save it to create a new version.</p></div> : null}
         <div className="plan-actions" style={{ flexWrap: 'wrap' }}><input aria-label="New project filename" value={newFileName} onChange={(event) => setNewFileName(event.target.value)} maxLength={70} placeholder="example.md" style={{ minWidth: 180, padding: 10, border: '1px solid #cbd9ca', borderRadius: 8, background: '#fbfcf9', color: '#203326', font: 'inherit' }} /><button type="button" onClick={addProjectFile} disabled={!newFileName.trim()}>Add file</button></div>
         <p className="plan-no-match">Editing: {editorFile}</p>
         <label htmlFor="dia-developer-instruction">Ask Dia Developer to change this file</label>
