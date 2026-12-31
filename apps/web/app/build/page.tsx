@@ -47,7 +47,7 @@ export default function BuildWithDiaPage() {
         : field === 'Business' ? 'business'
         : field === 'Research & writing' ? 'research'
         : field === 'Creative work' ? 'creative' : 'general';
-      const projectName = goal.trim().split(/[\\n.!?]/)[0].slice(0, 110) || 'New Dia4AI project';
+      const projectName = goal.trim().split(/[\n.!?]/)[0].slice(0, 110) || 'New Dia4AI project';
       const projectResponse = await fetch('/api/projects', {
         method: 'POST',
         headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
@@ -64,7 +64,7 @@ export default function BuildWithDiaPage() {
         body: JSON.stringify({
           kind: 'requirement',
           title: 'Project brief and Dia planning draft',
-          content: `PROJECT BRIEF\\n${goal.trim()}\\n\\nFIELD\\n${field}\\n\\nADDITIONAL DETAILS\\n${details.trim() || 'None supplied'}\\n\\nDIA FIRST-DRAFT PLAN\\n${reply}`,
+          content: `PROJECT BRIEF\n${goal.trim()}\n\nFIELD\n${field}\n\nADDITIONAL DETAILS\n${details.trim() || 'None supplied'}\n\nDIA FIRST-DRAFT PLAN\n${reply}`,
         }),
       });
       if (!contextResponse.ok) {
