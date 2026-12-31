@@ -234,6 +234,7 @@ export default function BuildWithDiaPage() {
       return parts.join('/');
     };
     const cssSeen = new Set<string>();
+    let rootCssLinked = false;
     const inlineCss = (css: string, fromFile: string, depth = 0): string => {
       if (depth > 8) return '';
       return css.replace(/@import\s+(?:url\(\s*)?(['"])([^'"]+)\1\s*\)?\s*([^;]*);/gi, (whole, _quote, requested) => {
@@ -250,6 +251,7 @@ export default function BuildWithDiaPage() {
       const path = pathFor('index.html', href);
       if (!path || typeof files[path] !== 'string' || !path.endsWith('.css')) return '';
       cssSeen.add(path);
+      if (path === 'style.css') rootCssLinked = true;
       return '<style data-dia-source="' + path.replace(/["&<>]/g, '') + '">' + inlineCss(files[path], path) + '</style>';
     });
     html = html.replace(/<script\b([^>]*?)src\s*=\s*(['"])(.*?)\2([^>]*)>\s*<\/script\s*>/gi, (whole, before, quote, requested, after) => {
@@ -264,8 +266,8 @@ export default function BuildWithDiaPage() {
     const injectedCss = '<style data-dia-root-style>' + rootCss.replace(/<\/style/gi, '<\\/style') + '</style>';
     const safeRootJs = rootJs.replace(/<\/script/gi, '<\\/script');
     const previewScript = '<script>(() => { const report = (error) => parent.postMessage({ channel: "dia4ai-preview", type: "error", message: String(error?.message || error).slice(0, 500) }, "*"); window.addEventListener("error", (event) => report(event.error || event.message)); window.addEventListener("unhandledrejection", (event) => report(event.reason)); try { ' + safeRootJs + '\n } catch (error) { report(error); } })();</script>';
-    if (/<\/head\s*>/i.test(html)) html = html.replace(/<\/head\s*>/i, previewPolicy + injectedCss + '</head>');
-    else html = previewPolicy + injectedCss + html;
+    if (/<\/head\s*>/i.test(html)) html = html.replace(/<\/head\s*>/i, previewPolicy + (rootCssLinked ? '' : injectedCss) + '</head>');
+    else html = previewPolicy + (rootCssLinked ? '' : injectedCss) + html;
     if (/<\/body\s*>/i.test(html)) html = html.replace(/<\/body\s*>/i, previewScript + '</body>');
     else html += previewScript;
     const frame = document.getElementById('dia-project-preview') as HTMLIFrameElement | null;
@@ -380,7 +382,7 @@ export default function BuildWithDiaPage() {
       {reply || editorOpen ? <section className="plan-result"><div className="eyebrow">YOUR PROJECT PLAN</div><h2>Dia's first assessment</h2>{capabilityMatches.length ? <div className="plan-matches"><b>Registered capability matches</b>{capabilityMatches.map((item) => <div key={item.id}><span><strong>{item.name}</strong><small>{item.id} · {item.category}</small></span><em className={item.status === 'planned' ? 'planned' : 'available'}>{item.status === 'planned' ? 'PLANNED · NOT AVAILABLE' : item.status.toUpperCase()}</em></div>)}</div> : <p className="plan-no-match">No registered capability matched this request. The plan may propose custom work, which requires separate scope confirmation.</p>}<div className="plan-text">{reply}</div><div className="plan-actions"><button onClick={() => window.print()}>Print / save plan</button><button onClick={savePlanToProject} disabled={savingProject || Boolean(savedProjectId)}>{savingProject ? "Saving project…" : savedProjectId ? "Saved to My Projects ✓" : "Save to My Projects ↗"}</button>{savedProjectId ? <button onClick={openProjectEditor}>Open project editor ↗</button> : null}<Link href="/projects">Open My Projects ↗</Link><Link href="/support">Ask about scope confirmation ↗</Link></div>{saveNotice ? <p className="plan-no-match" role="status">{saveNotice} {savedProjectId ? <Link href="/projects">View project ↗</Link> : <Link href="/login">Sign in ↗</Link>}</p> : null}
       {editorOpen ? <section className="plan-result" aria-label="Project code workspace">
         <div className="eyebrow">PROJECT CODE WORKSPACE</div><h2>Build your first version</h2>
-        <p className="plan-no-match">Files are saved as private project records in your Dia4AI account. Use relative paths such as pages/about.html to organise files into folders. Download the current file or export all files as a JSON project bundle. The live preview currently uses root-level index.html, style.css and script.js; server-side code is not executed.</p>
+        <p className="plan-no-match">Files are saved as private project records in your Dia4AI account. Use relative paths such as pages/about.html to organise files into folders. Download the current file or export all files as a JSON project bundle. The preview starts from root index.html and inlines local linked CSS and JavaScript files, including nested paths and CSS imports. External network requests and server-side code remain blocked.</p>
         <div className="plan-actions" style={{ flexWrap: 'wrap' }}>{Object.keys(editorFiles).sort().map((fileName) => <button key={fileName} type="button" aria-pressed={editorFile === fileName} onClick={() => { setEditorFiles((items) => ({ ...items, [editorFile]: editorContent })); setEditorFile(fileName); setEditorContent(editorFiles[fileName] ?? ''); }}>{fileName}</button>)}<button type="button" onClick={saveEditorFile} disabled={editorSaving}>{editorSaving ? 'Saving…' : 'Save new version'}</button><button type="button" onClick={() => setShowFileHistory((open) => !open)}>{showFileHistory ? 'Hide history' : 'Version history'}</button><button type="button" onClick={downloadCurrentFile}>Download current file</button><button type="button" onClick={downloadProjectBundle}>Export project bundle</button><button type="button" onClick={runProjectPreview}>Run preview</button></div>
         {showFileHistory ? <div className="plan-result" style={{ marginTop: 12 }}><h3>{editorFile} · Version history</h3>{(editorHistory[editorFile] || []).length ? (editorHistory[editorFile] || []).map((version, index) => <div key={version.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, padding: '10px 0', borderBottom: '1px solid #ffffff18' }}><span><b>{index === 0 ? 'Latest saved version' : `Version ${(editorHistory[editorFile] || []).length - index}`}</b><small style={{ display: 'block', color: '#aaa093' }}>{version.createdAt ? new Date(version.createdAt).toLocaleString() : 'Saved version'}</small></span><button type="button" onClick={() => restoreFileVersion(version)}>Load this version</button></div>) : <p className="plan-no-match">No saved versions for this file yet. Save the file to create its first version.</p>}<p className="plan-no-match">Loading a version does not overwrite history. Save it to create a new version.</p></div> : null}
         <div className="plan-actions" style={{ flexWrap: 'wrap' }}><input aria-label="New project filename" value={newFileName} onChange={(event) => setNewFileName(event.target.value)} maxLength={160} placeholder="pages/about.html" style={{ minWidth: 180, padding: 10, border: '1px solid #cbd9ca', borderRadius: 8, background: '#fbfcf9', color: '#203326', font: 'inherit' }} /><button type="button" onClick={addProjectFile} disabled={!newFileName.trim()}>Add file</button></div>
