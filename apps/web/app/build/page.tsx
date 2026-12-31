@@ -20,7 +20,7 @@ export default function BuildWithDiaPage() {
   const [saveNotice, setSaveNotice] = useState('');
   const [editorOpen, setEditorOpen] = useState(false);
   const [editorProjectId, setEditorProjectId] = useState('');
-  const [editorFile, setEditorFile] = useState<'index.html' | 'style.css'>('index.html');
+  const [editorFile, setEditorFile] = useState<'index.html' | 'style.css' | 'script.js'>('index.html');
   const [editorContent, setEditorContent] = useState('');
   const [editorRecords, setEditorRecords] = useState<Record<string, string>>({});
   const [editorFiles, setEditorFiles] = useState<Record<string, string>>({});
@@ -42,9 +42,10 @@ export default function BuildWithDiaPage() {
     }
   }, []);
 
-  const starterFiles: Record<'index.html' | 'style.css', string> = {
+  const starterFiles: Record<'index.html' | 'style.css' | 'script.js', string> = {
     'index.html': '<!doctype html>\n<html lang="en">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width,initial-scale=1">\n  <title>My Dia4AI Project</title>\n  <link rel="stylesheet" href="style.css">\n</head>\n<body>\n  <main class="hero">\n    <p class="eyebrow">BUILT WITH DIA4AI</p>\n    <h1>Your idea starts here.</h1>\n    <p>Edit this starter page to begin building.</p>\n    <button id="test-button">Test interaction</button>\n    <p id="message"></p>\n  </main>\n  </body>\n</html>',
-    'style.css': '*{box-sizing:border-box}\nbody{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#17233b}\n.hero{max-width:760px;margin:12vh auto;padding:40px}\n.eyebrow{color:#376ed0;font-size:12px;letter-spacing:2px;font-weight:bold}\nh1{font-size:clamp(32px,6vw,56px);margin:12px 0}\np{line-height:1.6;color:#52627b}\nbutton{background:#315fd0;color:white;border:0;border-radius:8px;padding:12px 17px;cursor:pointer}'
+    'style.css': '*{box-sizing:border-box}\nbody{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#17233b}\n.hero{max-width:760px;margin:12vh auto;padding:40px}\n.eyebrow{color:#376ed0;font-size:12px;letter-spacing:2px;font-weight:bold}\nh1{font-size:clamp(32px,6vw,56px);margin:12px 0}\np{line-height:1.6;color:#52627b}\nbutton{background:#315fd0;color:white;border:0;border-radius:8px;padding:12px 17px;cursor:pointer}',
+    'script.js': "document.getElementById('test-button')?.addEventListener('click', () => {\n  const message = document.getElementById('message');\n  if (message) message.textContent = 'Your JavaScript is running!';\n});"
   };
 
   async function loadProjectFiles(projectId: string) {
@@ -59,7 +60,7 @@ export default function BuildWithDiaPage() {
       for (const record of records) {
         if (typeof record?.title === 'string' && record.title.startsWith('Source file: ') && typeof record.content === 'string') {
           const fileName = record.title.slice('Source file: '.length);
-          if (fileName === 'index.html' || fileName === 'style.css') { contents[fileName] = record.content; ids[fileName] = record.id; }
+          if (fileName === 'index.html' || fileName === 'style.css' || fileName === 'script.js') { contents[fileName] = record.content; ids[fileName] = record.id; }
         }
       }
       setEditorRecords(ids);
@@ -135,7 +136,8 @@ export default function BuildWithDiaPage() {
   function runProjectPreview() {
     const html = editorFile === 'index.html' ? editorContent : (editorFiles['index.html'] || starterFiles['index.html']);
     const css = editorFile === 'style.css' ? editorContent : (editorFiles['style.css'] || starterFiles['style.css']);
-    const preview = html.replace('</head>', `<style>${css}</style></head>`);
+    const js = editorFile === 'script.js' ? editorContent : (editorFiles['script.js'] || starterFiles['script.js']);
+    const preview = html.replace('</head>', `<style>${css}</style></head>`).replace('</body>', `<script>${js.replace(/<\\/script/gi, '<\\\\/script')}</script></body>`);
     const frame = document.getElementById('dia-project-preview') as HTMLIFrameElement | null;
     if (frame) frame.srcdoc = preview;
   }
@@ -245,8 +247,8 @@ export default function BuildWithDiaPage() {
       {reply || editorOpen ? <section className="plan-result"><div className="eyebrow">YOUR PROJECT PLAN</div><h2>Dia's first assessment</h2>{capabilityMatches.length ? <div className="plan-matches"><b>Registered capability matches</b>{capabilityMatches.map((item) => <div key={item.id}><span><strong>{item.name}</strong><small>{item.id} · {item.category}</small></span><em className={item.status === 'planned' ? 'planned' : 'available'}>{item.status === 'planned' ? 'PLANNED · NOT AVAILABLE' : item.status.toUpperCase()}</em></div>)}</div> : <p className="plan-no-match">No registered capability matched this request. The plan may propose custom work, which requires separate scope confirmation.</p>}<div className="plan-text">{reply}</div><div className="plan-actions"><button onClick={() => window.print()}>Print / save plan</button><button onClick={savePlanToProject} disabled={savingProject || Boolean(savedProjectId)}>{savingProject ? "Saving project…" : savedProjectId ? "Saved to My Projects ✓" : "Save to My Projects ↗"}</button>{savedProjectId ? <button onClick={openProjectEditor}>Open project editor ↗</button> : null}<Link href="/projects">Open My Projects ↗</Link><Link href="/support">Ask about scope confirmation ↗</Link></div>{saveNotice ? <p className="plan-no-match" role="status">{saveNotice} {savedProjectId ? <Link href="/projects">View project ↗</Link> : <Link href="/login">Sign in ↗</Link>}</p> : null}
       {editorOpen ? <section className="plan-result" aria-label="Project code workspace">
         <div className="eyebrow">PROJECT CODE WORKSPACE</div><h2>Build your first version</h2>
-        <p className="plan-no-match">Files are saved as private project records in your Dia4AI account. Current editor supports starter HTML and CSS files; it does not execute server-side code.</p>
-        <div className="plan-actions"><button type="button" onClick={() => { setEditorFile('index.html'); setEditorContent(editorFiles['index.html'] || starterFiles['index.html']); }}>index.html</button><button type="button" onClick={() => { setEditorFile('style.css'); setEditorContent(editorFiles['style.css'] || starterFiles['style.css']); }}>style.css</button><button type="button" onClick={saveEditorFile} disabled={editorSaving}>{editorSaving ? 'Saving…' : 'Save file'}</button><button type="button" onClick={runProjectPreview}>Run preview</button></div>
+        <p className="plan-no-match">Files are saved as private project records in your Dia4AI account. The editor supports HTML, CSS and browser-side JavaScript. Preview code runs in an isolated sandboxed browser frame; server-side code is not executed.</p>
+        <div className="plan-actions"><button type="button" onClick={() => { setEditorFile('index.html'); setEditorContent(editorFiles['index.html'] || starterFiles['index.html']); }}>index.html</button><button type="button" onClick={() => { setEditorFile('style.css'); setEditorContent(editorFiles['style.css'] || starterFiles['style.css']); }}>style.css</button><button type="button" onClick={() => { setEditorFile('script.js'); setEditorContent(editorFiles['script.js'] || starterFiles['script.js']); }}>script.js</button><button type="button" onClick={saveEditorFile} disabled={editorSaving}>{editorSaving ? 'Saving…' : 'Save file'}</button><button type="button" onClick={runProjectPreview}>Run preview</button></div>
         <p className="plan-no-match">Editing: {editorFile}</p>
         <label htmlFor="dia-developer-instruction">Ask Dia Developer to change this file</label>
         <textarea id="dia-developer-instruction" value={developerInstruction} onChange={(event) => setDeveloperInstruction(event.target.value)} maxLength={2000} rows={2} placeholder="Example: Make the hero section responsive and add a clear call-to-action." style={{ width: '100%', padding: 12, border: '1px solid #cbd9ca', borderRadius: 10, background: '#fbfcf9', color: '#203326', font: 'inherit' }} />
