@@ -26,6 +26,7 @@ export default function BuildWithDiaPage() {
   const [editorRecords, setEditorRecords] = useState<Record<string, string>>({});
   const [editorHistory, setEditorHistory] = useState<Record<string, Array<{ id: string; content: string; createdAt: string }>>>({});
   const [showFileHistory, setShowFileHistory] = useState(false);
+  const [downloadNotice, setDownloadNotice] = useState('');
   const [editorFiles, setEditorFiles] = useState<Record<string, string>>({});
   const [editorSaving, setEditorSaving] = useState(false);
   const [editorNotice, setEditorNotice] = useState('');
@@ -78,7 +79,7 @@ export default function BuildWithDiaPage() {
       for (const record of records) {
         if (record?.kind === 'instruction' && typeof record?.title === 'string' && record.title.startsWith('Source file: ') && typeof record.content === 'string') {
           const fileName = record.title.slice('Source file: '.length);
-          if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}\.(html|css|js|json|md|txt)$/.test(fileName)) continue;
+          if (!/^(?:[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}\/)*[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}\.(html|css|js|json|md|txt)$/.test(fileName)) continue;
           if (!history[fileName]) history[fileName] = [];
           history[fileName].push({ id: record.id, content: record.content, createdAt: typeof record.createdAt === 'string' ? record.createdAt : '' });
           if (!Object.prototype.hasOwnProperty.call(ids, fileName)) { contents[fileName] = record.content; ids[fileName] = record.id; }
@@ -99,8 +100,8 @@ export default function BuildWithDiaPage() {
 
   function addProjectFile() {
     const fileName = newFileName.trim();
-    if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}\.(html|css|js|json|md|txt)$/.test(fileName)) {
-      setEditorNotice('Use a simple filename ending in .html, .css, .js, .json, .md or .txt. Folders are not supported yet.');
+    if (!/^(?:[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}\/)*[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}\.(html|css|js|json|md|txt)$/.test(fileName)) {
+      setEditorNotice('Use a relative path such as pages/about.html or src/components/card.js. Only simple folder and file names are allowed.');
       return;
     }
     if (Object.prototype.hasOwnProperty.call(editorFiles, fileName)) {
@@ -137,6 +138,108 @@ export default function BuildWithDiaPage() {
     } catch (failure) {
       setEditorNotice(failure instanceof Error ? failure.message : 'Could not save this file version.');
     } finally { setEditorSaving(false); }
+  }
+
+  function downloadCurrentFile() {
+    const blob = new Blob([editorContent], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = editorFile.split('/').pop() || 'project-file.txt';
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+    setDownloadNotice(`Downloaded ${editorFile}.`);
+  }
+
+  function downloadProjectBundle() {
+    const files = { ...editorFiles, [editorFile]: editorContent };
+    const entries = Object.entries(files).map(([path, content]) => ({
+      path,
+      name: new TextEncoder().encode(path),
+      data: new TextEncoder().encode(content),
+    }));
+    const totalBytes = entries.reduce((total, entry) => total + entry.name.length + entry.data.length, 0);
+    if (entries.length > 65535 || totalBytes > 5 * 1024 * 1024) {
+      setDownloadNotice('This project is too large for the current ZIP exporter (maximum 5 MB and 65,535 files).');
+      return;
+    }
+    const crc32 = (bytes: Uint8Array) => {
+      let crc = 0xffffffff;
+      for (const byte of bytes) {
+        crc ^= byte;
+        for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0);
+      }
+      return (crc ^ 0xffffffff) >>> 0;
+    };
+    const now = new Date();
+    const dosTime = (now.getHours() << 11) | (now.getMinutes() << 5) | Math.floor(now.getSeconds() / 2);
+    const dosDate = ((Math.max(1980, now.getFullYear()) - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+    const localParts: BlobPart[] = [];
+    const centralParts: BlobPart[] = [];
+    let localOffset = 0;
+    for (const entry of entries) {
+      const checksum = crc32(entry.data);
+      const local = new Uint8Array(30 + entry.name.length);
+      const localView = new DataView(local.buffer);
+      localView.setUint32(0, 0x04034b50, true);
+      localView.setUint16(4, 20, true);
+      localView.setUint16(6, 0x0800, true);
+      localView.setUint16(8, 0, true);
+      localView.setUint16(10, dosTime, true);
+      localView.setUint16(12, dosDate, true);
+      localView.setUint32(14, checksum, true);
+      localView.setUint32(18, entry.data.length, true);
+      localView.setUint32(22, entry.data.length, true);
+      localView.setUint16(26, entry.name.length, true);
+      localView.setUint16(28, 0, true);
+      local.set(entry.name, 30);
+      localParts.push(local, entry.data);
+      const central = new Uint8Array(46 + entry.name.length);
+      const centralView = new DataView(central.buffer);
+      centralView.setUint32(0, 0x02014b50, true);
+      centralView.setUint16(4, 20, true);
+      centralView.setUint16(6, 20, true);
+      centralView.setUint16(8, 0x0800, true);
+      centralView.setUint16(10, 0, true);
+      centralView.setUint16(12, dosTime, true);
+      centralView.setUint16(14, dosDate, true);
+      centralView.setUint32(16, checksum, true);
+      centralView.setUint32(20, entry.data.length, true);
+      centralView.setUint32(24, entry.data.length, true);
+      centralView.setUint16(28, entry.name.length, true);
+      centralView.setUint16(30, 0, true);
+      centralView.setUint16(32, 0, true);
+      centralView.setUint16(34, 0, true);
+      centralView.setUint16(36, 0, true);
+      centralView.setUint32(38, 0, true);
+      centralView.setUint32(42, localOffset, true);
+      central.set(entry.name, 46);
+      centralParts.push(central);
+      localOffset += local.length + entry.data.length;
+    }
+    const centralSize = centralParts.reduce((size, part) => size + (part as Uint8Array).length, 0);
+    const endRecord = new Uint8Array(22);
+    const endView = new DataView(endRecord.buffer);
+    endView.setUint32(0, 0x06054b50, true);
+    endView.setUint16(4, 0, true);
+    endView.setUint16(6, 0, true);
+    endView.setUint16(8, entries.length, true);
+    endView.setUint16(10, entries.length, true);
+    endView.setUint32(12, centralSize, true);
+    endView.setUint32(16, localOffset, true);
+    endView.setUint16(20, 0, true);
+    const blob = new Blob([...localParts, ...centralParts, endRecord], { type: 'application/zip' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = 'dia4ai-project.zip';
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+    setDownloadNotice('Exported ' + entries.length + ' project files as a ZIP archive with folder paths preserved.');
   }
 
   function restoreFileVersion(version: { id: string; content: string; createdAt: string }) {
@@ -181,16 +284,64 @@ export default function BuildWithDiaPage() {
   }
 
   function runProjectPreview() {
-    const html = editorFile === 'index.html' ? editorContent : (editorFiles['index.html'] || starterFiles['index.html']);
-    const css = editorFile === 'style.css' ? editorContent : (editorFiles['style.css'] || starterFiles['style.css']);
-    const js = editorFile === 'script.js' ? editorContent : (editorFiles['script.js'] || starterFiles['script.js']);
-    const previewPolicy = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">`;
-    const previewScript = '<script>(() => { const report = (error) => parent.postMessage({ channel: "dia4ai-preview", type: "error", message: String(error?.message || error).slice(0, 500) }, "*"); window.addEventListener("error", (event) => report(event.error || event.message)); window.addEventListener("unhandledrejection", (event) => report(event.reason)); try { new Function(' + JSON.stringify(js).replace(/<\/script/gi, '<\\/script') + ')(); } catch (error) { report(error); } })();</script>';
-    const preview = html.replace('</head>', `${previewPolicy}<style>${css}</style></head>`).replace('</body>', `${previewScript}</body>`);
+    const files = { ...editorFiles, [editorFile]: editorContent };
+    const rootHtml = files['index.html'] || starterFiles['index.html'];
+    const pathFor = (fromFile: string, requested: string) => {
+      const raw = requested.trim();
+      if (!raw || raw.startsWith('#') || raw.startsWith('//') || /^[a-z][a-z0-9+.-]*:/i.test(raw)) return null;
+      let decoded = raw;
+      try { decoded = decodeURIComponent(raw); } catch { return null; }
+      const clean = decoded.split(/[?#]/, 1)[0].replace(/\\/g, '/');
+      if (!clean || clean.startsWith('/')) return null;
+      const parts = fromFile.split('/').slice(0, -1);
+      for (const part of clean.split('/')) {
+        if (!part || part === '.') continue;
+        if (part === '..') { if (!parts.length) return null; parts.pop(); }
+        else parts.push(part);
+      }
+      return parts.join('/');
+    };
+    const cssSeen = new Set<string>();
+    let rootCssLinked = false;
+    const inlineCss = (css: string, fromFile: string, depth = 0): string => {
+      if (depth > 8) return '';
+      return css.replace(/@import\s+(?:url\(\s*)?(['"])([^'"]+)\1\s*\)?\s*([^;]*);/gi, (whole, _quote, requested) => {
+        const path = pathFor(fromFile, requested);
+        if (!path || cssSeen.has(path) || typeof files[path] !== 'string') return '';
+        cssSeen.add(path);
+        return inlineCss(files[path], path, depth + 1);
+      });
+    };
+    let html = rootHtml.replace(/<base\b[^>]*>/gi, '');
+    html = html.replace(/<link\b([^>]*?)href\s*=\s*(['"])(.*?)\2([^>]*)>/gi, (whole, before, quote, href, after) => {
+      const rel = before + ' ' + after;
+      if (!/\bstylesheet\b/i.test(rel)) return whole;
+      const path = pathFor('index.html', href);
+      if (!path || typeof files[path] !== 'string' || !path.endsWith('.css')) return '';
+      cssSeen.add(path);
+      if (path === 'style.css') rootCssLinked = true;
+      return '<style data-dia-source="' + path.replace(/["&<>]/g, '') + '">' + inlineCss(files[path], path) + '</style>';
+    });
+    html = html.replace(/<script\b([^>]*?)src\s*=\s*(['"])(.*?)\2([^>]*)>\s*<\/script\s*>/gi, (whole, before, quote, requested, after) => {
+      const path = pathFor('index.html', requested);
+      if (!path || typeof files[path] !== 'string' || !path.endsWith('.js')) return '';
+      const safeCode = files[path].replace(/<\/script/gi, '<\\/script');
+      return '<script data-dia-source="' + path.replace(/["&<>]/g, '') + '">' + safeCode + '</script>';
+    });
+    const previewPolicy = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\' \'unsafe-eval\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">';
+    const rootCss = files['style.css'] || starterFiles['style.css'];
+    const rootJs = files['script.js'] || starterFiles['script.js'];
+    const injectedCss = '<style data-dia-root-style>' + rootCss.replace(/<\/style/gi, '<\\/style') + '</style>';
+    const safeRootJs = rootJs.replace(/<\/script/gi, '<\\/script');
+    const previewScript = '<script>(() => { const report = (error) => parent.postMessage({ channel: "dia4ai-preview", type: "error", message: String(error?.message || error).slice(0, 500) }, "*"); window.addEventListener("error", (event) => report(event.error || event.message)); window.addEventListener("unhandledrejection", (event) => report(event.reason)); try { ' + safeRootJs + '\n } catch (error) { report(error); } })();</script>';
+    if (/<\/head\s*>/i.test(html)) html = html.replace(/<\/head\s*>/i, previewPolicy + (rootCssLinked ? '' : injectedCss) + '</head>');
+    else html = previewPolicy + (rootCssLinked ? '' : injectedCss) + html;
+    if (/<\/body\s*>/i.test(html)) html = html.replace(/<\/body\s*>/i, previewScript + '</body>');
+    else html += previewScript;
     const frame = document.getElementById('dia-project-preview') as HTMLIFrameElement | null;
     if (frame) {
-      setPreviewStatus('Preview running. Waiting for errors…');
-      frame.srcdoc = preview;
+      setPreviewStatus('Preview running with local project assets. External network requests remain blocked.');
+      frame.srcdoc = html;
     }
   }
 
@@ -299,10 +450,11 @@ export default function BuildWithDiaPage() {
       {reply || editorOpen ? <section className="plan-result"><div className="eyebrow">YOUR PROJECT PLAN</div><h2>Dia's first assessment</h2>{capabilityMatches.length ? <div className="plan-matches"><b>Registered capability matches</b>{capabilityMatches.map((item) => <div key={item.id}><span><strong>{item.name}</strong><small>{item.id} · {item.category}</small></span><em className={item.status === 'planned' ? 'planned' : 'available'}>{item.status === 'planned' ? 'PLANNED · NOT AVAILABLE' : item.status.toUpperCase()}</em></div>)}</div> : <p className="plan-no-match">No registered capability matched this request. The plan may propose custom work, which requires separate scope confirmation.</p>}<div className="plan-text">{reply}</div><div className="plan-actions"><button onClick={() => window.print()}>Print / save plan</button><button onClick={savePlanToProject} disabled={savingProject || Boolean(savedProjectId)}>{savingProject ? "Saving project…" : savedProjectId ? "Saved to My Projects ✓" : "Save to My Projects ↗"}</button>{savedProjectId ? <button onClick={openProjectEditor}>Open project editor ↗</button> : null}<Link href="/projects">Open My Projects ↗</Link><Link href="/support">Ask about scope confirmation ↗</Link></div>{saveNotice ? <p className="plan-no-match" role="status">{saveNotice} {savedProjectId ? <Link href="/projects">View project ↗</Link> : <Link href="/login">Sign in ↗</Link>}</p> : null}
       {editorOpen ? <section className="plan-result" aria-label="Project code workspace">
         <div className="eyebrow">PROJECT CODE WORKSPACE</div><h2>Build your first version</h2>
-        <p className="plan-no-match">Files are saved as private project records in your Dia4AI account. The editor supports HTML, CSS and browser-side JavaScript. Preview code runs in an isolated sandboxed browser frame; server-side code is not executed.</p>
-        <div className="plan-actions" style={{ flexWrap: 'wrap' }}>{Object.keys(editorFiles).sort().map((fileName) => <button key={fileName} type="button" aria-pressed={editorFile === fileName} onClick={() => { setEditorFiles((items) => ({ ...items, [editorFile]: editorContent })); setEditorFile(fileName); setEditorContent(editorFiles[fileName] ?? ''); }}>{fileName}</button>)}<button type="button" onClick={saveEditorFile} disabled={editorSaving}>{editorSaving ? 'Saving…' : 'Save new version'}</button><button type="button" onClick={() => setShowFileHistory((open) => !open)}>{showFileHistory ? 'Hide history' : 'Version history'}</button><button type="button" onClick={runProjectPreview}>Run preview</button></div>
+        <p className="plan-no-match">Files are saved as private project records in your Dia4AI account. Use relative paths such as pages/about.html to organise files into folders. Download the current file or export all files as a ZIP archive. The preview starts from root index.html and inlines local linked CSS and JavaScript files, including nested paths and CSS imports. External network requests and server-side code remain blocked.</p>
+        <div className="plan-actions" style={{ flexWrap: 'wrap' }}>{Object.keys(editorFiles).sort().map((fileName) => <button key={fileName} type="button" aria-pressed={editorFile === fileName} onClick={() => { setEditorFiles((items) => ({ ...items, [editorFile]: editorContent })); setEditorFile(fileName); setEditorContent(editorFiles[fileName] ?? ''); }}>{fileName}</button>)}<button type="button" onClick={saveEditorFile} disabled={editorSaving}>{editorSaving ? 'Saving…' : 'Save new version'}</button><button type="button" onClick={() => setShowFileHistory((open) => !open)}>{showFileHistory ? 'Hide history' : 'Version history'}</button><button type="button" onClick={downloadCurrentFile}>Download current file</button><button type="button" onClick={downloadProjectBundle}>Export project bundle</button><button type="button" onClick={runProjectPreview}>Run preview</button></div>
         {showFileHistory ? <div className="plan-result" style={{ marginTop: 12 }}><h3>{editorFile} · Version history</h3>{(editorHistory[editorFile] || []).length ? (editorHistory[editorFile] || []).map((version, index) => <div key={version.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, padding: '10px 0', borderBottom: '1px solid #ffffff18' }}><span><b>{index === 0 ? 'Latest saved version' : `Version ${(editorHistory[editorFile] || []).length - index}`}</b><small style={{ display: 'block', color: '#aaa093' }}>{version.createdAt ? new Date(version.createdAt).toLocaleString() : 'Saved version'}</small></span><button type="button" onClick={() => restoreFileVersion(version)}>Load this version</button></div>) : <p className="plan-no-match">No saved versions for this file yet. Save the file to create its first version.</p>}<p className="plan-no-match">Loading a version does not overwrite history. Save it to create a new version.</p></div> : null}
-        <div className="plan-actions" style={{ flexWrap: 'wrap' }}><input aria-label="New project filename" value={newFileName} onChange={(event) => setNewFileName(event.target.value)} maxLength={70} placeholder="example.md" style={{ minWidth: 180, padding: 10, border: '1px solid #cbd9ca', borderRadius: 8, background: '#fbfcf9', color: '#203326', font: 'inherit' }} /><button type="button" onClick={addProjectFile} disabled={!newFileName.trim()}>Add file</button></div>
+        <div className="plan-actions" style={{ flexWrap: 'wrap' }}><input aria-label="New project filename" value={newFileName} onChange={(event) => setNewFileName(event.target.value)} maxLength={160} placeholder="pages/about.html" style={{ minWidth: 180, padding: 10, border: '1px solid #cbd9ca', borderRadius: 8, background: '#fbfcf9', color: '#203326', font: 'inherit' }} /><button type="button" onClick={addProjectFile} disabled={!newFileName.trim()}>Add file</button></div>
+        {downloadNotice ? <p className="plan-no-match" role="status">{downloadNotice}</p> : null}
         <p className="plan-no-match">Editing: {editorFile}</p>
         <label htmlFor="dia-developer-instruction">Ask Dia Developer to change this file</label>
         <textarea id="dia-developer-instruction" value={developerInstruction} onChange={(event) => setDeveloperInstruction(event.target.value)} maxLength={2000} rows={2} placeholder="Example: Make the hero section responsive and add a clear call-to-action." style={{ width: '100%', padding: 12, border: '1px solid #cbd9ca', borderRadius: 10, background: '#fbfcf9', color: '#203326', font: 'inherit' }} />
