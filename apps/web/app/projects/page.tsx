@@ -198,7 +198,7 @@ export default function ProjectsPage() {
         </div>
 
         {selected ? <section className="project-detail">
-          <div className="project-detail-heading"><div><p className="projects-eyebrow">PROJECT DETAILS</p><h2>{selected.name}</h2><p>{titleCase(selected.project_type)} · {selected.discipline}{selected.jurisdiction ? ` · ${selected.jurisdiction}` : ''}</p></div><span className={`project-status project-status-${selected.status}`}>{titleCase(selected.status)}</span></div>
+          <div className="project-detail-heading"><div><p className="projects-eyebrow">PROJECT DETAILS</p><h2>{selected.name}</h2><p>{titleCase(selected.project_type)} · {selected.discipline}{selected.jurisdiction ? ` · ${selected.jurisdiction}` : ''}</p></div><div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}><span className={`project-status project-status-${selected.status}`}>{titleCase(selected.status)}</span><Link href={`/build?project=${encodeURIComponent(selected.id)}`} style={{ display: 'inline-block', padding: '9px 12px', borderRadius: 8, background: '#2056ff', color: '#fff', textDecoration: 'none', fontSize: 10, fontWeight: 800 }}>Open Build Studio ↗</Link></div></div>
           <div className="project-detail-meta"><span>Revision {selected.revision}</span><span>Created {formatDate(selected.created_at)}</span><span>Acceptance: {titleCase(selected.acceptance_status)}</span>{selected.standard ? <span>Standard: {selected.standard}</span> : null}</div>
           <div className="project-detail-grid">
             <div className="project-notes">

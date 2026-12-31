@@ -18,13 +18,98 @@ export default function BuildWithDiaPage() {
   const [savingProject, setSavingProject] = useState(false);
   const [savedProjectId, setSavedProjectId] = useState('');
   const [saveNotice, setSaveNotice] = useState('');
+  const [editorOpen, setEditorOpen] = useState(false);
+  const [editorProjectId, setEditorProjectId] = useState('');
+  const [editorFile, setEditorFile] = useState<'index.html' | 'style.css'>('index.html');
+  const [editorContent, setEditorContent] = useState('');
+  const [editorRecords, setEditorRecords] = useState<Record<string, string>>({});
+  const [editorFiles, setEditorFiles] = useState<Record<string, string>>({});
+  const [editorSaving, setEditorSaving] = useState(false);
+  const [editorNotice, setEditorNotice] = useState('');
   const [capabilityMatches, setCapabilityMatches] = useState<NonNullable<PlanResponse['capabilityMatches']>>([]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const initial = params.get('goal');
     if (initial) setGoal(initial);
+    const projectId = params.get('project');
+    if (projectId) {
+      setEditorProjectId(projectId);
+      setSavedProjectId(projectId);
+      void loadProjectFiles(projectId);
+    }
   }, []);
+
+  const starterFiles: Record<'index.html' | 'style.css', string> = {
+    'index.html': '<!doctype html>\n<html lang="en">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width,initial-scale=1">\n  <title>My Dia4AI Project</title>\n  <link rel="stylesheet" href="style.css">\n</head>\n<body>\n  <main class="hero">\n    <p class="eyebrow">BUILT WITH DIA4AI</p>\n    <h1>Your idea starts here.</h1>\n    <p>Edit this starter page to begin building.</p>\n    <button id="test-button">Test interaction</button>\n    <p id="message"></p>\n  </main>\n  </body>\n</html>',
+    'style.css': '*{box-sizing:border-box}\nbody{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#17233b}\n.hero{max-width:760px;margin:12vh auto;padding:40px}\n.eyebrow{color:#376ed0;font-size:12px;letter-spacing:2px;font-weight:bold}\nh1{font-size:clamp(32px,6vw,56px);margin:12px 0}\np{line-height:1.6;color:#52627b}\nbutton{background:#315fd0;color:white;border:0;border-radius:8px;padding:12px 17px;cursor:pointer}'
+  };
+
+  async function loadProjectFiles(projectId: string) {
+    const token = window.sessionStorage.getItem('iia_token') || '';
+    if (!token) { setEditorNotice('Sign in to open this project workspace.'); return; }
+    try {
+      const response = await fetch(`/api/projects/${encodeURIComponent(projectId)}/context`, { cache: 'no-store', headers: { authorization: `Bearer ${token}` } });
+      const records = await response.json().catch(() => []);
+      if (!response.ok || !Array.isArray(records)) throw new Error(records.message || 'Could not load project files.');
+      const contents: Record<string, string> = { ...starterFiles };
+      const ids: Record<string, string> = {};
+      for (const record of records) {
+        if (typeof record?.title === 'string' && record.title.startsWith('Source file: ') && typeof record.content === 'string') {
+          const fileName = record.title.slice('Source file: '.length);
+          if (fileName === 'index.html' || fileName === 'style.css') { contents[fileName] = record.content; ids[fileName] = record.id; }
+        }
+      }
+      setEditorRecords(ids);
+      setEditorFiles(contents);
+      setEditorContent(contents[editorFile]);
+      setEditorProjectId(projectId);
+      setEditorOpen(true);
+      setEditorNotice('Project files loaded from your saved project.');
+    } catch (failure) {
+      setEditorNotice(failure instanceof Error ? failure.message : 'Could not load project files.');
+    }
+  }
+
+  async function saveEditorFile() {
+    if (!editorProjectId || editorSaving) return;
+    const token = window.sessionStorage.getItem('iia_token') || '';
+    if (!token) { setEditorNotice('Sign in before saving project files.'); return; }
+    setEditorSaving(true); setEditorNotice('');
+    try {
+      const existingId = editorRecords[editorFile];
+      const response = await fetch(existingId
+        ? `/api/projects/${encodeURIComponent(editorProjectId)}/context/${encodeURIComponent(existingId)}`
+        : `/api/projects/${encodeURIComponent(editorProjectId)}/context`, {
+        method: existingId ? 'PATCH' : 'POST',
+        headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
+        body: JSON.stringify(existingId
+          ? { content: editorContent, title: `Source file: ${editorFile}`, kind: 'instruction' }
+          : { title: `Source file: ${editorFile}`, content: editorContent, kind: 'instruction' }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || (typeof data.id !== 'string' && !existingId)) throw new Error(data.message || 'Could not save this file.');
+      if (!existingId && typeof data.id === 'string') setEditorRecords((items) => ({ ...items, [editorFile]: data.id }));
+      setEditorFiles((items) => ({ ...items, [editorFile]: editorContent }));
+      setEditorNotice(`${editorFile} saved to your project.`);
+    } catch (failure) {
+      setEditorNotice(failure instanceof Error ? failure.message : 'Could not save this file.');
+    } finally { setEditorSaving(false); }
+  }
+
+  function openProjectEditor() {
+    if (!savedProjectId) return;
+    setEditorProjectId(savedProjectId);
+    void loadProjectFiles(savedProjectId);
+  }
+
+  function runProjectPreview() {
+    const html = editorFile === 'index.html' ? editorContent : (editorFiles['index.html'] || starterFiles['index.html']);
+    const css = editorFile === 'style.css' ? editorContent : (editorFiles['style.css'] || starterFiles['style.css']);
+    const preview = html.replace('</head>', `<style>${css}</style></head>`);
+    const frame = document.getElementById('dia-project-preview') as HTMLIFrameElement | null;
+    if (frame) frame.srcdoc = preview;
+  }
 
   async function savePlanToProject() {
     if (!reply.trim() || savingProject || savedProjectId) return;
@@ -128,7 +213,16 @@ export default function BuildWithDiaPage() {
         <aside className="build-aside"><p className="eyebrow">WHAT DIA SHOULD RETURN</p><ol><li><b>Goal and scope</b><span>What outcome is being requested and what is included.</span></li><li><b>Capability and work list</b><span>Registered capabilities separated from proposed custom work that needs a quote.</span></li><li><b>Budget and quote status</b><span>No price during exploration; identify quote-required work and unknowns.</span></li><li><b>Execution roadmap</b><span>Phases, dependencies, risks and decisions needed before starting.</span></li></ol><div className="notice">Dia must not invent availability, samples, fixed prices or delivery promises. Confirmed details come before payment.</div><Link href="/shop">Browse current catalogue ↗</Link></aside>
       </div>
       {error ? <p className="build-error" role="alert">{error}</p> : null}
-      {reply ? <section className="plan-result"><div className="eyebrow">YOUR PROJECT PLAN</div><h2>Dia's first assessment</h2>{capabilityMatches.length ? <div className="plan-matches"><b>Registered capability matches</b>{capabilityMatches.map((item) => <div key={item.id}><span><strong>{item.name}</strong><small>{item.id} · {item.category}</small></span><em className={item.status === 'planned' ? 'planned' : 'available'}>{item.status === 'planned' ? 'PLANNED · NOT AVAILABLE' : item.status.toUpperCase()}</em></div>)}</div> : <p className="plan-no-match">No registered capability matched this request. The plan may propose custom work, which requires separate scope confirmation.</p>}<div className="plan-text">{reply}</div><div className="plan-actions"><button onClick={() => window.print()}>Print / save plan</button><button onClick={savePlanToProject} disabled={savingProject || Boolean(savedProjectId)}>{savingProject ? "Saving project…" : savedProjectId ? "Saved to My Projects ✓" : "Save to My Projects ↗"}</button><Link href="/projects">Open My Projects ↗</Link><Link href="/support">Ask about scope confirmation ↗</Link></div>{saveNotice ? <p className="plan-no-match" role="status">{saveNotice} {savedProjectId ? <Link href="/projects">View project ↗</Link> : <Link href="/login">Sign in ↗</Link>}</p> : null}</section> : null}
+      {reply || editorOpen ? <section className="plan-result"><div className="eyebrow">YOUR PROJECT PLAN</div><h2>Dia's first assessment</h2>{capabilityMatches.length ? <div className="plan-matches"><b>Registered capability matches</b>{capabilityMatches.map((item) => <div key={item.id}><span><strong>{item.name}</strong><small>{item.id} · {item.category}</small></span><em className={item.status === 'planned' ? 'planned' : 'available'}>{item.status === 'planned' ? 'PLANNED · NOT AVAILABLE' : item.status.toUpperCase()}</em></div>)}</div> : <p className="plan-no-match">No registered capability matched this request. The plan may propose custom work, which requires separate scope confirmation.</p>}<div className="plan-text">{reply}</div><div className="plan-actions"><button onClick={() => window.print()}>Print / save plan</button><button onClick={savePlanToProject} disabled={savingProject || Boolean(savedProjectId)}>{savingProject ? "Saving project…" : savedProjectId ? "Saved to My Projects ✓" : "Save to My Projects ↗"}</button>{savedProjectId ? <button onClick={openProjectEditor}>Open project editor ↗</button> : null}<Link href="/projects">Open My Projects ↗</Link><Link href="/support">Ask about scope confirmation ↗</Link></div>{saveNotice ? <p className="plan-no-match" role="status">{saveNotice} {savedProjectId ? <Link href="/projects">View project ↗</Link> : <Link href="/login">Sign in ↗</Link>}</p> : null}
+      {editorOpen ? <section className="plan-result" aria-label="Project code workspace">
+        <div className="eyebrow">PROJECT CODE WORKSPACE</div><h2>Build your first version</h2>
+        <p className="plan-no-match">Files are saved as private project records in your Dia4AI account. Current editor supports starter HTML and CSS files; it does not execute server-side code.</p>
+        <div className="plan-actions"><button type="button" onClick={() => { setEditorFile('index.html'); setEditorContent(editorFiles['index.html'] || starterFiles['index.html']); }}>index.html</button><button type="button" onClick={() => { setEditorFile('style.css'); setEditorContent(editorFiles['style.css'] || starterFiles['style.css']); }}>style.css</button><button type="button" onClick={saveEditorFile} disabled={editorSaving}>{editorSaving ? 'Saving…' : 'Save file'}</button><button type="button" onClick={runProjectPreview}>Run preview</button></div>
+        <p className="plan-no-match">Editing: {editorFile}</p>
+        <textarea aria-label={`Edit ${editorFile}`} value={editorContent} onChange={(event) => setEditorContent(event.target.value)} rows={18} spellCheck={false} style={{ width: '100%', padding: 14, border: '1px solid #cbd9ca', borderRadius: 10, background: '#101a14', color: '#e5f1e6', fontFamily: 'ui-monospace, SFMono-Regular, Consolas, monospace', fontSize: 12, lineHeight: 1.6 }} />
+        {editorNotice ? <p className="plan-no-match" role="status">{editorNotice}</p> : null}
+        <h3>Browser preview</h3><iframe id="dia-project-preview" title="Project preview" sandbox="allow-scripts" style={{ width: '100%', height: 360, border: '1px solid #dce6d9', borderRadius: 10, background: '#fff' }} />
+      </section> : null}</section> : null}
       <footer className="build-footer"><Link href="/">← Back to Dia4AI</Link><span>Planning is not a quote or a confirmed order.</span></footer>
       <style jsx>{`
         :global(*){box-sizing:border-box}:global(body){margin:0;background:#0d0b09;color:#f2ede5;font-family:Inter,ui-sans-serif,system-ui,sans-serif}
