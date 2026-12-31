@@ -137,7 +137,8 @@ export default function BuildWithDiaPage() {
     const html = editorFile === 'index.html' ? editorContent : (editorFiles['index.html'] || starterFiles['index.html']);
     const css = editorFile === 'style.css' ? editorContent : (editorFiles['style.css'] || starterFiles['style.css']);
     const js = editorFile === 'script.js' ? editorContent : (editorFiles['script.js'] || starterFiles['script.js']);
-    const preview = html.replace('</head>', `<style>${css}</style></head>`).replace('</body>', '<script>new Function(' + JSON.stringify(js).replace(/<\/script/gi, '<\\/script') + ')();</script></body>');
+    const previewPolicy = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">`;
+    const preview = html.replace('</head>', `${previewPolicy}<style>${css}</style></head>`).replace('</body>', '<script>new Function(' + JSON.stringify(js).replace(/<\/script/gi, '<\\/script') + ')();</script></body>');
     const frame = document.getElementById('dia-project-preview') as HTMLIFrameElement | null;
     if (frame) frame.srcdoc = preview;
   }
