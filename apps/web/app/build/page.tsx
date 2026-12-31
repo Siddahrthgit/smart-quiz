@@ -155,23 +155,91 @@ export default function BuildWithDiaPage() {
 
   function downloadProjectBundle() {
     const files = { ...editorFiles, [editorFile]: editorContent };
-    const bundle = {
-      format: 'dia4ai-project-bundle',
-      version: 1,
-      projectId: editorProjectId,
-      exportedAt: new Date().toISOString(),
-      files: Object.entries(files).map(([filePath, content]) => ({ path: filePath, content })),
+    const entries = Object.entries(files).map(([path, content]) => ({
+      path,
+      name: new TextEncoder().encode(path),
+      data: new TextEncoder().encode(content),
+    }));
+    const totalBytes = entries.reduce((total, entry) => total + entry.name.length + entry.data.length, 0);
+    if (entries.length > 65535 || totalBytes > 5 * 1024 * 1024) {
+      setDownloadNotice('This project is too large for the current ZIP exporter (maximum 5 MB and 65,535 files).');
+      return;
+    }
+    const crc32 = (bytes: Uint8Array) => {
+      let crc = 0xffffffff;
+      for (const byte of bytes) {
+        crc ^= byte;
+        for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0);
+      }
+      return (crc ^ 0xffffffff) >>> 0;
     };
-    const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json;charset=utf-8' });
+    const now = new Date();
+    const dosTime = (now.getHours() << 11) | (now.getMinutes() << 5) | Math.floor(now.getSeconds() / 2);
+    const dosDate = ((Math.max(1980, now.getFullYear()) - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+    const localParts: BlobPart[] = [];
+    const centralParts: BlobPart[] = [];
+    let localOffset = 0;
+    for (const entry of entries) {
+      const checksum = crc32(entry.data);
+      const local = new Uint8Array(30 + entry.name.length);
+      const localView = new DataView(local.buffer);
+      localView.setUint32(0, 0x04034b50, true);
+      localView.setUint16(4, 20, true);
+      localView.setUint16(6, 0x0800, true);
+      localView.setUint16(8, 0, true);
+      localView.setUint16(10, dosTime, true);
+      localView.setUint16(12, dosDate, true);
+      localView.setUint32(14, checksum, true);
+      localView.setUint32(18, entry.data.length, true);
+      localView.setUint32(22, entry.data.length, true);
+      localView.setUint16(26, entry.name.length, true);
+      localView.setUint16(28, 0, true);
+      local.set(entry.name, 30);
+      localParts.push(local, entry.data);
+      const central = new Uint8Array(46 + entry.name.length);
+      const centralView = new DataView(central.buffer);
+      centralView.setUint32(0, 0x02014b50, true);
+      centralView.setUint16(4, 20, true);
+      centralView.setUint16(6, 20, true);
+      centralView.setUint16(8, 0x0800, true);
+      centralView.setUint16(10, 0, true);
+      centralView.setUint16(12, dosTime, true);
+      centralView.setUint16(14, dosDate, true);
+      centralView.setUint32(16, checksum, true);
+      centralView.setUint32(20, entry.data.length, true);
+      centralView.setUint32(24, entry.data.length, true);
+      centralView.setUint16(28, entry.name.length, true);
+      centralView.setUint16(30, 0, true);
+      centralView.setUint16(32, 0, true);
+      centralView.setUint16(34, 0, true);
+      centralView.setUint16(36, 0, true);
+      centralView.setUint32(38, 0, true);
+      centralView.setUint32(42, localOffset, true);
+      central.set(entry.name, 46);
+      centralParts.push(central);
+      localOffset += local.length + entry.data.length;
+    }
+    const centralSize = centralParts.reduce((size, part) => size + (part as Uint8Array).length, 0);
+    const endRecord = new Uint8Array(22);
+    const endView = new DataView(endRecord.buffer);
+    endView.setUint32(0, 0x06054b50, true);
+    endView.setUint16(4, 0, true);
+    endView.setUint16(6, 0, true);
+    endView.setUint16(8, entries.length, true);
+    endView.setUint16(10, entries.length, true);
+    endView.setUint32(12, centralSize, true);
+    endView.setUint32(16, localOffset, true);
+    endView.setUint16(20, 0, true);
+    const blob = new Blob([...localParts, ...centralParts, endRecord], { type: 'application/zip' });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
     anchor.href = url;
-    anchor.download = 'dia4ai-project-bundle.json';
+    anchor.download = 'dia4ai-project.zip';
     document.body.appendChild(anchor);
     anchor.click();
     anchor.remove();
     URL.revokeObjectURL(url);
-    setDownloadNotice(`Exported ${Object.keys(files).length} project files as a JSON bundle. Folder paths are preserved.`);
+    setDownloadNotice('Exported ' + entries.length + ' project files as a ZIP archive with folder paths preserved.');
   }
 
   function restoreFileVersion(version: { id: string; content: string; createdAt: string }) {
