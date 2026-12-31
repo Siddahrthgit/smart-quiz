@@ -26,9 +26,22 @@ export default function BuildWithDiaPage() {
   const [editorFiles, setEditorFiles] = useState<Record<string, string>>({});
   const [editorSaving, setEditorSaving] = useState(false);
   const [editorNotice, setEditorNotice] = useState('');
+  const [previewStatus, setPreviewStatus] = useState('Preview has not been run yet.');
   const [developerInstruction, setDeveloperInstruction] = useState('');
   const [developerBusy, setDeveloperBusy] = useState(false);
   const [capabilityMatches, setCapabilityMatches] = useState<NonNullable<PlanResponse['capabilityMatches']>>([]);
+
+  useEffect(() => {
+    function handlePreviewMessage(event: MessageEvent) {
+      const frame = document.getElementById('dia-project-preview') as HTMLIFrameElement | null;
+      if (!frame?.contentWindow || event.source !== frame.contentWindow) return;
+      const data = event.data;
+      if (!data || data.channel !== 'dia4ai-preview' || data.type !== 'error' || typeof data.message !== 'string') return;
+      setPreviewStatus(`Preview error: ${data.message.slice(0, 500)}`);
+    }
+    window.addEventListener('message', handlePreviewMessage);
+    return () => window.removeEventListener('message', handlePreviewMessage);
+  }, []);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -138,9 +151,13 @@ export default function BuildWithDiaPage() {
     const css = editorFile === 'style.css' ? editorContent : (editorFiles['style.css'] || starterFiles['style.css']);
     const js = editorFile === 'script.js' ? editorContent : (editorFiles['script.js'] || starterFiles['script.js']);
     const previewPolicy = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">`;
-    const preview = html.replace('</head>', `${previewPolicy}<style>${css}</style></head>`).replace('</body>', '<script>new Function(' + JSON.stringify(js).replace(/<\/script/gi, '<\\/script') + ')();</script></body>');
+    const previewScript = '<script>(() => { const report = (error) => parent.postMessage({ channel: "dia4ai-preview", type: "error", message: String(error?.message || error).slice(0, 500) }, "*"); window.addEventListener("error", (event) => report(event.error || event.message)); window.addEventListener("unhandledrejection", (event) => report(event.reason)); try { new Function(' + JSON.stringify(js).replace(/<\/script/gi, '<\\/script') + ')(); } catch (error) { report(error); } })();</script>';
+    const preview = html.replace('</head>', `${previewPolicy}<style>${css}</style></head>`).replace('</body>', `${previewScript}</body>`);
     const frame = document.getElementById('dia-project-preview') as HTMLIFrameElement | null;
-    if (frame) frame.srcdoc = preview;
+    if (frame) {
+      setPreviewStatus('Preview running. Waiting for errors…');
+      frame.srcdoc = preview;
+    }
   }
 
   async function savePlanToProject() {
@@ -257,7 +274,7 @@ export default function BuildWithDiaPage() {
         <p className="plan-no-match">Dia prepares a draft only. Review the code before saving; generation does not run or deploy it.</p>
         <textarea aria-label={`Edit ${editorFile}`} value={editorContent} onChange={(event) => setEditorContent(event.target.value)} maxLength={18000} rows={18} spellCheck={false} style={{ width: '100%', padding: 14, border: '1px solid #cbd9ca', borderRadius: 10, background: '#101a14', color: '#e5f1e6', fontFamily: 'ui-monospace, SFMono-Regular, Consolas, monospace', fontSize: 12, lineHeight: 1.6 }} />
         {editorNotice ? <p className="plan-no-match" role="status">{editorNotice}</p> : null}
-        <h3>Browser preview</h3><iframe id="dia-project-preview" title="Project preview" sandbox="allow-scripts" style={{ width: '100%', height: 360, border: '1px solid #dce6d9', borderRadius: 10, background: '#fff' }} />
+        <h3>Browser preview</h3><p className="plan-no-match" role="status" aria-live="polite">{previewStatus}</p><iframe id="dia-project-preview" title="Project preview" sandbox="allow-scripts" style={{ width: '100%', height: 360, border: '1px solid #dce6d9', borderRadius: 10, background: '#fff' }} />
       </section> : null}</section> : null}
       <footer className="build-footer"><Link href="/">← Back to Dia4AI</Link><span>Planning is not a quote or a confirmed order.</span></footer>
       <style jsx>{`
