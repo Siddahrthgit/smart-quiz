@@ -26,6 +26,8 @@ export default function BuildWithDiaPage() {
   const [editorFiles, setEditorFiles] = useState<Record<string, string>>({});
   const [editorSaving, setEditorSaving] = useState(false);
   const [editorNotice, setEditorNotice] = useState('');
+  const [developerInstruction, setDeveloperInstruction] = useState('');
+  const [developerBusy, setDeveloperBusy] = useState(false);
   const [capabilityMatches, setCapabilityMatches] = useState<NonNullable<PlanResponse['capabilityMatches']>>([]);
 
   useEffect(() => {
@@ -101,6 +103,33 @@ export default function BuildWithDiaPage() {
     if (!savedProjectId) return;
     setEditorProjectId(savedProjectId);
     void loadProjectFiles(savedProjectId);
+  }
+
+  async function generateCodeDraft() {
+    if (!editorProjectId || !developerInstruction.trim() || developerBusy) return;
+    const token = window.sessionStorage.getItem('iia_token') || '';
+    if (!token) { setEditorNotice('Sign in before asking Dia Developer to change code.'); return; }
+    setDeveloperBusy(true);
+    setEditorNotice('');
+    try {
+      const response = await fetch(`/api/projects/${encodeURIComponent(editorProjectId)}/develop`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
+        body: JSON.stringify({ fileName: editorFile, instruction: developerInstruction.trim(), currentContent: editorContent }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || typeof data.draftContent !== 'string' || !data.draftContent.trim()) {
+        throw new Error(data.message || 'Dia Developer could not prepare a code draft.');
+      }
+      setEditorContent(data.draftContent);
+      setEditorFiles((items) => ({ ...items, [editorFile]: data.draftContent }));
+      setEditorNotice('AI draft ready in the editor. Review it, then choose Save file. It has not been run or deployed.');
+      setDeveloperInstruction('');
+    } catch (failure) {
+      setEditorNotice(failure instanceof Error ? failure.message : 'Dia Developer could not prepare a code draft.');
+    } finally {
+      setDeveloperBusy(false);
+    }
   }
 
   function runProjectPreview() {
@@ -219,7 +248,11 @@ export default function BuildWithDiaPage() {
         <p className="plan-no-match">Files are saved as private project records in your Dia4AI account. Current editor supports starter HTML and CSS files; it does not execute server-side code.</p>
         <div className="plan-actions"><button type="button" onClick={() => { setEditorFile('index.html'); setEditorContent(editorFiles['index.html'] || starterFiles['index.html']); }}>index.html</button><button type="button" onClick={() => { setEditorFile('style.css'); setEditorContent(editorFiles['style.css'] || starterFiles['style.css']); }}>style.css</button><button type="button" onClick={saveEditorFile} disabled={editorSaving}>{editorSaving ? 'Saving…' : 'Save file'}</button><button type="button" onClick={runProjectPreview}>Run preview</button></div>
         <p className="plan-no-match">Editing: {editorFile}</p>
-        <textarea aria-label={`Edit ${editorFile}`} value={editorContent} onChange={(event) => setEditorContent(event.target.value)} rows={18} spellCheck={false} style={{ width: '100%', padding: 14, border: '1px solid #cbd9ca', borderRadius: 10, background: '#101a14', color: '#e5f1e6', fontFamily: 'ui-monospace, SFMono-Regular, Consolas, monospace', fontSize: 12, lineHeight: 1.6 }} />
+        <label htmlFor="dia-developer-instruction">Ask Dia Developer to change this file</label>
+        <textarea id="dia-developer-instruction" value={developerInstruction} onChange={(event) => setDeveloperInstruction(event.target.value)} maxLength={2000} rows={2} placeholder="Example: Make the hero section responsive and add a clear call-to-action." style={{ width: '100%', padding: 12, border: '1px solid #cbd9ca', borderRadius: 10, background: '#fbfcf9', color: '#203326', font: 'inherit' }} />
+        <div className="plan-actions"><button type="button" onClick={generateCodeDraft} disabled={!developerInstruction.trim() || developerBusy}>{developerBusy ? 'Dia is writing…' : 'Generate code draft'}</button></div>
+        <p className="plan-no-match">Dia prepares a draft only. Review the code before saving; generation does not run or deploy it.</p>
+        <textarea aria-label={`Edit ${editorFile}`} value={editorContent} onChange={(event) => setEditorContent(event.target.value)} maxLength={18000} rows={18} spellCheck={false} style={{ width: '100%', padding: 14, border: '1px solid #cbd9ca', borderRadius: 10, background: '#101a14', color: '#e5f1e6', fontFamily: 'ui-monospace, SFMono-Regular, Consolas, monospace', fontSize: 12, lineHeight: 1.6 }} />
         {editorNotice ? <p className="plan-no-match" role="status">{editorNotice}</p> : null}
         <h3>Browser preview</h3><iframe id="dia-project-preview" title="Project preview" sandbox="allow-scripts" style={{ width: '100%', height: 360, border: '1px solid #dce6d9', borderRadius: 10, background: '#fff' }} />
       </section> : null}</section> : null}
