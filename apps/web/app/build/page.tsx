@@ -15,6 +15,9 @@ export default function BuildWithDiaPage() {
   const [reply, setReply] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [savingProject, setSavingProject] = useState(false);
+  const [savedProjectId, setSavedProjectId] = useState('');
+  const [saveNotice, setSaveNotice] = useState('');
   const [capabilityMatches, setCapabilityMatches] = useState<NonNullable<PlanResponse['capabilityMatches']>>([]);
 
   useEffect(() => {
@@ -22,6 +25,59 @@ export default function BuildWithDiaPage() {
     const initial = params.get('goal');
     if (initial) setGoal(initial);
   }, []);
+
+  async function savePlanToProject() {
+    if (!reply.trim() || savingProject || savedProjectId) return;
+    const token = window.sessionStorage.getItem('iia_token') || '';
+    if (!token) {
+      setSaveNotice('Sign in before saving this plan to your projects.');
+      return;
+    }
+    setSavingProject(true);
+    setError('');
+    setSaveNotice('');
+    try {
+      const meResponse = await fetch('/api/auth/me', { cache: 'no-store', headers: { authorization: `Bearer ${token}` } });
+      const meData = await meResponse.json().catch(() => ({}));
+      const userId = meData?.user?.id;
+      if (!meResponse.ok || typeof userId !== 'string' || !userId) throw new Error('Your session has expired. Please sign in again.');
+      const projectType = field === 'Digital development' ? 'software'
+        : field === 'Engineering & construction' ? 'engineering'
+        : field === 'Education & learning' ? 'education'
+        : field === 'Business' ? 'business'
+        : field === 'Research & writing' ? 'research'
+        : field === 'Creative work' ? 'creative' : 'general';
+      const projectName = goal.trim().split(/[\n.!?]/)[0].slice(0, 110) || 'New Dia4AI project';
+      const projectResponse = await fetch('/api/projects', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
+        body: JSON.stringify({ workspaceId: userId, name: projectName, projectType, discipline: field }),
+      });
+      const projectData = await projectResponse.json().catch(() => ({}));
+      if (!projectResponse.ok || typeof projectData.id !== 'string') {
+        throw new Error(projectData.message || 'Dia could not save this project.');
+      }
+      setSavedProjectId(projectData.id);
+      const contextResponse = await fetch(`/api/projects/${encodeURIComponent(projectData.id)}/context`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          kind: 'requirement',
+          title: 'Project brief and Dia planning draft',
+          content: `PROJECT BRIEF\n${goal.trim()}\n\nFIELD\n${field}\n\nADDITIONAL DETAILS\n${details.trim() || 'None supplied'}\n\nDIA FIRST-DRAFT PLAN\n${reply}`,
+        }),
+      });
+      if (!contextResponse.ok) {
+        const contextData = await contextResponse.json().catch(() => ({}));
+        throw new Error(contextData.message || 'The project was created, but its planning note could not be attached. Open My Projects to continue.');
+      }
+      setSaveNotice('Project and Dia planning draft saved to your account.');
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : 'Could not save this project.');
+    } finally {
+      setSavingProject(false);
+    }
+  }
 
   async function createPlan(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -72,7 +128,7 @@ export default function BuildWithDiaPage() {
         <aside className="build-aside"><p className="eyebrow">WHAT DIA SHOULD RETURN</p><ol><li><b>Goal and scope</b><span>What outcome is being requested and what is included.</span></li><li><b>Capability and work list</b><span>Registered capabilities separated from proposed custom work that needs a quote.</span></li><li><b>Budget and quote status</b><span>No price during exploration; identify quote-required work and unknowns.</span></li><li><b>Execution roadmap</b><span>Phases, dependencies, risks and decisions needed before starting.</span></li></ol><div className="notice">Dia must not invent availability, samples, fixed prices or delivery promises. Confirmed details come before payment.</div><Link href="/shop">Browse current catalogue ↗</Link></aside>
       </div>
       {error ? <p className="build-error" role="alert">{error}</p> : null}
-      {reply ? <section className="plan-result"><div className="eyebrow">YOUR PROJECT PLAN</div><h2>Dia's first assessment</h2>{capabilityMatches.length ? <div className="plan-matches"><b>Registered capability matches</b>{capabilityMatches.map((item) => <div key={item.id}><span><strong>{item.name}</strong><small>{item.id} · {item.category}</small></span><em className={item.status === 'planned' ? 'planned' : 'available'}>{item.status === 'planned' ? 'PLANNED · NOT AVAILABLE' : item.status.toUpperCase()}</em></div>)}</div> : <p className="plan-no-match">No registered capability matched this request. The plan may propose custom work, which requires separate scope confirmation.</p>}<div className="plan-text">{reply}</div><div className="plan-actions"><button onClick={() => window.print()}>Print / save plan</button><Link href="/support">Ask about scope confirmation ↗</Link></div></section> : null}
+      {reply ? <section className="plan-result"><div className="eyebrow">YOUR PROJECT PLAN</div><h2>Dia's first assessment</h2>{capabilityMatches.length ? <div className="plan-matches"><b>Registered capability matches</b>{capabilityMatches.map((item) => <div key={item.id}><span><strong>{item.name}</strong><small>{item.id} · {item.category}</small></span><em className={item.status === 'planned' ? 'planned' : 'available'}>{item.status === 'planned' ? 'PLANNED · NOT AVAILABLE' : item.status.toUpperCase()}</em></div>)}</div> : <p className="plan-no-match">No registered capability matched this request. The plan may propose custom work, which requires separate scope confirmation.</p>}<div className="plan-text">{reply}</div><div className="plan-actions"><button onClick={() => window.print()}>Print / save plan</button><button onClick={savePlanToProject} disabled={savingProject || Boolean(savedProjectId)}>{savingProject ? "Saving project…" : savedProjectId ? "Saved to My Projects ✓" : "Save to My Projects ↗"}</button><Link href="/projects">Open My Projects ↗</Link><Link href="/support">Ask about scope confirmation ↗</Link></div>{saveNotice ? <p className="plan-no-match" role="status">{saveNotice} {savedProjectId ? <Link href="/projects">View project ↗</Link> : <Link href="/login">Sign in ↗</Link>}</p> : null}</section> : null}
       <footer className="build-footer"><Link href="/">← Back to Dia4AI</Link><span>Planning is not a quote or a confirmed order.</span></footer>
       <style jsx>{`
         :global(*){box-sizing:border-box}:global(body){margin:0;background:#0d0b09;color:#f2ede5;font-family:Inter,ui-sans-serif,system-ui,sans-serif}
