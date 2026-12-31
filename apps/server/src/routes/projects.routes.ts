@@ -103,6 +103,12 @@ router.post("/:id/develop", developerLimiter, async (req,res) => {
   ].join("\n\n");
   try {
     const result=await generateGeminiText(prompt,{useGoogleSearch:false});
+    if(typeof result.reply!=="string" || !result.reply.trim()) {
+      return res.status(502).json({message:"Dia Developer returned an empty code draft. Please try again."});
+    }
+    if(result.reply.length>18000) {
+      return res.status(502).json({message:"The generated code draft exceeded the 18,000-character file limit. Try requesting a smaller change."});
+    }
     return res.json({mode:"draft_only",saved:false,executed:false,fileName,draftContent:result.reply,model:result.model,notice:"Review the generated code before replacing your file. It has not been saved, run, tested, or deployed."});
   } catch(error) {
     if(error instanceof GeminiProviderError) {
