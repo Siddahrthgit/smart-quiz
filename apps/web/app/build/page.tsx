@@ -333,9 +333,10 @@ export default function BuildWithDiaPage() {
     const rootJs = files['script.js'] || starterFiles['script.js'];
     const injectedCss = '<style data-dia-root-style>' + rootCss.replace(/<\/style/gi, '<\\/style') + '</style>';
     const safeRootJs = rootJs.replace(/<\/script/gi, '<\\/script');
-    const previewScript = '<script>(() => { const report = (error) => parent.postMessage({ channel: "dia4ai-preview", type: "error", message: String(error?.message || error).slice(0, 500) }, "*"); window.addEventListener("error", (event) => report(event.error || event.message)); window.addEventListener("unhandledrejection", (event) => report(event.reason)); try { ' + safeRootJs + '\n } catch (error) { report(error); } })();</script>';
-    if (/<\/head\s*>/i.test(html)) html = html.replace(/<\/head\s*>/i, previewPolicy + (rootCssLinked ? '' : injectedCss) + '</head>');
-    else html = previewPolicy + (rootCssLinked ? '' : injectedCss) + html;
+    const previewErrorBootstrap = '<script>(() => { const report = (error) => parent.postMessage({ channel: "dia4ai-preview", type: "error", message: String(error?.message || error).slice(0, 500) }, "*"); window.addEventListener("error", (event) => report(event.error || event.message)); window.addEventListener("unhandledrejection", (event) => report(event.reason)); })();</script>';
+    const previewScript = '<script>(() => { try { ' + safeRootJs + '\n } catch (error) { parent.postMessage({ channel: "dia4ai-preview", type: "error", message: String(error?.message || error).slice(0, 500) }, "*"); } })();</script>';
+    if (/<\/head\s*>/i.test(html)) html = html.replace(/<\/head\s*>/i, previewPolicy + previewErrorBootstrap + (rootCssLinked ? '' : injectedCss) + '</head>');
+    else html = previewPolicy + previewErrorBootstrap + (rootCssLinked ? '' : injectedCss) + html;
     if (/<\/body\s*>/i.test(html)) html = html.replace(/<\/body\s*>/i, previewScript + '</body>');
     else html += previewScript;
     const frame = document.getElementById('dia-project-preview') as HTMLIFrameElement | null;
