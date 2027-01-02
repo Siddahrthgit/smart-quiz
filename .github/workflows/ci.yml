@@ -23,7 +23,7 @@ jobs:
         run: npm --workspace @smart-quiz/server run test
       - name: Build frontend
         run: npm --workspace @smart-quiz/web run build
-      - name: Build single-container image
+      - name: Test Build Studio preview safety and error reporting\n        run: node --test apps/web/tests/build-studio-preview.test.cjs\n      - name: Build single-container image
         run: docker build -t iia-ci .
       - name: Smoke-test container and API proxy
         shell: bash
