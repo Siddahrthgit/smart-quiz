@@ -40,8 +40,14 @@ export default function BuildWithDiaPage() {
       const frame = document.getElementById('dia-project-preview') as HTMLIFrameElement | null;
       if (!frame?.contentWindow || event.source !== frame.contentWindow) return;
       const data = event.data;
-      if (!data || data.channel !== 'dia4ai-preview' || data.type !== 'error' || typeof data.message !== 'string') return;
-      setPreviewStatus(`Preview error: ${data.message.slice(0, 500)}`);
+      if (!data || data.channel !== 'dia4ai-preview') return;
+      if (data.type === 'ready') {
+        setPreviewStatus('Preview loaded successfully. No runtime errors have been reported.');
+        return;
+      }
+      if (data.type === 'error' && typeof data.message === 'string') {
+        setPreviewStatus(`Preview error: ${data.message.slice(0, 500)}`);
+      }
     }
     window.addEventListener('message', handlePreviewMessage);
     return () => window.removeEventListener('message', handlePreviewMessage);
@@ -333,8 +339,8 @@ export default function BuildWithDiaPage() {
     const rootJs = files['script.js'] || starterFiles['script.js'];
     const injectedCss = '<style data-dia-root-style>' + rootCss.replace(/<\/style/gi, '<\\/style') + '</style>';
     const safeRootJs = rootJs.replace(/<\/script/gi, '<\\/script');
-    const previewErrorBootstrap = '<script>(() => { const report = (error) => parent.postMessage({ channel: "dia4ai-preview", type: "error", message: String(error?.message || error).slice(0, 500) }, "*"); window.addEventListener("error", (event) => report(event.error || event.message)); window.addEventListener("unhandledrejection", (event) => report(event.reason)); })();</script>';
-    const previewScript = '<script>(() => { try { ' + safeRootJs + '\n } catch (error) { parent.postMessage({ channel: "dia4ai-preview", type: "error", message: String(error?.message || error).slice(0, 500) }, "*"); } })();</script>';
+    const previewErrorBootstrap = '<script>(() => { window.__diaPreviewHasError = false; const report = (error) => { window.__diaPreviewHasError = true; parent.postMessage({ channel: "dia4ai-preview", type: "error", message: String(error?.message || error).slice(0, 500) }, "*"); }; window.addEventListener("error", (event) => report(event.error || event.message)); window.addEventListener("unhandledrejection", (event) => report(event.reason)); })();</script>';
+    const previewScript = '<script>(() => { try { ' + safeRootJs + '\n if (!window.__diaPreviewHasError) parent.postMessage({ channel: "dia4ai-preview", type: "ready" }, "*"); } catch (error) { window.__diaPreviewHasError = true; parent.postMessage({ channel: "dia4ai-preview", type: "error", message: String(error?.message || error).slice(0, 500) }, "*"); } })();</script>';
     if (/<\/head\s*>/i.test(html)) html = html.replace(/<\/head\s*>/i, previewPolicy + previewErrorBootstrap + (rootCssLinked ? '' : injectedCss) + '</head>');
     else html = previewPolicy + previewErrorBootstrap + (rootCssLinked ? '' : injectedCss) + html;
     if (/<\/body\s*>/i.test(html)) html = html.replace(/<\/body\s*>/i, previewScript + '</body>');
